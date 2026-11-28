@@ -1,3 +1,4 @@
+import { noteLabelLength } from "../labelled-note-paragraphs.ts";
 import { lengthOf, proseText } from "../measure.ts";
 import type { Detector, DetectorOptions, Finding, LengthUnit, ProseDocument, Sentence, Span } from "../plugin.ts";
 import { inDocumentOrder } from "../structure/issues.ts";
@@ -25,7 +26,13 @@ type SentenceWords = {
   readonly citationSignals: readonly string[];
   readonly eras: readonly string[];
   readonly listItems: readonly { readonly start: number; readonly end: number }[];
+  /** The words and marks that label a note (注, ※). */
+  readonly noteLabels: { readonly words: readonly string[]; readonly marks: readonly string[] };
 };
+
+/** 注の頭の札と番号（（注）１．、※3:）は注の言葉ではないので数えない。文字で数えるときだけ。 */
+const noteLabelSize = (text: string, unit: LengthUnit, words: SentenceWords): number =>
+  unit === "char" ? noteLabelLength(text, words.noteLabels.words, words.noteLabels.marks) : 0;
 
 /**
  * Words of a title and of a listed run of quoted terms, which the writer did not build into a sentence: a line with no
@@ -98,11 +105,12 @@ const ownSize = (sentence: Sentence, unit: LengthUnit, words: SentenceWords): nu
   const aroundCitation = unit === "word" ? wordsAroundCitation(text, words.citationSignals) : undefined;
   if (aroundCitation !== undefined) return sizeOf(aroundCitation, unit);
   const parts = partsOf(sentence, text, unit, words);
-  if (parts !== undefined) return Math.max(0, ...parts.map((part) => sizeOf(part, unit) - pageMarkerSize(part, words.markers, unit)));
+  if (parts !== undefined)
+    return Math.max(0, ...parts.map((part) => sizeOf(part, unit) - pageMarkerSize(part, words.markers, unit) - noteLabelSize(part, unit, words)));
   const remark = unit === "word" ? remarkAfterTitle(text) : undefined;
   if (remark !== undefined) return sizeOf(remark, unit);
   const unwritten = unit === "word" ? unwrittenWords(sentence, text, words.listItems) : 0;
-  const size = sentenceSize(sentence, unit) - pageMarkerSize(text, words.markers, unit) - unwritten;
+  const size = sentenceSize(sentence, unit) - pageMarkerSize(text, words.markers, unit) - noteLabelSize(text, unit, words) - unwritten;
   return unit === "char" ? longestQuotedPart(text, size, words.markers, citationsIn(sentence.span, words.citations)) : size;
 };
 
@@ -138,6 +146,10 @@ export const sentenceLength: Detector = (doc, options): Finding[] => {
     citationSignals: (doc.lexicons["citation-signal"] ?? []).map((entry) => entry.pattern),
     eras: (doc.lexicons["calendar-era"] ?? []).map((entry) => entry.pattern),
     listItems: doc.lists.flatMap((list) => list.itemSpans),
+    noteLabels: {
+      words: (doc.lexicons["note-paragraph-label"] ?? []).map((entry) => entry.pattern),
+      marks: (doc.lexicons["note-mark"] ?? []).map((entry) => entry.pattern),
+    },
   };
   const long = doc.sentences
     .map((sentence) => ({ sentence, measure: measureOf(sentence, doc.lengthUnit, options, words) }))

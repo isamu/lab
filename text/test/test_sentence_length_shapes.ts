@@ -13,6 +13,7 @@ import {
   parentheticalSentenceParts,
 } from "../packages/chaff/src/detectors/sentence-parts.ts";
 import { isReferenceLine, remarkAfterTitle } from "../packages/chaff/src/detectors/sentence-title.ts";
+import { noteLabelLength } from "../packages/chaff/src/labelled-note-paragraphs.ts";
 
 // max-sentence-length and the text a splitter hands over as one sentence although nobody wrote it as one: label lines,
 // a grammar, a flattened table, a quotation after a colon, a citation string, a title with a remark, a reference line.
@@ -156,6 +157,34 @@ describe("a table whose rows end in a figure and a bracketed figure (ja)", () =>
       "就業人員数であり、臨時従業員数は年間の平均人員を括弧内に外数で記載しており、季節工及びパートタイマーなどの従業員を含め、派遣社員は除いておりますが、当連結会計年度から集計の方法を改め、出向者と休職者の扱いも見直しましたので、前連結会計年度の数とはそのまま比べることができません。",
     );
     assert.equal(jaFindings(longNote).length, 1);
+  });
+});
+
+const NOTE_WORDS = ["注"];
+const NOTE_MARKS = ["※"];
+/** A note of exactly 140 characters, the limit of a business report: one more and it is reported. */
+const NOTE_AT_LIMIT =
+  "当社の製品は、国内の工場で作った部品を海外の工場で組み立て、国内と海外の販売会社を通じて、家庭や事務所、学校、病院などに届けており、国内で作る部品の割合を少しずつ高めながら、組み立ての工程も国内に戻し、海外の販売会社とも連絡を密にしながら、品質と納期を保てるように努めております。";
+
+describe("a note's label at the head of a sentence (ja)", () => {
+  it("measures the label and the item number after it", () => {
+    assert.equal(noteLabelLength("（注）１．システムとは", NOTE_WORDS, NOTE_MARKS), 5);
+    assert.equal(noteLabelLength("（注2）医療費通知とは", NOTE_WORDS, NOTE_MARKS), 4);
+    assert.equal(noteLabelLength("※3:事故情報とは", NOTE_WORDS, NOTE_MARKS), 3);
+    assert.equal(noteLabelLength("注意事項は次のとおりです。", NOTE_WORDS, NOTE_MARKS), 0);
+    assert.equal(noteLabelLength("当社は１．５倍の", NOTE_WORDS, NOTE_MARKS), 0);
+    assert.equal(noteLabelLength("（注）１．システムとは", [], []), 0);
+  });
+
+  it("does not count a note's label as words of the note", () => {
+    assert.equal(Array.from(NOTE_AT_LIMIT).length, 140);
+    assert.deepEqual(jaFindings(`（注）１．${NOTE_AT_LIMIT}`), []);
+    assert.deepEqual(jaFindings(`${ERA_CHRONOLOGY.split(" （注）")[0] ?? ""} （注）１．${NOTE_AT_LIMIT}`), []);
+  });
+
+  it("still reports the same note one word longer, and words in place of the label", () => {
+    assert.equal(jaFindings(`（注）１．${NOTE_AT_LIMIT.replace("努めて", "常に努めて")}`).length, 1);
+    assert.equal(jaFindings(`なお、${NOTE_AT_LIMIT}`).length, 1);
   });
 });
 
