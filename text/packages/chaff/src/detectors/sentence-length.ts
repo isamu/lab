@@ -1,5 +1,6 @@
 import { lengthOf, proseText } from "../measure.ts";
-import type { Detector, DetectorOptions, Finding, LengthUnit, ProseDocument, Sentence } from "../plugin.ts";
+import type { Detector, DetectorOptions, Finding, LengthUnit, ProseDocument, Sentence, Span } from "../plugin.ts";
+import { inDocumentOrder } from "../structure/issues.ts";
 import { authorListSaving, citationLead, withoutEarlierReference } from "./citation-sentence.ts";
 import { isCitationString, wordsAroundCitation } from "./citation-string.ts";
 import { documentSubjects } from "./email-letter.ts";
@@ -13,9 +14,13 @@ import { isInListItem, isReferenceLine, isTitleLine, quotedTitleWords, remarkAft
 
 type Measure = { readonly size: number; readonly limit: number; readonly variant?: string };
 
-/** The source, the page markers' pattern, the citation signals ("see"), the era names and the spans of the list items, read once per document. */
+/** A reference the document's tree found (第13条), where it is written and its words. */
+type Citation = Span & { readonly label: string };
+
+/** The source, the page markers' pattern, the citation signals ("see"), the era names, the spans of the list items and the references, read once per document. */
 type SentenceWords = {
   readonly source: string;
+  readonly citations: readonly Citation[];
   readonly markers: RegExp | undefined;
   readonly citationSignals: readonly string[];
   readonly eras: readonly string[];
@@ -44,9 +49,12 @@ const sentenceSize = (sentence: Sentence, unit: LengthUnit): number =>
 const sizeOf = (text: string, unit: LengthUnit): number =>
   unit === "word" ? text.split(/\s+/u).filter((word) => word.length > 0).length : text.replace(/\s+/gu, "").length;
 
-/** 「」の中に句点で閉じた文が二つ以上あれば、その一つ一つと括弧の外を別に測る（引いた事故の報告「…転落。…入院。」）。 */
-const longestQuotedPart = (text: string, size: number, markers: RegExp | undefined): number => {
-  const parts = quotedSentenceParts(text);
+/**
+ * 「」の中に句点で閉じた文が二つ以上あれば、その一つ一つと括弧の外を別に測る（引いた事故の報告「…転落。…入院。」）。
+ * 前か直後の括弧に条を挙げて引いた一文（第13条「…ものとする。」）も同じ。citations はその文に書いた参照の言葉。
+ */
+const longestQuotedPart = (text: string, size: number, markers: RegExp | undefined, citations: readonly string[]): number => {
+  const parts = quotedSentenceParts(text, citations);
   return parts.length === 1 ? size : Math.max(...parts.map((part) => sizeOf(part, "char") - pageMarkerSize(part, markers, "char")));
 };
 
@@ -94,8 +102,20 @@ const ownSize = (sentence: Sentence, unit: LengthUnit, words: SentenceWords): nu
   if (remark !== undefined) return sizeOf(remark, unit);
   const unwritten = unit === "word" ? unwrittenWords(sentence, text, words.listItems) : 0;
   const size = sentenceSize(sentence, unit) - pageMarkerSize(text, words.markers, unit) - unwritten;
-  return unit === "char" ? longestQuotedPart(text, size, words.markers) : size;
+  return unit === "char" ? longestQuotedPart(text, size, words.markers, citationsIn(sentence.span, words.citations)) : size;
 };
+
+/** The words of the references written inside a span. */
+const citationsIn = (span: Span, citations: readonly Citation[]): string[] =>
+  citations.filter((citation) => span.start <= citation.start && citation.end <= span.end).map((citation) => citation.label);
+
+/** The references in the document's tree, each with the words it is written in. */
+const citationsOf = (doc: ProseDocument): Citation[] =>
+  doc.structure === undefined
+    ? []
+    : inDocumentOrder(doc.structure)
+        .filter((node) => node.kind === "reference")
+        .map((node) => ({ start: node.span.start, end: node.span.end, label: doc.source.slice(node.span.start, node.span.end).trim() }));
 
 /**
  * The texts of the document's subject fields: each subject line (Subject: …) and each value (the line under a bare SUBJECT:).
@@ -112,6 +132,7 @@ const subjectTexts = (doc: ProseDocument): ReadonlySet<string> =>
 export const sentenceLength: Detector = (doc, options): Finding[] => {
   const words: SentenceWords = {
     source: doc.source,
+    citations: citationsOf(doc),
     markers: pageMarkerPattern((options.lexicon ?? []).map((entry) => entry.pattern)),
     citationSignals: (doc.lexicons["citation-signal"] ?? []).map((entry) => entry.pattern),
     eras: (doc.lexicons["calendar-era"] ?? []).map((entry) => entry.pattern),

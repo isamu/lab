@@ -1,4 +1,5 @@
-// A 「」 quotation that holds sentences of its own (「…転落。…入院。」(0歳1か月)): each quoted sentence is read as one, and
+// A 「」 quotation that holds sentences of its own (「…転落。…入院。」(0歳1か月)), or one whole sentence quoted from the article
+// the writer cites beside it (第13条「…ものとする。」, 「…ものをいう。」（同法第2条）): each quoted sentence is read as one, and
 // the words around the quotation as another. Pure.
 
 const OPEN = "「";
@@ -39,20 +40,36 @@ const sentencesIn = (chars: readonly string[]): string[] => {
   return pieces.map((piece) => piece.join("")).filter((piece) => piece.trim() !== "");
 };
 
-/** Two sentences or more, each closed by its stop: the quotation is made of sentences, not one clause that ends in one. */
-const ownSentences = (inner: readonly string[]): readonly string[] | undefined => {
+/** At least fewest sentences, each closed by its stop: the quotation is made of sentences, not a clause that ends in one. */
+const closedSentences = (inner: readonly string[], fewest: number): readonly string[] | undefined => {
   const sentences = sentencesIn(inner);
-  return sentences.length > 1 && sentences.every((sentence) => STOP.test(sentence.trimEnd().slice(-1))) ? sentences : undefined;
+  return sentences.length >= fewest && sentences.every((sentence) => STOP.test(sentence.trimEnd().slice(-1))) ? sentences : undefined;
+};
+
+/** Two quoted sentences are a passage of their own; one is, only when the writer names the article it comes from. */
+const OWN_PASSAGE = 2;
+const CITED_PASSAGE = 1;
+
+/** The bracket right after a quotation (「…。」（同法第2条）), where a writer names the source of what they quoted. */
+const SOURCE_AFTER = /^\s*[（(]([^（()）]*)[）)]/u;
+
+/** Whether the writer names a cited article (one of citations) right before the quotation or in the bracket right after it. */
+const citesArticle = (chars: readonly string[], quote: Quote, citations: readonly string[]): boolean => {
+  const before = chars.slice(0, quote.start).join("").trimEnd();
+  const after = SOURCE_AFTER.exec(chars.slice(quote.end + 1).join(""))?.[1] ?? "";
+  return citations.some((citation) => citation !== "" && (before.endsWith(citation) || after.includes(citation)));
 };
 
 /**
- * The parts of a sentence to measure one by one: each sentence inside a 「」 that holds two or more whole sentences, and the
- * words outside such quotations. A sentence without one is a single part, itself.
+ * The parts of a sentence to measure one by one: each sentence inside a 「」 that holds two or more whole sentences, or one
+ * whole sentence beside a cited article (citations: the references written in the sentence, 第13条), and the words outside
+ * such quotations. A sentence without one is a single part, itself.
  */
-export const quotedSentenceParts = (text: string): readonly string[] => {
+export const quotedSentenceParts = (text: string, citations: readonly string[] = []): readonly string[] => {
   const chars = Array.from(text);
   const split = outerQuotes(chars).flatMap((quote) => {
-    const sentences = ownSentences(chars.slice(quote.start + 1, quote.end));
+    const inner = chars.slice(quote.start + 1, quote.end);
+    const sentences = closedSentences(inner, citesArticle(chars, quote, citations) ? CITED_PASSAGE : OWN_PASSAGE);
     return sentences === undefined ? [] : [{ quote, sentences }];
   });
   if (split.length === 0) return [text];
