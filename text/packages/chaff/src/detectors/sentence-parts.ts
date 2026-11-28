@@ -80,6 +80,18 @@ export const flattenedTableParts = (text: string, eras: readonly string[] = []):
   return rows.length > MIN_GLUED_DATES ? nonEmpty(rows.flatMap((row) => row.split(CELL_SPACE))) : undefined;
 };
 
+/**
+ * A figure cell with a second figure in brackets after it (201（16）, 2,262（79）, 117（－）): a table's count and the count
+ * it holds apart (temporary staff, the year before). Full-width brackets only, so a volume and issue (66(3)) is not one.
+ */
+const FIGURE_CELL = /(?<![\d,，])\d[\d,，]*（ ?(?:\d[\d,，]*|[－―−]) ?）/gu;
+/** Fewer such cells than this are a sentence that gives a figure or two with another in brackets, not the rows of a table. */
+const MIN_FIGURE_CELLS = 3;
+
+/** The cells of a flattened table whose rows each end in a figure and a bracketed figure, cut at those figures. */
+export const figureCellParts = (text: string): readonly string[] | undefined =>
+  (text.match(FIGURE_CELL)?.length ?? 0) >= MIN_FIGURE_CELLS ? nonEmpty(text.split(FIGURE_CELL)) : undefined;
+
 /** A quotation the writer opens after a colon (has observed: "The credibility of money …"), in straight or curly quotes. */
 const COLON_QUOTATION = /[:：]\s*["“]([^"“”]+)["”]/gu;
 

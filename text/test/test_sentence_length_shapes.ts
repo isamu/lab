@@ -6,6 +6,7 @@ import { adapter as ja } from "../packages/lang-ja/src/index.ts";
 import { isCitationString } from "../packages/chaff/src/detectors/citation-string.ts";
 import {
   colonQuotationParts,
+  figureCellParts,
   flattenedTableParts,
   isGrammarBlock,
   labelLineParts,
@@ -127,6 +128,34 @@ describe("a table a converter flattened into one sentence (ja)", () => {
     const long =
       "当連結会計年度は、2023年４月から2024年３月までの期間において、原材料価格の高騰や為替の変動、物流費の上昇などの影響を受けながらも、国内外の販売が堅調に推移したことにより、連結売上高は83,494百万円となり、前連結会計年度と比較して1,000百万円の増加となりましたが、営業利益は販売費及び一般管理費の増加により前連結会計年度を下回る結果となりました。";
     assert.equal(jaFindings(long).length, 1);
+  });
+});
+
+const FIGURE_ROWS =
+  "(1) 連結会社の状況2024年３月31日現在 部門の名称地域の名称従業員数（人）家庭用品部門 調理家電日本、アジア312（－） 生活家電日本、北米、アジア845（21）業務用品部門 厨房機器日本140（ 4） 清掃機器日本、アジア605（38）全社共通日本、北米290（ 3）合計 2,192（66）（注）１ 従業員数は、当社グループから当社グループ外への出向者を除いた就業人員数であります。";
+
+describe("a table whose rows end in a figure and a bracketed figure (ja)", () => {
+  it("cuts the cells at each figure and the figure in brackets after it", () => {
+    const parts = figureCellParts(FIGURE_ROWS);
+    assert.equal(parts?.at(0), "(1) 連結会社の状況2024年３月31日現在 部門の名称地域の名称従業員数（人）家庭用品部門 調理家電日本、アジア");
+    assert.equal(parts?.at(-1), "（注）１ 従業員数は、当社グループから当社グループ外への出向者を除いた就業人員数であります。");
+    assert.deepEqual(jaFindings(FIGURE_ROWS), []);
+  });
+
+  it("leaves a sentence with a figure or two in brackets, or a volume and issue, alone", () => {
+    [
+      "従業員数は2,192名（前年比66名増）で、うち臨時従業員は66（12）となりました。",
+      "当期の受注は312（－）件、出荷は845（21）件でした。",
+      "佐藤. 情報の科学と技術. 2016, 66(3), 67(4), 68(5), p. 115-121.",
+    ].forEach((text) => assert.equal(figureCellParts(text), undefined, text));
+  });
+
+  it("still reports a long sentence inside such a table", () => {
+    const longNote = FIGURE_ROWS.replace(
+      "就業人員数であります。",
+      "就業人員数であり、臨時従業員数は年間の平均人員を括弧内に外数で記載しており、季節工及びパートタイマーなどの従業員を含め、派遣社員は除いておりますが、当連結会計年度から集計の方法を改め、出向者と休職者の扱いも見直しましたので、前連結会計年度の数とはそのまま比べることができません。",
+    );
+    assert.equal(jaFindings(longNote).length, 1);
   });
 });
 

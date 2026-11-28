@@ -8,7 +8,7 @@ import { pageMarkerPattern, pageMarkerSize } from "./page-marker.ts";
 import { quotedSentenceParts } from "./quoted-sentences.ts";
 import { isReproduced, reproducedSpans } from "./reproduced-text.ts";
 import { runInTitleParts } from "./run-in-title.ts";
-import { colonQuotationParts, flattenedTableParts, isGrammarBlock, labelLineParts, parentheticalSentenceParts } from "./sentence-parts.ts";
+import { colonQuotationParts, figureCellParts, flattenedTableParts, isGrammarBlock, labelLineParts, parentheticalSentenceParts } from "./sentence-parts.ts";
 import { isInListItem, isReferenceLine, isTitleLine, quotedTitleWords, remarkAfterTitle, termSeriesSaving } from "./sentence-title.ts";
 
 type Measure = { readonly size: number; readonly limit: number; readonly variant?: string };
@@ -78,6 +78,7 @@ const titleParts = (sentence: Sentence, text: string, unit: LengthUnit, source: 
 const partsOf = (sentence: Sentence, text: string, unit: LengthUnit, words: SentenceWords): readonly string[] | undefined =>
   labelLineParts(sentence.text) ??
   flattenedTableParts(text, words.eras) ??
+  figureCellParts(text) ??
   colonQuotationParts(text) ??
   parentheticalSentenceParts(text) ??
   titleParts(sentence, text, unit, words.source);
