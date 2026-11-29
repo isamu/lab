@@ -1,5 +1,7 @@
 // Which lab issues the open chaff-corpus cases need: one issue per document that still has a `false-positive` or
-// `missed` entry in isamu/chaff-corpus's expected/<id>.yaml. Pure; corpus-cases.ts reads the files and the issues.
+// `missed` entry lint can act on in isamu/chaff-corpus's expected/<id>.yaml, and one summary issue for the entries of
+// `chaff test` judge rules (`test:*`). An entry marked `needs: reading` is in neither. Pure; corpus-cases.ts reads the
+// files and the issues.
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -16,7 +18,12 @@ export type OpenEntry = {
 /** One document's open entries, and where it lives in the corpus repository (paths relative to its root). */
 export type CorpusCase = {
   readonly id: string;
+  /** The open entries lint can act on. */
   readonly entries: readonly OpenEntry[];
+  /** The open entries of `chaff test` judge rules, which lint cannot resolve: listed in the judge cases issue. */
+  readonly judgeEntries: readonly OpenEntry[];
+  /** How many open entries say `needs: reading`: judged, but no rule can decide them without reading. */
+  readonly readingEntries: number;
   readonly expectedPath: string;
   /** The document's text, or its .yaml when the text may not be redistributed; undefined when docs/ has neither. */
   readonly documentPath?: string;
@@ -45,6 +52,13 @@ const BLOB_BASE = `https://github.com/${CORPUS_REPOSITORY}/blob/main/`;
 const MAX_TITLE_LENGTH = 200;
 const OPEN_VERDICTS: readonly string[] = ["false-positive", "missed"];
 const KNOWN_VERDICTS: readonly string[] = ["correct", "unjudged", ...OPEN_VERDICTS];
+const NEEDS_READING = "reading";
+const JUDGE_RULE_PREFIX = "test:";
+/** The marker id of the one issue that lists the judge entries of every document. */
+export const JUDGE_CASES_ID = "judge-cases";
+export const JUDGE_CASES_TITLE = "chaff-corpus: judge cases (chaff test)";
+/** GitHub refuses an issue body longer than this many characters. */
+export const ISSUE_BODY_LIMIT = 65_536;
 
 /** The hidden line that ties an issue to its document, so a rerun finds it again whatever its title became. */
 export const markerOf = (id: string): string => `<!-- corpus-case: ${id} -->`;
@@ -56,6 +70,8 @@ export const markedId = (body: string): string | undefined => MARKER_PATTERN.exe
 
 const isOpenVerdict = (value: unknown): value is OpenEntry["verdict"] => typeof value === "string" && OPEN_VERDICTS.includes(value);
 
+const isAbsentOr = (value: unknown, isValid: (present: unknown) => boolean): boolean => value === undefined || value === null || isValid(value);
+
 const entryProblem = (raw: unknown, index: number): string | undefined => {
   const where = `findings[${String(index)}]`;
   if (!isRecord(raw)) return `${where} is not a mapping`;
@@ -64,12 +80,17 @@ const entryProblem = (raw: unknown, index: number): string | undefined => {
   if (typeof raw["verdict"] !== "string" || !KNOWN_VERDICTS.includes(raw["verdict"])) return `${where} has an unknown verdict`;
   const textKey = raw["verdict"] === "missed" ? "what" : "text";
   if (typeof raw[textKey] !== "string") return `${where} has no ${textKey}`;
-  return raw["note"] === undefined || raw["note"] === null || typeof raw["note"] === "string" ? undefined : `${where} has a note that is not text`;
+  if (!isAbsentOr(raw["needs"], (needs) => needs === NEEDS_READING)) return `${where} has a needs that is not "${NEEDS_READING}"`;
+  return isAbsentOr(raw["note"], (note) => typeof note === "string") ? undefined : `${where} has a note that is not text`;
 };
+
+const isJudgeEntry = (entry: OpenEntry): boolean => entry.rule.startsWith(JUDGE_RULE_PREFIX);
+
+const needsReading = (raw: Readonly<Record<string, unknown>>): boolean => raw["needs"] === NEEDS_READING;
 
 const openEntryOf = (raw: Readonly<Record<string, unknown>>): OpenEntry[] => {
   const verdict = raw["verdict"];
-  if (!isOpenVerdict(verdict)) return [];
+  if (!isOpenVerdict(verdict) || needsReading(raw)) return [];
   const text = String(verdict === "missed" ? raw["what"] : raw["text"]);
   const entry: OpenEntry = { verdict, rule: String(raw["rule"]), line: Number(raw["line"]), text };
   return [typeof raw["note"] === "string" && raw["note"] !== "" ? { ...entry, note: raw["note"] } : entry];
@@ -85,12 +106,16 @@ const entryOrder = (left: OpenEntry, right: OpenEntry): number =>
 export const openCaseOf = (raw: unknown, id: string, documentPath: string | undefined): CorpusCase | CaseProblem => {
   if (!isRecord(raw)) return { id, problem: "the file is not a mapping" };
   if (raw["id"] !== id) return { id, problem: `its id is not "${id}" (the file name)` };
+  if (id === JUDGE_CASES_ID) return { id, problem: `the id "${id}" is the judge cases issue's marker` };
   const findings = "findings" in raw ? raw["findings"] : [];
   if (!Array.isArray(findings)) return { id, problem: "findings is not a list" };
   const problems = findings.flatMap((entry: unknown, index) => entryProblem(entry, index) ?? []);
   if (problems.length > 0) return { id, problem: problems.join("; ") };
-  const entries = findings.filter(isRecord).flatMap(openEntryOf).toSorted(entryOrder);
-  const place = { id, entries, expectedPath: `expected/${id}.yaml` };
+  const records = findings.filter(isRecord);
+  const open = records.flatMap(openEntryOf).toSorted(entryOrder);
+  const readingEntries = records.filter((record) => isOpenVerdict(record["verdict"]) && needsReading(record)).length;
+  const entries = open.filter((entry) => !isJudgeEntry(entry));
+  const place = { id, entries, judgeEntries: open.filter(isJudgeEntry), readingEntries, expectedPath: `expected/${id}.yaml` };
   return documentPath === undefined ? place : { ...place, documentPath };
 };
 
@@ -119,10 +144,12 @@ const lineLink = (corpusCase: CorpusCase, line: number): string =>
     ? `line ${String(line)}`
     : `[line ${String(line)}](${BLOB_BASE}${corpusCase.documentPath}?plain=1#L${String(line)})`;
 
-const entryLine = (corpusCase: CorpusCase, entry: OpenEntry): string => {
+const entryDetail = (corpusCase: CorpusCase, entry: OpenEntry): string => {
   const note = entry.note === undefined ? "" : ` — ${inert(entry.note)}`;
-  return `- **${entry.verdict}** \`${entry.rule}\`, ${lineLink(corpusCase, entry.line)}: ${codeSpan(inert(entry.text))}${note}`;
+  return `${lineLink(corpusCase, entry.line)}: ${codeSpan(inert(entry.text))}${note}`;
 };
+
+const entryLine = (corpusCase: CorpusCase, entry: OpenEntry): string => `- **${entry.verdict}** \`${entry.rule}\`, ${entryDetail(corpusCase, entry)}`;
 
 const documentLine = (corpusCase: CorpusCase): string => {
   const expected = `[${corpusCase.expectedPath}](${BLOB_BASE}${corpusCase.expectedPath})`;
@@ -143,10 +170,90 @@ export const bodyOf = (corpusCase: CorpusCase): string =>
     "",
   ].join("\n");
 
-const closeComment = (id: string, reason: "resolved" | "removed"): string =>
-  reason === "resolved"
-    ? `\`${id}\` has no \`false-positive\` or \`missed\` entry left in ${CORPUS_REPOSITORY}'s expected/${id}.yaml, so this case is resolved.`
-    : `\`${id}\` is no longer in ${CORPUS_REPOSITORY} (expected/${id}.yaml is gone), so this case is closed.`;
+/** A judge entry with the document it belongs to. */
+type JudgeItem = { readonly corpusCase: CorpusCase; readonly entry: OpenEntry };
+
+/** Every judge entry grouped by rule, rules and documents in name order. */
+const judgeItemsByRule = (cases: readonly CorpusCase[]): [string, JudgeItem[]][] => {
+  const items = cases
+    .toSorted((left, right) => left.id.localeCompare(right.id, "en"))
+    .flatMap((corpusCase) => corpusCase.judgeEntries.map((entry) => ({ corpusCase, entry })));
+  const byRule = items.reduce((grouped, item) => grouped.set(item.entry.rule, [...(grouped.get(item.entry.rule) ?? []), item]), new Map<string, JudgeItem[]>());
+  return [...byRule.entries()].toSorted(([left], [right]) => left.localeCompare(right, "en"));
+};
+
+const countOf = (count: number, one: string, many: string): string => `${String(count)} ${count === 1 ? one : many}`;
+
+const documentCounts = (items: readonly JudgeItem[]): [CorpusCase, number][] => [
+  ...items.reduce((counts, { corpusCase }) => counts.set(corpusCase, (counts.get(corpusCase) ?? 0) + 1), new Map<CorpusCase, number>()).entries(),
+];
+
+const expectedLink = (corpusCase: CorpusCase): string => `[${corpusCase.expectedPath}](${BLOB_BASE}${corpusCase.expectedPath})`;
+
+const ruleHeading = (rule: string): string[] => [`### \`${rule}\``, ""];
+
+/** Each judge entry under its rule. */
+const judgeEntrySections = (byRule: readonly [string, JudgeItem[]][]): string[] =>
+  byRule.flatMap(([rule, items]) => [
+    ...ruleHeading(rule),
+    ...items.map(({ corpusCase, entry }) => `- \`${corpusCase.id}\` **${entry.verdict}**, ${entryDetail(corpusCase, entry)}`),
+    "",
+  ]);
+
+/** Under each rule, the documents and how many entries each has. */
+const judgeDocumentSections = (byRule: readonly [string, JudgeItem[]][]): string[] =>
+  byRule.flatMap(([rule, items]) => [
+    ...ruleHeading(rule),
+    ...documentCounts(items).map(([corpusCase, count]) => `- \`${corpusCase.id}\`: ${countOf(count, "entry", "entries")} in ${expectedLink(corpusCase)}`),
+    "",
+  ]);
+
+/** Only how many entries and documents each rule has. */
+const judgeRuleSection = (byRule: readonly [string, JudgeItem[]][]): string[] => [
+  ...byRule.map(
+    ([rule, items]) => `- \`${rule}\`: ${countOf(items.length, "entry", "entries")} in ${countOf(documentCounts(items).length, "document", "documents")}`,
+  ),
+  "",
+];
+
+const JUDGE_SHORTENED = ["", "The whole list is longer than an issue body can hold, so it is shortened; the entries are in each document's expected file."];
+
+const judgeBodyWith = (sections: readonly string[], shortened: boolean): string =>
+  [
+    markerOf(JUDGE_CASES_ID),
+    `Open entries of \`chaff test\` judge rules (\`${JUDGE_RULE_PREFIX}*\`) in ${CORPUS_REPOSITORY}. Lint cannot resolve them, so they ` +
+      "are listed here instead of in each document's issue.",
+    ...(shortened ? JUDGE_SHORTENED : []),
+    "",
+    ...sections,
+    "This issue is kept by the chaff corpus cases workflow from the corpus's main: it is updated when the entries change " +
+      "and closed when none is left, so an edit to this body is overwritten. An expected file that cannot be read is not " +
+      "listed; the workflow's log names it.",
+    "",
+  ].join("\n");
+
+/** The judge cases issue's body: every entry if it fits, else the documents per rule, else the counts per rule. */
+export const judgeBodyOf = (cases: readonly CorpusCase[]): string => {
+  const byRule = judgeItemsByRule(cases);
+  const full = judgeBodyWith(judgeEntrySections(byRule), false);
+  if (full.length <= ISSUE_BODY_LIMIT) return full;
+  const documents = judgeBodyWith(judgeDocumentSections(byRule), true);
+  return documents.length <= ISSUE_BODY_LIMIT ? documents : judgeBodyWith(judgeRuleSection(byRule), true);
+};
+
+const resolvedComment = (corpusCase: CorpusCase): string => {
+  const { id } = corpusCase;
+  const left = [
+    ...(corpusCase.judgeEntries.length > 0 ? [`its \`chaff test\` judge cases, which lint cannot resolve, are tracked in "${JUDGE_CASES_TITLE}"`] : []),
+    ...(corpusCase.readingEntries > 0 ? ["its `needs: reading` entries stay in the corpus as judged"] : []),
+  ];
+  const where = `${CORPUS_REPOSITORY}'s expected/${id}.yaml`;
+  return left.length === 0
+    ? `\`${id}\` has no \`false-positive\` or \`missed\` entry left in ${where}, so this case is resolved.`
+    : `\`${id}\` has no \`false-positive\` or \`missed\` entry lint can act on left in ${where}, so this issue is closed: ${left.join("; ")}.`;
+};
+
+const removedComment = (id: string): string => `\`${id}\` is no longer in ${CORPUS_REPOSITORY} (expected/${id}.yaml is gone), so this case is closed.`;
 
 /** The order that puts the issue a document keeps first: the oldest open one, else the most recent closed one. */
 const keptFirst = (left: ExistingIssue, right: ExistingIssue): number =>
@@ -172,37 +279,64 @@ const actionNumber = (action: IssueAction): number => (action.kind === "create" 
 
 const isProblem = (item: CorpusCase | CaseProblem): item is CaseProblem => "problem" in item;
 
-const actionFor = (corpusCase: CorpusCase, issue: ExistingIssue | undefined): IssueAction | undefined => {
-  const title = titleOf(corpusCase);
-  const body = bodyOf(corpusCase);
-  if (issue === undefined) return { kind: "create", id: corpusCase.id, title, body };
+type IssueText = { readonly id: string; readonly title: string; readonly body: string };
+
+const actionFor = ({ id, title, body }: IssueText, issue: ExistingIssue | undefined): IssueAction | undefined => {
+  if (issue === undefined) return { kind: "create", id, title, body };
   const reopen = issue.state === "CLOSED";
   if (!reopen && issue.title === title && issue.body.replaceAll("\r\n", "\n").trimEnd() === body.trimEnd()) return undefined;
-  return { kind: "update", id: corpusCase.id, number: issue.number, title, body, reopen };
+  return { kind: "update", id, number: issue.number, title, body, reopen };
+};
+
+const JUDGE_RESOLVED_COMMENT = `No \`chaff test\` judge entry (\`${JUDGE_RULE_PREFIX}*\`) is left open in ${CORPUS_REPOSITORY}, so this issue is closed.`;
+
+type JudgePlan = { readonly actions: readonly IssueAction[]; readonly unchanged: boolean };
+
+/** With no judge entry left, the issue is closed only when every expected file was read: one that was not may hold one. */
+const judgePlanOf = (readable: readonly CorpusCase[], issues: readonly ExistingIssue[], anyProblem: boolean): JudgePlan => {
+  if (readable.some((corpusCase) => corpusCase.judgeEntries.length > 0)) {
+    const action = actionFor({ id: JUDGE_CASES_ID, title: JUDGE_CASES_TITLE, body: judgeBodyOf(readable) }, issues[0]);
+    return { actions: [...(action === undefined ? [] : [action]), ...duplicateCloses(JUDGE_CASES_ID, issues)], unchanged: action === undefined };
+  }
+  if (anyProblem) return { actions: [], unchanged: false };
+  const closes = issues
+    .filter((issue) => issue.state === "OPEN")
+    .map((issue): IssueAction => ({ kind: "close", id: JUDGE_CASES_ID, number: issue.number, comment: JUDGE_RESOLVED_COMMENT }));
+  return { actions: closes, unchanged: false };
+};
+
+const caseText = (corpusCase: CorpusCase): IssueText => ({ id: corpusCase.id, title: titleOf(corpusCase), body: bodyOf(corpusCase) });
+
+const closeComment = (id: string, readable: ReadonlyMap<string, CorpusCase>): string => {
+  const corpusCase = readable.get(id);
+  return corpusCase === undefined ? removedComment(id) : resolvedComment(corpusCase);
 };
 
 /**
- * What to do so that the open issues are exactly the documents with open entries. `cases` holds every expected file
- * the corpus has (a problem for one that cannot be read); a document whose file is a problem keeps its issue as it is.
+ * What to do so that the open issues are exactly the documents with open entries lint can act on, plus the judge cases
+ * issue while any judge entry is open. `cases` holds every expected file the corpus has (a problem for one that cannot
+ * be read); a document whose file is a problem keeps its issue as it is.
  */
 export const planIssues = (cases: readonly (CorpusCase | CaseProblem)[], issues: readonly ExistingIssue[]): IssuePlan => {
   const byId = issuesById(issues);
-  const known = new Set(cases.map((item) => item.id));
-  const open = cases.filter((item): item is CorpusCase => !isProblem(item) && item.entries.length > 0);
-  const opened = open.map((corpusCase) => ({ id: corpusCase.id, action: actionFor(corpusCase, byId.get(corpusCase.id)?.[0]) }));
+  const readable = cases.filter((item): item is CorpusCase => !isProblem(item));
+  const readableById = new Map(readable.map((corpusCase) => [corpusCase.id, corpusCase]));
+  const open = readable.filter((corpusCase) => corpusCase.entries.length > 0);
+  const opened = open.map((corpusCase) => ({ id: corpusCase.id, action: actionFor(caseText(corpusCase), byId.get(corpusCase.id)?.[0]) }));
   const openIds = new Set(open.map((corpusCase) => corpusCase.id));
   const problemIds = new Set(cases.filter(isProblem).map((problem) => problem.id));
-  const touchable = [...byId.entries()].filter(([id]) => !problemIds.has(id));
+  const touchable = [...byId.entries()].filter(([id]) => id !== JUDGE_CASES_ID && !problemIds.has(id));
   const closed = touchable
     .filter(([id]) => !openIds.has(id))
     .flatMap(([id, issues]) => issues.filter((issue) => issue.state === "OPEN").map((issue) => ({ id, issue })))
-    .map(({ id, issue }): IssueAction => ({ kind: "close", id, number: issue.number, comment: closeComment(id, known.has(id) ? "resolved" : "removed") }));
+    .map(({ id, issue }): IssueAction => ({ kind: "close", id, number: issue.number, comment: closeComment(id, readableById) }));
   const duplicates = touchable.filter(([id]) => openIds.has(id)).flatMap(([id, issues]) => duplicateCloses(id, issues));
+  const judge = judgePlanOf(readable, byId.get(JUDGE_CASES_ID) ?? [], problemIds.size > 0);
   return {
-    actions: [...opened.flatMap((item) => item.action ?? []), ...duplicates, ...closed].toSorted(
+    actions: [...opened.flatMap((item) => item.action ?? []), ...duplicates, ...closed, ...judge.actions].toSorted(
       (left, right) => left.id.localeCompare(right.id, "en") || actionNumber(left) - actionNumber(right),
     ),
-    unchanged: opened.filter((item) => item.action === undefined).map((item) => item.id),
+    unchanged: [...opened.filter((item) => item.action === undefined).map((item) => item.id), ...(judge.unchanged ? [JUDGE_CASES_ID] : [])],
     problems: cases.filter(isProblem),
   };
 };

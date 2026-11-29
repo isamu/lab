@@ -1,5 +1,7 @@
-# isamu/chaff-corpus の未解決の case を lab の issue に写す。expected/<id>.yaml に false-positive か missed が残っている文書
-# 一つにつき issue 一つ（label corpus-case、本文の <!-- corpus-case: <id> --> で見つけ直す）。
+# isamu/chaff-corpus の未解決の case を lab の issue に写す。expected/<id>.yaml に lint で直せる false-positive か missed が
+# 残っている文書一つにつき issue 一つ（label corpus-case、本文の <!-- corpus-case: <id> --> で見つけ直す）。
+# chaff test の判定規則（test:*）の項目は文書ごとではなく issue 一つ（<!-- corpus-case: judge-cases -->）にまとめ、
+# needs: reading の項目はどこにも載せない。
 # 項目が変われば本文を直し、閉じた issue に項目が戻れば開き直し、項目がなくなれば一言添えて閉じる。
 # 何をするかは scripts/corpus-cases.ts（純粋な部分は scripts/corpus-cases-plan.ts）が決め、ここは gh で当てるだけ。
 # 手元では node scripts/corpus-cases.ts --corpus <checkout> で計画だけを見られる。
