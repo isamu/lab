@@ -1,7 +1,7 @@
 18f-handbook-one-on-ones  3
 18f-handbook-projects-in-distress  3
 18f-handbook-travel  4
-18f-handbook-travel-faq  13
+18f-handbook-travel-faq  12
 aoml-hurricane-faq  52
 asf-board-minutes-2025-01  89
 automattic-privacy-policy  8
