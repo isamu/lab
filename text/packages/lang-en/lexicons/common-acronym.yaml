@@ -86,8 +86,6 @@ entries:
   - pattern: UN
   # A place a general reader names by its letters, as USA (New York City).
   - pattern: NYC
-  # Washington, DC (also direct current, as on a power adapter): a general reader knows it by its letters.
-  - pattern: DC
   - pattern: WHO
   - pattern: ASEAN
   - pattern: DNA
