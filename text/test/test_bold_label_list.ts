@@ -233,6 +233,18 @@ describe("bold-label-list", () => {
     assert.ok(idsFor(`# Post\n\n${latin}\n`, en).includes("bold-label-list"));
   });
 
+  it("valid: a tips list where half the items link to the page behind the advice is a handbook's form; fewer links still count", () => {
+    const leads = ["Start on time.", "Record the call.", "Give audio feedback.", "Say names right."];
+    const tips = (linked: number): string =>
+      leads
+        .map((lead, index) => `1. **${lead}** ${index < linked ? "Read [the meeting guide](meetings/#start) first." : "Ask your lead which ones matter."}`)
+        .join("\n");
+    assert.ok(!idsFor(`# Meetings\n\n${tips(2)}\n`, en, "business/report").includes("bold-label-list"));
+    assert.ok(idsFor(`# Meetings\n\n${tips(1)}\n`, en, "business/report").includes("bold-label-list"));
+    const autolinked = leads.map((lead) => `- **${lead}** See <https://example.com/guide>.`).join("\n");
+    assert.ok(!idsFor(`# Meetings\n\n${autolinked}\n`, en, "business/report").includes("bold-label-list"));
+  });
+
   it("valid: a tips list whose items each run a paragraph after the bold advice is a handbook's form; short items still count", () => {
     const explanation = (topic: string): string =>
       `Talk to the people around you about ${topic} before you start, and agree on who does what. Teams that skip this step tend to find out late that two people did the same work, or that nobody did it at all, and the time lost then is far more than the time a short talk would have taken at the start.`;
