@@ -1,7 +1,7 @@
 chrome-blog-pwa-origin-migration  1
 da-annual-report-2024  1
 docusaurus-admonitions-mdx  2
-gitlab-values  7
+gitlab-values  6
 govuk-style-guide-a-to-z  12
 nasa-knows-spacewalk-k4  1
 nsf-19-582-reu-solicitation  1

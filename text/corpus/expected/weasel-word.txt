@@ -5,4 +5,4 @@ gitlab-meetings  1
 nws-glossary-a  2
 nws-heat-wave-safety  1
 rfc9293-tcp  1
-wikivoyage-ja-shikoku-henro  2
+wikivoyage-ja-shikoku-henro  1
