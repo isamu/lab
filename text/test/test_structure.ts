@@ -5,8 +5,10 @@ import { loadRules } from "../packages/chaff/src/rule-load.ts";
 import { runRules, runRulesWith } from "../packages/chaff/src/run.ts";
 import { coefficientOfVariation } from "../packages/chaff/src/detectors/structure.ts";
 import { adapter as ja } from "../packages/lang-ja/src/index.ts";
+import { adapter as en } from "../packages/lang-en/src/index.ts";
 
 const RULES = loadRules("ja");
+const EN_RULES = loadRules("en");
 
 const idsFor = (source: string, genre = "blog/tech"): string[] =>
   runRules(buildDocument("t.md", source, ja), RULES, {}, true, genre).findings.map((finding) => finding.rule);
@@ -154,5 +156,32 @@ describe("preamble-length", () => {
 
   it("中見出しが無い文書では何も言わない。全文が前置きになってしまうため", () => {
     assert.ok(!idsFor("# 表題\n\n一。\n\n二。\n\n三。\n\n四。", "business/report").includes("preamble-length"));
+  });
+
+  it("本題の見出しが上の説明の例（記載例）だけなら、見出しの前は本文", () => {
+    const page = "# 表題\n\n説明一。\n\n説明二。\n\n説明三。\n\n## 記載例\n\n例の中身です。\n\n## 例2\n\n二つ目の例です。";
+    assert.ok(!idsFor(page, "business/report").includes("preamble-length"));
+  });
+
+  it("例の見出しの後に本題の見出しがあれば測る", () => {
+    const page = "# 表題\n\n前置き一。\n\n前置き二。\n\n前置き三。\n\n## 例\n\n例の中身です。\n\n## 本題\n\n中身です。";
+    assert.ok(idsFor(page, "business/report").includes("preamble-length"));
+  });
+
+  it("English: a guidance page whose only body heading is Examples explains itself before it", () => {
+    const page = [
+      "# Use tables to make complex material easier to understand",
+      "You can shorten and clarify complex material by using lists and tables.",
+      "Tables help your audience see relationships that are often times hidden in dense text.",
+      "Probably the most useful type of table is the if-then table.",
+      "If-then tables are powerful tools for simplifying complicated material.",
+      "## Examples",
+      "### Forest management deductions",
+      "We will withhold a forest management deduction if the contract is not approved.",
+    ].join("\n\n");
+    const english = (source: string): string[] =>
+      runRules(buildDocument("t.md", source, en), EN_RULES, {}, true, "business/report").findings.map((finding) => finding.rule);
+    assert.ok(!english(page).includes("preamble-length"));
+    assert.ok(english(page.replace("## Examples", "## Details")).includes("preamble-length"));
   });
 });
