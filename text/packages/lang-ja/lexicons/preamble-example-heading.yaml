@@ -1,0 +1,8 @@
+# 上の本文が説明したことの例を並べる見出し（例、記載例、例1）。本題の見出しがこれだけの文書は、見出しの前で言うことを言い終えている。
+# preamble-length は、その前の段落を本題への前置きではなく本文と読む。見出し全体か、語のあとに区切りか番号が続くときに合う。
+id: preamble-example-heading
+language: ja
+entries:
+  - pattern: 例
+  - pattern: 記載例
+  - pattern: 具体例

@@ -1,7 +1,8 @@
 # Words that make a sentence state a possibility, an obligation or the writer's own plan rather than a fact (Team members
 # may continue; We will migrate; We recommend approving). A risk, a mitigation or a recommendation is written this way and
 # asks for no figure behind it. concrete-evidence-density does not count such a sentence as a claim. Matched as whole
-# words in lower case anywhere in the sentence. "will" counts only after "we": "This will save time" is a claim.
+# words in lower case anywhere in the sentence. "will" counts only after "we" or "you": "This will save time" is a claim,
+# "you will receive a notification" is a step of a procedure the reader goes through.
 id: intent-phrase
 language: en
 entries:
@@ -16,6 +17,8 @@ entries:
   - pattern: we will
   - pattern: we'll
   - pattern: we shall
+  - pattern: you will
+  - pattern: you'll
   - pattern: we recommend
   - pattern: we propose
   - pattern: we suggest
