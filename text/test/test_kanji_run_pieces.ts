@@ -106,6 +106,22 @@ describe("max-kanji-continuous: 知っている語で割る", () => {
     assert.deepEqual(kanjiWords("料金は電子化手数料と呼ぶ。電子化手数料納付案内を送る。\n", "docs/faq"), ["電子化手数料納付案内"]);
   });
 
+  it("valid: 文書が文の中で単独で繰り返す語を含む連なり（長周期地震動階級）", () => {
+    const source = "長周期地震動階級を予想します。長周期地震動階級が大きい地域です。最大長周期地震動階級が３以上の場合です。\n";
+    assert.deepEqual(kanjiWords(source, "docs/faq"), []);
+  });
+
+  it("invalid: 繰り返す語が連なりの頭に立つだけなら割らない", () => {
+    const source = "料金は電子化手数料と呼ぶ。電子化手数料が要る。電子化手数料納付案内を送る。\n";
+    assert.deepEqual(kanjiWords(source, "docs/faq"), ["電子化手数料納付案内"]);
+  });
+
+  it("invalid: 単独で一度しか使わない語と、上限を超える繰り返しは割らない", () => {
+    assert.deepEqual(kanjiWords("長周期地震動階級を予想します。最大長周期地震動階級が３以上の場合です。\n", "docs/faq"), ["最大長周期地震動階級"]);
+    const repeatedLong = "新規顧客獲得施策検討会議を開く。新規顧客獲得施策検討会議に出る。\n";
+    assert.deepEqual(kanjiWords(repeatedLong, "docs/faq"), ["新規顧客獲得施策検討会議", "新規顧客獲得施策検討会議"]);
+  });
+
   it("valid: 漢数字と丁目の番地は、算用数字と同じく連なりを割る", () => {
     assert.deepEqual(kanjiWords("市が中央通北二丁目地区再開発事業に着手した。\n", "business/report"), []);
   });
