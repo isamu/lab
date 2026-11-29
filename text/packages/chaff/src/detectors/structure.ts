@@ -173,12 +173,15 @@ const withoutDateStamps = (doc: ProseDocument, paragraphs: readonly Paragraph[])
  * 本題に入るまでが長い。業務文書では、読み手は結論を探しに来ている。
  * 「本題」は最初の中見出し。中見出しが無い文書では、rule が requires の headings で動かず、動かなかった理由が出る。
  * 見出しが末尾の問い合わせ先や参考文献だけの文書（手紙の形の諮問）も、本題の見出しが無いので測らない。
+ * 見出しが上の説明の例（Examples、記載例。語彙表 preamble-example-heading）だけの文書も同じで、見出しの前が本文。
  * 最初の段落が報道の日付行（AUSTIN, Texas — November 24, 2026 —）で始まる文書は、リードで全体を語る報道発表なので測らない。
  */
 export const preambleLength: Detector = (doc, options): Finding[] => {
   const body = bodySectionOf(doc.sections);
   if (body === undefined) return [];
-  const matter = (doc.lexicons["unnumbered-heading"] ?? []).map((entry) => entry.pattern.toLowerCase());
+  const matter = [...(doc.lexicons["unnumbered-heading"] ?? []), ...(doc.lexicons["preamble-example-heading"] ?? [])].map((entry) =>
+    entry.pattern.toLowerCase(),
+  );
   if (hasOnlyMatterHeadings(doc.sections, body, matter)) return [];
   const noteMarks = (doc.lexicons["note-mark"] ?? []).map((entry) => entry.pattern);
   const all = preambleParagraphs(doc.paragraphs, body.span.start, doc.source, noteMarks);
