@@ -123,10 +123,8 @@ describe(RULE, () => {
     assert.deepEqual(findings(sections(middle), ja), []);
   });
 
-  it("does not run in legal documents", () => {
-    assert.deepEqual(
-      findings(sections(["よかったと思います。", "楽しいと感じています。", "こつかもしれません。", "大きいと思います。"]), ja, undefined, "legal/contract"),
-      [],
-    );
+  it("runs at the genre's own level when no level is set", () => {
+    const closings = ["よかったと思います。", "楽しいと感じています。", "こつかもしれません。", "大きいと思います。"];
+    assert.equal(findings(sections(closings), ja, undefined, "blog/essay").length, 4);
   });
 });

@@ -156,7 +156,6 @@ rules:
 
 `strict` にすると 40% から、`relaxed` は 67% からです。
 段落のある節が 4 つより少ない文書は測りません。
-法令・契約（`legal`）、手順書（`docs`）、講演（`speech`）、文学（`literature`）のジャンルでは、はじめから動きません。
 
 ```text chaff-explain
 $ npx chaffjs explain section-reflection-ending --genre blog/essay

@@ -156,7 +156,6 @@ rules:
 
 `strict` reports from 40%, `relaxed` from 67%.
 A document with fewer than 4 sections that hold a paragraph is not measured.
-It does not run in legal, help-page (`docs`), speech or literature genres.
 
 ```text chaff-explain
 $ npx chaffjs explain section-reflection-ending --genre blog/essay
