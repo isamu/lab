@@ -131,6 +131,11 @@ describe("undefined-term in English", () => {
     assert.deepEqual(termsIn(en, en_(...names)), []);
   });
 
+  it("does not report a line of insurance cover in a list of required coverages", () => {
+    const coverages = en_("1.2 The Supplier shall carry Occupational Disease Insurance if the state where the work is performed requires it.");
+    assert.deepEqual(termsIn(en, coverages), []);
+  });
+
   it("counts a lower-case use only where a reader sees it, not in a link's destination", () => {
     const linked = en_("1.2 See the [setup guide](https://example.com/admin-portal).", "1.3 The Customer may use the Admin Portal.");
     assert.deepEqual(termsIn(en, linked), ["Admin Portal"]);
