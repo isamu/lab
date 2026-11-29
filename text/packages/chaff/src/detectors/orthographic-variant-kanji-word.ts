@@ -1,6 +1,12 @@
 import { dropsOkurigana, kanjiSkeleton } from "../kana-spelling.ts";
 
-type KanjiWord = { readonly spelling: string; readonly compoundHead?: boolean; readonly kanaStem?: boolean; readonly compoundTail?: string };
+type KanjiWord = {
+  readonly spelling: string;
+  readonly compoundHead?: boolean;
+  readonly kanaStem?: boolean;
+  readonly compoundTail?: string;
+  readonly beforePhraseSuffix?: boolean;
+};
 
 const ONE_KANJI = /^\p{Script=Han}$/u;
 
@@ -31,3 +37,13 @@ export const isSetCompoundBesideGeneralRules = (word: KanjiWord, group: readonly
   const alone = group.some((other) => other.spelling === word.spelling && other.compoundTail === undefined);
   return !alone && !others.some((other) => other.compoundTail === word.compoundTail);
 };
+
+/**
+ * A word before a phrase suffix without its okurigana (支払後) where the document writes the word so at the head of its
+ * compounds (支払期日, 支払方法): the writer treats 支払後 as one more compound, and it is compared with those, not with the
+ * word on its own (支払いをする). With no such compound head (受取前 beside 受取り前) it is compared with the word on its own.
+ */
+export const writesSuffixedAsCompound = (word: KanjiWord, group: readonly KanjiWord[], spellings: readonly string[]): boolean =>
+  word.beforePhraseSuffix === true &&
+  dropsOkurigana(word.spelling, spellings) &&
+  group.some((other) => other.compoundHead === true && other.spelling === word.spelling);
