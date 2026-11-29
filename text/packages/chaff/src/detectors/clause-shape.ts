@@ -3,7 +3,7 @@ import { isWithinAny, quotedIn } from "../quoted-span.ts";
 import { definitionWordsOf, isParallelDefinition } from "./parallel-definition.ts";
 import { continuesThrough } from "./register.ts";
 import { beatsOf } from "./ending-refrain.ts";
-import { isFlattenedTable } from "./sentence-parts.ts";
+import { isFlattenedTable, isFlattenedTableBlock } from "./sentence-parts.ts";
 
 // The shape of a clause read from its words: how it ends, a paired word left alone, an adverb that needs a
 // negation, a particle used where another one belongs. Every word comes from a lexicon; this file knows parts of speech.
@@ -96,12 +96,14 @@ const runFinding = (run: readonly Ended[], limit: number): Finding => {
 
 /**
  * More than limit sentences in a row within one paragraph that end with the same words, unless they define different terms in one
- * frame. A refrain (いい船でした。…いい船でした。) counts once.
+ * frame. A refrain (いい船でした。…いい船でした。) counts once. A paragraph that is a flattened table (a header row of cells closed by
+ * units) is cut into rows at the stops inside its cells, not into the writer's sentences, and is not read.
  */
 export const endingRun: Detector = (doc, options): Finding[] => {
   const words = definitionWordsOf(options.lexicon);
   const eras = (doc.lexicons["calendar-era"] ?? []).map((entry) => entry.pattern);
-  return doc.paragraphs.flatMap((paragraph) =>
+  const prose = doc.paragraphs.filter((paragraph) => !isFlattenedTableBlock(doc.source.slice(paragraph.span.start, paragraph.span.end)));
+  return prose.flatMap((paragraph) =>
     endingRuns(paragraph.sentences, eras)
       .map((run) => ({ run, sentences: run.map(({ sentence }) => sentence) }))
       .filter(({ sentences }) => beatsOf(sentences, patternsOf(options.lexicon, "being")) > options.limit && !isParallelDefinition(sentences, words))
