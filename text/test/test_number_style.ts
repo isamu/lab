@@ -136,6 +136,9 @@ describe("numberMarksIn: English", () => {
     ["The fund paid $12500 to 3 members.", ["grouping:plain:12500", "count-small:digits:3"]],
     ["We counted 12500 deaf voters.", ["grouping:plain:12500"]],
     ["The fund paid $12500cafe to members.", ["grouping:plain:12500"]],
+    ["The php7.4-fpm workers were busy.", []],
+    ["- 17:59 4 pages are sent to the team.", []],
+    ["- 17:59 The team gets 4 pages.", ["count-small:digits:4"]],
   ];
   cases.forEach(([sentence, marks]) => {
     it(`${sentence} → ${marks.join(", ") || "none"}`, () =>

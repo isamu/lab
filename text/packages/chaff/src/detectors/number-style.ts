@@ -223,6 +223,15 @@ const isCountedNoun = (token: Token | undefined, figureNouns: readonly string[])
 const endsInNameWord = (before: string, nameWords: readonly string[]): boolean =>
   nameWords.length > 0 && new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternation(nameWords)})\\s*$`, "u").test(before);
 
+/** A figure glued to the word or the dot before it (php7.4-fpm, v2) is part of a name or a version, not a count. */
+const GLUED_TO_NAME = /[\p{L}\p{N}._]$/u;
+
+/**
+ * A figure right after the clock time that opens a log entry (- 17:59 4 pages are sent) opens a log line, not prose, so
+ * it is not a vote on how the document writes counts.
+ */
+const OPENS_LOG_ENTRY = /^\s*(?:[-*+]\s+)?\d{1,2}:\d{2}(?::\d{2})?\s+$/u;
+
 /**
  * A number before a plural noun (three files, 3 files), from two to the last number word the language lists. One is a
  * pronoun as often as a count. A number word that opens the sentence is spelt out by every style, so it is not counted,
@@ -234,7 +243,8 @@ const englishCountMarks = (sentence: Sentence, words: NumberWords): NumberMark[]
     const value = valueOf(token.surface, words.countWords);
     if (value === undefined || value < SMALL_FROM || value > words.countWords.length || index === 0 || !isCountedNoun(tokens[index + 1], words.figureNouns))
       return [];
-    if (endsInNameWord(sentence.text.slice(0, token.span.start - sentence.span.start), words.nameWords)) return [];
+    const before = sentence.text.slice(0, token.span.start - sentence.span.start);
+    if (endsInNameWord(before, words.nameWords) || GLUED_TO_NAME.test(before) || OPENS_LOG_ENTRY.test(before)) return [];
     const style = /^\d+$/u.test(token.surface) ? "digits" : "words";
     return [{ kind: value < LARGE_FROM ? "count-small" : "count-large", style, written: token.surface, offset: token.span.start }];
   });
