@@ -41,6 +41,8 @@ describe("formOf: how an item ends (Japanese)", () => {
     ["支払いを済ませる", "sentence"],
     ["画面が速い", "sentence"],
     ["期限は月末", "phrase"],
+    ["発売はまだ先", undefined],
+    ["発売はまだ先 [^1]", undefined],
     ["書類を確認すること", "phrase"],
     ["書類を確認すること。", undefined],
     ["現金を置かないこと。", undefined],
@@ -152,6 +154,9 @@ describe("list-item-form-mix: the minority form in one list", () => {
 
   it("reports a noun phrase among sentences (ja)", () =>
     assert.deepEqual(flagged(ja, list("毎朝ログを確認する", "週に一度バックアップを取る", "月末の請求書の発行")), ["ending-phrase:月末の請求書の発行"]));
+
+  it("does not judge a noun an adverb leads, a predicate with its copula left off, among sentences (ja)", () =>
+    assert.deepEqual(flagged(ja, list("日時と場所が決まりました", "発表をすぐ公募します", "スポンサーを募ります", "チケットの発売はまだ先")), []));
 
   it("reads a sentence followed by 等 or など, saying the list goes on, by its predicate (ja)", () => {
     assert.deepEqual(flagged(ja, list("金品を隠される", "仲間外れにされる", "持ち物に落書きをされる", "携帯電話で嫌なことをされる 等")), []);

@@ -97,6 +97,8 @@ const japaneseSentenceEnding = (sentence: Sentence | undefined, context: HeadCon
   const after = sentence.text.slice(last.span.end - sentence.span.start);
   if (isInstruction(words, after)) return undefined;
   if (QUESTION_AFTER.test(after)) return "sentence";
+  // An adverb before the last noun (発売はまだ先) makes the noun a predicate with its copula left off: a statement, not a name.
+  if (NOMINAL.has(last.pos) && words.at(-2)?.pos === "ADV") return undefined;
   if (NOMINAL.has(last.pos) || endsAsHeadline(words, context.headlineEndings)) return "phrase";
   return PREDICATE.has(last.pos) ? "sentence" : undefined;
 };
