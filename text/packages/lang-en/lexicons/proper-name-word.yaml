@@ -61,3 +61,6 @@ entries:
   - pattern: President
   - pattern: Director
   - pattern: Party
+  # A line of insurance cover (Occupational Disease Insurance, Workers' Compensation Insurance), which a contract lists by
+  # the name the insurance trade gives it.
+  - pattern: Insurance
