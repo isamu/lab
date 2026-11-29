@@ -10,6 +10,7 @@ import { handsOver } from "./lead-in.ts";
 import { holdsLink, namesLocation } from "./location-pointer.ts";
 import { withoutQuotedVariants } from "./quoted-variant.ts";
 import { namesHeadingSubject } from "./subject-name-line.ts";
+import { opensWithMisreadImperative } from "./technical-docs.ts";
 import type { Detector, Finding, LengthUnit, ProseDocument, Section, Sentence, Token } from "../plugin.ts";
 
 /** 見出しが短すぎると、偶然の一致で 100% になる。これ未満の見出しは見ない。 */
@@ -129,6 +130,27 @@ const namesSubject = (doc: ProseDocument, section: Section): boolean => {
   return namesHeadingSubject(measuredHeading(section), heading, first.text, first.span.start, first.tokens, announcing);
 };
 
+/** What a heading or a sentence opens with, past marks and numbers. */
+const OPENING_SKIPPED: ReadonlySet<string> = new Set(["PUNCT", "SYM", "NUM", "X", "SPACE"]);
+
+const headOf = (tokens: readonly Token[]): Token | undefined => tokens.find((token) => !OPENING_SKIPPED.has(token.pos));
+
+/** An order: a verb in its base form at the head, or one the tagger read as an adjective before an article (Open the file). */
+const givesOrder = (tokens: readonly Token[]): boolean => {
+  const head = headOf(tokens);
+  return (head?.pos === "VERB" && head.surface.toLowerCase() === head.lemma) || opensWithMisreadImperative(tokens);
+};
+
+/**
+ * A tutorial step: the heading names an instruction (## Open the Dashboard) and the first sentence gives it (Open the
+ * Kubernetes dashboard.). The reader is told to act, not handed the heading back.
+ */
+const instructsStep = (section: Section): boolean => {
+  const tokens = section.firstSentence?.tokens;
+  if (tokens === undefined || section.headingTokens === undefined || !givesOrder(tokens)) return false;
+  return headOf(section.headingTokens)?.surface.toLowerCase() === headOf(tokens)?.surface.toLowerCase();
+};
+
 /** 述語の品詞。項目名にあれば、コロンの前は名前ではなく文の頭（The following expenses require receipts:）。 */
 const PREDICATE_POS: ReadonlySet<string> = new Set(["VERB", "AUX"]);
 
@@ -158,7 +180,8 @@ export const headingEcho: Detector = (doc, options): Finding[] => {
         !pointsElsewhere(doc, section) &&
         !statesFigure(section.heading, section.firstSentence?.text ?? "") &&
         !opensForm(section) &&
-        !namesSubject(doc, section),
+        !namesSubject(doc, section) &&
+        !instructsStep(section),
     )
     .map((section) => ({ section, overlap: Math.round(containment(trigrams(measuredHeading(section)), trigrams(echoedText(section))) * 100) }))
     .filter(({ overlap }) => overlap >= options.limit)
