@@ -5,15 +5,19 @@
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** An entry chaff still gets wrong: a finding it should not give, or one it should give and does not. */
-export type OpenEntry = {
+type OpenEntryFields = {
   readonly verdict: "false-positive" | "missed";
   readonly rule: string;
   readonly line: number;
-  /** The text at the finding (a false positive) or what a reader expects there (a miss). */
-  readonly text: string;
   readonly note?: string;
 };
+
+/**
+ * An entry chaff still gets wrong: a finding it should not give, or one it should give and does not. `text` is the text
+ * at the finding (a false positive) or what a reader expects there (a miss); a finding on a document that may not be
+ * redistributed is known only by the `sha256` of its text.
+ */
+export type OpenEntry = OpenEntryFields & ({ readonly text: string } | { readonly sha256: string });
 
 /** One document's open entries, and where it lives in the corpus repository (paths relative to its root). */
 export type CorpusCase = {
@@ -53,6 +57,8 @@ const MAX_TITLE_LENGTH = 200;
 const OPEN_VERDICTS: readonly string[] = ["false-positive", "missed"];
 const KNOWN_VERDICTS: readonly string[] = ["correct", "unjudged", ...OPEN_VERDICTS];
 const NEEDS_READING = "reading";
+const SHA256_PATTERN = /^[0-9a-f]{64}$/u;
+const HASHED_TEXT = "(text not shown: the document may not be redistributed)";
 const JUDGE_RULE_PREFIX = "test:";
 /** The marker id of the one issue that lists the judge entries of every document. */
 export const JUDGE_CASES_ID = "judge-cases";
@@ -72,14 +78,25 @@ const isOpenVerdict = (value: unknown): value is OpenEntry["verdict"] => typeof 
 
 const isAbsentOr = (value: unknown, isValid: (present: unknown) => boolean): boolean => value === undefined || value === null || isValid(value);
 
+const missedQuoteProblem = (raw: Readonly<Record<string, unknown>>): string | undefined => (typeof raw["what"] === "string" ? undefined : "has no what");
+
+/** A finding quotes its text, or keeps only its sha256 when the document may not be redistributed: exactly one of the two. */
+const findingQuoteProblem = (raw: Readonly<Record<string, unknown>>): string | undefined => {
+  const hasText = raw["text"] !== undefined;
+  const hasHash = raw["sha256"] !== undefined;
+  if (hasText && hasHash) return "has both text and sha256";
+  if (hasHash) return typeof raw["sha256"] === "string" && SHA256_PATTERN.test(raw["sha256"]) ? undefined : "has a sha256 that is not 64 lowercase hex digits";
+  return typeof raw["text"] === "string" ? undefined : "has no text or sha256";
+};
+
 const entryProblem = (raw: unknown, index: number): string | undefined => {
   const where = `findings[${String(index)}]`;
   if (!isRecord(raw)) return `${where} is not a mapping`;
   if (typeof raw["rule"] !== "string" || raw["rule"] === "") return `${where} has no rule`;
   if (!Number.isInteger(raw["line"]) || Number(raw["line"]) < 1) return `${where} has no positive line`;
   if (typeof raw["verdict"] !== "string" || !KNOWN_VERDICTS.includes(raw["verdict"])) return `${where} has an unknown verdict`;
-  const textKey = raw["verdict"] === "missed" ? "what" : "text";
-  if (typeof raw[textKey] !== "string") return `${where} has no ${textKey}`;
+  const quoteProblem = raw["verdict"] === "missed" ? missedQuoteProblem(raw) : findingQuoteProblem(raw);
+  if (quoteProblem !== undefined) return `${where} ${quoteProblem}`;
   if (!isAbsentOr(raw["needs"], (needs) => needs === NEEDS_READING)) return `${where} has a needs that is not "${NEEDS_READING}"`;
   return isAbsentOr(raw["note"], (note) => typeof note === "string") ? undefined : `${where} has a note that is not text`;
 };
@@ -88,16 +105,22 @@ const isJudgeEntry = (entry: OpenEntry): boolean => entry.rule.startsWith(JUDGE_
 
 const needsReading = (raw: Readonly<Record<string, unknown>>): boolean => raw["needs"] === NEEDS_READING;
 
+const quoteOf = (raw: Readonly<Record<string, unknown>>): { readonly text: string } | { readonly sha256: string } => {
+  if (raw["verdict"] === "missed") return { text: String(raw["what"]) };
+  return typeof raw["sha256"] === "string" ? { sha256: raw["sha256"] } : { text: String(raw["text"]) };
+};
+
 const openEntryOf = (raw: Readonly<Record<string, unknown>>): OpenEntry[] => {
   const verdict = raw["verdict"];
   if (!isOpenVerdict(verdict) || needsReading(raw)) return [];
-  const text = String(verdict === "missed" ? raw["what"] : raw["text"]);
-  const entry: OpenEntry = { verdict, rule: String(raw["rule"]), line: Number(raw["line"]), text };
+  const entry: OpenEntry = { verdict, rule: String(raw["rule"]), line: Number(raw["line"]), ...quoteOf(raw) };
   return [typeof raw["note"] === "string" && raw["note"] !== "" ? { ...entry, note: raw["note"] } : entry];
 };
 
+const quoteKey = (entry: OpenEntry): string => ("text" in entry ? entry.text : entry.sha256);
+
 const entryOrder = (left: OpenEntry, right: OpenEntry): number =>
-  left.line - right.line || left.rule.localeCompare(right.rule, "en") || left.text.localeCompare(right.text, "en");
+  left.line - right.line || left.rule.localeCompare(right.rule, "en") || quoteKey(left).localeCompare(quoteKey(right), "en");
 
 /**
  * The open entries of expected/<id>.yaml, already parsed from YAML, or why it cannot be read. Any malformed entry makes
@@ -146,7 +169,8 @@ const lineLink = (corpusCase: CorpusCase, line: number): string =>
 
 const entryDetail = (corpusCase: CorpusCase, entry: OpenEntry): string => {
   const note = entry.note === undefined ? "" : ` — ${inert(entry.note)}`;
-  return `${lineLink(corpusCase, entry.line)}: ${codeSpan(inert(entry.text))}${note}`;
+  const quote = "text" in entry ? codeSpan(inert(entry.text)) : HASHED_TEXT;
+  return `${lineLink(corpusCase, entry.line)}: ${quote}${note}`;
 };
 
 const entryLine = (corpusCase: CorpusCase, entry: OpenEntry): string => `- **${entry.verdict}** \`${entry.rule}\`, ${entryDetail(corpusCase, entry)}`;

@@ -37,6 +37,19 @@ const JUDGE = ["  - rule: test:invented-detail", "    line: 22", "    text: 42 p
 const JUDGE_MISSED = ["  - rule: test:moral-ending", "    line: 50", "    what: the closing lesson", "    verdict: missed"].join("\n");
 const READING = ["  - rule: cliche", "    line: 12", "    text: at the end of the day", "    verdict: false-positive", "    needs: reading"].join("\n");
 
+const HASH = "5fde570c07f531ecb7fb3135a0476d5606c21bf60b9454819dcb3195b165c472";
+const OTHER_HASH = "7d01a729c6a2fc0e0921ad7edc5f992fad0ac7f42eef3daec578e6e66c3e4ea6";
+const HASHED_FALSE_POSITIVE = [
+  "  - rule: undefined-acronym",
+  "    line: 18",
+  `    sha256: ${HASH}`,
+  "    verdict: false-positive",
+  "    note: expanded in the footer",
+].join("\n");
+const HASHED_CORRECT = ["  - rule: cliche", "    line: 35", `    sha256: ${OTHER_HASH}`, "    verdict: correct"].join("\n");
+const HASHED_JUDGE = ["  - rule: test:invented-detail", "    line: 22", `    sha256: ${OTHER_HASH}`, "    verdict: false-positive"].join("\n");
+const HASHED_DOCUMENT = "docs/en/business/report/q3.yaml";
+
 const caseOf = (findings: string): CorpusCase | CaseProblem => openCaseOf(expectedYaml(findings), "q3", DOCUMENT);
 
 const openCase = (findings: string): CorpusCase => {
@@ -95,12 +108,72 @@ describe("openCaseOf", () => {
       ["  - rule: r\n    line: 3\n    verdict: false-positive", /no text/u],
       ["  - rule: r\n    line: 3\n    text: x\n    verdict: missed", /no what/u],
       ["  - rule: r\n    line: 3\n    text: x\n    verdict: false-positive\n    note: [a, list]", /note that is not text/u],
+      [`  - rule: r\n    line: 3\n    text: x\n    sha256: ${HASH}\n    verdict: false-positive`, /both text and sha256/u],
+      ["  - rule: r\n    line: 3\n    sha256: abc123\n    verdict: false-positive", /sha256 that is not 64 lowercase hex digits/u],
+      [`  - rule: r\n    line: 3\n    sha256: ${HASH.toUpperCase()}\n    verdict: correct`, /sha256 that is not 64 lowercase hex digits/u],
+      ["  - rule: r\n    line: 3\n    sha256: 12345\n    verdict: false-positive", /sha256 that is not 64 lowercase hex digits/u],
+      ["  - rule: r\n    line: 3\n    sha256:\n    verdict: false-positive", /sha256 that is not 64 lowercase hex digits/u],
+      ["  - rule: r\n    line: 3\n    text: [a, list]\n    verdict: false-positive", /no text or sha256/u],
     ];
     cases.forEach(([finding, pattern]) => {
       const result = caseOf([FALSE_POSITIVE, finding].join("\n"));
       assert.ok("problem" in result, finding);
       assert.match(result.problem, pattern);
     });
+  });
+});
+
+describe("a document that may not be redistributed (findings known by sha256)", () => {
+  const hashedCase = (findings: string): CorpusCase => {
+    const result = openCaseOf(expectedYaml(findings), "q3", HASHED_DOCUMENT);
+    if ("problem" in result) throw new Error(result.problem);
+    return result;
+  };
+
+  it("reads a file whose findings keep sha256 instead of text, and keeps its open entries", () => {
+    const result = hashedCase([HASHED_CORRECT, MISSED, HASHED_FALSE_POSITIVE].join("\n"));
+    assert.deepEqual(result.entries, [
+      { verdict: "false-positive", rule: "undefined-acronym", line: 18, sha256: HASH, note: "expanded in the footer" },
+      { verdict: "missed", rule: "numbering-gap", line: 40, text: "section 4 is followed by section 6" },
+    ]);
+  });
+
+  it("orders two hashed entries on one line by their hash", () => {
+    const second = HASHED_FALSE_POSITIVE.replace(HASH, OTHER_HASH);
+    const result = hashedCase([second, HASHED_FALSE_POSITIVE].join("\n"));
+    assert.deepEqual(
+      result.entries.map((entry) => ("sha256" in entry ? entry.sha256 : "")),
+      [HASH, OTHER_HASH],
+    );
+  });
+
+  it("says the text is not shown, and puts neither text nor hash in the issue", () => {
+    const body = bodyOf(hashedCase(HASHED_FALSE_POSITIVE));
+    assert.ok(
+      body.includes("**false-positive** `undefined-acronym`, line 18: (text not shown: the document may not be redistributed) — expanded in the footer"),
+    );
+    assert.ok(!body.includes(HASH));
+    assert.ok(!body.includes("?plain=1"));
+  });
+
+  it("lists a hashed judge entry in the judge cases issue without its text", () => {
+    const corpusCase = hashedCase([HASHED_JUDGE, HASHED_FALSE_POSITIVE].join("\n"));
+    assert.deepEqual(
+      corpusCase.entries.map((entry) => entry.rule),
+      ["undefined-acronym"],
+    );
+    const body = judgeBodyOf([corpusCase]);
+    assert.ok(body.includes("- `q3` **false-positive**, line 22: (text not shown: the document may not be redistributed)"));
+    assert.ok(!body.includes(OTHER_HASH));
+  });
+
+  it("opens an issue for the document instead of skipping its file as a problem", () => {
+    const plan = planIssues([hashedCase(HASHED_FALSE_POSITIVE)], []);
+    assert.deepEqual(plan.problems, []);
+    assert.deepEqual(
+      plan.actions.map((action) => action.kind),
+      ["create"],
+    );
   });
 });
 
