@@ -582,6 +582,12 @@ describe("concrete-evidence-density: 条件・提言・案内の節", () => {
     assert.deepEqual(flaggedIn(withSection("Recommendation", recommendation), en), OTHERS_EN);
   });
 
+  it("valid: 読み手がこれから通る手順を you will で述べた節（応募の後の流れ）は見ない", () => {
+    const steps =
+      "Once you apply, you will receive a confirmation by email. The office reviews every application. You'll hear from the hiring team after the review. Selected applicants receive a final notice.";
+    assert.deepEqual(flaggedIn(withSection("Next steps", steps), en), OTHERS_EN);
+  });
+
   it("valid: 答申の方針の節（〜が期待される、〜すべきである、〜が必要である）は見ない", () => {
     const policy = "指導の要としての役割を果たしていくことが期待される。家庭との連携を図ることが重要である。地域の協力を得ることが望まれる。";
     assert.deepEqual(flaggedIn(japaneseWith(policy), ja), OTHERS_JA);
