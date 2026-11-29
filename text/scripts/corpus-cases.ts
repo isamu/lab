@@ -1,17 +1,20 @@
 // Keeps one lab issue per open chaff-corpus case: reads a checkout of isamu/chaff-corpus and the lab issues labelled
 // corpus-case, and writes the plan (corpus-cases-plan.ts) as JSON. It changes nothing itself: the workflow
-// chaff-corpus-cases.yml applies the plan with gh.
+// chaff-corpus-cases.yml applies the plan with gh. With --main, the entries chaff on lab's main settles are left out:
+// <dir> holds the --json files of the corpus's `scripts/run.ts --chaff <lab text/>` (one per shard; --shards says how many).
 //   node scripts/corpus-cases.ts --corpus <chaff-corpus checkout> [--issues <gh issue list JSON>] [--plan <out.json>]
+//                                [--main <dir> [--shards <n>]]
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "yaml";
 import { openCaseOf, planIssues, planSummary, type CaseProblem, type CorpusCase, type ExistingIssue } from "./corpus-cases-plan.ts";
+import { settledOfRun, type SettledEntry } from "./corpus-cases-settled.ts";
 
 const TEXT_EXTENSIONS = [".md", ".txt"];
 
 const { values: options } = parseArgs({
-  options: { corpus: { type: "string" }, issues: { type: "string" }, plan: { type: "string" } },
+  options: { corpus: { type: "string" }, issues: { type: "string" }, plan: { type: "string" }, main: { type: "string" }, shards: { type: "string" } },
 });
 
 const walk = (dir: string): string[] =>
@@ -66,6 +69,24 @@ const readIssues = (path: string | undefined): ExistingIssue[] => {
   return raw;
 };
 
+const settledOfFile = (path: string): readonly SettledEntry[] => {
+  const run = settledOfRun(JSON.parse(readFileSync(path, "utf8")));
+  if ("problem" in run) throw new Error(`corpus-cases: ${path}: ${run.problem}`);
+  return run.settled;
+};
+
+/** A missing shard would put back the entries main settles in its documents, so any shard short is an error. */
+const readSettled = (dir: string | undefined, shards: string | undefined): readonly SettledEntry[] => {
+  if (dir === undefined) return [];
+  const files = readdirSync(dir)
+    .filter((name) => name.endsWith(".json"))
+    .toSorted((left, right) => left.localeCompare(right, "en"));
+  const expected = shards === undefined ? 1 : Number(shards);
+  if (!Number.isInteger(expected) || expected < 1) throw new Error(`corpus-cases: --shards ${String(shards)}: expected a positive integer`);
+  if (files.length !== expected) throw new Error(`corpus-cases: ${dir} holds ${String(files.length)} run files, expected ${String(expected)}`);
+  return files.flatMap((name) => settledOfFile(join(dir, name)));
+};
+
 const main = (): void => {
   const corpus = options.corpus;
   if (corpus === undefined) throw new Error("corpus-cases: --corpus <chaff-corpus checkout> is required");
@@ -78,6 +99,7 @@ const main = (): void => {
   const plan = planIssues(
     files.map((file) => caseOf(corpus, file, documents)),
     readIssues(options.issues),
+    readSettled(options.main, options.shards),
   );
   if (options.plan !== undefined) writeFileSync(options.plan, `${JSON.stringify(plan, null, 2)}\n`);
   console.log(planSummary(plan));
