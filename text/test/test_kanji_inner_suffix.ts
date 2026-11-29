@@ -57,3 +57,19 @@ describe("max-kanji-continuous: 範囲の端や除くものを示す語（以外
     assert.deepEqual(kanjiWords("内閣総理大臣就任以来、取り組んできた。\n"), ["内閣総理大臣就任以来"]);
   });
 });
+
+describe("max-kanji-continuous: 分けることを示す語（別）", () => {
+  before(async () => {
+    await ja.prepare?.({ pos: true });
+  });
+
+  it("valid: 連なりの中ほどの「別」は語の終わりを見せるので、前後を別に数える", () => {
+    assert.deepEqual(kanjiWords("世帯主の年齢階級別消費支出額を加重平均した。\n"), []);
+    assert.deepEqual(kanjiWords("都道府県別市区町村別人口推計値を示す。\n"), []);
+  });
+
+  it("invalid: 「別」の後ろが上限を超えるものと、一語の中の「別」（特別）は数える", () => {
+    assert.deepEqual(kanjiWords("地域別新規顧客獲得施策検討会議を開いた。\n"), ["新規顧客獲得施策検討会議"]);
+    assert.deepEqual(kanjiWords("特別地方消費税交付金研究会議を開いた。\n"), ["特別地方消費税交付金研究会議"]);
+  });
+});
