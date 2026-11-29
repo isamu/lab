@@ -15,7 +15,7 @@ import { referenceEntryLabels } from "./reference-entry.ts";
 import { caseVariantsIn, spelledOutAcronyms, writtenAsWordIn } from "./acronym-mention.ts";
 import { conjugatedForms } from "./conjugated-form.ts";
 import { knownByDocument } from "./acronym-known.ts";
-import { explainedInText, headingsSpellingOut } from "./acronym-gloss.ts";
+import { explainedInText, headingsSpellingOut, namesWrittenOut } from "./acronym-gloss.ts";
 import { fileTypeNames, type AcronymUse } from "./acronym-file-type.ts";
 import { nameSpans } from "../team-names.ts";
 import { DASH, introducesList, opensLine } from "./lead-in-dash.ts";
@@ -245,6 +245,15 @@ const isNamePartAt = (acronym: string, hit: Hit): boolean => {
 };
 
 /**
+ * 展開する文書の、展開しなかった 1 つとして指すか。名前の一部の略語（SRI International）と見出しに出る略語は指さない。
+ * ただし文書がどこかで名前を書き出した略語（Technology Transformation Services と TTS Engineering）は、書き手の略で、結び付けなかった抜け。
+ */
+const isReportedAlone =
+  (named: ReadonlySet<string>, headings: readonly string[]) =>
+  ([acronym, hit]: readonly [string, Hit]): boolean =>
+    (named.has(acronym) || !isNamePartAt(acronym, hit)) && !isInHeading(headings, acronym);
+
+/**
  * 説明のない略語が上限に届かなくても、この文書が自分で上限の数だけ略語を展開しているなら、展開しなかった 1 つも指す。
  * 書き手が展開する文書では、展開の抜けは抜けとして読める。名前の一部の略語（SRI International）は、そのときも指さない。
  */
@@ -321,7 +330,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   const met = bare.length + quoted;
   if (met >= options.limit) return bare.map(([acronym, hit]) => acronymFinding(acronym, hit, met, options.limit));
   if (!writerSpellsOut) return [];
-  const alone = bare.filter(([acronym, hit]) => !isNamePartAt(acronym, hit) && !isInHeading(headings, acronym));
+  const alone = bare.filter(isReportedAlone(namesWrittenOut(doc.sentences.map((sentence) => sentence.text)), headings));
   return alone.map(([acronym, hit]) => acronymFinding(acronym, hit, alone.length, options.limit));
 };
 

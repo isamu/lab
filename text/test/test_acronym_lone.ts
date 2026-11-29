@@ -96,6 +96,15 @@ describe("undefined-acronym: 上限に届かない文書の、展開しなかっ
     assert.deepEqual(reportedAt(notice("The study was run by SRI International.")), []);
   });
 
+  it("名前の頭の略語でも、文書が別の段落で名前を書き出していれば、結び付けなかった抜けとして指す", () => {
+    const named = notice("The Coastal Guard Station keeps the lights.\n\nThe office also hired staff for CGS Engineering.");
+    assert.deepEqual(reportedAt(named), ["CGS"]);
+  });
+
+  it("書き出した名前の頭文字が揃わなければ、名前の一部の略語は指さない", () => {
+    assert.deepEqual(reportedAt(notice("The Coastal Signal Office keeps the lights.\n\nThe study was run by SRI International.")), []);
+  });
+
   it("見出しに出る略語は、展開する文書でも指さない", () => {
     assert.deepEqual(reportedAt(`# PRX Harbour notice\n\n${SPELLED_OUT}\n\nThe PRX lamps are lit at dusk.\n`), []);
   });
