@@ -1,5 +1,5 @@
 etax-oshirase-mail-templates  52
 gitlab-values  15
 govuk-cddo-roadmap-2022-2025  3
-moriguchi-satsuki-gakuen-ijime-houshin  5
+moriguchi-satsuki-gakuen-ijime-houshin  3
 tcu-rishu-toroku-2026-kouki  3
