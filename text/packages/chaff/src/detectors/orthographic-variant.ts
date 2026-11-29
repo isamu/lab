@@ -123,11 +123,11 @@ const isOutsideComparative = ({ token, following }: InContext, { comparative, co
   return !COMPARATIVE_PARTICLES.has(particle) || (particle === "が" && comparativePerson.has(following?.[1]?.lemma ?? ""));
 };
 
-/** A spelling listed as reading two ways, alone or with the word written onto it (様を), read as the reading in doubt. */
-const readsTwoWays = ({ token, following }: InContext, reading: string, twoReadings: ReadonlyMap<string, string>): boolean => {
-  const next = following?.[0];
+/** A listed spelling read as the reading in doubt: alone, with the word written onto it (様を), or onto a noun as 〜丼 (親子丼). */
+const readsTwoWays = ({ token, previous, following: [next] = [] }: InContext, reading: string, twoReadings: ReadonlyMap<string, string>): boolean => {
   const withNext = next !== undefined && isTouching(token, next) ? twoReadings.get(`${token.surface}${next.surface}`) : undefined;
-  return (twoReadings.get(token.surface) ?? withNext) === reading;
+  const ontoNoun = previous?.pos === "NOUN" && isTouching(previous, token) ? twoReadings.get(`〜${token.surface}`) : undefined;
+  return (twoReadings.get(token.surface) ?? withNext ?? ontoNoun) === reading;
 };
 
 /** A piece the tokenizer cut from a word (ラオ|カイ, 誂ら|え), a pronoun's kana (私みたような) or a numeral (三十の三). */
