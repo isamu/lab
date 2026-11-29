@@ -1,7 +1,9 @@
 // Which lab issues the open chaff-corpus cases need: one issue per document that still has a `false-positive` or
 // `missed` entry lint can act on in isamu/chaff-corpus's expected/<id>.yaml, and one summary issue for the entries of
 // `chaff test` judge rules (`test:*`). An entry marked `needs: reading` is in neither. Pure; corpus-cases.ts reads the
-// files and the issues.
+// files and the issues. An entry chaff on lab's main already settles (corpus-cases-settled.ts) is left out too: nothing
+// is left to do in lab, and the corpus records it when it follows the next release.
+import { splitSettled, type SettledEntry } from "./corpus-cases-settled.ts";
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -28,6 +30,8 @@ export type CorpusCase = {
   readonly judgeEntries: readonly OpenEntry[];
   /** How many open entries say `needs: reading`: judged, but no rule can decide them without reading. */
   readonly readingEntries: number;
+  /** How many open entries lint can act on are settled by chaff on lab's main, and so left out of `entries`. */
+  readonly settledOnMain?: number;
   readonly expectedPath: string;
   /** The document's text, or its .yaml when the text may not be redistributed; undefined when docs/ has neither. */
   readonly documentPath?: string;
@@ -49,6 +53,8 @@ export type IssuePlan = {
   /** Ids whose open issue already says what the corpus says. */
   readonly unchanged: readonly string[];
   readonly problems: readonly CaseProblem[];
+  /** The documents some of whose open entries chaff on lab's main settles, and how many. */
+  readonly settledOnMain: readonly { readonly id: string; readonly entries: number }[];
 };
 
 export const CORPUS_REPOSITORY = "isamu/chaff-corpus";
@@ -181,6 +187,12 @@ const documentLine = (corpusCase: CorpusCase): string => {
   return `Open entries for \`${corpusCase.id}\` in ${CORPUS_REPOSITORY}: ${document}${expected}.`;
 };
 
+const SETTLED_ON_MAIN =
+  "Entries chaff on lab's main already settles (a false positive it no longer gives, a miss it now finds) are left out: " +
+  "the corpus records them when it follows the next chaffjs release.";
+
+const settledOnMainOf = (corpusCase: CorpusCase): number => corpusCase.settledOnMain ?? 0;
+
 export const bodyOf = (corpusCase: CorpusCase): string =>
   [
     markerOf(corpusCase.id),
@@ -188,6 +200,7 @@ export const bodyOf = (corpusCase: CorpusCase): string =>
     "",
     ...corpusCase.entries.map((entry) => entryLine(corpusCase, entry)),
     "",
+    ...(settledOnMainOf(corpusCase) > 0 ? [SETTLED_ON_MAIN, ""] : []),
     "A `false-positive` is a finding chaff should not give; a `missed` is one it should give and does not. This issue is " +
       "kept by the chaff corpus cases workflow from the corpus's main: it is updated when the entries change and closed " +
       "when none is left, so an edit to this body is overwritten.",
@@ -267,6 +280,7 @@ export const judgeBodyOf = (cases: readonly CorpusCase[]): string => {
 
 const resolvedComment = (corpusCase: CorpusCase): string => {
   const { id } = corpusCase;
+  if (settledOnMainOf(corpusCase) > 0) return settledComment(corpusCase);
   const left = [
     ...(corpusCase.judgeEntries.length > 0 ? [`its \`chaff test\` judge cases, which lint cannot resolve, are tracked in "${JUDGE_CASES_TITLE}"`] : []),
     ...(corpusCase.readingEntries > 0 ? ["its `needs: reading` entries stay in the corpus as judged"] : []),
@@ -276,6 +290,13 @@ const resolvedComment = (corpusCase: CorpusCase): string => {
     ? `\`${id}\` has no \`false-positive\` or \`missed\` entry left in ${where}, so this case is resolved.`
     : `\`${id}\` has no \`false-positive\` or \`missed\` entry lint can act on left in ${where}, so this issue is closed: ${left.join("; ")}.`;
 };
+
+/** The comment on an issue whose remaining entries chaff on lab's main all settles. */
+const settledComment = (corpusCase: CorpusCase): string =>
+  `Chaff on lab's main settles every \`false-positive\` and \`missed\` entry lint can act on that is left in ${CORPUS_REPOSITORY}'s ` +
+  `expected/${corpusCase.id}.yaml (a false positive it no longer gives, a miss it now finds), so nothing is left to do in lab ` +
+  "and this issue is closed. The corpus records them when it follows the next chaffjs release; the issue reopens if main " +
+  "stops settling one.";
 
 const removedComment = (id: string): string => `\`${id}\` is no longer in ${CORPUS_REPOSITORY} (expected/${id}.yaml is gone), so this case is closed.`;
 
@@ -331,6 +352,14 @@ const judgePlanOf = (readable: readonly CorpusCase[], issues: readonly ExistingI
 
 const caseText = (corpusCase: CorpusCase): IssueText => ({ id: corpusCase.id, title: titleOf(corpusCase), body: bodyOf(corpusCase) });
 
+/** The case with the entries main settles left out, counted. */
+const withoutSettled = (corpusCase: CorpusCase, settled: readonly SettledEntry[]): CorpusCase => {
+  const mine = settled.filter((entry) => entry.id === corpusCase.id);
+  if (mine.length === 0) return corpusCase;
+  const split = splitSettled(corpusCase.entries, mine);
+  return split.settled.length === 0 ? corpusCase : { ...corpusCase, entries: split.open, settledOnMain: split.settled.length };
+};
+
 const closeComment = (id: string, readable: ReadonlyMap<string, CorpusCase>): string => {
   const corpusCase = readable.get(id);
   return corpusCase === undefined ? removedComment(id) : resolvedComment(corpusCase);
@@ -339,11 +368,16 @@ const closeComment = (id: string, readable: ReadonlyMap<string, CorpusCase>): st
 /**
  * What to do so that the open issues are exactly the documents with open entries lint can act on, plus the judge cases
  * issue while any judge entry is open. `cases` holds every expected file the corpus has (a problem for one that cannot
- * be read); a document whose file is a problem keeps its issue as it is.
+ * be read); a document whose file is a problem keeps its issue as it is. `settled` holds the entries chaff on lab's main
+ * settles, which are left out of the issues.
  */
-export const planIssues = (cases: readonly (CorpusCase | CaseProblem)[], issues: readonly ExistingIssue[]): IssuePlan => {
+export const planIssues = (
+  cases: readonly (CorpusCase | CaseProblem)[],
+  issues: readonly ExistingIssue[],
+  settled: readonly SettledEntry[] = [],
+): IssuePlan => {
   const byId = issuesById(issues);
-  const readable = cases.filter((item): item is CorpusCase => !isProblem(item));
+  const readable = cases.filter((item): item is CorpusCase => !isProblem(item)).map((corpusCase) => withoutSettled(corpusCase, settled));
   const readableById = new Map(readable.map((corpusCase) => [corpusCase.id, corpusCase]));
   const open = readable.filter((corpusCase) => corpusCase.entries.length > 0);
   const opened = open.map((corpusCase) => ({ id: corpusCase.id, action: actionFor(caseText(corpusCase), byId.get(corpusCase.id)?.[0]) }));
@@ -362,6 +396,7 @@ export const planIssues = (cases: readonly (CorpusCase | CaseProblem)[], issues:
     ),
     unchanged: [...opened.filter((item) => item.action === undefined).map((item) => item.id), ...(judge.unchanged ? [JUDGE_CASES_ID] : [])],
     problems: cases.filter(isProblem),
+    settledOnMain: readable.flatMap((corpusCase) => (settledOnMainOf(corpusCase) > 0 ? [{ id: corpusCase.id, entries: settledOnMainOf(corpusCase) }] : [])),
   };
 };
 
@@ -372,6 +407,7 @@ export const planSummary = (plan: IssuePlan): string => {
     `create ${String(count("create"))}, update ${String(count("update"))}, close ${String(count("close"))}, unchanged ${String(plan.unchanged.length)}`,
     ...plan.actions.map((action) => (action.kind === "close" ? `- close #${String(action.number)} ${action.id}` : `- ${action.kind} ${action.title}`)),
     ...plan.problems.map((problem) => `- skipped ${problem.id}: ${problem.problem}`),
+    ...plan.settledOnMain.map(({ id, entries }) => `- settled on lab main: ${id} (${countOf(entries, "entry", "entries")} left out)`),
   ];
   return lines.join("\n");
 };
