@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 0.55.0 — 2026-11-29
+
+This release comes from judging findings in isamu/chaff-corpus: every change narrows a rule where a judged document
+showed a false positive.
+
+### Fewer false positives
+
+- max-kanji-continuous reads a run made of proper nouns by their part of speech and does not count it as a run of kanji
+  (東北地方太平洋沖地震), and counts an organisation's name apart from the ordinary words after it (#2914).
+- max-sentence-length measures a sentence quoted from an article the writer names beside it (第13条「…。」) apart from
+  the words around it (#2916), does not count the label that opens a note (（注）１．, ※3:) (#2917), and measures a
+  flattened table whose cells are a figure with another in brackets (201（16）) cell by cell (#2918).
+- ngram-repetition leaves one-line status items that differ only by a leading name (#2910) and the outcome line recorded
+  after each resolution (#2911).
+
+### Documentation
+
+- A second route to the chaff skill, without the plugin (#2104).
+
 ## 0.54.0 — 2026-11-28
 
 This release comes from judging findings in isamu/chaff-corpus: every change narrows a rule where a judged document
