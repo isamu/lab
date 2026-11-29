@@ -10,6 +10,7 @@ import {
   isClaim,
   isConditionHeading,
   isLabelOnly,
+  isListEntry,
   isNavigationLine,
   namesAsEvidence,
   startsWithin,
@@ -515,6 +516,25 @@ describe("statesIntent", () => {
   });
 });
 
+describe("isListEntry", () => {
+  const LIST = [{ start: 10, end: 50 }];
+  const at = (start: number, text: string, listItem?: true) => ({ span: { start, end: start + text.length }, text, ...(listItem ? { listItem } : {}) });
+
+  it("箇条書きの中の、句点で閉じない項目（閉じ括弧・空白の内側も見る）", () => {
+    assert.equal(isListEntry(at(10, "organisational structure"), LIST), true);
+    assert.equal(isListEntry(at(20, "校長（議長） \n"), LIST), true);
+    assert.equal(isListEntry(at(0, "校長"), []), false);
+    assert.equal(isListEntry(at(0, "校長", true), []), true);
+  });
+
+  it("valid: 句点で閉じた項目、箇条書きの外の行、空の文は項目ではない", () => {
+    assert.equal(isListEntry(at(10, "Changes are visible to everyone."), LIST), false);
+    assert.equal(isListEntry(at(10, "方針を確認する。」"), LIST), false);
+    assert.equal(isListEntry(at(50, "organisational structure"), LIST), false);
+    assert.equal(isListEntry(at(60, ""), LIST), false);
+  });
+});
+
 describe("isNavigationLine / isConditionHeading", () => {
   it("文全体が案内の語なら案内（句点・大文字小文字は問わない）", () => {
     assert.equal(isNavigationLine({ text: "ページの先頭です。" }, ["ページの先頭です", "本文"]), true);
@@ -570,6 +590,23 @@ describe("concrete-evidence-density: 条件・提言・案内の節", () => {
   it("valid: 変換で残ったサイトの案内の行は節の文に数えない", () => {
     const source = `ページの先頭です。 メニューを飛ばして本文へ\n\n本文\n\n# 方針\n\n## 公開\n\n${ABSTRACT_JA}\n\n## 信頼\n\n${ABSTRACT_JA}\n`;
     assert.deepEqual(flaggedIn(source, ja), OTHERS_JA);
+  });
+
+  it("valid: 句点で閉じない項目を並べた節（確かめる項目の一覧、役割の一覧）は見ない", () => {
+    const checklist = "- job description and person specification\n- organisational structure\n- statement of role impact";
+    assert.deepEqual(flaggedIn(withSection("Influence and impact of role:", checklist), en), OTHERS_EN);
+    const roles = "- 基本方針の策定\n- いじめの未然防止\n- 教職員の校内研修";
+    assert.deepEqual(flaggedIn(japaneseWith(roles), ja), OTHERS_JA);
+  });
+
+  it("invalid: 句点で閉じた項目は文なので、一覧の項目でも主張に数える", () => {
+    const roles = "- 基本方針を策定した。\n- いじめの未然防止が進んだ。\n- 教職員の校内研修が充実した。";
+    assert.ok(flaggedIn(japaneseWith(roles), ja).includes("最後"));
+  });
+
+  it("invalid: 項目の前置きの文があっても、主張が過半なら指摘する", () => {
+    const body = "Our help desk got much better. Customers are pleased with it. The team feels less pressure too.\n\n- faster replies";
+    assert.ok(flaggedIn(withSection("Results", body), en).includes("Results"));
   });
 
   it("invalid: 主張を並べた利点の節は、箇条書きでも今までどおり指摘する", () => {

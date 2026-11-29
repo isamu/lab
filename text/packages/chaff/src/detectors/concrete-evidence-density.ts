@@ -9,6 +9,7 @@ import {
   isClaim,
   isConditionHeading,
   isLabelOnly,
+  isListEntry,
   isNavigationLine,
   startsWithin,
   statesIntent,
@@ -60,11 +61,12 @@ const lowerPatternsOf = (doc: ProseDocument, id: string): string[] => (doc.lexic
 
 /**
  * 文の半分以上が問い・指示・見込みや方針の節（質問の一覧、手引き、リスクと対策、答申の提言）は、数字で裏づける主張をしていない。
- * 番号だけの文（a.）は数えない。
+ * 番号だけの文（a.）は数えない。句点で閉じない箇条書きの項目（確かめる項目の一覧）は、主張でない文に数える。
  */
-const mostlyClaims = (sentences: readonly Sentence[], language: string, advice: AdviceWords, intent: IntentWords): boolean => {
+const mostlyClaims = (sentences: readonly Sentence[], doc: ProseDocument, advice: AdviceWords, intent: IntentWords): boolean => {
   const said = sentences.filter((sentence) => !isLabelOnly(sentence));
-  return said.filter((sentence) => isClaim(sentence, language, advice) && !statesIntent(sentence, intent)).length * 2 > said.length;
+  const claims = said.filter((sentence) => isClaim(sentence, doc.language, advice) && !statesIntent(sentence, intent) && !isListEntry(sentence, doc.listSpans));
+  return claims.length * 2 > said.length;
 };
 
 export const concreteEvidence: Detector = (doc, options): Finding[] => {
@@ -80,7 +82,7 @@ export const concreteEvidence: Detector = (doc, options): Finding[] => {
       sentences.length >= MIN_SENTENCES &&
       !entries.has(section) &&
       !isConditionHeading(section.unlabeledHeading ?? section.heading, conditionHeadings) &&
-      mostlyClaims(sentences, doc.language, advice, intent)
+      mostlyClaims(sentences, doc, advice, intent)
     );
   });
   const families = new Map(sections.map((section) => [section, familyWithSlots(doc.sections, section)]));

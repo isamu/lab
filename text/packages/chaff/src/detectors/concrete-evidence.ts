@@ -135,6 +135,14 @@ const containsPhrase = (text: string, phrases: readonly string[]): boolean => {
 export const statesIntent = (sentence: Pick<Sentence, "text">, words: IntentWords): boolean =>
   containsPhrase(sentence.text, words.phrases) || endsWith(sentence.text, words.endings);
 
+/**
+ * 句点で閉じない箇条書きの項目（performance-related pay、校長）。確かめる項目や役割を並べた一覧の行で、文として述べていない。
+ * 句点で閉じた項目（〜を確認する。）は文なので、主張に数える。
+ */
+export const isListEntry = (sentence: Pick<Sentence, "span" | "text" | "listItem">, listSpans: readonly Span[]): boolean =>
+  (sentence.listItem === true || listSpans.some((list) => sentence.span.start >= list.start && sentence.span.start < list.end)) &&
+  !TERMINALS.has(Array.from(withoutTail(sentence.text, CLOSERS)).at(-1) ?? "");
+
 /** 比べる形。前後の空白と、文末の句点・コロンを除き、小文字にする。 */
 const bareLine = (text: string): string =>
   withoutTail(text, new Set([...TERMINALS, ":", "："]))
