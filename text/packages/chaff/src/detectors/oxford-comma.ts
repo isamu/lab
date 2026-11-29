@@ -61,6 +61,7 @@ import { insideSentenceCaseTitle } from "./title-list.ts";
 import { insideByline } from "./byline-list.ts";
 import { withoutOpeningConjunction } from "./list-opening-conjunction.ts";
 import { afterClauseBeforeInfinitives } from "./list-purpose-clause.ts";
+import { sharedShape } from "./list-sequence-lead.ts";
 
 const EMPTY: TokenRange = { start: 0, end: 0 };
 
@@ -393,9 +394,8 @@ const listAt = (list: ItemList, at: number, walk: Walk): boolean | undefined => 
   if (namesDivision(items) || qualifiesPrevious(items)) return undefined;
   const last = lastOf(items);
   if (last !== undefined && opensContrast(scope, last.item)) return undefined;
-  const shape = last === undefined ? undefined : shapeOf(scope, last.item);
-  if (sizeOf(items) < 2 || shape === undefined || shape !== shapeOf(scope, afterItem)) return undefined;
-  return itemsAgree(scope, items, afterItem, shape) ? commaBefore(scope, at) : undefined;
+  const shape = last === undefined || sizeOf(items) < 2 ? undefined : sharedShape(scope, last.item, afterItem);
+  return shape !== undefined && itemsAgree(scope, items, afterItem, shape) ? commaBefore(scope, at) : undefined;
 };
 
 const isJudgedConjunction = (token: Token, at: number): boolean => at > 0 && isListConjunction(token);

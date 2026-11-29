@@ -139,6 +139,13 @@ describe("oxford-comma-consistency: what is not a list", () => {
     assert.equal(reportedWith("I.e., the posters and the cards stay in stock."), false);
     assert.equal(reportedWith("E.g., posters, cards and calendars sell well."), true);
   });
+
+  it("reads the item after and then by the word past then, so an aside opened by an adverb is no item", () => {
+    assert.equal(reportedWithout("Take a bus to the station, easily spotted from afar, and then ride the lift."), false);
+    assert.equal(reportedWith("Take a bus to the station, easily spotted from afar, and then ride the lift."), false);
+    assert.equal(reportedWithout("We visited Paris, Rome, and then Berlin."), true);
+    assert.equal(reportedWith("We visited Paris, Rome and finally Berlin."), true);
+  });
 });
 
 describe("excerptSpans", () => {
