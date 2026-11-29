@@ -10,7 +10,7 @@
 // link's target), a heading's link to its own section beside or after its title,
 // lines of nothing but in-page or script links (never a heading), a heading drawn as an image unless its alt text is the page's
 // title, blocks of nothing but links closing the page, and a copyright notice closing the page, with an address just
-// before it, are dropped. A paragraph tag that lost its "<" upstream (html-lost-tags.ts) opens its paragraph again. Markup's spacing collapses; U+3000 is text and stays. Pure; a regular-expression reading that
+// before it, are dropped. A paragraph tag that lost its "<" upstream (html-lost-tags.ts) opens its paragraph again. Markup's spacing collapses; U+3000 is text and stays. A run of "-" or "=" written as text under a line of text stays text (html-underlines.ts). Pure; a regular-expression reading that
 // is enough for the documents in the corpus, not a parser for any HTML.
 import {
   ANY_LINK,
@@ -43,6 +43,7 @@ import { withRunInHeadingsRead } from "./html-run-in-headings.ts";
 import { withoutUnfilledWidgets, withoutWidgets } from "./html-widgets.ts";
 import { withPreformattedRestored, withPreformattedStashed } from "./html-preformatted.ts";
 import { withTablesRead } from "./html-tables.ts";
+import { withUnderlinesEscaped } from "./html-underlines.ts";
 import { opensSubsection } from "./html-section-number.ts";
 import { decodeEntities, tidyLines } from "./markup-text.ts";
 
@@ -484,5 +485,9 @@ export const htmlToMarkdown = (html: string): string => {
     .filter((line) => line !== "-" && !isChromeLinkLine(line))
     .map((line) => line.replaceAll(LINK_START, "").replaceAll(LINK_END, ""))
     .filter((line) => !UNTITLED_HEADING.test(line));
-  return tidyLines(withPreformattedRestored(withSectionLinks(withoutEmptySections(withoutClosingCopyright(withoutEmptySections(lines)))), preformatted.blocks));
+  return tidyLines(
+    withUnderlinesEscaped(
+      withPreformattedRestored(withSectionLinks(withoutEmptySections(withoutClosingCopyright(withoutEmptySections(lines)))), preformatted.blocks),
+    ),
+  );
 };
