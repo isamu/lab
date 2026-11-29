@@ -50,6 +50,11 @@ const PENDING = { en: "SRE, XYZ and CBA are pending.", ja: "SRE、XYZ、CBAは�
       assert.ok(found.includes("IEEE"), found.join(","));
     });
 
+    it("地名の DC は英語だけ載せる。名前の頭に立っても指摘しない（DC Public Space Committee）", () => {
+      assert.equal(common.includes("DC"), adapter.id === "en");
+      if (adapter.id === "en") assert.ok(!reported(adapter, `# T\n\n${pending} Ask the DC Public Space Committee.\n`).includes("DC"));
+    });
+
     it("語彙表のどの語も指摘しない。載っていない略語は指摘する", () => {
       common.forEach((word) => {
         const usage = adapter.id === "ja" ? word + "を使う。" : "We use " + word + " here.";
