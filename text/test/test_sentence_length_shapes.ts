@@ -6,12 +6,14 @@ import { adapter as ja } from "../packages/lang-ja/src/index.ts";
 import { isCitationString } from "../packages/chaff/src/detectors/citation-string.ts";
 import {
   colonQuotationParts,
+  figureCellParts,
   flattenedTableParts,
   isGrammarBlock,
   labelLineParts,
   parentheticalSentenceParts,
 } from "../packages/chaff/src/detectors/sentence-parts.ts";
 import { isReferenceLine, remarkAfterTitle } from "../packages/chaff/src/detectors/sentence-title.ts";
+import { noteLabelLength } from "../packages/chaff/src/labelled-note-paragraphs.ts";
 
 // max-sentence-length and the text a splitter hands over as one sentence although nobody wrote it as one: label lines,
 // a grammar, a flattened table, a quotation after a colon, a citation string, a title with a remark, a reference line.
@@ -127,6 +129,62 @@ describe("a table a converter flattened into one sentence (ja)", () => {
     const long =
       "当連結会計年度は、2023年４月から2024年３月までの期間において、原材料価格の高騰や為替の変動、物流費の上昇などの影響を受けながらも、国内外の販売が堅調に推移したことにより、連結売上高は83,494百万円となり、前連結会計年度と比較して1,000百万円の増加となりましたが、営業利益は販売費及び一般管理費の増加により前連結会計年度を下回る結果となりました。";
     assert.equal(jaFindings(long).length, 1);
+  });
+});
+
+const FIGURE_ROWS =
+  "(1) 連結会社の状況2024年３月31日現在 部門の名称地域の名称従業員数（人）家庭用品部門 調理家電日本、アジア312（－） 生活家電日本、北米、アジア845（21）業務用品部門 厨房機器日本140（ 4） 清掃機器日本、アジア605（38）全社共通日本、北米290（ 3）合計 2,192（66）（注）１ 従業員数は、当社グループから当社グループ外への出向者を除いた就業人員数であります。";
+
+describe("a table whose rows end in a figure and a bracketed figure (ja)", () => {
+  it("cuts the cells at each figure and the figure in brackets after it", () => {
+    const parts = figureCellParts(FIGURE_ROWS);
+    assert.equal(parts?.at(0), "(1) 連結会社の状況2024年３月31日現在 部門の名称地域の名称従業員数（人）家庭用品部門 調理家電日本、アジア");
+    assert.equal(parts?.at(-1), "（注）１ 従業員数は、当社グループから当社グループ外への出向者を除いた就業人員数であります。");
+    assert.deepEqual(jaFindings(FIGURE_ROWS), []);
+  });
+
+  it("leaves a sentence with a figure or two in brackets, or a volume and issue, alone", () => {
+    [
+      "従業員数は2,192名（前年比66名増）で、うち臨時従業員は66（12）となりました。",
+      "当期の受注は312（－）件、出荷は845（21）件でした。",
+      "佐藤. 情報の科学と技術. 2016, 66(3), 67(4), 68(5), p. 115-121.",
+    ].forEach((text) => assert.equal(figureCellParts(text), undefined, text));
+  });
+
+  it("still reports a long sentence inside such a table", () => {
+    const longNote = FIGURE_ROWS.replace(
+      "就業人員数であります。",
+      "就業人員数であり、臨時従業員数は年間の平均人員を括弧内に外数で記載しており、季節工及びパートタイマーなどの従業員を含め、派遣社員は除いておりますが、当連結会計年度から集計の方法を改め、出向者と休職者の扱いも見直しましたので、前連結会計年度の数とはそのまま比べることができません。",
+    );
+    assert.equal(jaFindings(longNote).length, 1);
+  });
+});
+
+const NOTE_WORDS = ["注"];
+const NOTE_MARKS = ["※"];
+/** A note of exactly 140 characters, the limit of a business report: one more and it is reported. */
+const NOTE_AT_LIMIT =
+  "当社の製品は、国内の工場で作った部品を海外の工場で組み立て、国内と海外の販売会社を通じて、家庭や事務所、学校、病院などに届けており、国内で作る部品の割合を少しずつ高めながら、組み立ての工程も国内に戻し、海外の販売会社とも連絡を密にしながら、品質と納期を保てるように努めております。";
+
+describe("a note's label at the head of a sentence (ja)", () => {
+  it("measures the label and the item number after it", () => {
+    assert.equal(noteLabelLength("（注）１．システムとは", NOTE_WORDS, NOTE_MARKS), 5);
+    assert.equal(noteLabelLength("（注2）医療費通知とは", NOTE_WORDS, NOTE_MARKS), 4);
+    assert.equal(noteLabelLength("※3:事故情報とは", NOTE_WORDS, NOTE_MARKS), 3);
+    assert.equal(noteLabelLength("注意事項は次のとおりです。", NOTE_WORDS, NOTE_MARKS), 0);
+    assert.equal(noteLabelLength("当社は１．５倍の", NOTE_WORDS, NOTE_MARKS), 0);
+    assert.equal(noteLabelLength("（注）１．システムとは", [], []), 0);
+  });
+
+  it("does not count a note's label as words of the note", () => {
+    assert.equal(Array.from(NOTE_AT_LIMIT).length, 140);
+    assert.deepEqual(jaFindings(`（注）１．${NOTE_AT_LIMIT}`), []);
+    assert.deepEqual(jaFindings(`${ERA_CHRONOLOGY.split(" （注）")[0] ?? ""} （注）１．${NOTE_AT_LIMIT}`), []);
+  });
+
+  it("still reports the same note one word longer, and words in place of the label", () => {
+    assert.equal(jaFindings(`（注）１．${NOTE_AT_LIMIT.replace("努めて", "常に努めて")}`).length, 1);
+    assert.equal(jaFindings(`なお、${NOTE_AT_LIMIT}`).length, 1);
   });
 });
 

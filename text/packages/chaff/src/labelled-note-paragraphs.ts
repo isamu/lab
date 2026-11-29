@@ -15,6 +15,20 @@ const labelPattern = (words: readonly string[], marks: readonly string[]): RegEx
   return alternatives.length === 0 ? undefined : new RegExp(`^[ \\t\\u3000]*(?:${alternatives.join("|")})`, "u");
 };
 
+/** The number of a note's item right after its label (（注）１．, ※3:). */
+const ITEM_NUMBER = /^[ \t\u3000]*[\d０-９]{1,2}[．.、:：]?/u;
+
+/**
+ * How many characters, spaces left out, the note's label at the head of a text takes, with the item number after it
+ * (（注）１．システム… gives 5). 0 when the text does not open with one. The label numbers a note; it is no word of the note.
+ */
+export const noteLabelLength = (text: string, words: readonly string[], marks: readonly string[]): number => {
+  const label = labelPattern(words, marks)?.exec(text)?.[0];
+  if (label === undefined) return 0;
+  const number = ITEM_NUMBER.exec(text.slice(label.length))?.[0] ?? "";
+  return `${label}${number}`.replace(/\s+/gu, "").length;
+};
+
 /** The sentences of the paragraphs that open with a note's label. words are label words (注), marks are note marks (※). */
 export const labelledNoteSentences = (
   source: string,
