@@ -2,6 +2,7 @@ import { noteLabelLength } from "../labelled-note-paragraphs.ts";
 import { lengthOf, proseText } from "../measure.ts";
 import type { Detector, DetectorOptions, Finding, LengthUnit, ProseDocument, Sentence, Span } from "../plugin.ts";
 import { inDocumentOrder } from "../structure/issues.ts";
+import { lazyCells } from "../table-cells.ts";
 import { authorListSaving, citationLead, withoutEarlierReference } from "./citation-sentence.ts";
 import { isCitationString, wordsAroundCitation } from "./citation-string.ts";
 import { documentSubjects } from "./email-letter.ts";
@@ -21,7 +22,7 @@ type Citation = Span & { readonly label: string };
 /** The source, the page markers' pattern, the citation signals ("see"), the era names, the spans of the list items and the references, read once per document. */
 type SentenceWords = {
   readonly source: string;
-  readonly citations: readonly Citation[];
+  readonly citations: () => readonly Citation[];
   readonly markers: RegExp | undefined;
   readonly citationSignals: readonly string[];
   readonly eras: readonly string[];
@@ -111,8 +112,13 @@ const ownSize = (sentence: Sentence, unit: LengthUnit, words: SentenceWords): nu
   if (remark !== undefined) return sizeOf(remark, unit);
   const unwritten = unit === "word" ? unwrittenWords(sentence, text, words.listItems) : 0;
   const size = sentenceSize(sentence, unit) - pageMarkerSize(text, words.markers, unit) - noteLabelSize(text, unit, words) - unwritten;
-  return unit === "char" ? longestQuotedPart(text, size, words.markers, citationsIn(sentence.span, words.citations)) : size;
+  return unit === "char" ? longestQuotedPart(text, size, words.markers, quotedCitations(sentence, text, words)) : size;
 };
+
+/** 句点で閉じた引用（。」）のある文だけが木を読む。構造の rule が全部切ってあっても、木を組む手間をほかの文に払わせない。 */
+const QUOTED_CLOSE = "。」";
+const quotedCitations = (sentence: Sentence, text: string, words: SentenceWords): string[] =>
+  text.includes(QUOTED_CLOSE) ? citationsIn(sentence.span, words.citations()) : [];
 
 /** The words of the references written inside a span. */
 const citationsIn = (span: Span, citations: readonly Citation[]): string[] =>
@@ -141,7 +147,7 @@ const subjectTexts = (doc: ProseDocument): ReadonlySet<string> =>
 export const sentenceLength: Detector = (doc, options): Finding[] => {
   const words: SentenceWords = {
     source: doc.source,
-    citations: citationsOf(doc),
+    citations: lazyCells(() => citationsOf(doc)),
     markers: pageMarkerPattern((options.lexicon ?? []).map((entry) => entry.pattern)),
     citationSignals: (doc.lexicons["citation-signal"] ?? []).map((entry) => entry.pattern),
     eras: (doc.lexicons["calendar-era"] ?? []).map((entry) => entry.pattern),
