@@ -51,7 +51,35 @@ export const boldLeadOf = (item: string): string | undefined =>
     ?.trim()
     .replace(/[.!?。！？]$/u, "");
 
-const labelOrLeadOf = (item: string): string | undefined => boldLabelOf(item) ?? boldLeadOf(item);
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+const LATIN = /\p{Script=Latin}/u;
+
+const isLatinOnly = (text: string): boolean => LATIN.test(text) && !CJK.test(text);
+
+/** The term and the name in parentheses that closes a label (マシン（Machines）), or undefined. */
+const termAndGloss = (label: string): { term: string; gloss: string } | undefined => {
+  if (!label.endsWith(")") && !label.endsWith("）")) return undefined;
+  const open = Math.max(label.lastIndexOf("("), label.lastIndexOf("（"));
+  const term = label.slice(0, Math.max(open, 0)).trim();
+  const gloss = label.slice(open + 1, -1).trim();
+  return open <= 0 || term === "" || gloss === "" || /[()（）]/u.test(gloss) ? undefined : { term, gloss };
+};
+
+/** A label that gives a term with its name in another script (**マシン（Machines）**：): a glossary entry, the term being defined. */
+export const isGlossedTerm = (label: string): boolean => {
+  const parts = termAndGloss(label);
+  if (parts === undefined) return false;
+  const { term, gloss } = parts;
+  return (CJK.test(term) && isLatinOnly(gloss)) || (isLatinOnly(term) && CJK.test(gloss));
+};
+
+const countedLabelOf = (item: string): string | undefined => {
+  const label = boldLabelOf(item);
+  return label !== undefined && isGlossedTerm(label) ? undefined : label;
+};
+
+const labelOrLeadOf = (item: string): string | undefined => countedLabelOf(item) ?? boldLeadOf(item);
 
 const unquotedItemsOf = (doc: ProseDocument, spans: readonly Span[], opens: (item: string) => string | undefined): Span[] =>
   spans.filter((span) => !isQuotedAt(doc.source, span.start) && opens(doc.source.slice(span.start, span.end)) !== undefined);
