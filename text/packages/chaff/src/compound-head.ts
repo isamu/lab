@@ -23,10 +23,25 @@ const nounAfterBrackets = (token: Token, tokens: readonly Token[], at: number, s
  * compound, so official Japanese may drop its okurigana. A listed phrase suffix (割当て等) does not make a compound. `token`
  * may be tokens[at] read as a noun.
  */
-export const compoundTailOf = (token: Token, tokens: readonly Token[], at: number, suffixes: ReadonlySet<string>): Token | undefined => {
+const compoundTailOf = (token: Token, tokens: readonly Token[], at: number, suffixes: ReadonlySet<string>): Token | undefined => {
   if (token.pos !== "NOUN") return undefined;
   const next = tokens[at + 1];
   return isNounBefore(token, next, suffixes) ? next : nounAfterBrackets(token, tokens, at, suffixes);
+};
+
+/** Where a noun stands toward the words after it: at the head of a compound (取扱事業者), by the noun's reading, or before a phrase suffix (支払後). */
+export const compoundPlaceOf = (
+  token: Token,
+  tokens: readonly Token[],
+  at: number,
+  suffixes: ReadonlySet<string>,
+): { readonly compoundHead: boolean; readonly compoundTail?: string; readonly beforePhraseSuffix: boolean } => {
+  const tail = compoundTailOf(token, tokens, at, suffixes);
+  const next = tokens[at + 1];
+  const beforePhraseSuffix = token.pos === "NOUN" && isTouching(token, next) && suffixes.has(next?.surface ?? "");
+  return tail === undefined
+    ? { compoundHead: false, beforePhraseSuffix }
+    : { compoundHead: true, compoundTail: tail.reading ?? tail.surface, beforePhraseSuffix };
 };
 
 /** Whether `token`, read at `at` in `tokens`, is a noun written onto the noun after it (取扱事業者). */

@@ -1,6 +1,12 @@
 import { dropsOkurigana, kanjiSkeleton } from "../kana-spelling.ts";
 
-type KanjiWord = { readonly spelling: string; readonly compoundHead?: boolean; readonly kanaStem?: boolean; readonly compoundTail?: string };
+type KanjiWord = {
+  readonly spelling: string;
+  readonly compoundHead?: boolean;
+  readonly kanaStem?: boolean;
+  readonly compoundTail?: string;
+  readonly beforePhraseSuffix?: boolean;
+};
 
 const ONE_KANJI = /^\p{Script=Han}$/u;
 
@@ -30,4 +36,17 @@ export const isSetCompoundBesideGeneralRules = (word: KanjiWord, group: readonly
   if (others.length === 0 || !others.every((other) => KANA_BETWEEN_KANJI.test(other.spelling))) return false;
   const alone = group.some((other) => other.spelling === word.spelling && other.compoundTail === undefined);
   return !alone && !others.some((other) => other.compoundTail === word.compoundTail);
+};
+
+/**
+ * A word before a phrase suffix without its okurigana (支払後) where the document writes the word so at the head of its
+ * compounds (支払期日, 支払方法) more often than it writes the word on its own (支払いをする): the writer treats 支払後 as one
+ * more compound, and it is compared with those. Where the word on its own is the more usual (借入れ beside 借入枠), or there
+ * is no such compound head (受取前 beside 受取り前), it is compared with the word on its own.
+ */
+export const writesSuffixedAsCompound = (word: KanjiWord, group: readonly KanjiWord[], spellings: readonly string[]): boolean => {
+  if (word.beforePhraseSuffix !== true || !dropsOkurigana(word.spelling, spellings)) return false;
+  const heads = group.filter((other) => other.compoundHead === true && other.spelling === word.spelling).length;
+  const alone = group.filter((other) => other.compoundHead !== true && other.beforePhraseSuffix !== true).length;
+  return heads > alone;
 };

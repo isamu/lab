@@ -40,6 +40,14 @@ describe("weasel-word: 言われた場面や言った人を名指す引用", () 
     assert.equal(findingsOf("名前の由来は分からないが、この菓子は体に良いと言われている。").length, 1);
   });
 
+  it("寺や社の起こり（建立、創建、開山）を言う節の後ろの「と言われている」は、言い伝えをぼかす形として指さない", () => {
+    assert.deepEqual(findingsOf("この寺は、奈良時代に行基によって建立されたと言われています。"), []);
+    assert.deepEqual(findingsOf("神社は、平安時代の初めに創建されたと言われている。"), []);
+    assert.deepEqual(findingsOf("山の上の寺は、旅の僧が開山したと言われています。"), []);
+    // 起こりの語が別の節にあるだけなら、これまでどおり指す。
+    assert.equal(findingsOf("寺は古くに建立されたが、参拝すると病が治ると言われている。").length, 1);
+  });
+
   it("科学の解説が分野の今の見方を言う scientists believe は指さない", () => {
     assert.deepEqual(findingsOf("Scientists believe most of the water is frozen.", en), []);
     assert.equal(findingsOf("Experts believe most of the water is frozen.", en).length, 1);
