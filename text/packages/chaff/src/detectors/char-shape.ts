@@ -370,7 +370,7 @@ const nameWordsOf = (doc: ProseDocument): NameWords => {
     addressee: patterns("addressee-suffix"),
     addressees: { prefixes: patterns("addressee-prefix"), titles: patterns("addressee-title"), endings: organisation.units, forms: organisation.closingForms },
     references: patterns("reference-prefix"),
-    listSuffixes: [...patterns("list-suffix"), ...patterns("range-suffix")],
+    listSuffixes: [...patterns("list-suffix"), ...patterns("range-suffix"), ...patterns("breakdown-suffix")],
     blockUnits: patterns("address-block-unit"),
     knownWords: new Set(patterns("kanji-known-word")),
     designations: patterns("designation-phrase"),
