@@ -148,12 +148,12 @@ const repeatsVerb = (tokens: readonly Token[], at: number, before: number | unde
   return verbOf(tokens, at) === verbOf(tokens, before);
 };
 
-/** The verb a clause end at `at` stands on: before its particle (向けて), past its auxiliaries (つきまして, おかれて). */
+/** The verb a clause end at `at` stands on: before its particle (基づいて), past its auxiliaries (つきまして, おかれて). */
 const verbBefore = (tokens: readonly Token[], at: number): number => headOf(tokens, tokens[at]?.pos === "SCONJ" ? at - 1 : at);
 
 /**
- * Whether the clause end at `at` is a particle written with a verb (に向けて, に基づき, を含めて): the particle and the verb's
- * dictionary form are listed (に向ける). It relates the noun before it to the predicate, as について does, which the tokenizer
+ * Whether the clause end at `at` is a particle written with a verb (に基づき, を含めて, を除き): the particle and the verb's
+ * dictionary form are listed (に基づく). It relates the noun before it to the predicate, as について does, which the tokenizer
  * already reads as one particle; it ends no clause.
  */
 const isPhraseParticle = (tokens: readonly Token[], at: number, phrases: ReadonlySet<string>): boolean => {
@@ -165,7 +165,7 @@ const isPhraseParticle = (tokens: readonly Token[], at: number, phrases: Readonl
 /**
  * The number of clauses the tokens chain: one more than the clause ends before the last word. A sentence of one predicate is
  * one, and a sentence that ends on a particle (返信して。) has not chained another clause by it. A word in a list of names, a
- * verb repeated clause after clause, and a particle written with a verb (`phraseParticles`: に向ける) end none.
+ * verb repeated clause after clause, and a particle written with a verb (`phraseParticles`: に基づく) end none.
  */
 export const clauseCount = (tokens: readonly Token[], phraseParticles: readonly string[] = []): number => {
   const last = tokens.findLastIndex((token) => !TRAILING.has(token.pos));
