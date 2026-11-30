@@ -151,6 +151,14 @@ describe("obligation-without-deadline", () => {
     assert.deepEqual(wordsIn(ja, ja_("第3条　甲は、不足額を乙に支払う。")), ["支払"]);
   });
 
+  it("a charge accruing on a late payment (遅延損害金, late payment interest) is paid with it; the late payment's own duty is still read", () => {
+    const late = "第3条　乙は、甲に前払金を返還しなければならない。返還が遅れた場合は、遅れた期間に応じた遅延損害金を支払うものとする。";
+    assert.deepEqual(wordsIn(ja, ja_(late)), ["返還"]);
+    assert.deepEqual(wordsIn(ja, ja_("第3条　乙は、遅延利息を甲に支払う。")), []);
+    assert.deepEqual(wordsIn(en, en_("3. If any amount is late, the Customer shall pay late payment interest on it.")), []);
+    assert.deepEqual(wordsIn(en, en_("3. The Customer shall pay the overdue amount.", "", "4. The Customer shall also pay a late charge.")), ["pay"]);
+  });
+
   it("does not run in a statute nor outside the legal genres", () => {
     assert.deepEqual(wordsIn(ja, ja_("第3条　事業者は、手数料を国に支払う。"), "legal/statute"), []);
     assert.deepEqual(wordsIn(en, en_("3. The seller must deliver the goods."), "business/report"), []);
@@ -223,6 +231,12 @@ describe("untimedDuties", () => {
     assert.deepEqual(untimedDuties([text("Customer shall not pay it."), ...LIMITS], words()), []);
     assert.deepEqual(untimedDuties([text("Customer shall pay $ 9,000."), ...LIMITS], words()), []);
     assert.deepEqual(untimedDuties([text("Customer shall promptly pay."), ...LIMITS], words()), []);
+  });
+
+  it("leaves a duty whose sentence names a charge accruing on a late payment", () => {
+    const accruing = words({ accruals: ["late payment interest"] });
+    assert.deepEqual(untimedDuties([text("Customer shall pay late payment interest."), ...LIMITS], accruing), []);
+    assert.deepEqual(untimedDuties([text("Customer shall pay the fees."), ...LIMITS], accruing).length, 1);
   });
 
   it("says nothing for empty input or empty word lists", () => {

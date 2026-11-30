@@ -1,0 +1,10 @@
+# Charges that build up on a payment while it is late (late payment interest, a late charge). Their amount runs with the delay
+# and they are paid with the late payment, which times them: obligation-without-deadline does not report a duty to pay one.
+# The duty to make the late payment itself is read in its own sentence.
+id: accrued-charge
+language: en
+entries:
+  - pattern: late payment interest
+  - pattern: late payment charge
+  - pattern: late charge
+  - pattern: default interest
