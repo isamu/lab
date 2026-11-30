@@ -335,7 +335,18 @@ const namesOf = (text: string): string[] => {
 /** 1 語の名前を縮めた略語（ABV → Above、ABNDT → Abundant）。名前は小文字を含む語で、略語そのもの（SEO.）ではない。 */
 const shortensWord = (name: string, acronym: string): boolean => !/\s/u.test(name) && /\p{Ll}/u.test(name) && abbreviates(name, acronym);
 
-const spellsName = (text: string, acronym: string): boolean => namesOf(text).some((name) => namesAcronym(name, acronym) || shortensWord(name, acronym));
+/** ハイフンで繋いだ語の名前（Write-ahead log）は、繋いだ語ごとに頭文字を拾う。 */
+const namesAcronymByParts = (name: string, acronym: string): boolean => name.includes("-") && namesAcronym(name.replaceAll("-", " "), acronym);
+
+const spellsName = (text: string, acronym: string): boolean =>
+  namesOf(text).some((name) => namesAcronym(name, acronym) || namesAcronymByParts(name, acronym) || shortensWord(name, acronym));
+
+/** 見出し語の次の行の頭の、別の項目を指す語（See Write-ahead log.）。指す先の名前だけを残す。 */
+const withoutLead = (line: string, leads: readonly string[]): string => {
+  const text = line.trim();
+  const lead = leads.toSorted((left, right) => right.length - left.length).find((word) => text.startsWith(`${word} `));
+  return lead === undefined ? text : text.slice(lead.length).trim();
+};
 
 const cellsOf = (row: string): string[] =>
   row
@@ -361,14 +372,14 @@ const leadTerm = (line: string): string[] => {
 /** 見出し語から名前までに見る行の数。空行が 2 つ挟まっても、次の段落を見る。 */
 const NEXT_LINE_REACH = 3;
 
-/** 略語だけの行と、その次の空でない行が名前のもの。 */
-const lineTerm = (lines: readonly string[], index: number): string[] => {
+/** 略語だけの行と、その次の空でない行が名前（か、名前を指す参照）のもの。 */
+const lineTerm = (lines: readonly string[], index: number, leads: readonly string[]): string[] => {
   const line = (lines[index] ?? "").trim();
   const groups = TERM_LINE.exec(line.replaceAll(STRONG, ""))?.groups;
   const term = groups?.["term"];
   if (term === undefined || (groups?.["colon"] !== undefined && !MARKED_LINE.test(line))) return [];
   const next = lines.slice(index + 1, index + 1 + NEXT_LINE_REACH).find((line) => line.trim() !== "");
-  return next !== undefined && spellsName(next, term) ? [term] : [];
+  return next !== undefined && spellsName(withoutLead(next, leads), term) ? [term] : [];
 };
 
 const FENCE = /^ {0,3}(?<fence>`{3,}|~{3,})/u;
@@ -447,8 +458,8 @@ type EntryForm = {
 };
 
 /** 見出し語の書き方。行だけの見出し語と、印を付けた見出し語の後ろの名前。表は隣のセルの名前だけで読む。 */
-const ENTRY_FORMS: readonly EntryForm[] = [
-  { named: (lines, index) => (TABLE_ROW.test(lines[index] ?? "") ? [] : lineTerm(lines, index)), defined: glossaryLineTerms },
+const entryForms = (leads: readonly string[]): readonly EntryForm[] => [
+  { named: (lines, index) => (TABLE_ROW.test(lines[index] ?? "") ? [] : lineTerm(lines, index, leads)), defined: glossaryLineTerms },
   {
     named: (lines, index) => (TABLE_ROW.test(lines[index] ?? "") ? [] : leadTerm(lines[index] ?? "")),
     defined: (lines, index) => glossaryLeadTerm(lines[index] ?? ""),
@@ -462,10 +473,13 @@ const formTerms = (lines: readonly string[], form: EntryForm): string[] => {
   return new Set(named).size < GLOSSARY_ENTRIES ? named : [...named, ...lines.flatMap((_, index) => form.defined(lines, index))];
 };
 
-/** 用語集の見出し語として、すぐ後ろに名前を書いた略語。用語集と読める書き方では、名前でなくても定義を書いた略語。 */
-export const termEntryAcronyms = (source: string): ReadonlySet<string> => {
+/**
+ * 用語集の見出し語として、すぐ後ろに名前を書いた略語。用語集と読める書き方では、名前でなくても定義を書いた略語。
+ * leads は別の項目を指す語（See）で、語彙表 cross-reference-lead から読む。
+ */
+export const termEntryAcronyms = (source: string, leads: readonly string[] = []): ReadonlySet<string> => {
   const lines = proseLines(source.split(/\r?\n/u));
-  return new Set(ENTRY_FORMS.flatMap((form) => formTerms(lines, form)));
+  return new Set(entryForms(leads).flatMap((form) => formTerms(lines, form)));
 };
 
 export type ExpandedAt = (body: string, acronym: string, at: number) => boolean;

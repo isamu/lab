@@ -286,7 +286,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   // ファイルの種類の名前としてだけ書いた大文字（the MAP files、MAPファイル）も、展開を待つ略語ではない。
   const entries = new Set([
     ...fileTypeNames(counted.map(fileUseOf), patternsOf(doc, "file-noun")),
-    ...termEntryAcronyms(doc.source),
+    ...termEntryAcronyms(doc.source, patternsOf(doc, "cross-reference-lead")),
     ...parentItemAcronyms(doc.source),
     ...nameHeadAcronyms(body),
     ...stated,
