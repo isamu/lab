@@ -65,6 +65,26 @@ export const isCapitalisedOrdinaryWord = (surface: string, tagsOf: TagsOf): bool
   return tags.some((tag) => OPEN_CLASS_TAG.test(tag)) && !tags.some((tag) => tag.startsWith("NNP"));
 };
 
+const BE_FORMS: ReadonlySet<string> = new Set(["am", "is", "are", "was", "were", "be", "been"]);
+
+/** Prepositions and particles (OUT, OFF, OVER) that can close a sentence after a form of be. */
+const PREDICATE_PARTICLE_TAGS: ReadonlySet<string> = new Set(["IN", "RP"]);
+
+/** Two-letter particles are state or company names too often (IN Indiana, ON Ontario, UP Union Pacific). */
+const PREDICATE_PARTICLE_MIN_LENGTH = 3;
+
+const SENTENCE_END = /^[.!?]$/u;
+
+/**
+ * A preposition or particle closing a sentence right after a lower-case form of be (version 26 is OUT!): the predicate of the
+ * sentence, where a noun would need a determiner (is the OUT). Nothing follows it but the sentence's last mark.
+ */
+const isPredicateParticle = (word: TaggedWord, previous: TaggedWord, next: TaggedWord | undefined): boolean =>
+  PREDICATE_PARTICLE_TAGS.has(word.pos) &&
+  [...word.value].length >= PREDICATE_PARTICLE_MIN_LENGTH &&
+  BE_FORMS.has(previous.value) &&
+  (next === undefined || SENTENCE_END.test(next.value));
+
 /** After a verb, a word the tagger read as a noun must also be a verb in the dictionary (DID form), or it is what the capitals name (DID token). */
 const canFollowVerb = (next: TaggedWord, tagsOf: TagsOf): boolean => !next.pos.startsWith("NN") || (tagsOf(next.value.toLowerCase()) ?? []).includes("VB");
 
@@ -79,8 +99,10 @@ const canFollowVerb = (next: TaggedWord, tagsOf: TagsOf): boolean => !next.pos.s
 const isReadAsWord = (tagged: readonly TaggedWord[], at: number, tagsOf: TagsOf): boolean => {
   const word = tagged[at];
   const [previous, next] = [tagged[at - 1], tagged[at + 1]];
-  if (word === undefined || previous === undefined || next === undefined) return false;
-  if (!(tagsOf(word.value.toLowerCase()) ?? []).includes(word.pos) || !LOWERCASE.test(previous.value) || !LOWERCASE.test(next.value)) return false;
+  if (word === undefined || previous === undefined) return false;
+  if (!(tagsOf(word.value.toLowerCase()) ?? []).includes(word.pos)) return false;
+  if (isPredicateParticle(word, previous, next)) return true;
+  if (next === undefined || !LOWERCASE.test(previous.value) || !LOWERCASE.test(next.value)) return false;
   if (CLOSED_CLASS_TAGS.has(word.pos)) return word.pos === "CD" || !NOUN_PHRASE_OPENERS.has(previous.pos);
   return word.pos.startsWith("VB") && SUBJECT_TAGS.has(previous.pos) && canFollowVerb(next, tagsOf);
 };

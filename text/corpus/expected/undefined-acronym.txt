@@ -30,14 +30,14 @@ irs-online-account-faq  3
 kep-2214-indexed-job  5
 kimino-opendata-site  2
 koenote-requirements  6
-mhlw-icd-committee-26-minutes  3
+mhlw-icd-committee-26-minutes  2
 mhlw-kokuji-h18-107-keiji-jiko  4
 mhlw-norovirus-qa  5
 nasa-advisory-crew-13-coverage  5
 neeview-changelog-ja  16
 noaa-press-flood-mapping  3
-nodejs-tsc-minutes-2026-05-06  5
-nttcom-onboarding-week1  3
+nodejs-tsc-minutes-2026-05-06  4
+nttcom-onboarding-week1  2
 nws-glossary-a  9
 rfc3693-geopriv-requirements  12
 rfc9293-tcp  26

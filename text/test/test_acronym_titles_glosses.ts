@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { reportedAcronyms } from "./rule-run.ts";
 import { adapter as en } from "../packages/lang-en/src/index.ts";
+import { adapter as ja } from "../packages/lang-ja/src/index.ts";
 import { glossedAcronyms, headingsSpellingOut } from "../packages/chaff/src/detectors/acronym-gloss.ts";
 
 // undefined-acronym and four ways a document leaves an acronym explained or not an acronym at all (chaff-corpus #54):
@@ -14,6 +15,9 @@ describe("glossedAcronyms", () => {
     ["The VIX—a forward-looking measure of near-term stock market volatility—declined.", "VIX"],
     ["The VIX – an index of expected volatility – fell.", "VIX"],
     ["Our SLA—the service level agreement—applies.", "SLA"],
+    ["研究所のデザイン部門であるDZLでは、全員と面談します。", "DZL"],
+    ["安全規格であるISO を取得しました。", "ISO"],
+    ["メールのプロトコルであるSMTPで送ります。", "SMTP"],
   ].forEach(([text, acronym]) => {
     it(`valid: ${String(text)}`, () => assert.deepEqual([...glossedAcronyms(String(text))], [acronym]));
   });
@@ -24,6 +28,9 @@ describe("glossedAcronyms", () => {
     ["a dash pair without an article", "The VIX—down sharply—ended lower."],
     ["the closing dash on another line", "The VIX—a measure of\nvolatility—fell."],
     ["a lower-case word", "The vix—a measure of volatility—fell."],
+    ["である after kana closes a clause", "それが課題なのであるDZLの話です。"],
+    ["である before a word, not an acronym", "部門であるDzlabで話します。"],
+    ["である with no noun before it", "である DZL の話です。"],
   ].forEach(([form, text]) => {
     it(`invalid: ${String(form)}`, () => assert.deepEqual([...glossedAcronyms(String(text))], []));
   });
@@ -77,6 +84,14 @@ describe("undefined-acronym: titles, indexes, glosses and headings", () => {
 
   it("valid: an acronym glossed between dashes", () => {
     assert.deepEqual(reportedAcronyms(en, doc("The VIX—a forward-looking measure of near-term stock market volatility—declined.")), ["SRE"]);
+  });
+
+  it("valid: an acronym after a noun and である (デザイン部門であるDZL)", () => {
+    assert.deepEqual(reportedAcronyms(ja, "# 報告\n\n研究所のデザイン部門であるDZLでは、全員と面談します。SREも参加します。\n"), ["SRE"]);
+  });
+
+  it("invalid: the same acronym with no である before it", () => {
+    assert.deepEqual(reportedAcronyms(ja, "# 報告\n\n研究所のDZLでは、全員と面談します。SREも参加します。\n"), ["DZL", "SRE"]);
   });
 
   it("valid: an acronym under a heading that spells it out", () => {

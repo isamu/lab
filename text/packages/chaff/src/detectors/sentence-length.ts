@@ -13,6 +13,7 @@ import { isReproduced, reproducedSpans } from "./reproduced-text.ts";
 import { runInTitleParts } from "./run-in-title.ts";
 import { colonQuotationParts, figureCellParts, flattenedTableParts, isGrammarBlock, labelLineParts, parentheticalSentenceParts } from "./sentence-parts.ts";
 import { isInListItem, isReferenceLine, isTitleLine, quotedTitleWords, remarkAfterTitle, termSeriesSaving } from "./sentence-title.ts";
+import { titleSeriesSaving } from "./title-series.ts";
 
 type Measure = { readonly size: number; readonly limit: number; readonly variant?: string };
 
@@ -42,7 +43,10 @@ const noteLabelSize = (text: string, unit: LengthUnit, words: SentenceWords): nu
  * Only where words are the unit: the shapes are read from capitals and spaces.
  */
 const unwrittenWords = (sentence: Sentence, text: string, listItems: SentenceWords["listItems"]): number =>
-  termSeriesSaving(text) + authorListSaving(text) + (isInListItem(sentence.span, listItems) || isReferenceLine(text) ? quotedTitleWords(text) : 0);
+  termSeriesSaving(text) +
+  authorListSaving(text) +
+  titleSeriesSaving(text) +
+  (isInListItem(sentence.span, listItems) || isReferenceLine(text) ? quotedTitleWords(text) : 0);
 
 /**
  * A comma or a stop typed with one space before it ("the same brick , and"). It is no word of its own. One space only:

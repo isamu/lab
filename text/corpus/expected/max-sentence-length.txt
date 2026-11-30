@@ -37,7 +37,7 @@ kantei-221-shisei-hoshin  8
 kantei-unga81-general-debate-speech  4
 kantei-unga81-general-debate-speech-en  49
 kep-2214-indexed-job  1
-loc-signal-new-online-2026-07  5
+loc-signal-new-online-2026-07  4
 maff-kyodo-ryori-okaisan-en  1
 mdn-using-fetch-en  1
 meti-keiryoshi-exam-correction  1

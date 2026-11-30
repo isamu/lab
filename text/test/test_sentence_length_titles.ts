@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { namedRuleRun } from "./rule-run.ts";
 import { adapter as en } from "../packages/lang-en/src/index.ts";
 import { isTitleCase, isTitleLine, quotedTitleWords, termSeriesSaving } from "../packages/chaff/src/detectors/sentence-title.ts";
+import { titleSeriesSaving } from "../packages/chaff/src/detectors/title-series.ts";
 
 // max-sentence-length and words the writer did not build into a sentence: a title line with no full stop, a quoted title
 // in a list item, and quoted terms listed one after another. A long sentence beside them is still reported. Every text is
@@ -69,5 +70,28 @@ describe("max-sentence-length: titles and quoted term runs", () => {
     assert.deepEqual(findingsOf(`SUBJECT:\n\n${subject}\n\nThe desk will reply by Friday.`), []);
     assert.deepEqual(findingsOf(`Subject: ${subject}\n\nThe desk will reply by Friday.`), []);
     assert.equal(findingsOf(`Notes:\n\nThe desk wrote ${subject}.`).length, 1);
+  });
+});
+
+describe("max-sentence-length: titles listed after a colon", () => {
+  const TITLES =
+    "New books this month include: The lighthouse keeper of the northern bay, A short history of tea in the old ports, The garden that grew back after the long winter, Notes from a quiet river town in the mountains, and Letters to a young printer on the craft of setting type.";
+  const NAMES =
+    "The valley is home to many groups today: North Ridge Band of River Peoples, South Ridge Band of River Peoples, East Valley Tribe of Hill Peoples, West Valley Tribe of Hill Peoples, Lake Shore Nation of Fishing Peoples, and the Desert Springs Nation.";
+  const PROSE =
+    "The library added new books this month: the staff chose them after a long survey of readers in the northern towns, and they hope that the readers will borrow them often during the winter when the roads are closed and the reading rooms are full.";
+
+  it("titleSeriesSaving: each listed title counts as one word", () => {
+    assert.equal(titleSeriesSaving("New: The lighthouse keeper, A short history of tea, and The garden plan."), 8);
+    assert.equal(titleSeriesSaving("New: The lighthouse keeper and A short history of tea."), 0);
+    assert.equal(titleSeriesSaving("Members: Ann Lee of Leeds, Bo Chan of York, and Cy Moss of Hull."), 0);
+    assert.equal(titleSeriesSaving("Note: the parser, the renderer and the exporter ship."), 0);
+    assert.equal(titleSeriesSaving(""), 0);
+  });
+
+  it("a sentence that is mostly a list of titles is not reported; long prose or names in title case after a colon are", () => {
+    assert.deepEqual(findingsOf(TITLES), []);
+    assert.equal(findingsOf(PROSE).length, 1);
+    assert.equal(findingsOf(NAMES).length, 1);
   });
 });
