@@ -73,6 +73,21 @@ const formsOf = (term: string): string[] => {
   return lasts.map((form) => (head === "" ? form : `${head} ${form}`));
 };
 
+/** A verb's endings (Exploited, Licensed, Exploiting): the defined verb itself, written in another tense. */
+const VERB_ENDINGS: readonly [RegExp, string][] = [
+  [/ed$/u, ""],
+  [/(?<=e)d$/u, ""],
+  [/ing$/u, ""],
+  [/ing$/u, "e"],
+];
+
+/** The forms of a written term, and of its last word without a verb's ending (Exploited: exploit). */
+const writtenFormsOf = (term: string): string[] => {
+  const forms = formsOf(term);
+  const base = forms[0] ?? "";
+  return [...forms, ...VERB_ENDINGS.filter(([ending]) => ending.test(base)).map(([ending, stem]) => base.replace(ending, stem))];
+};
+
 /** Whether two tokens are next to each other in a run: at most one character apart, or only spaces apart on one line (Normal Business       Hours). */
 type Near = (left: Token, right: Token) => boolean;
 
@@ -314,7 +329,7 @@ export const capitalisedTerms = (input: CapitalisedInput): CapitalisedTerm[] => 
   const isName = nameCues(input, joiners);
   const divisions = new Set(input.words.divisions.flatMap(formsOf));
   const known = new Set([...input.defined.map((definition) => definition.term), ...input.named, ...input.words.names].flatMap(formsOf));
-  const isKnown = (term: string): boolean => partsOf(term).some((part) => formsOf(part).some((form) => known.has(form)));
+  const isKnown = (term: string): boolean => partsOf(term).some((part) => writtenFormsOf(part).some((form) => known.has(form)));
   const uses = input.sentences.flatMap((tokens) => {
     if (capitalisesSmallWords(tokens, small)) return [];
     const runs = runsOf(tokens, joiners, near);
