@@ -446,7 +446,7 @@ Wording and shape
   ✗ Everything comes in threes: 1  in 0 of 23 human-written documents (Blog)
   ✗ Several signals of generated text together: 6 of its signals (Phrasing common in generated text, Everything comes in threes, Cliched closing, Too many contrast frames, Too many sentences that announce before they say, Bold emphasis scattered through the text); from 2, its strict level, that is one more sign
   · the other 19 did not show
-  not compared (no human baseline): Stock email courtesies piled up, Too many sweeping claims about people, Questions answered with a fragment
+  not compared (no human baseline): Stock email courtesies piled up, Threes strung on commas, Too many sweeping claims about people, Questions answered with a fragment
 
 Structure (against human articles)
   ✗ list items opening with a bold label: 3  higher than 95% of human articles
@@ -459,7 +459,7 @@ AI-likeness: low (about as many signs as human-written documents (Blog))
 
 Wording and shape
   · the other 25 did not show
-  not compared (no human baseline): Stock email courtesies piled up, Too many sweeping claims about people, Questions answered with a fragment
+  not compared (no human baseline): Stock email courtesies piled up, Threes strung on commas, Too many sweeping claims about people, Questions answered with a fragment
 
 Structure (against human articles)
   ✗ sections of one or two paragraphs: 100% (mean 1.3 paragraphs)  higher than 90% of human articles
