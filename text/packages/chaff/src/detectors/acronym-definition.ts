@@ -30,6 +30,9 @@ const QUOTED_MAX = 6;
 
 const captured = (text: string, pattern: RegExp): string[] => [...text.matchAll(pattern)].flatMap((match) => match.groups?.["acronym"] ?? []);
 
+/** 引用符の内側の強調の印（"**USD**" means）。定義の一覧は語を引用符の外でも内でも太字にする。 */
+const INNER_MARKS = "[*_]{0,3}";
+
 /** 引用符で囲んだ略語と、その後ろの定義の語（"SOW" means、"PHI" has the meaning）。間に別の呼び名と 1 語（shall）を挟んでよい。 */
 const statementDefinitions = (source: string, statements: readonly string[]): string[] =>
   statements.length === 0
@@ -37,7 +40,7 @@ const statementDefinitions = (source: string, statements: readonly string[]): st
     : captured(
         source,
         new RegExp(
-          String.raw`${OPEN_QUOTE}(?<acronym>${ACRONYM})${CLOSE_QUOTE}(?:${LINK}${QUOTED}){0,${QUOTED_MAX}}${JOINER}(?:\p{Ll}{1,12}\s{1,3})?${oneOf(statements)}(?![\p{L}])`,
+          String.raw`${OPEN_QUOTE}${INNER_MARKS}(?<acronym>${ACRONYM})${INNER_MARKS}${CLOSE_QUOTE}(?:${LINK}${QUOTED}){0,${QUOTED_MAX}}${JOINER}(?:\p{Ll}{1,12}\s{1,3})?${oneOf(statements)}(?![\p{L}])`,
           "gu",
         ),
       );
