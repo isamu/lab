@@ -26,3 +26,7 @@ entries:
   - pattern: SCHEMA
   - pattern: CURSOR
   - pattern: TRIGGER
+  - pattern: CAST
+  - pattern: CALL
+  - pattern: ROLE
+  - pattern: "NULL"
