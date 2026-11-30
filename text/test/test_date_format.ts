@@ -314,3 +314,31 @@ describe("date-format-consistency: 文献と注、題の下のページの日付
     assert.equal(mixed(inBody).length, 1);
   });
 });
+
+describe("date-format-consistency: ページごとに繰り返す行", () => {
+  const STAMP = "Filed copy: Example Holdings, Form 8, 3/2/2027";
+  const AGREEMENT = [
+    "This agreement is dated October 5, 2026 between the two parties.",
+    "It amends the lease signed on October 12, 2025.",
+    "The term ends on October 31, 2031.",
+    "Notice given after October 1, 2031 has no effect.",
+  ];
+  const UNDATED = ["Each party keeps one copy.", "Headings are for reference only.", "This page is left blank.", "Signatures follow.", "Exhibits follow."];
+  const PAGES = [...AGREEMENT, ...UNDATED];
+  const paged = (pages: readonly string[], stamped: number): string =>
+    pages.map((body, at) => (at < stamped ? `${STAMP}\n\n${body}\n` : `${body}\n`)).join("\n");
+
+  it("ページごとに同じ形で繰り返す行（綴じた写しの刻印）の日付は、本文の日付と比べない", () => {
+    assert.deepEqual(mixed(paged(PAGES, PAGES.length), en), []);
+  });
+
+  it("繰り返す行があっても、本文の中の違う書き方の日付は指す", () => {
+    assert.deepEqual(mixed(paged([...PAGES, "Payment is due on 11/15/2026."], PAGES.length), en), [
+      'The date "11/15/2026" is written differently from 4 other dates in the document (such as "October 5, 2026")',
+    ]);
+  });
+
+  it("二度だけ出る行は繰り返しと読まず、本文と比べる", () => {
+    assert.equal(mixed(paged(PAGES, 2), en).length, 2);
+  });
+});
