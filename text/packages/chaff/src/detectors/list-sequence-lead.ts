@@ -2,18 +2,24 @@ import { shapeOf } from "./list-item.ts";
 import type { ItemScope } from "./list-sentence.ts";
 import type { TokenRange } from "./token-column.ts";
 
-/**
- * and / or のすぐ後ろの順番の語（and then ride / and finally chop）を外した項目。順番の語は項目の形ではなく手順の印で、形はその後ろの語で見る。
- * Wash, peel, and then chop は動詞の 3 つ。to X, easily spotted ..., and then ride は副詞どうしが偶然揃っただけで並びではない。
- */
+/** The item after and / or without the sequence word that opens it (and then ride / and finally chop). */
 const withoutSequenceLead = (scope: ItemScope, item: TokenRange): TokenRange => {
   const lead = scope.sentence.tokens[item.start]?.surface.toLowerCase() ?? "";
   const isSequence = scope.sentence.words.sequence?.has(lead) ?? false;
   return item.end - item.start > 1 && isSequence ? { start: item.start + 1, end: item.end } : item;
 };
 
-/** 最後の項目と and / or の後ろの項目が同じ形なら、その形。違えば undefined。 */
-export const sharedShape = (scope: ItemScope, last: TokenRange, afterItem: TokenRange): string | undefined => {
+/**
+ * The shape the last item and the item after and / or share, or undefined. A sequence word right after the conjunction
+ * marks a step, so the item is read by the word past it (We visited Paris, Rome, and then Berlin). Where the sequence
+ * word matches an adverb that opens the last item, the items are adverbs in a row (primarily by stage, secondarily by
+ * timebox, and finally by date), unless the words past it take the first item's shape: then the and / or goes on from
+ * the first item, past an aside (Take a bus to the station, easily spotted from afar, and then ride), and there is no list.
+ */
+export const sharedShape = (scope: ItemScope, first: TokenRange, last: TokenRange, afterItem: TokenRange): string | undefined => {
   const shape = shapeOf(scope, last);
-  return shape !== undefined && shape === shapeOf(scope, withoutSequenceLead(scope, afterItem)) ? shape : undefined;
+  const [asWritten, past] = [shapeOf(scope, afterItem), shapeOf(scope, withoutSequenceLead(scope, afterItem))];
+  if (shape === undefined) return undefined;
+  if (asWritten === shape) return past !== asWritten && past === shapeOf(scope, first) ? undefined : shape;
+  return past === shape ? shape : undefined;
 };

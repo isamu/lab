@@ -145,6 +145,7 @@ describe("oxford-comma-consistency: what is not a list", () => {
     assert.equal(reportedWith("Take a bus to the station, easily spotted from afar, and then ride the lift."), false);
     assert.equal(reportedWithout("We visited Paris, Rome, and then Berlin."), true);
     assert.equal(reportedWith("We visited Paris, Rome and finally Berlin."), true);
+    assert.equal(reportedWithout("Items are sorted primarily by stage, secondarily by size, and finally by date."), true);
   });
 });
 

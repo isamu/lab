@@ -394,7 +394,7 @@ const listAt = (list: ItemList, at: number, walk: Walk): boolean | undefined => 
   if (namesDivision(items) || qualifiesPrevious(items)) return undefined;
   const last = lastOf(items);
   if (last !== undefined && opensContrast(scope, last.item)) return undefined;
-  const shape = last === undefined || sizeOf(items) < 2 ? undefined : sharedShape(scope, last.item, afterItem);
+  const shape = last === undefined || sizeOf(items) < 2 ? undefined : sharedShape(scope, firstOf(items)?.item ?? last.item, last.item, afterItem);
   return shape !== undefined && itemsAgree(scope, items, afterItem, shape) ? commaBefore(scope, at) : undefined;
 };
 
