@@ -353,11 +353,11 @@ const isNounPrefix = (token: Token | undefined): boolean => token?.pos === "ADJ"
  * it) and は straight after the comma is a topic of its own that the rest of the sentence is said of, when no subject of its own
  * (が) follows it. A phrase before は (〜した行為は) is not one.
  */
-const newNameTopicRunsToEnd = (tokens: readonly Token[], comma: number, last: number, subject: number): boolean => {
+const newNameTopicRunsToEnd = (tokens: readonly Token[], comma: number, last: number): boolean => {
   const start = isNounPrefix(tokens[comma + 1]) ? comma + 2 : comma + 1;
   const topic = tokens.findIndex((token, index) => index >= start && !isNameWord(token));
   const wa = tokens[topic];
-  return topic > start && wa !== undefined && isParticle(wa, "は") && subject <= topic;
+  return topic > start && wa !== undefined && isParticle(wa, "は") && lastOwnSubject(tokens, last, []) <= topic;
 };
 
 /**
@@ -373,7 +373,7 @@ const closesWithPoliteGa = (tokens: readonly Token[], topic: number, at: number,
   if (!isPoliteGa(tokens, at) || !isComma(tokens[at + 1])) return false;
   if (isSettingTopic(tokens, topic)) return newTopicAfter(tokens, at + 1, last) || subject > at || finalGaAfter(tokens, at, last);
   if (subjectBetween(tokens, topic, at)) return false;
-  if (isActTopic(tokens, topic) || newNameTopicRunsToEnd(tokens, at + 1, last, subject)) return true;
+  if (isActTopic(tokens, topic) || newNameTopicRunsToEnd(tokens, at + 1, last)) return true;
   const comma = tokens.findIndex((token, index) => index > at + 1 && index < last && isComma(token));
   const ga = tokens.findIndex(
     (token, index) => index > at + 1 && index < (comma === -1 ? last : comma) && isParticle(token, "が") && headsSubject(tokens, index),
