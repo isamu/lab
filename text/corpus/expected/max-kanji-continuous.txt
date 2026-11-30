@@ -9,4 +9,3 @@ mhlw-norovirus-qa  3
 neeview-changelog-ja  4
 nta-taxanswer-1120  3
 tcu-rishu-toroku-2026-kouki  2
-wikivoyage-ja-shikoku-henro  1
