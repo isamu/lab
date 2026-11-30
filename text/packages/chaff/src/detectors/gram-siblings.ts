@@ -1,4 +1,5 @@
-import type { Section, Sentence } from "../plugin.ts";
+import type { Section, Sentence, StructureNode } from "../plugin.ts";
+import { inDocumentOrder } from "../structure/issues.ts";
 
 const DIGITS = new Set("0123456789０１２３４５６７８９");
 const NUMBER_CLOSERS = new Set("．.:：");
@@ -89,6 +90,42 @@ export const repeatedBlocksOf = (sections: readonly Outlined[]): ReadonlyMap<Sen
   [...groupsOf(sections, headed), ...groupsOf(sections, outlined)]
     .flat()
     .forEach((section) => section.sentences.forEach((sentence) => owners.set(sentence, section)));
+  return owners;
+};
+
+/** 番号か印の付いた見出しが開く節点の種類（2.5.3.  Contact、## Contact）。 */
+const HEADED_KINDS: ReadonlySet<string> = new Set(["section", "chapter", "article"]);
+/** 項目の名前を引く、見出しの行の後ろの頭の文の数。 */
+const NAMING_SENTENCES = 2;
+
+const quotesName = (name: string, text: string): boolean => [`"${name}"`, `“${name}”`].some((quoted) => text.includes(quoted));
+
+/** 見出しの付いた節点の見出しと、その範囲の文。 */
+const entryOf = (node: StructureNode, sentences: readonly Sentence[]): Heading => ({
+  heading: String(node.attrs["heading"] ?? "").trim(),
+  sentences: sentences.filter((sentence) => node.span.start <= sentence.span.start && sentence.span.start < node.span.end),
+});
+
+/** 節の見出しの行の後ろの頭の文が、その見出しを引用符で引くか。 */
+const namesItself = (node: StructureNode, sentences: readonly Sentence[], source: string): boolean => {
+  const entry = entryOf(node, sentences);
+  const lineEnd = source.indexOf("\n", node.span.start);
+  const body = entry.sentences.filter((sentence) => lineEnd !== -1 && sentence.span.start > lineEnd);
+  return entry.heading !== "" && body.slice(0, NAMING_SENTENCES).some((sentence) => quotesName(entry.heading, sentence.text));
+};
+
+/**
+ * 並んだ節のうち、頭の文で自分の見出しを引用符で引く節（2.5.3.  Contact / The "Contact" field indicates …）の文と、その節。
+ * 仕様書は節ごとに名前のある項目を一つ定め、項目ごとに同じひな形を埋める（If this field indicates …）。読み手は項目を一つずつ引く。
+ */
+export const namedEntriesOf = (tree: StructureNode | undefined, sentences: readonly Sentence[], source: string): ReadonlyMap<Sentence, Heading> => {
+  const owners = new Map<Sentence, Heading>();
+  (tree === undefined ? [] : inDocumentOrder(tree)).forEach((parent) => {
+    const named = parent.children
+      .filter((child) => HEADED_KINDS.has(child.kind) && namesItself(child, sentences, source))
+      .map((child) => entryOf(child, sentences));
+    if (named.length >= MIN_SIBLINGS) named.forEach((entry) => entry.sentences.forEach((sentence) => owners.set(sentence, entry)));
+  });
   return owners;
 };
 

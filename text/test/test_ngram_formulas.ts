@@ -179,4 +179,20 @@ describe("ngram-repetition: a fixed formula an item carries", () => {
     assert.match(worst(en, `# Bookkeeping basics\n\n${body("record")}\n`) ?? "", /record/u);
     assert.notEqual(worst(en, `# Record keeping\n\n${body("file")}\n`), undefined);
   });
+  it("does not count the rule each section that quotes its own name carries, and counts it where sections do not name themselves", () => {
+    const fields = ["Archive", "Badge", "Calendar", "Digest", "Mirror", "Roster", "Ticket"];
+    const entry = (field: string, index: number, opening: string): string =>
+      `## ${field}\n\n${opening} a place where ${SUBJECTS[index] ?? ""} are kept.\n\nIf this field indicates a web URI, then it must use a secure scheme.\n`;
+    const named = fields.map((field, index) => entry(field, index, `The "${field}" field indicates`));
+    assert.equal(worst(en, `# Field Definitions\n\n${named.join("\n")}`), undefined);
+    const plain = fields.map((field, index) => entry(field, index, `${field} points to`));
+    assert.match(worst(en, `# Field Definitions\n\n${plain.join("\n")}`) ?? "", /this field indicates/u);
+  });
+
+  it("reads a plain-text specification's numbered sections the same way", () => {
+    const fields = ["Archive", "Badge", "Calendar", "Digest", "Mirror", "Roster", "Ticket"];
+    const entry = (field: string, index: number): string =>
+      `3.${String(index + 1)}.  ${field}\n\n   The "${field}" field indicates a place where ${SUBJECTS[index] ?? ""} are kept.\n\n   If this field indicates a web URI, then it must use a secure scheme.\n`;
+    assert.equal(worst(en, `3.  Field Definitions\n\n${fields.map(entry).join("\n")}`), undefined);
+  });
 });
