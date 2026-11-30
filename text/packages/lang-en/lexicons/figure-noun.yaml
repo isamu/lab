@@ -30,3 +30,17 @@ entries:
   - pattern: degrees
   - pattern: percent
   - pattern: points
+  # Units of data and of short time, which specifications write in figures (4 bits, 2 bytes, 4 microseconds).
+  - pattern: milliseconds
+  - pattern: microseconds
+  - pattern: nanoseconds
+  - pattern: bits
+  - pattern: bytes
+  - pattern: octets
+  - pattern: kilobytes
+  - pattern: megabytes
+  - pattern: gigabytes
+  - pattern: terabytes
+  - pattern: kilobits
+  - pattern: megabits
+  - pattern: gigabits

@@ -139,6 +139,7 @@ describe("numberMarksIn: English", () => {
     ["The php7.4-fpm workers were busy.", []],
     ["- 17:59 4 pages are sent to the team.", []],
     ["- 17:59 The team gets 4 pages.", ["count-small:digits:4"]],
+    ["The field is 4 bits wide and takes 2 bytes at 2 megabits a second.", []],
   ];
   cases.forEach(([sentence, marks]) => {
     it(`${sentence} → ${marks.join(", ") || "none"}`, () =>
