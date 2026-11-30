@@ -1,4 +1,4 @@
-import { shapeOf } from "./list-item.ts";
+import { isClause, shapeOf } from "./list-item.ts";
 import type { ItemScope } from "./list-sentence.ts";
 import type { TokenRange } from "./token-column.ts";
 
@@ -18,7 +18,10 @@ const withoutSequenceLead = (scope: ItemScope, item: TokenRange): TokenRange => 
  */
 export const sharedShape = (scope: ItemScope, first: TokenRange, last: TokenRange, afterItem: TokenRange): string | undefined => {
   const shape = shapeOf(scope, last);
-  const [asWritten, past] = [shapeOf(scope, afterItem), shapeOf(scope, withoutSequenceLead(scope, afterItem))];
+  const rest = withoutSequenceLead(scope, afterItem);
+  // and then we rested: past the sequence word comes a clause of its own, not an item of the list.
+  const past = rest !== afterItem && isClause(scope, rest) ? undefined : shapeOf(scope, rest);
+  const asWritten = shapeOf(scope, afterItem);
   if (shape === undefined) return undefined;
   if (asWritten === shape) return past !== asWritten && past === shapeOf(scope, first) ? undefined : shape;
   return past === shape ? shape : undefined;
