@@ -49,5 +49,10 @@ export const bracketNesting: Detector = (doc, options) => {
   return overLimit((sentence) => bracketDepth(withoutWordBrackets(withoutLiteralQuotes(sentence.text, cues), annotations)))(doc, options);
 };
 
+const MODAL_PREDICATE_LEXICON = "te-modal-predicate";
+
 /** Clauses chained in one sentence (調べて、まとめ、報告したが、返事がないので、…). Needs the language's tokens. */
-export const clauseChain: Detector = overLimit((sentence) => (sentence.tokens === undefined ? undefined : clauseCount(ownTokens(sentence))));
+export const clauseChain: Detector = (doc, options) => {
+  const modalPredicates = (doc.lexicons[MODAL_PREDICATE_LEXICON] ?? []).map((entry) => entry.pattern);
+  return overLimit((sentence) => (sentence.tokens === undefined ? undefined : clauseCount(ownTokens(sentence), modalPredicates)))(doc, options);
+};

@@ -113,6 +113,16 @@ describe("clauseCount: 節のつながり", () => {
     // 同じ動詞でも、打ち消し（とせず）と打ち消さない形（とし）は別の節。
     assert.equal(clauseCount(tokensOf("面接は必須とせず、筆記のみを必須とし、結果を伝えた。")), 3);
   });
+
+  it("許可や禁止を言う結び（してはならない、読んでもよい）の「て」は節をつながない", () => {
+    assert.equal(clauseCount(tokensOf("資料を持ち出してはならない。")), 1);
+    assert.equal(clauseCount(tokensOf("会議に出なくてもいい。")), 1);
+    assert.equal(clauseCount(tokensOf("先に帰ってもよいし、残ってもいけない。")), 2);
+    // 載せた述語（構う）だけ。「雨が降っても行く」の「ても」は、後ろの節につなぐ。
+    assert.equal(clauseCount(tokensOf("先に読んでも構わない。"), ["構う"]), 1);
+    assert.equal(clauseCount(tokensOf("先に読んでも構わない。")), 2);
+    assert.equal(clauseCount(tokensOf("雨が降っても行く。"), ["構う"]), 2);
+  });
 });
 
 describe("topicDistance: 主題から述語まで", () => {
@@ -209,6 +219,11 @@ describe("clause-chain", () => {
       ["一文に節が 6 つつながっています（5 つまで）"],
     );
     assert.deepEqual(findingsOf("clause-chain", "資料を調べて、内容をまとめ、課長に報告したが、返事がないので、もう一度送った。\n"), []);
+  });
+
+  it("許可や禁止を言う結び（してはならない、書いても構わない）は数えない", () => {
+    const allowed = "資料を調べて、内容をまとめ、課長に報告したが、返事がないので、もう一度送っても構わない。\n";
+    assert.deepEqual(findingsOf("clause-chain", allowed), []);
   });
 
   it("鉤括弧で引いたものの中は数えない", () => {
