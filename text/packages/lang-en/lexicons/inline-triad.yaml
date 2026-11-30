@@ -1,0 +1,71 @@
+# The words inline-triad reads to tell three items strung on commas from a sentence broken by commas.
+# head: a word that opens a clause or an aside, not an item ("Well, honestly, it works" holds no items; in "I was
+#   chopping, stirring, paying attention" the first item is the end of the clause "I was chopping").
+# conjunction: an item holding one of these is part of a list joined with and / or, which the rule leaves out.
+# determiner: two items that each open with one of these are in the same form (the table, the conversation).
+# suffix: two items whose first words share this ending are in the same form (chopping, stirring).
+id: inline-triad
+language: en
+entries:
+  - { pattern: i, group: head }
+  - { pattern: you, group: head }
+  - { pattern: he, group: head }
+  - { pattern: she, group: head }
+  - { pattern: it, group: head }
+  - { pattern: we, group: head }
+  - { pattern: they, group: head }
+  - { pattern: there, group: head }
+  - { pattern: which, group: head }
+  - { pattern: who, group: head }
+  - { pattern: whom, group: head }
+  - { pattern: whose, group: head }
+  - { pattern: where, group: head }
+  - { pattern: when, group: head }
+  - { pattern: while, group: head }
+  - { pattern: if, group: head }
+  - { pattern: because, group: head }
+  - { pattern: although, group: head }
+  - { pattern: though, group: head }
+  - { pattern: since, group: head }
+  - { pattern: unless, group: head }
+  - { pattern: until, group: head }
+  - { pattern: so, group: head }
+  - { pattern: but, group: head }
+  - { pattern: yet, group: head }
+  - { pattern: however, group: head }
+  - { pattern: then, group: head }
+  - { pattern: yes, group: head }
+  - { pattern: well, group: head }
+  - { pattern: please, group: head }
+  - { pattern: thanks, group: head }
+  - { pattern: oh, group: head }
+  - { pattern: also, group: head }
+  - { pattern: instead, group: head }
+  - { pattern: otherwise, group: head }
+  - { pattern: meanwhile, group: head }
+  - { pattern: as, group: head }
+  - { pattern: etc, group: head }
+  - { pattern: e.g, group: head }
+  - { pattern: i.e, group: head }
+  - { pattern: and, group: conjunction }
+  - { pattern: or, group: conjunction }
+  - { pattern: nor, group: conjunction }
+  - { pattern: the, group: determiner }
+  - { pattern: a, group: determiner }
+  - { pattern: an, group: determiner }
+  - { pattern: some, group: determiner }
+  - { pattern: my, group: determiner }
+  - { pattern: your, group: determiner }
+  - { pattern: our, group: determiner }
+  - { pattern: their, group: determiner }
+  - { pattern: his, group: determiner }
+  - { pattern: her, group: determiner }
+  - { pattern: its, group: determiner }
+  - { pattern: this, group: determiner }
+  - { pattern: that, group: determiner }
+  - { pattern: these, group: determiner }
+  - { pattern: those, group: determiner }
+  - { pattern: every, group: determiner }
+  - { pattern: each, group: determiner }
+  - { pattern: no, group: determiner }
+  - { pattern: ing, group: suffix }

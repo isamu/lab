@@ -94,6 +94,8 @@ The day goes like this:
 
 Bring the key. I think that is enough.
 
+We packed for the trip: maps, ropes, lamps. At camp we were cooking, washing, resting. They came for the view, the quiet, the company.
+
 ## ✅ After
 
 Return the key. You've got this.
