@@ -149,6 +149,18 @@ const GLOSSED_WORD_END = /[\p{Script=Han}\p{Script=Katakana}\p{Script=Latin}\p{N
 export const fillsGloss = (text: string, start: number, end: number): boolean =>
   quotedSpans(text, GLOSS_MARKS).some((span) => GLOSSED_WORD_END.test(text.slice(0, span.start - 1)) && holdsName(text, span, start, end));
 
+/** A reading in kana in the round brackets right after a word (四国八十八箇所巡礼（しこくはちじゅうはちかしょじゅんれい）). */
+const READING = /^[（(]([\p{Script=Hiragana}ー・\s]+)[）)]/u;
+
+/**
+ * 漢字の連なり [start, end) のすぐ後ろの丸括弧が、連なり全体の読み（少なくとも一字に一つの仮名）か。読みを添えた連なりは、
+ * 書き手が一つの名前として読み方まで示したもの（四国八十八箇所巡礼（しこくはちじゅうはちかしょじゅんれい））。
+ */
+export const givesReading = (text: string, start: number, end: number): boolean => {
+  const reading = READING.exec(text.slice(end))?.[1]?.replace(/[\s・]/gu, "");
+  return reading !== undefined && reading.length >= end - start;
+};
+
 const holds = (span: Span, start: number, end: number): boolean => span.start <= start && end <= span.end;
 
 /**
@@ -159,3 +171,6 @@ export const inWorkTitle = (text: string, start: number, end: number): boolean =
   const quotes = quotedSpans(text, { "「": "」" });
   return quotedSpans(text, { "『": "』" }).some((title) => holds(title, start, end) && !quotes.some((quote) => holds(quote, title.start, title.end)));
 };
+
+/** 語の補いの括弧を埋めるか（fillsGloss）、すぐ後ろの括弧に読みを添えたか（givesReading）。どちらも書き手が 1 つの名前と示したもの。 */
+export const bracketNames = (text: string, start: number, end: number): boolean => fillsGloss(text, start, end) || givesReading(text, start, end);
