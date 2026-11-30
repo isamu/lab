@@ -26,7 +26,6 @@ nttcom-onboarding-week1  1
 ppc-guidelines-tsusoku  2
 ruby-3-4-0-released-ja  20
 soumu-kokumin-cyber-phishing  4
-soumu-wp-r06-ai-rules-japan  1
 textlint-preset-ja-technical-writing-readme  4
 tokyoapp-service-terms  1
 utelecon-account-leave  1
