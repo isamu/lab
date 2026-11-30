@@ -8,8 +8,14 @@ import { numberedSeries } from "./acronym-series.ts";
  */
 const DASH_GLOSS = /(?<![\p{L}\p{N}_&])(?<acronym>[A-Z][A-Z0-9&]{1,9})\s?[—–]\s?(?:an?|the)\s[^—–\n]{3,160}?[—–]/gu;
 
+/**
+ * 「デザイン部門であるKOEL」「安全規格であるISO」: a noun in kanji or katakana and である right before the acronym say what
+ * it is, as the dash apposition does in English. After kana (〜のであるNTT) である closes a clause, not a noun.
+ */
+const DEARU_GLOSS = /(?<=[\p{Script=Han}\p{Script=Katakana}ー])である[ \t]?(?<acronym>[A-Z][A-Z0-9&]{1,9})(?![A-Za-z])/gu;
+
 export const glossedAcronyms = (source: string): ReadonlySet<string> =>
-  new Set([...source.matchAll(DASH_GLOSS)].flatMap((match) => match.groups?.["acronym"] ?? []));
+  new Set([...source.matchAll(DASH_GLOSS), ...source.matchAll(DEARU_GLOSS)].flatMap((match) => match.groups?.["acronym"] ?? []));
 
 /** Two letters are spelled by chance too often ("Data Protection" is not always DP). */
 const MIN_SPELLED = 3;
