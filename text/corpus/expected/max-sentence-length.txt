@@ -46,7 +46,7 @@ mext-heatstroke-after-holidays  8
 mhlw-icd-committee-26-minutes  7
 mhlw-norovirus-qa  2
 mlit-press-planned-suspension  2
-nasa-press-prima-new-mission-class  2
+nasa-press-prima-new-mission-class  3
 nsf-19-582-reu-solicitation  22
 nta-taxanswer-1120  4
 openapi-spec-3-1-0  2
