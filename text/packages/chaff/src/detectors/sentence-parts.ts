@@ -92,6 +92,20 @@ const MIN_FIGURE_CELLS = 3;
 export const figureCellParts = (text: string): readonly string[] | undefined =>
   (text.match(FIGURE_CELL)?.length ?? 0) >= MIN_FIGURE_CELLS ? nonEmpty(text.split(FIGURE_CELL)) : undefined;
 
+/**
+ * A header cell closed by its unit in brackets and glued to the next cell (資本金（千円）主要な…, 割合（％）関係内容): a
+ * table's header row. A sentence names a unit before a particle or a comma (金額（千円）は), not before the next heading.
+ */
+const GLUED_UNIT_HEADER = /[（(](?:％|%|人|名|株|件|台|社|円|千円|百万円)[）)](?=[\p{Script=Han}\p{Script=Katakana}（(])/gu;
+/** Fewer glued header cells than this are a unit named once, not a header row. */
+const MIN_GLUED_UNIT_HEADERS = 2;
+
+/** The cells of a flattened table with a header row of units, cut at each unit and at the spaces between cells. */
+export const unitHeaderParts = (text: string): readonly string[] | undefined =>
+  (text.match(GLUED_UNIT_HEADER)?.length ?? 0) >= MIN_GLUED_UNIT_HEADERS
+    ? nonEmpty(text.split(GLUED_UNIT_HEADER).flatMap((part) => part.split(CELL_SPACE)))
+    : undefined;
+
 /** A quotation the writer opens after a colon (has observed: "The credibility of money …"), in straight or curly quotes. */
 const COLON_QUOTATION = /[:：]\s*["“]([^"“”]+)["”]/gu;
 

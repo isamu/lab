@@ -20,7 +20,7 @@ import { isSentenceEndingOnly, sentencesInEndingRuns } from "./gram-ending.ts";
 import { gramPassagesOf } from "./gram-passages.ts";
 import { narrowestStretch, sentencePositions } from "./gram-spread.ts";
 import { namedByHeading } from "./gram-heading.ts";
-import { carriedBySiblings, numberedSiblingsOf, repeatedBlocksOf } from "./gram-siblings.ts";
+import { carriedBySiblings, namedEntriesOf, numberedSiblingsOf, repeatedBlocksOf } from "./gram-siblings.ts";
 import {
   enactingClauses,
   entryOpeners,
@@ -213,6 +213,7 @@ const repeatsOf = (doc: ProseDocument, limit: number): Repeat[] => {
   const positions = sentencePositions(doc.sentences, doc.lengthUnit);
   const siblings = new Map([
     ...repeatedBlocksOf(doc.sections),
+    ...namedEntriesOf(doc.structure, doc.sentences, doc.source),
     ...numberedSiblingsOf(
       doc.sections,
       (doc.lexicons["ngram-example-heading"] ?? []).map((entry) => entry.pattern),

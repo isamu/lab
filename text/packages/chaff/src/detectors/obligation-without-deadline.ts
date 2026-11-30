@@ -4,7 +4,8 @@
 // a vague limit (promptly) is vague-deadline's; one stating an amount (pays a fee of $9,000) sets a price, and its
 // timing is another clause's. The words come from the language package's word lists: timed-duty (the act),
 // duty-marker (shall, will), duty-ending (う, するものとする: what may follow a Japanese act at the sentence end),
-// stated-deadline (by the, までに) with concrete-deadline and vague-deadline, deadline-permission, currency-notation and paragraph-pointer (前項). Pure.
+// stated-deadline (by the, までに) with concrete-deadline and vague-deadline, deadline-permission, currency-notation, paragraph-pointer (前項)
+// and accrued-charge (遅延損害金: paid with the late payment it accrues on). Pure.
 import { quoteAt } from "./structure-tree.ts";
 import { actsTimedAt, type NamedDeadline, type Units } from "./deadline-unit.ts";
 import { pointedParagraphs } from "./paragraph-pointer.ts";
@@ -48,6 +49,8 @@ export type DutyWords = {
   readonly currencies: readonly LexiconEntry[];
   /** Words that point at another paragraph of the article (前項, 本条1項). */
   readonly paragraphPointers?: readonly LexiconEntry[];
+  /** Charges that accrue on another payment while it is late (遅延損害金, late payment interest): that payment times them. */
+  readonly accruals?: readonly string[];
 };
 
 const LATIN = /\p{Script=Latin}/u;
@@ -198,6 +201,7 @@ export const untimedDuties = (texts: readonly Text[], words: DutyWords): Untimed
     const line = texts.slice(index, ends[index]);
     if (line.some((later) => limited(later, words) || words.deferrals.some((deferral) => phraseIn(later.text, deferral)))) return [];
     if (grantsRight(text, words.permissions) || statesAmount(text.text, words.currencies)) return [];
+    if ((words.accruals ?? []).some((accrual) => phraseIn(text.text, accrual))) return [];
     const act = actIn(text.text, words);
     if (act === undefined || (LATIN.test(act.act) && !isWordStart(text.text, act.at))) return [];
     if (text.timedActs?.some((timed) => timed.toLowerCase() === act.act.toLowerCase()) === true) return [];
@@ -269,6 +273,7 @@ export const obligationWithoutDeadline: Detector = (doc): Finding[] => {
       permissions: doc.lexicons["deadline-permission"] ?? [],
       currencies: doc.lexicons["currency-notation"] ?? [],
       paragraphPointers: doc.lexicons["paragraph-pointer"] ?? [],
+      accruals: patternsOf(doc, "accrued-charge"),
     },
   ).map((duty) => ({
     rule: "obligation-without-deadline",

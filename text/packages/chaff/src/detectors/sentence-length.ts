@@ -11,7 +11,15 @@ import { pageMarkerPattern, pageMarkerSize } from "./page-marker.ts";
 import { quotedSentenceParts } from "./quoted-sentences.ts";
 import { isReproduced, reproducedSpans } from "./reproduced-text.ts";
 import { runInTitleParts } from "./run-in-title.ts";
-import { colonQuotationParts, figureCellParts, flattenedTableParts, isGrammarBlock, labelLineParts, parentheticalSentenceParts } from "./sentence-parts.ts";
+import {
+  colonQuotationParts,
+  figureCellParts,
+  flattenedTableParts,
+  isGrammarBlock,
+  labelLineParts,
+  parentheticalSentenceParts,
+  unitHeaderParts,
+} from "./sentence-parts.ts";
 import { isInListItem, isReferenceLine, isTitleLine, quotedTitleWords, remarkAfterTitle, termSeriesSaving } from "./sentence-title.ts";
 import { titleSeriesSaving } from "./title-series.ts";
 
@@ -99,6 +107,7 @@ const partsOf = (sentence: Sentence, text: string, unit: LengthUnit, words: Sent
   labelLineParts(sentence.text) ??
   flattenedTableParts(text, words.eras) ??
   figureCellParts(text) ??
+  unitHeaderParts(text) ??
   colonQuotationParts(text) ??
   parentheticalSentenceParts(text) ??
   titleParts(sentence, text, unit, words.source);

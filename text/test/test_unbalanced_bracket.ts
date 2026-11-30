@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { namedRuleRun } from "./rule-run.ts";
 import { adapter as ja } from "../packages/lang-ja/src/index.ts";
 import { adapter as en } from "../packages/lang-en/src/index.ts";
-import { bracketProblems, withRunOnRestored } from "../packages/chaff/src/detectors/unbalanced-bracket.ts";
+import { bracketProblems, visibleHeading, withRunOnRestored } from "../packages/chaff/src/detectors/unbalanced-bracket.ts";
 import { isLabelClose, isLabelInAside } from "../packages/chaff/src/detectors/bracket-label.ts";
 import { isInchMark } from "../packages/chaff/src/detectors/inch-mark.ts";
 import { isEmoticonMouth } from "../packages/chaff/src/detectors/emoticon.ts";
@@ -91,6 +91,33 @@ describe("unbalanced-bracket: 括弧が組になっていない", () => {
 
   it("見出しで区切った節を越えては組にしない", () => {
     assert.deepEqual(findingsOf("## A\n\n(open here.\n\n## B\n\nclosed here).\n", en), ['"(" is never closed', '")" closes nothing that was opened']);
+  });
+
+  it("見出しの中の括弧も、見出しごとに組にする", () => {
+    assert.deepEqual(findingsOf("# 会議\n\n## (1) 計画について (2) 未来の学校 -教育ビジョン-」（素案）について\n\n本文です。\n"), [
+      "「」」に対応する開きがありません",
+    ]);
+    assert.deepEqual(findingsOf("# 会議\n\n## 資料（別紙\n\n本文です。\n"), ["「（」が閉じていません"]);
+    assert.deepEqual(findingsOf("## The plan (draft\n\nBody text.\n", en), ['"(" is never closed']);
+  });
+
+  it("組になった見出し、番号の印、コードとリンクの中の括弧は言わない", () => {
+    assert.deepEqual(findingsOf("# 会議\n\n## (1) 「未来の学校」（素案）について\n\n本文です。\n"), []);
+    assert.deepEqual(findingsOf("## Calling `run(` here\n\nBody text.\n", en), []);
+    assert.deepEqual(findingsOf("## See [the guide (v2](https://example.com/)\n\nBody text.\n", en), []);
+    assert.deepEqual(findingsOf("見出しの無い文書（です。\n"), ["「（」が閉じていません"]);
+  });
+
+  it("visibleHeading: 見える字だけを残し、位置を見出しの始まりからに保つ", () => {
+    const source = "## A `b(` c";
+    assert.equal(
+      visibleHeading(source, { start: 0, end: source.length }, [
+        { start: 3, end: 5 },
+        { start: 9, end: 11 },
+      ]),
+      "   A      c",
+    );
+    assert.equal(visibleHeading(source, { start: 0, end: source.length }, []), " ".repeat(source.length));
   });
 
   it("次の段落を同じ引用符で始める台詞は、続きとして数えない", () => {
