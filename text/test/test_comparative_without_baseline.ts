@@ -120,6 +120,13 @@ describe("comparative-without-baseline: 比べる相手の無い比較", () => {
     assert.deepEqual(findingsOf("新しい数で、景気の動きをより的確に把握できる。", ja), ["「より的確」は、何と比べているかが書かれていません"]);
   });
 
+  it("「〜することで」の後ろの比較は、そうしなかったときと比べている", () => {
+    assert.deepEqual(findingsOf("新しい担当者は、引き継ぎの記録を読むことで、仕事の流れをより早く覚えられます。", ja), []);
+    assert.deepEqual(findingsOf("手順を図にすることで作業がより確実になる。", ja), []);
+    assert.deepEqual(findingsOf("新しい担当者は、仕事の流れをより早く覚えられます。", ja), ["「より早く」は、何と比べているかが書かれていません"]);
+    assert.deepEqual(findingsOf("作業がより確実になることで、手順を図にした。", ja), ["「より確実」は、何と比べているかが書かれていません"]);
+  });
+
   it("鉤括弧の中の比較は、題や語を挙げたもの", () => {
     assert.deepEqual(findingsOf("詳しくは「申告がさらに簡単に！」のページを見てください。", ja), []);
     assert.deepEqual(findingsOf("詳しくは、申告がさらに簡単になったことを見てください。", ja), ["「さらに簡単」は、何と比べているかが書かれていません"]);

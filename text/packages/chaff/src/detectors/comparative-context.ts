@@ -11,14 +11,21 @@ const firstWordAt = (tokens: readonly Token[]): number => tokens.findIndex((toke
 
 const wordOf = (token: Token): readonly string[] => [lower(token), token.lemma?.toLowerCase() ?? ""];
 
+/** The token's words, and the token run together with the next one when both stand before the comparative (こと + で). */
+const wordsBefore = (tokens: readonly Token[], at: number, first: Token): readonly string[] => {
+  const [token, next] = [tokens[at], tokens[at + 1]];
+  if (token === undefined) return [];
+  return next === undefined || next.span.end > first.span.start ? wordOf(token) : [...wordOf(token), `${lower(token)}${lower(next)}`];
+};
+
 /**
  * A word inside the sentence, before the comparative, that names the change or the alternative it follows from: a cause
- * (これにより、…ことにより、…できるため、) or a contrast (Print statements work, but a debugger is better). The word must
- * follow another word: the clause before it is what the comparison sets itself against.
+ * (これにより、…ことにより、…ことで、…できるため、) or a contrast (Print statements work, but a debugger is better). The word must
+ * follow another word: the clause before it is what the comparison sets itself against. A cause may be two words (こと で).
  */
 export const followsCause = (tokens: readonly Token[], first: Token, causes: ReadonlySet<string>): boolean => {
   const opening = firstWordAt(tokens);
-  return tokens.some((token, at) => at > opening && token.span.end <= first.span.start && wordOf(token).some((word) => causes.has(word)));
+  return tokens.some((token, at) => at > opening && token.span.end <= first.span.start && wordsBefore(tokens, at, first).some((word) => causes.has(word)));
 };
 
 /** The sentence opens with a word that puts it after a change or a topic it names (As the application grows, …; By pairing …, …). */
