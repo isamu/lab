@@ -478,6 +478,56 @@ describe("title-case-consistency と番号の札・曜日と月の名", () => {
   });
 });
 
+describe("isTitleCase と型式の名前・/ で並べた名前", () => {
+  it("番号が続く大文字の語（Glider 200）は型式の名前で、どちらの流儀の証拠にもしない", () => {
+    assert.equal(isTitleCase("ACME Glider 200"), undefined);
+    assert.equal(isTitleCase("Fitting the Glider 200 Seats"), true);
+    assert.equal(isTitleCase("Fitting the Glider 200 seats"), false);
+  });
+
+  it("4 桁の年が続く語（Timeline 1901-1950）は型式の名前と限らないので、証拠に残す", () => {
+    assert.equal(isTitleCase("Storm Timeline 1901-1950"), true);
+    assert.equal(isTitleCase("Storm timeline 1901-1950"), false);
+  });
+
+  it("番号が続く小文字の語（version 2）は sentence case の証拠のまま", () => {
+    assert.equal(isTitleCase("Upgrade to version 2"), false);
+  });
+
+  it("空白を挟んだ / の後ろの名前は、見出しの頭と同じく最初の語を数えない", () => {
+    assert.equal(isTitleCase("ACME Glider 200 / Seabird"), undefined);
+    assert.equal(isTitleCase("Ferries / Boats"), undefined);
+    assert.equal(isTitleCase("Login / Sign Up"), true);
+    assert.equal(isTitleCase("Rolling stock / fleet"), false);
+  });
+});
+
+describe("title-case-consistency と型式の名前", () => {
+  it("valid: 名前だけの型式の見出し（略語・型式・番号・別名）は、sentence case の文書の中で指摘しない", () => {
+    const source = [
+      "# Coast line guide",
+      "## Getting there\n\nText.",
+      "## By coach\n\nText.",
+      "## Rolling stock\n\nText.",
+      "### ACME Glider 200 / Seabird\n\nText.",
+      "### Older carriages\n\nText.",
+    ].join("\n\n");
+    assert.deepEqual(quotesFor(source), []);
+  });
+
+  it("invalid: 型式の見出しがあっても、Title Case の見出しは指摘する", () => {
+    const source = [
+      "# Coast line guide",
+      "## Getting there\n\nText.",
+      "## By coach\n\nText.",
+      "## Rolling stock\n\nText.",
+      "### ACME Glider 200 / Seabird\n\nText.",
+      "## Fares and Passes\n\nText.",
+    ].join("\n\n");
+    assert.deepEqual(quotesFor(source), ["Fares and Passes"]);
+  });
+});
+
 describe("namesWrittenMidSentence", () => {
   it("文の途中で大文字の語を、所有格の形と一緒に返す", () => {
     const names = namesWrittenMidSentence(["The service announced that Flood Inundation Mapping is available, said NOAA Administrator Jacobs."]);
