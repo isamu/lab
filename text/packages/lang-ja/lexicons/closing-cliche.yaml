@@ -34,6 +34,12 @@ entries:
     group: last
   - pattern: やってみてください
     group: last
+  # 「できるところから、ぜひ始めてみてくださいね」。「ね」で読み手に語りかけて試すよう勧め、文書を終える一行。どの動詞でも。
+  # 「ね」の無い「ぜひ〜てみてください」は closing-exhortation が数える。
+  - pattern: てみてくださいね
+    group: last
+  - pattern: でみてくださいね
+    group: last
   - pattern: ましょう！
     group: last
   - pattern: ましょう!

@@ -4,6 +4,7 @@ import { lexiconNotationOf, sourceNotAcronymSpans, unreportedAcronymSpans, type 
 import { titledCodeSpans } from "./titled-code-citation.ts";
 import { abbreviates, expansionAt, termEntryAcronyms, type DefinitionWords, type ExpandedAt } from "./acronym-expansion.ts";
 import { parentItemAcronyms } from "./acronym-parent-item.ts";
+import { nameHeadAcronyms } from "./acronym-name-head.ts";
 import { isExplained } from "./acronym-compound.ts";
 import { statedAcronyms } from "./acronym-definition.ts";
 import { isBracketed, isInHeading, isNamePart } from "./acronym-lone.ts";
@@ -14,7 +15,7 @@ import { referenceEntryLabels } from "./reference-entry.ts";
 import { caseVariantsIn, spelledOutAcronyms, writtenAsWordIn } from "./acronym-mention.ts";
 import { conjugatedForms } from "./conjugated-form.ts";
 import { knownByDocument } from "./acronym-known.ts";
-import { explainedInText, headingsSpellingOut } from "./acronym-gloss.ts";
+import { explainedInText, headingsSpellingOut, namesWrittenOut } from "./acronym-gloss.ts";
 import { fileTypeNames, type AcronymUse } from "./acronym-file-type.ts";
 import { nameSpans } from "../team-names.ts";
 import { DASH, introducesList, opensLine } from "./lead-in-dash.ts";
@@ -244,6 +245,15 @@ const isNamePartAt = (acronym: string, hit: Hit): boolean => {
 };
 
 /**
+ * 展開する文書の、展開しなかった 1 つとして指すか。名前の一部の略語（SRI International）と見出しに出る略語は指さない。
+ * ただし文書がどこかで名前を書き出した略語（Technology Transformation Services と TTS Engineering）は、書き手の略で、結び付けなかった抜け。
+ */
+const isReportedAlone =
+  (named: ReadonlySet<string>, headings: readonly string[]) =>
+  ([acronym, hit]: readonly [string, Hit]): boolean =>
+    (named.has(acronym) || !isNamePartAt(acronym, hit)) && !isInHeading(headings, acronym);
+
+/**
  * 説明のない略語が上限に届かなくても、この文書が自分で上限の数だけ略語を展開しているなら、展開しなかった 1 つも指す。
  * 書き手が展開する文書では、展開の抜けは抜けとして読める。名前の一部の略語（SRI International）は、そのときも指さない。
  */
@@ -270,6 +280,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   // 2 つ以上の番号で引く続き物の名前（BCP 78、BCP 14）も、略語の説明と読む。
   // 文献一覧の見出し語（[UNIX]    The Open Group, "The Single UNIX Specification"）と、見出しに番号で立てた書簡の続き物（### SR 26-8: …）も。
   // 入れ子の箇条書きで、親の項目が書き出した名前（- No product owner: の下の - Unavailable PO）も。
+  // 長い略語を括弧に入れて書き出した名前の頭の略語（XSL Transformations (XSLT) の XSL）も。
   const headings = doc.sections.map((section) => halfWidth(section.heading));
   const counted = countedHitsOf(doc);
   // ファイルの種類の名前としてだけ書いた大文字（the MAP files、MAPファイル）も、展開を待つ略語ではない。
@@ -277,6 +288,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
     ...fileTypeNames(counted.map(fileUseOf), patternsOf(doc, "file-noun")),
     ...termEntryAcronyms(doc.source),
     ...parentItemAcronyms(doc.source),
+    ...nameHeadAcronyms(body),
     ...stated,
     ...linkedListTerms(doc.source),
     ...spelled,
@@ -318,7 +330,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   const met = bare.length + quoted;
   if (met >= options.limit) return bare.map(([acronym, hit]) => acronymFinding(acronym, hit, met, options.limit));
   if (!writerSpellsOut) return [];
-  const alone = bare.filter(([acronym, hit]) => !isNamePartAt(acronym, hit) && !isInHeading(headings, acronym));
+  const alone = bare.filter(isReportedAlone(namesWrittenOut(doc.sentences.map((sentence) => sentence.text)), headings));
   return alone.map(([acronym, hit]) => acronymFinding(acronym, hit, alone.length, options.limit));
 };
 

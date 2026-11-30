@@ -1,8 +1,13 @@
-# isamu/chaff-corpus の未解決の case を lab の issue に写す。expected/<id>.yaml に false-positive か missed が残っている文書
-# 一つにつき issue 一つ（label corpus-case、本文の <!-- corpus-case: <id> --> で見つけ直す）。
+# isamu/chaff-corpus の未解決の case を lab の issue に写す。expected/<id>.yaml に lint で直せる false-positive か missed が
+# 残っている文書一つにつき issue 一つ（label corpus-case、本文の <!-- corpus-case: <id> --> で見つけ直す）。
+# chaff test の判定規則（test:*）の項目は文書ごとではなく issue 一つ（<!-- corpus-case: judge-cases -->）にまとめ、
+# needs: reading の項目はどこにも載せない。
+# lab の main の chaff を corpus に当て（corpus の lab-main.yml と同じく shard に分けて）、main がもう直している項目
+# （出なくなった false-positive、出るようになった missed）は issue から外す。corpus はリリースに追従したときに確定する。
+# shard が一つでも欠ければ sync は走らない（欠けた分の項目が issue に戻り、翌日また閉じるのを避ける）。
 # 項目が変われば本文を直し、閉じた issue に項目が戻れば開き直し、項目がなくなれば一言添えて閉じる。
 # 何をするかは scripts/corpus-cases.ts（純粋な部分は scripts/corpus-cases-plan.ts）が決め、ここは gh で当てるだけ。
-# 手元では node scripts/corpus-cases.ts --corpus <checkout> で計画だけを見られる。
+# 手元では node scripts/corpus-cases.ts --corpus <checkout> [--main <run.ts --json の出力があるフォルダ>] で計画だけを見られる。
 name: chaff corpus cases
 
 on:
@@ -22,8 +27,86 @@ concurrency:
   group: chaff-corpus-cases
   cancel-in-progress: false
 
+env:
+  # The length of the main job's matrix.
+  SHARDS: 6
+
 jobs:
+  # One commit of the corpus for every shard and for the sync, even if its main moves while they run.
+  corpus-ref:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.main.outputs.sha }}
+    steps:
+      - id: main
+        run: echo "sha=$(git ls-remote https://github.com/isamu/chaff-corpus.git refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+
+  main:
+    name: corpus against lab main (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: corpus-ref
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: text
+          persist-credentials: false
+
+      - name: checkout isamu/chaff-corpus
+        uses: actions/checkout@v7
+        with:
+          repository: isamu/chaff-corpus
+          ref: ${{ needs.corpus-ref.outputs.sha }}
+          path: corpus
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: yarn
+          cache-dependency-path: |
+            text/yarn.lock
+            corpus/yarn.lock
+
+      - name: build lab's chaff
+        working-directory: text
+        run: yarn install --frozen-lockfile && yarn build
+
+      - name: install the corpus's scripts
+        working-directory: corpus
+        run: yarn install --frozen-lockfile
+
+      # The texts that may not be redistributed are fetched at run time; keep them between runs, keyed as the corpus's own CI keys them.
+      - name: key the fetched texts
+        id: texts
+        working-directory: corpus
+        run: |
+          key=$(grep -rl --include='*.yaml' '^redistribute: false' docs | sort | xargs grep -h '^sha256:' | sha256sum | cut -c1-16)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: corpus/.cache
+          key: corpus-texts-${{ matrix.shard }}-${{ steps.texts.outputs.key }}
+          restore-keys: corpus-texts-${{ matrix.shard }}-
+
+      - name: run lab main's chaff over this shard
+        working-directory: corpus
+        run: yarn run-corpus --chaff ../text --jobs 4 --shard ${{ matrix.shard }}/${{ strategy.job-total }} --json ../main-run/${{ matrix.shard }}.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: main-run-${{ matrix.shard }}
+          path: main-run/${{ matrix.shard }}.json
+          retention-days: 7
+
   sync:
+    needs: [corpus-ref, main]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -41,7 +124,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: isamu/chaff-corpus
-          ref: main
+          ref: ${{ needs.corpus-ref.outputs.sha }}
           path: corpus
           persist-credentials: false
 
@@ -55,6 +138,12 @@ jobs:
         working-directory: text
         run: yarn install --frozen-lockfile
 
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: main-run-*
+          path: main-run
+          merge-multiple: true
+
       - name: plan
         shell: bash
         run: |
@@ -65,7 +154,7 @@ jobs:
           else
             echo '[]' > issues.json
           fi
-          node text/scripts/corpus-cases.ts --corpus corpus --issues issues.json --plan plan.json | tee plan.txt
+          node text/scripts/corpus-cases.ts --corpus corpus --issues issues.json --main main-run --shards "$SHARDS" --plan plan.json | tee plan.txt
           { echo "# chaff corpus cases"; echo; echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: apply

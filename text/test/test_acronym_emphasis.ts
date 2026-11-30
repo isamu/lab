@@ -70,6 +70,9 @@ describe("undefined-acronym: 文の中で前置詞・接続詞・数詞・代名
     ["You must complete ALL required steps. The SRE joins.", ["SRE"]],
     ["The paper has NO calculus and NO equations. The SRE joins.", ["SRE"]],
     ["Version 26 is OUT now. The SRE joins.", ["SRE"]],
+    // 文の終わりで be の直後の前置詞・小辞は述語（is OUT!）。名詞なら冠詞が要る。
+    ["Version 26 is OUT! The SRE joins.", ["SRE"]],
+    ["The vote is OFF. The SRE joins.", ["SRE"]],
   ].forEach(([body, expected]) => {
     it(`数えない: ${String(body)}`, () => assert.deepEqual(acronymsIn(String(body)), expected));
   });
@@ -88,6 +91,10 @@ describe("undefined-acronym: 文の中で前置詞・接続詞・数詞・代名
     ["The team uses OR's model.", ["OR"]],
     // 3 文字までの語は略語であることが多い（PIE、GUT）ので、文の中で読めなければ数える。
     ["Build it as a PIE binary under the GUT model.", ["GUT", "PIE"]],
+    // be の後ろでも、2 文字の語（IN、ON）、文が続く語、be でない動詞の後ろの語は名前でありうる。
+    ["The new office is IN.", ["IN"]],
+    ["The vendor is OUT of scope for the RFP.", ["RFP"]],
+    ["Please contact OUT.", ["OUT"]],
   ].forEach(([body, expected]) => {
     it(`数える: ${String(body)}`, () => assert.deepEqual(acronymsIn(String(body)), expected));
   });

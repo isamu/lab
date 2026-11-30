@@ -2,6 +2,90 @@
 
 Newest first.
 
+## 0.55.0 — 2026-11-29
+
+This release comes from judging findings in isamu/chaff-corpus: every change narrows a rule where a judged document
+showed a false positive.
+
+### Fewer false positives
+
+- max-kanji-continuous reads a run made of proper nouns by their part of speech and does not count it as a run of kanji
+  (東北地方太平洋沖地震), and counts an organisation's name apart from the ordinary words after it (#2914).
+- max-sentence-length measures a sentence quoted from an article the writer names beside it (第13条「…。」) apart from
+  the words around it (#2916), does not count the label that opens a note (（注）１．, ※3:) (#2917), and measures a
+  flattened table whose cells are a figure with another in brackets (201（16）) cell by cell (#2918).
+- ngram-repetition leaves one-line status items that differ only by a leading name (#2910) and the outcome line recorded
+  after each resolution (#2911).
+
+### Documentation
+
+- A second route to the chaff skill, without the plugin (#2104).
+
+## 0.54.0 — 2026-11-28
+
+This release comes from judging findings in isamu/chaff-corpus: every change narrows a rule where a judged document
+showed a false positive.
+
+### Fewer false positives
+
+- undefined-acronym leaves the letters a sentence says an identifier starts with (starts with XI) (#2887), knows NYC as
+  an everyday place name (#2889) and the stand-in name AN Other (#2890), reads the acronym that heads a name spelled out
+  with its own longer acronym as explained (XSL Transformations (XSLT)) (#2896), and does not count the spaced capitals
+  of a name the document also writes joined (JS Conf / JSConf) (#2899).
+- max-kanji-continuous reads 〜貯蓄, 〜融資, 〜講習 as scheme names (#2888), skips a quoted name that ends in a bracketed
+  note (#2895), reads a line ending in a notice title word (について, お知らせ) as a title (#2897), and takes 方針 as a
+  title ending (#2898).
+- topic-predicate-distance closes a topic at a question's 〜のか、 (#2891), at a copula's reason (〜ですから、) before a
+  new noun topic (#2892), at 〜であり、 when an act topic (〜することは) is followed by a subject of its own (#2893), and
+  inside a 〜という clause before a new topic (#2894).
+- unqualified-superlative reads 〜ためには in the same sentence as the superlative's purpose (#2901).
+- no-doubled-joshi reads a time word's の before the run's last noun as one name (#2903).
+- ngram-repetition leaves the phrase every section of a repeated form carries (#2904), the clauses of a resolution
+  (RESOLVED, / WHEREAS,) (#2905), and a phrase built only on the words of the document's title (#2906).
+
+## 0.53.0 — 2026-11-27
+
+This release comes from judging findings in isamu/chaff-corpus: most changes narrow a rule where a judged document showed
+a false positive, and a few add a pattern a judged document showed chaff missing.
+
+### New patterns
+
+- unknown-word reports a capitalised slip of a caption the document also writes correctly (#2867).
+- numbering-gap reports a two-part number whose first part is not its section's (4.3 inside 5) (#2883).
+
+### Fewer false positives
+
+- topic-predicate-distance closes 〜であり、 before an act the final copula is said of, and a passive 〜され、 before a new
+  topic (#2849, #2857).
+- max-kanji-continuous reads 都道府県/市町村 + organisation unit as one name (#2850).
+- undefined-acronym leaves a register's label before its number and the model letters of a price list (#2851).
+- unqualified-superlative reads 〜内でも as a scope anywhere in the sentence, and leaves the simplest form a writer
+  presents (#2852).
+- ngram-repetition leaves the formulas items carry: a closing per numbered example, a quoted file name, board minutes'
+  stock lines (#2853).
+- unknown-word knows cmake, rustc and collab, and a word the document writes before a release number elsewhere (#2854).
+- orthographic-variant does not compare a spelling shown as wrong (× Rspec / ○ RSpec) (#2855).
+- obligation-without-deadline reads 〜の際に and 〜と合算して as the duty's time (#2856). request-without-deadline reads a
+  request repeated at intervals as timed (#2859).
+- colon-lead-in counts a duty that ends in a copula (The guide should be:) (#2860).
+- adverb-overuse does not count likely, a stance adverb like probably (#2861).
+- hyphen-as-dash leaves an issue title a list item copies before its number (#2863).
+- space-before-punctuation leaves an ABNF grammar in a plain-text specification (#2864).
+- oxford-comma-consistency reads E.g., and a clause before purpose infinitives as no list item (#2865).
+- requirement-smell leaves an act + など that gives an example of how to do the act that follows (#2866).
+- list-item-form-mix reads a clause followed by 等 or など by its predicate (#2869). step-statement-mix reads an item
+  whose verb follows a preposition and a relative word as a noun phrase (#2879).
+- unbalanced-bracket reads the brackets of an IPv6 URL as the URL's (#2870).
+- date-format-consistency leaves an access date in brackets after a source (#2871).
+- teki-overuse leaves the fixed triad 身体的・精神的・社会的 (#2872).
+- all-caps-shouting leaves the outage markers of an incident timeline (#2874).
+- kutoten-consistency reads a comma between primed reference signs (ａ′，ｂ′) as a sign separator (#2875).
+- undefined-term leaves a heading run in before its clause's number, cited by its title (#2877).
+- reference-topic-missing ends an English topic before a word that says what about it (regarding) (#2878).
+- no-mixed-desumasu reads a chronology's last row opened by 現在～ as a row, not body text (#2880).
+- defined-term-form reads the quoted name that opens a definitions entry as a definition (#2881).
+- use-before-definition reads a term followed by (defined below) as pointing ahead (#2882).
+
 ## 0.52.0 — 2026-11-26
 
 This release comes from judging findings in isamu/chaff-corpus: most changes narrow a rule where a judged document showed

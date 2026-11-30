@@ -127,6 +127,26 @@ describe("oxford-comma-consistency: what is not a list", () => {
     assert.equal(reportedWith(editor), false);
     assert.equal(reportedWith("To bake bread, which takes time, buy flour, yeast and salt."), true);
   });
+
+  it("does not count a clause as the first item of the purpose clauses that follow it", () => {
+    assert.equal(reportedWith("This note defines a shared folder for them, to reduce the risk of loss and to save time for the team."), false);
+    assert.equal(reportedWithout("This note defines a shared folder for them, to reduce the risk of loss, to save time, and to keep one copy."), true);
+    assert.equal(reportedWith("We want to read, to write and to sing."), true);
+  });
+
+  it("reads an example marker that opens a sentence in capitals (E.g.,) as the marker, not as a first item", () => {
+    assert.equal(reportedWith("E.g., the design team and the review team were chartered that way."), false);
+    assert.equal(reportedWith("I.e., the posters and the cards stay in stock."), false);
+    assert.equal(reportedWith("E.g., posters, cards and calendars sell well."), true);
+  });
+
+  it("reads the item after and then by the word past then, so an aside opened by an adverb is no item", () => {
+    assert.equal(reportedWithout("Take a bus to the station, easily spotted from afar, and then ride the lift."), false);
+    assert.equal(reportedWith("Take a bus to the station, easily spotted from afar, and then ride the lift."), false);
+    assert.equal(reportedWithout("We visited Paris, Rome, and then Berlin."), true);
+    assert.equal(reportedWith("We visited Paris, Rome and finally Berlin."), true);
+    assert.equal(reportedWithout("Items are sorted primarily by stage, secondarily by size, and finally by date."), true);
+  });
 });
 
 describe("excerptSpans", () => {

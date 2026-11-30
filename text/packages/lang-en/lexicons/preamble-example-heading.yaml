@@ -1,0 +1,8 @@
+# Headings that set out examples of what the text above them explains (Examples, Example 1). A page whose only body
+# headings are these has said its point before them: preamble-length reads that text as the body, not as a delay
+# before it. Matched against the whole heading, or its head followed by a separator or a number, ignoring case.
+id: preamble-example-heading
+language: en
+entries:
+  - pattern: Examples
+  - pattern: Example

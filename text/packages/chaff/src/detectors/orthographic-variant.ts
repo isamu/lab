@@ -12,7 +12,7 @@ import { withoutCoinedNames } from "../coined-hyphen-name.ts";
 import { wholeWordRuns, type WholeWordRun } from "../whole-word-runs.ts";
 import { entriesForGenre } from "../lexicon-genres.ts";
 import { asNounWhereNominal, documentNounKeys } from "../nominal-stem.ts";
-import { compoundTailOf } from "../compound-head.ts";
+import { compoundPlaceOf } from "../compound-head.ts";
 import { voiceAt, voiceStarts } from "../voice-parts.ts";
 import {
   HIRAGANA_ONLY,
@@ -32,7 +32,7 @@ import { teFormOf, withTeFormFullVerbs, type TeForm } from "../te-form-helper.ts
 import { citedSpans, isOpenIn, namesOf, patternsOf, type IsOpen, type Names } from "./orthographic-variant-open.ts";
 import { headingSentences } from "./heading-sentences.ts";
 import { isHashtag, withoutInlineCode, withoutLinkChrome } from "./orthographic-variant-text.ts";
-import { isOneKanjiElement, isSetCompoundBesideGeneralRules, isStemWithoutItsKanji } from "./orthographic-variant-kanji-word.ts";
+import { isOneKanjiElement, isSetCompoundBesideGeneralRules, isStemWithoutItsKanji, writesSuffixedAsCompound } from "./orthographic-variant-kanji-word.ts";
 
 /**
  * A word found in the document: where it is, which sentence it is in, its key and spelling, how it is written when that differs, and
@@ -46,6 +46,8 @@ type Placed = KeyedWord &
     readonly compoundHead?: boolean;
     /** The noun a compound head is written onto, by its reading (締切 of 申込締切). */
     readonly compoundTail?: string;
+    /** Whether a listed phrase suffix is written onto the word (支払後, 引受け後). */
+    readonly beforePhraseSuffix?: boolean;
     /** Whether a verb's stem written in kana is read as its noun (つき of つきたて, from つく). */
     readonly kanaStem?: boolean;
     /** Where a run of words ends (タイヤレバー). */
@@ -121,11 +123,11 @@ const isOutsideComparative = ({ token, following }: InContext, { comparative, co
   return !COMPARATIVE_PARTICLES.has(particle) || (particle === "が" && comparativePerson.has(following?.[1]?.lemma ?? ""));
 };
 
-/** A spelling listed as reading two ways, alone or with the word written onto it (様を), read as the reading in doubt. */
-const readsTwoWays = ({ token, following }: InContext, reading: string, twoReadings: ReadonlyMap<string, string>): boolean => {
-  const next = following?.[0];
+/** A listed spelling read as the reading in doubt: alone, with the word written onto it (様を), or onto a noun as 〜丼 (親子丼). */
+const readsTwoWays = ({ token, previous, following: [next] = [] }: InContext, reading: string, twoReadings: ReadonlyMap<string, string>): boolean => {
   const withNext = next !== undefined && isTouching(token, next) ? twoReadings.get(`${token.surface}${next.surface}`) : undefined;
-  return (twoReadings.get(token.surface) ?? withNext) === reading;
+  const ontoNoun = previous?.pos === "NOUN" && isTouching(previous, token) ? twoReadings.get(`〜${token.surface}`) : undefined;
+  return (twoReadings.get(token.surface) ?? withNext ?? ontoNoun) === reading;
 };
 
 /** A piece the tokenizer cut from a word (ラオ|カイ, 誂ら|え), a pronoun's kana (私みたような) or a numeral (三十の三). */
@@ -175,8 +177,7 @@ const readingWords = (sentence: Sentence, isOpen: IsOpen, skips: Skips): Placed[
       const key = readingKeyOf(word, skips);
       const local = token.span.start - sentence.span.start;
       if (key === undefined || token.lemma === undefined || !isOpen(local, local + token.surface.length)) return [];
-      const tail = compoundTailOf(token, tokens, at, skips.phraseSuffixes);
-      const compound = tail === undefined ? { compoundHead: false } : { compoundHead: true, compoundTail: tail.reading ?? tail.surface };
+      const compound = compoundPlaceOf(token, tokens, at, skips.phraseSuffixes);
       const kanaStem = written.pos === "VERB" && token.pos === "NOUN" && HIRAGANA_ONLY.test(token.surface);
       return [{ key, spelling: token.lemma, sentence, offset: token.span.start, ...compound, kanaStem, ...teFormOf(word, tokens, at) }];
     }),
@@ -189,6 +190,7 @@ const readingWords = (sentence: Sentence, isOpen: IsOpen, skips: Skips): Placed[
  * with two (橋 and 箸 beside はし) it cannot say which, and is left out. Official Japanese drops okurigana at the head of a compound
  * (取扱事業者 beside 個人情報の取扱い), so where the document writes a word both ways, its compound heads are compared apart. A head of
  * one kanji without its okurigana (曇 of 曇雨天, beside 曇り) is a Sino-Japanese element of the compound and is not compared at all.
+ * A word before a phrase suffix (支払後) written as the document writes its compound heads is compared with them.
  */
 const byKanji = (words: readonly Placed[]): Placed[] =>
   [...groupBy(words, (word) => word.key).values()].flatMap((group) => {
@@ -200,7 +202,7 @@ const byKanji = (words: readonly Placed[]): Placed[] =>
       const own = skeletonOf(word.spelling);
       if ((own === "" && (skeletons.length > 1 || isStemWithoutItsKanji(word, spellings, skeletonOf))) || isOneKanjiElement(word, spellings)) return [];
       if (isSetCompoundBesideGeneralRules(word, group)) return [];
-      const use = word.compoundHead === true ? apart : "";
+      const use = word.compoundHead === true || writesSuffixedAsCompound(word, group, spellings) ? apart : "";
       return [{ ...word, key: `${word.key}|${own === "" ? (skeletons[0] ?? "") : own}${use}` }];
     });
   });

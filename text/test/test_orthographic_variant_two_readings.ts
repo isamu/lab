@@ -34,6 +34,13 @@ describe("orthographic-variant: 二つの語に読める漢字の書き方", () 
     assert.deepEqual(findingsOf("# 手順\n\nそれ以外は言いようがありません。直しようがありません。Ruby用のライブラリです。\n"), []);
   });
 
+  it("料理の名前の尻の「丼」（どん）は、器の「どんぶり」と比べない。名前の外の「丼」は比べる", () => {
+    const dish = ["# 献立", "", "今日は親子丼です。明日は他人丼にします。", "", "できたら、どんぶりに盛ります。", ""].join("\n");
+    assert.deepEqual(findingsOf(dish), []);
+    const bowl = ["# 献立", "", "丼にごはんを盛ります。丼を温めます。", "", "できたら、どんぶりに盛ります。", ""].join("\n");
+    assert.equal(findingsOf(bowl).length, 1);
+  });
+
   it("解析器が「行う」と読んだ「行っ」は、おこなうのかなと比べる", () => {
     const conduct = ["調査を毎年おこなう。", "", "点検も毎月おこなう。", "", "昨年は交渉を行った。", ""].join("\n");
     assert.equal(findingsOf(conduct).length, 1);

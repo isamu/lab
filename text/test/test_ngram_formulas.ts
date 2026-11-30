@@ -90,6 +90,15 @@ describe("ngram-repetition: a fixed formula an item carries", () => {
     assert.notEqual(worst(en, `# Minutes\n\n${copied.join("\n")}`), undefined);
   });
 
+  it("does not count one-line status items that differ only by a leading name, and counts them in prose or after plain words", () => {
+    const items = PROJECTS.map((project, index) => `- Apache ${project} ${String(index + 1)}.0 is in maintenance mode.`);
+    assert.equal(worst(en, `# Minutes\n\nSub-projects:\n\n${items.join("\n")}\n`), undefined);
+    const prose = PROJECTS.map((project, index) => `Apache ${project} ${String(index + 1)}.0 is in maintenance mode.`);
+    assert.match(worst(en, `# Minutes\n\n${prose.join(" ")}\n`) ?? "", /maintenance mode/u);
+    const plain = SUBJECTS.map((subject) => `- ${subject.charAt(0).toUpperCase()}${subject.slice(1).split(" ")[0] ?? ""} is in maintenance mode.`);
+    assert.match(worst(en, `# Minutes\n\nSub-projects:\n\n${plain.join("\n")}\n`) ?? "", /maintenance mode/u);
+  });
+
   it("does not count a minutes' fixed line for a report not given, and counts a line the writer wrote", () => {
     const missing = PROJECTS.map((project) => `## ${project}\n\nNo report was submitted.\n`);
     assert.equal(worst(en, `# Minutes\n\n${missing.join("\n")}`), undefined);
@@ -114,5 +123,60 @@ describe("ngram-repetition: a fixed formula an item carries", () => {
     assert.notEqual(worst(en, `# Steps\n\n${SUBJECTS.map(step).join("\n")}`), undefined);
     const repeated = SUBJECTS.map((subject) => `The record trail begins at the ${subject} because they hold the detail.`).join(" ");
     assert.notEqual(worst(en, `# Examples\n\n## Example 1\n\n${repeated}\n\n## Example 2\n\nNone.\n\n## Example 3\n\nNone.\n`), undefined);
+  });
+
+  it("does not count the opening each section under a shared field heading carries, and counts it under other headings", () => {
+    const report = (project: string, index: number, heading: string): string =>
+      `## ${project}\n\n### ${heading}\n\nThe mission of ${project} is the creation and maintenance of software related to ${SUBJECTS[index] ?? ""}.\n`;
+    assert.equal(worst(en, `# Reports\n\n${PROJECTS.map((project, index) => report(project, index, "Description:")).join("\n")}`), undefined);
+    const own = PROJECTS.map((project, index) => report(project, index, `What ${project} does`));
+    assert.notEqual(worst(en, `# Reports\n\n${own.join("\n")}`), undefined);
+    const label = PROJECTS.map((project, index) => report(project, index, "Advice"));
+    assert.notEqual(worst(en, `# Reports\n\n${label.join("\n")}`), undefined);
+  });
+
+  it("does not count a line each section with the same sub-headings carries, and counts it in sections without them", () => {
+    const report = (project: string, index: number, outline: string): string =>
+      `## ${project}\n\n${project} builds tools for ${SUBJECTS[index] ?? ""}.\n\n${project} has been incubating since 2022-10-${String(index + 10)}.\n${outline}`;
+    const questions = "\n### Issues to address\n\nNone.\n\n### Releases\n\nNone.\n";
+    assert.equal(worst(en, `# Podlings\n\n${PROJECTS.map((project, index) => report(project, index, questions)).join("\n")}`), undefined);
+    assert.notEqual(worst(en, `# Podlings\n\n${PROJECTS.map((project, index) => report(project, index, "")).join("\n")}`), undefined);
+  });
+
+  it("does not count the wording of a resolution's clauses, and counts the same wording in plain sentences", () => {
+    const resolution = (project: string): string =>
+      [
+        `## Establish ${project}\n`,
+        `RESOLVED, that the ${project} committee be and hereby is established; and be it further`,
+        `RESOLVED, that the office of chair of ${project} be and hereby is created; and be it further`,
+        `RESOLVED, that the persons listed below be and hereby are appointed to ${project}.\n`,
+      ].join("\n\n");
+    assert.equal(worst(en, `# Resolutions\n\n${PROJECTS.slice(0, 3).map(resolution).join("\n")}`), undefined);
+    const plain = PROJECTS.slice(0, 3).map((project) => resolution(project).replaceAll("RESOLVED, that", "We agreed that"));
+    assert.notEqual(worst(en, `# Resolutions\n\n${plain.join("\n")}`), undefined);
+  });
+
+  it("does not count the outcome line after each resolution, and counts it after plain paragraphs", () => {
+    const item =
+      (body: (project: string, subject: string) => string) =>
+      (project: string, index: number): string =>
+        [
+          `## ${String.fromCharCode(65 + index)}. Establish ${project}\n`,
+          `${body(project, SUBJECTS[index] ?? "")}\n`,
+          `Special Order 7${String.fromCharCode(65 + index)}, Establish ${project}, was approved by Unanimous Vote of the directors present.\n`,
+        ].join("\n");
+    const resolved = PROJECTS.map(
+      item((project, subject) => `WHEREAS, the board has heard about ${subject}.\n\nRESOLVED, that the ${project} committee is established.`),
+    );
+    assert.equal(worst(en, `# Special Orders\n\n${resolved.join("\n")}`), undefined);
+    const plain = PROJECTS.map(item((project, subject) => `${project} looks after ${subject}.`));
+    assert.match(worst(en, `# Special Orders\n\n${plain.join("\n")}`) ?? "", /approved by unanimous|unanimous vote/iu);
+  });
+
+  it("does not count a phrase whose only content word is the document's subject, and counts one with other words", () => {
+    const body = (verb: string): string => SUBJECTS.map((subject, index) => `For ${subject}, you can ${verb} the ${MEANINGS[index] ?? ""}.`).join(" ");
+    assert.equal(worst(en, `# Record keeping\n\n${body("record")}\n`), undefined);
+    assert.match(worst(en, `# Bookkeeping basics\n\n${body("record")}\n`) ?? "", /record/u);
+    assert.notEqual(worst(en, `# Record keeping\n\n${body("file")}\n`), undefined);
   });
 });

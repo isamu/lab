@@ -215,6 +215,36 @@ describe("bold-label-list", () => {
     );
   });
 
+  it("valid: a glossary whose labels give each term with its name in another script; a parenthesis in one script still counts", () => {
+    const terms = ["マシン（Machines）", "状態（States）", "イベント (Events)", "遷移（Transitions）", "文脈（Context）", "動作（Actions）"];
+    const glossary = terms.map((term) => `* **${term}:** この語の意味を書きます。`).join("\n");
+    assert.ok(!idsFor(`# 用語\n\n${glossary}\n`, ja, "technical/readme").includes("bold-label-list"));
+    const english = ["Machine (マシン)", "State (状態)", "Event (イベント)", "Transition (遷移)", "Context (文脈)"]
+      .map((term) => `- **${term}**: what the term means.`)
+      .join("\n");
+    assert.ok(!idsFor(`# Terms\n\n${english}\n`, en).includes("bold-label-list"));
+    const sameScript = ["速さ（目安）", "正確さ（概算）", "安さ（月額）", "使いやすさ（画面）", "安全（権限）"]
+      .map((term) => `- **${term}**：説明を書きます。`)
+      .join("\n");
+    assert.ok(idsFor(`# 記事\n\n${sameScript}\n`, ja).includes("bold-label-list"));
+    const latin = ["Speed (rough)", "Accuracy (estimate)", "Cost (monthly)", "Ease (screens)", "Security (roles)"]
+      .map((term) => `- **${term}**: what it brings.`)
+      .join("\n");
+    assert.ok(idsFor(`# Post\n\n${latin}\n`, en).includes("bold-label-list"));
+  });
+
+  it("valid: a tips list where half the items link to the page behind the advice is a handbook's form; fewer links still count", () => {
+    const leads = ["Start on time.", "Record the call.", "Give audio feedback.", "Say names right."];
+    const tips = (linked: number): string =>
+      leads
+        .map((lead, index) => `1. **${lead}** ${index < linked ? "Read [the meeting guide](meetings/#start) first." : "Ask your lead which ones matter."}`)
+        .join("\n");
+    assert.ok(!idsFor(`# Meetings\n\n${tips(2)}\n`, en, "business/report").includes("bold-label-list"));
+    assert.ok(idsFor(`# Meetings\n\n${tips(1)}\n`, en, "business/report").includes("bold-label-list"));
+    const autolinked = leads.map((lead) => `- **${lead}** See <https://example.com/guide>.`).join("\n");
+    assert.ok(!idsFor(`# Meetings\n\n${autolinked}\n`, en, "business/report").includes("bold-label-list"));
+  });
+
   it("valid: a tips list whose items each run a paragraph after the bold advice is a handbook's form; short items still count", () => {
     const explanation = (topic: string): string =>
       `Talk to the people around you about ${topic} before you start, and agree on who does what. Teams that skip this step tend to find out late that two people did the same work, or that nobody did it at all, and the time lost then is far more than the time a short talk would have taken at the start.`;

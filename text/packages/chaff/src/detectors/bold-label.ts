@@ -51,7 +51,35 @@ export const boldLeadOf = (item: string): string | undefined =>
     ?.trim()
     .replace(/[.!?。！？]$/u, "");
 
-const labelOrLeadOf = (item: string): string | undefined => boldLabelOf(item) ?? boldLeadOf(item);
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+const LATIN = /\p{Script=Latin}/u;
+
+const isLatinOnly = (text: string): boolean => LATIN.test(text) && !CJK.test(text);
+
+/** The term and the name in parentheses that closes a label (マシン（Machines）), or undefined. */
+const termAndGloss = (label: string): { term: string; gloss: string } | undefined => {
+  if (!label.endsWith(")") && !label.endsWith("）")) return undefined;
+  const open = Math.max(label.lastIndexOf("("), label.lastIndexOf("（"));
+  const term = label.slice(0, Math.max(open, 0)).trim();
+  const gloss = label.slice(open + 1, -1).trim();
+  return open <= 0 || term === "" || gloss === "" || /[()（）]/u.test(gloss) ? undefined : { term, gloss };
+};
+
+/** A label that gives a term with its name in another script (**マシン（Machines）**：): a glossary entry, the term being defined. */
+export const isGlossedTerm = (label: string): boolean => {
+  const parts = termAndGloss(label);
+  if (parts === undefined) return false;
+  const { term, gloss } = parts;
+  return (CJK.test(term) && isLatinOnly(gloss)) || (isLatinOnly(term) && CJK.test(gloss));
+};
+
+const countedLabelOf = (item: string): string | undefined => {
+  const label = boldLabelOf(item);
+  return label !== undefined && isGlossedTerm(label) ? undefined : label;
+};
+
+const labelOrLeadOf = (item: string): string | undefined => countedLabelOf(item) ?? boldLeadOf(item);
 
 const unquotedItemsOf = (doc: ProseDocument, spans: readonly Span[], opens: (item: string) => string | undefined): Span[] =>
   spans.filter((span) => !isQuotedAt(doc.source, span.start) && opens(doc.source.slice(span.start, span.end)) !== undefined);
@@ -87,6 +115,17 @@ export const isParagraphList = (doc: ProseDocument, items: readonly Span[]): boo
   items.length > 0 &&
   median(items.map((span) => explanationLength(doc.source.slice(span.start, span.end), doc.lengthUnit))) >= PARAGRAPH_ITEM_LENGTH[doc.lengthUnit];
 
+const INLINE_LINK = /\]\([^\s)]+\)|<https?:\/\/[^\s>]+>/u;
+
+const linksAfterBold = (item: string): boolean => INLINE_LINK.test(item.replace(ITEM_MARKER, "").replace(TASK_BOX, "").replace(OPENING_BOLD, ""));
+
+/**
+ * Whether at least half a list's bold-opened items link out after the bold (- **Start on time.** It's important to
+ * [begin and end on time](…)): a handbook's tips, each pointing to the page behind it. Generated lists cite nothing.
+ */
+export const isLinkedTipsList = (doc: ProseDocument, items: readonly Span[]): boolean =>
+  items.length > 0 && 2 * items.filter((span) => linksAfterBold(doc.source.slice(span.start, span.end))).length >= items.length;
+
 /** The bold-opened items of lists that are captions, not paragraphs, in document order. */
 /** A changelog's entries open with their commit scope in bold (* **deps:** ...), the generator's format, not a writer's labels. */
 const captionItems = (doc: ProseDocument, opens: (item: string) => string | undefined): Span[] => {
@@ -94,7 +133,7 @@ const captionItems = (doc: ProseDocument, opens: (item: string) => string | unde
   return doc.lists
     .flatMap((list) => {
       const items = unquotedItemsOf(doc, list.itemSpans, opens);
-      return isParagraphList(doc, items) ? [] : items;
+      return isParagraphList(doc, items) || isLinkedTipsList(doc, items) ? [] : items;
     })
     .filter((item) => !inRelease(releases, item.start))
     .toSorted((left, right) => left.start - right.start);

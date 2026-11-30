@@ -65,6 +65,19 @@ describe("closing-cliche: 最後の段落でだけ定型になる言い回し", 
     assert.ok(!flagged(body));
   });
 
+  it("invalid: 「ね」で語りかけて試すよう勧める最後の一行。どの動詞でも", () => {
+    const floss = "# 歯みがき\n\n毎日一分足すだけです。\n\n## さいごに\n\nできるところから、ぜひ始めてみてくださいね。\n";
+    assert.deepEqual(matchedFor(floss, ja, "blog/owned-media"), ["てみてくださいね"]);
+    assert.deepEqual(matchedFor("# 読書\n\n月に一冊読むようになった。\n\n気になった本を、一冊読んでみてくださいね。\n", ja, "blog/essay"), [
+      "でみてくださいね",
+    ]);
+  });
+
+  it("valid: 「〜てみてくださいね」が最後の段落でなければ、本文の勧め", () => {
+    const earlier = "# 歯みがき\n\n## さいごに\n\nできるところから始めてみてくださいね。\n\n一分の積み重ねで、歯ぐきの腫れは引いていきます。\n";
+    assert.ok(!flagged(earlier, ja, "blog/owned-media"));
+  });
+
   it("valid: 最後の段落の具体的な指示は結びの定型ではない", () => {
     assert.ok(!flagged("# 手順\n\n設定を保存します。\n\n## まとめ\n\n落ちたテストは、まず落ちた時刻を並べてみてください。\n"));
     assert.ok(!flagged("# 手順\n\n設定を保存します。\n\n## まとめ\n\n保存の前に、必ず差分を確かめましょう。\n"));

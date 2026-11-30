@@ -4,5 +4,4 @@ cfpb-blog-imposter-scams  1
 da-gss-incident  1
 mhlw-pubcomment-rodohoken  1
 nws-heat-wave-safety  1
-plainlanguage-use-tables  1
 utelecon-account-leave  1

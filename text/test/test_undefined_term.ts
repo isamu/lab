@@ -131,6 +131,11 @@ describe("undefined-term in English", () => {
     assert.deepEqual(termsIn(en, en_(...names)), []);
   });
 
+  it("does not report a line of insurance cover in a list of required coverages", () => {
+    const coverages = en_("1.2 The Supplier shall carry Occupational Disease Insurance if the state where the work is performed requires it.");
+    assert.deepEqual(termsIn(en, coverages), []);
+  });
+
   it("counts a lower-case use only where a reader sees it, not in a link's destination", () => {
     const linked = en_("1.2 See the [setup guide](https://example.com/admin-portal).", "1.3 The Customer may use the Admin Portal.");
     assert.deepEqual(termsIn(en, linked), ["Admin Portal"]);
@@ -284,6 +289,13 @@ describe("setApartSpans and namedWords", () => {
     );
     assert.deepEqual(namedWords(source), ["Fees", "Cover Page", "Account", "Cover Page"]);
     assert.deepEqual(namedWords(""), []);
+  });
+
+  it("names a heading of two or more words run in before its clause's number, and not a one-word one or a sentence", () => {
+    assert.deepEqual(namedWords("in writing. Valuation of Interest 39. In the absence"), ["Valuation of Interest"]);
+    assert.deepEqual(namedWords("Dissolution of the Joint Venture 36. The Venture"), ["Dissolution of the Joint Venture"]);
+    assert.deepEqual(namedWords("in writing. Liquidation 37. On dissolution"), []);
+    assert.deepEqual(namedWords("The Company shall pay 39. Then it ends."), []);
   });
 
   it("finds a clause's run-in caption, at a line's start or after a sentence, and not a sentence", () => {

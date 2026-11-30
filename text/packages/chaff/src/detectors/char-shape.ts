@@ -7,7 +7,7 @@ import {
   followsForm,
   followsUnit,
   fillsGloss,
-  holdsName,
+  holdsQuotedName,
   inWorkTitle,
   isListItem,
   labelsLines,
@@ -20,15 +20,15 @@ import {
 import { isNameList } from "./name-list-sentence.ts";
 import { maskAddresses } from "../address-chain.ts";
 import { isAddressRun } from "./place-run.ts";
-import { isOneName } from "./name-run.ts";
-import { closesAfterDot, isOrganisationHead, isOrganisationRun, type OrganisationWords } from "./organisation-run.ts";
+import { isNamed } from "./name-run.ts";
+import { closesAfterDot, isOrganisationHead, isOrganisationRun, leadingNamedOrganisation, type OrganisationWords } from "./organisation-run.ts";
 import { endsInTitle, inStatuteTitle, isTitlePosition, isTitledName, repeatedRuns, titleBody, type TitleWords } from "./titled-run.ts";
 import { proseText } from "../measure.ts";
 import { maskSpans } from "../mask.ts";
 import { quotedSpans } from "../quoted-span.ts";
 import { nameSpans } from "../team-names.ts";
-import { isIn } from "../lexicon-genres.ts";
-import { type BreakMarks, holdsKnown, isBreakMark, isTitledPerson, standaloneNames, surfaceWithin, unknownPieces } from "./kanji-run-pieces.ts";
+import { isHeadwordGenre } from "./headword-genre.ts";
+import { type BreakMarks, holdsKnown, isBreakMark, isTitledPerson, repeatedTerms, standaloneNames, surfaceWithin, unknownPieces } from "./kanji-run-pieces.ts";
 import { isBibliographyEntry } from "./bibliography-entry.ts";
 import { isNamedByContext } from "./named-by-context.ts";
 
@@ -81,11 +81,11 @@ const maskedProse = (prose: string, profile: DocumentProfile | undefined, names:
   maskSpans(maskAddresses(prose, profile), nameSpans(prose, names));
 
 /**
- * 鉤括弧と隅付き括弧の中身が、この範囲（文の先頭からの位置）と、漢字も平仮名も無い語（ページ、センター）だけか。
+ * 鉤括弧と隅付き括弧の中身が、この範囲（文の先頭からの位置）と、漢字も平仮名も無い語（ページ、センター）だけか（尻の丸括弧の補いは除く）。
  * 括弧でくくった名前は、書き手が 1 つの名前として示したもの（「登録業者情報検索入力ページ」）。
  */
 const fillsQuote = (sentence: Sentence, start: number, end: number): boolean =>
-  quotedSpans(sentence.text, NAME_MARKS).some((span) => holdsName(sentence.text, span, start, end)) || fillsGloss(sentence.text, start, end);
+  quotedSpans(sentence.text, NAME_MARKS).some((span) => holdsQuotedName(sentence.text, span, start, end)) || fillsGloss(sentence.text, start, end);
 
 const runsOf = (sentence: Sentence, profile: DocumentProfile | undefined, names: readonly string[]): KanjiRun[] => {
   const prose = proseText(sentence);
@@ -161,8 +161,6 @@ type NameWords = {
   readonly blockUnits: readonly string[];
 };
 
-type Tail = AddresseeSuffix;
-
 /** 1 つの文書で連なりを読むのに要るもの。titled は、文書の中で題として置かれた名前（titledNames）。 */
 type RunContext = {
   readonly profile: DocumentProfile | undefined;
@@ -173,6 +171,8 @@ type RunContext = {
   readonly repeated: ReadonlySet<string>;
   /** 文書がほかで単独の連なりとして使う組織や題の名前（standaloneNames: 安全保障理事会、提供依頼申出書）と法令の名前とその名の元の語（statuteTerms）。 */
   readonly terms: ReadonlySet<string>;
+  /** 文書が文の中で単独で繰り返す語（repeatedTerms: 長周期地震動階級）。連なりを閉じるときだけ、その前で割る。 */
+  readonly closingTerms: ReadonlySet<string>;
   /** 文書のどこかで、括弧の中身がまるごとその連なりである名前（「署名用電子証明書確認画面」）。 */
   readonly presented: ReadonlySet<string>;
   /** 見出し語の行（文がその連なりだけ）を数えない文書か（用語集）。 */
@@ -190,7 +190,7 @@ const coveringOf = (tokens: readonly Token[], span: Span): number[] =>
  */
 const isPlaceName = (tokens: readonly Token[], span: Span, words: NameWords, formBefore: boolean): boolean => {
   const covering = coveringOf(tokens, span);
-  return isAddressRun(tokens, covering, words.topUnits) || isOneName(tokens, covering) || isOrganisationRun(tokens, covering, words.organisation, formBefore);
+  return isAddressRun(tokens, covering, words.topUnits) || isNamed(tokens, covering) || isOrganisationRun(tokens, covering, words.organisation, formBefore);
 };
 
 /** 中黒の後ろで閉じる組織の名前の前半（独立行政法人大学改革支援・学位授与機構の「独立行政法人大学改革支援」）。 */
@@ -217,7 +217,7 @@ const isAddresseeLine = (run: KanjiRun, words: NameWords): boolean => {
 const isNamedEntry = (run: KanjiRun, words: NameWords): boolean => run.listItem || isAddresseeLine(run, words);
 
 /** 尻の外す語: 数に付く接頭の語か条や項の番号か宛先に付く語と、宛名の行ならその前の役職（日本博物館協会会長殿の「会長殿」）。 */
-const tailOf = (tokens: readonly Token[], run: KanjiRun, span: Span, words: NameWords): Tail | undefined => {
+const tailOf = (tokens: readonly Token[], run: KanjiRun, span: Span, words: NameWords): AddresseeSuffix | undefined => {
   const prefix = trailingPrefix(tokens, span.end, run.text);
   const suffix =
     prefix === undefined
@@ -278,22 +278,23 @@ const measuredRun = (tokens: readonly Token[] | undefined, run: KanjiRun, contex
 };
 
 /**
- * 連なりの、知っている語（文書がほかで単独で使う組織の名前と法令の名前、連なりを閉じる決まった語、職名の前後の人の名前）を外した残りのうち、最も長いもの。
- * 安全保障理事会常任理事国は（安全保障理事会を単独で使う文書なら）「常任理事国」、日本国内閣総理大臣は「日本国」を数える。
- * 名前に普通の語が続く連なり（日本弁護士連合会臨時総会決議）は、名前がその文書で単独で使われていなければ、まるごと数える。連なりの中ほどの、並べた物の後ろに付く語（高齢運転者等専用駐車区間の「等」）は語の終わりを、前を指す語（事業当連結会計年度の「当」）は語の頭を、漢数字の番地（二丁目）は算用数字と同じく切れ目を見せるので、その前後を別に数える。
+ * 連なりの、知っている語（文書がほかで単独で使う組織の名前と法令の名前、連なりを閉じる決まった語、職名の前後の人の名前、頭の固有名詞を含む組織の名前）を外した残りのうち、最も長いもの。
+ * 安全保障理事会常任理事国は（安全保障理事会を単独で使う文書なら）「常任理事国」、日本国内閣総理大臣は「日本国」、国連安全保障理事会改革は「改革」を数える。
+ * 頭に名前の無い組織の名前に普通の語が続く連なり（個人情報保護委員会公表資料）は、名前がその文書で単独で使われていなければ、まるごと数える。連なりの中ほどの、並べた物の後ろに付く語（高齢運転者等専用駐車区間の「等」）は語の終わりを、前を指す語（事業当連結会計年度の「当」）は語の頭を、漢数字の番地（二丁目）は算用数字と同じく切れ目を見せるので、その前後を別に数える。
  */
 const longestUnknown = (tokens: readonly Token[], rest: Span, keptHead: string, context: RunContext): string => {
   const runTokens = coveringOf(tokens, rest).flatMap((index) => tokens.slice(index, index + 1));
   const words = runTokens.map((token) => surfaceWithin(token, rest));
-  const marks: BreakMarks = { suffixes: [...context.words.listSuffixes, ...context.words.references], blockUnits: context.words.blockUnits };
+  const leadingName = leadingNamedOrganisation(runTokens, context.maxKnownWords, context.words.organisation);
+  const marks: BreakMarks = { suffixes: [...context.words.listSuffixes, ...context.words.references], blockUnits: context.words.blockUnits, leadingName };
   // A run as long as the text holds no known word; reading it word by word would take a pass per word.
-  if (!holdsKnown(runTokens, words, [...context.terms, ...context.words.knownWords], marks)) return keptHead + words.join("");
+  if (!holdsKnown(runTokens, words, [...context.terms, ...context.closingTerms, ...context.words.knownWords], marks)) return keptHead + words.join("");
   const isKnown = (start: number, end: number): boolean => {
     const piece = words.slice(start, end).join("");
     return (
       isBreakMark(runTokens, words, { start, end }, marks) ||
       context.terms.has(piece) ||
-      (end === words.length && context.words.knownWords.has(piece)) ||
+      (end === words.length && (context.words.knownWords.has(piece) || context.closingTerms.has(piece))) ||
       isTitledPerson(runTokens, words, { start, end }, context.words.knownWords, context.maxKnownWords)
     );
   };
@@ -348,13 +349,6 @@ const statuteTerms = (runs: readonly DocumentRun[], fixedName: TitleWords, max: 
 const labelNames = (runs: readonly DocumentRun[]): string[] =>
   runs.flatMap(({ run }) => (run.label && [...run.text].length >= MIN_TERM_LENGTH ? [run.text] : []));
 
-/** 文書の genre が、rule の headword_genres（見出し語の行を数えない genre: 用語集）にあるか。 */
-const isHeadwordGenre = (options: DetectorOptions): boolean => {
-  const genres = options.settings?.["headword_genres"];
-  const genre = options.genre;
-  return genre !== undefined && Array.isArray(genres) && genres.some((target: string) => isIn(genre, target));
-};
-
 const nameWordsOf = (doc: ProseDocument): NameWords => {
   const patterns = (id: string): string[] => (doc.lexicons[id] ?? []).map((entry) => entry.pattern);
   const organisation: OrganisationWords = {
@@ -371,7 +365,7 @@ const nameWordsOf = (doc: ProseDocument): NameWords => {
     addressee: patterns("addressee-suffix"),
     addressees: { prefixes: patterns("addressee-prefix"), titles: patterns("addressee-title"), endings: organisation.units, forms: organisation.closingForms },
     references: patterns("reference-prefix"),
-    listSuffixes: [...patterns("list-suffix"), ...patterns("range-suffix")],
+    listSuffixes: [...patterns("list-suffix"), ...patterns("range-suffix"), ...patterns("breakdown-suffix")],
     blockUnits: patterns("address-block-unit"),
     knownWords: new Set(patterns("kanji-known-word")),
     designations: patterns("designation-phrase"),
@@ -384,17 +378,19 @@ const contextOf = (doc: ProseDocument, options: DetectorOptions): RunContext => 
   const names = doc.names ?? [];
   const runs = documentRuns(doc, doc.profile, names);
   const inSentences = runs.map(({ run }) => run.text);
+  const repeated = repeatedRuns(inSentences);
   return {
     profile: doc.profile,
     names,
     words,
     titled: titledNames(doc, runs),
-    repeated: repeatedRuns(inSentences),
+    repeated,
     terms: new Set([
       ...standaloneNames([...inSentences, ...headingRuns(doc)], MIN_TERM_LENGTH, options.limit, [...words.organisation.units, ...words.title.endings]),
       ...statuteTerms(runs, words.fixedName, options.limit),
       ...labelNames(runs),
     ]),
+    closingTerms: repeatedTerms(repeated, MIN_TERM_LENGTH, options.limit),
     presented: new Set(runs.flatMap(({ run }) => (run.quoted || run.label ? [run.text] : []))),
     headwords: isHeadwordGenre(options),
     maxKnownWords: Math.max(options.limit, ...[...words.knownWords].map((word) => [...word].length)),

@@ -15,7 +15,8 @@ rewrites your text**. Every command returns an exit code, so it runs in CI on ev
 a draft and see what comes back, with nothing to install.
 
 **Inside a coding agent:** `/plugin marketplace add isamu/lab`, then `/plugin install chaff@lab`.
-The bundled skill picks the genre, runs chaff, and reads each finding back to you. It changes no text
+Without the plugin, `npx skills add isamu/lab --skill chaff` installs the same skill.
+It picks the genre, runs chaff, and reads each finding back to you. It changes no text
 on its own.
 
 ## First run
@@ -207,9 +208,11 @@ A quick AI-likeness reading: low, medium or high. It counts the signs of generat
 human documents of the same genre rarely show. It is not a verdict on whether AI wrote it, and
 it is not meant to be one. Among the signs: `email-stock-courtesy`, two or more stock email courtesies
 ("I hope this email finds you well", "I apologize for any inconvenience") in one English email; `honesty-marker`, a sentence flagged
-as candid ("Honestly,", "if I'm being honest", 「正直、」), reported alone in blog posts and business documents; `closing-exhortation`, a closing that cheers
+as candid ("Honestly,", "if I'm being honest", 「正直、」), reported alone in blog posts and business documents; `inline-triad`, three short phrases strung on commas with no "and",
+again and again ("the table, the conversation, the feeling of being cared for"; English only); `closing-exhortation`, a closing that cheers
 the reader on two or more times ("You've got this", 「ぜひ〜してみてください」); `cold-open`, an opening that piles a bare wish, a word of
-the previous sentence repeated in quotes, and a teaser ("Sounds simple. It isn't.") before any situation or example; and
+the previous sentence repeated in quotes, and a teaser ("Sounds simple. It isn't.") before any situation or example; `section-reflection-ending`, nearly every section closing on a
+personal reflection ("I think ...", 「〜と思います」); and
 `unprompted-denial`, many sentences that deny a premise nobody stated ("This isn't about tooling.", 「〜の話ではありません」).
 
 ## Grading a model's output

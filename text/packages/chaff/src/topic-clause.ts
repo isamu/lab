@@ -45,10 +45,18 @@ const isNarrowedPart = (tokens: readonly Token[], at: number): boolean =>
 /** The word before at heads a subject of its own: a noun (法律は), or a part a の phrase narrows (処理のほとんどは). */
 const headsSubject = (tokens: readonly Token[], at: number): boolean => isOwnNoun(tokens[at - 1]) || isNarrowedPart(tokens, at - 1);
 
+/** は on a compound particle after a noun of its own (販売については, 販売に関しては): a topic of its own, as 販売は is. */
+const isPhraseTopicAt = (tokens: readonly Token[], at: number, phraseParticles: readonly string[]): boolean => {
+  const particle = tokens[at - 1];
+  return particle?.pos === "ADP" && phraseParticles.includes(particle.surface) && isOwnNoun(tokens[at - 2]);
+};
+
 /** A subject of its own at at: は on its head anywhere, or が on its head when lastComma is before it (-1 to take every が). */
-const isOwnSubjectAt = (tokens: readonly Token[], at: number, lastComma: number): boolean => {
+const isOwnSubjectAt = (tokens: readonly Token[], at: number, lastComma: number, phraseParticles: readonly string[]): boolean => {
   const token = tokens[at];
-  return token !== undefined && headsSubject(tokens, at) && (isParticle(token, "は") || (isParticle(token, "が") && at > lastComma));
+  if (token === undefined) return false;
+  if (isParticle(token, "は") && isPhraseTopicAt(tokens, at, phraseParticles)) return true;
+  return headsSubject(tokens, at) && (isParticle(token, "は") || (isParticle(token, "が") && at > lastComma));
 };
 
 /**
@@ -56,9 +64,9 @@ const isOwnSubjectAt = (tokens: readonly Token[], at: number, lastComma: number)
  * noun with が that the final predicate takes (no comma after it: 動きが見られ始めている). A noun with が inside a condition
  * (債務者が請求した場合、) is not one. -1 when there is none. A clause has a subject of its own after it when this is past it.
  */
-const lastOwnSubject = (tokens: readonly Token[], last: number): number => {
+const lastOwnSubject = (tokens: readonly Token[], last: number, phraseParticles: readonly string[]): number => {
   const lastComma = tokens.findLastIndex((token, at) => at < last && isComma(token));
-  return tokens.findLastIndex((_, at) => at < last && isOwnSubjectAt(tokens, at, lastComma));
+  return tokens.findLastIndex((_, at) => at < last && isOwnSubjectAt(tokens, at, lastComma, phraseParticles));
 };
 
 /** The words of the clause after a comma at from, up to the next clause stopped by a comma, or the sentence's last word. */
@@ -168,13 +176,15 @@ const finalCopulaTakesAct = (tokens: readonly Token[], at: number, last: number)
  * copula or ある, or the subject of the final copula's noun (〜を図ることが必要である, 〜を行うことも重要な役割である). 信頼型は、…ものであり、…ものではありません
  * and これは…リンクであり、ユーザーが…ということです say two things of the same topic. With another topic between the topic and it
  * (復興は、…進んでいる一方で、…状況は様々であり、), the copula is that topic's, not the first one's. A が there (〜ことは、パレスチナが
- * …共存することであり、) is inside a clause the topic's own predicate takes, and does not count.
+ * …共存することであり、) is inside a clause the topic's own predicate takes, and does not count. An act made a noun as the topic
+ * (育成することは重要であり、…影響を及ぼす可能性があります) is what the copula judges; a subject of its own after it takes the rest,
+ * whatever the sentence ends on.
  */
 const closesWithCopulaContinuing = (tokens: readonly Token[], topic: number, at: number, last: number, subject: number): boolean =>
   isCopulaContinuing(tokens, at) &&
   !newTopicAfter(tokens, topic, at) &&
   (newTopicAfter(tokens, at + 1, last) ||
-    ((subject > at || finalGaAfter(tokens, at, last)) && !endsOnCopulaOrBeing(tokens, last)) ||
+    ((subject > at || finalGaAfter(tokens, at, last)) && (!endsOnCopulaOrBeing(tokens, last) || isActTopic(tokens, topic))) ||
     predicateNounTakesGa(tokens, at, last) ||
     finalCopulaTakesAct(tokens, at, last));
 
@@ -211,6 +221,26 @@ const ownGaInClause = (tokens: readonly Token[], topic: number, at: number): boo
  */
 const closesWithContinuingPassive = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
   isContinuingPassive(tokens, at) && !newTopicAfter(tokens, topic, at) && !ownGaInClause(tokens, topic, at) && ownTopicAfter(tokens, at + 1, last);
+
+/** The conjunctions that give a reason (から, ので). */
+const REASONS = new Set(["から", "ので"]);
+
+/**
+ * それは…いただけるものですから、今、私たちは…: a copula's reason and a comma close the topic's clause when a new topic of its
+ * own takes the rest of the sentence and no other topic stands between. 今後は after it sets the time of the same topic's
+ * next clause, and does not count.
+ */
+const closesWithCopulaReason = (tokens: readonly Token[], topic: number, at: number, last: number): boolean => {
+  const token = tokens[at];
+  return (
+    token?.pos === "SCONJ" &&
+    REASONS.has(token.surface) &&
+    isComma(tokens[at + 1]) &&
+    copulaBefore(tokens, at) &&
+    !newTopicAfter(tokens, topic, at) &&
+    ownTopicAfter(tokens, at + 1, last)
+  );
+};
 
 /**
  * 〜する想定のため: a clause, a noun it ends on, and の before ため, the copula's attributive form (想定であるため). A bare noun
@@ -257,6 +287,8 @@ export type TopicClauseWords = {
   readonly closers: readonly string[];
   /** Nouns that は makes an adverb of (最後は, in the end): the topic-adverb lexicon. Such a は is no topic. */
   readonly adverbs?: readonly string[];
+  /** Compound particles a topic stands on (について, に関して): the topic-phrase-particle lexicon. */
+  readonly phraseParticles?: readonly string[];
 };
 
 const NO_WORDS: TopicClauseWords = { closers: [] };
@@ -325,7 +357,7 @@ const newNameTopicRunsToEnd = (tokens: readonly Token[], comma: number, last: nu
   const start = isNounPrefix(tokens[comma + 1]) ? comma + 2 : comma + 1;
   const topic = tokens.findIndex((token, index) => index >= start && !isNameWord(token));
   const wa = tokens[topic];
-  return topic > start && wa !== undefined && isParticle(wa, "は") && lastOwnSubject(tokens, last) <= topic;
+  return topic > start && wa !== undefined && isParticle(wa, "は") && lastOwnSubject(tokens, last, []) <= topic;
 };
 
 /**
@@ -399,21 +431,36 @@ const closesCleftInNounPhrase = (tokens: readonly Token[], topic: number, at: nu
 };
 
 /**
+ * 食の大部分は家庭が担っているという実態を踏まえれば、食に関する指導は、…: a topic inside a clause that という makes a noun's
+ * content, with no comma between, and a new topic of its own after the comma that ends that noun's phrase. The topic is said
+ * within the phrase; the new topic takes the rest of the sentence. Without a new topic (本書は…という問題を扱い、…) the noun
+ * phrase is more often what the topic's own predicate takes.
+ */
+const closesTopicInNounClause = (tokens: readonly Token[], topic: number, at: number, last: number): boolean => {
+  if (tokens[at]?.surface !== "という" || !PREDICATE.has(tokens[at - 1]?.pos ?? "") || !isOwnNoun(tokens[at + 1])) return false;
+  if (tokens.slice(topic + 1, at).some(isComma)) return false;
+  const comma = tokens.findIndex((token, index) => index > at && index < last && isComma(token));
+  return comma !== -1 && ownTopicAfter(tokens, comma, last);
+};
+
+/**
  * The index of the word that ends the topic's own clause, between the topic and the sentence's last word, or undefined when the
  * topic's predicate is the one the sentence ends on.
  */
 export const topicClauseEnd = (tokens: readonly Token[], topic: number, last: number, words: TopicClauseWords = NO_WORDS): number | undefined => {
-  const subject = lastOwnSubject(tokens, last);
+  const subject = lastOwnSubject(tokens, last, words.phraseParticles ?? []);
   const closes = (at: number): boolean =>
     closesSurely(tokens, at, last) ||
     (closesIfNewSubject(tokens, at) && (subject > at || requestAfter(tokens, at, last))) ||
     closesWithCopulaContinuing(tokens, topic, at, last, subject) ||
     closesWithContinuingPassive(tokens, topic, at, last) ||
+    closesWithCopulaReason(tokens, topic, at, last) ||
     closesFirstClauseWithNoun(tokens, topic, at, last) ||
     closesWithPoliteGa(tokens, topic, at, last, subject) ||
     closesAfterPredicate(tokens, topic, at, words) ||
     closesWithItemMark(tokens, at) ||
-    closesCleftInNounPhrase(tokens, topic, at, last);
+    closesCleftInNounPhrase(tokens, topic, at, last) ||
+    closesTopicInNounClause(tokens, topic, at, last);
   const end = tokens.findIndex((_, at) => at > topic && at < last && closes(at));
   return end === -1 ? undefined : end;
 };
