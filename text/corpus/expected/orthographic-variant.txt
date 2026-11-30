@@ -48,7 +48,7 @@ qiita-jnchito-good-sample-code  1
 react-ja-thinking  3
 rfc3693-geopriv-requirements  2
 ruby-3-4-0-released-ja  2
-saitama-shokuiku-soboro-oyakodon  4
+saitama-shokuiku-soboro-oyakodon  3
 soumu-kokumin-cyber-glossary-a  2
 soumu-wp-r06-misinformation  1
 sre-next-bunsho-kanri  1
