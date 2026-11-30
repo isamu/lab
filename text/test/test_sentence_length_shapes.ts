@@ -11,6 +11,7 @@ import {
   isGrammarBlock,
   labelLineParts,
   parentheticalSentenceParts,
+  unitHeaderParts,
 } from "../packages/chaff/src/detectors/sentence-parts.ts";
 import { isReferenceLine, remarkAfterTitle } from "../packages/chaff/src/detectors/sentence-title.ts";
 import { noteLabelLength } from "../packages/chaff/src/labelled-note-paragraphs.ts";
@@ -155,6 +156,34 @@ describe("a table whose rows end in a figure and a bracketed figure (ja)", () =>
     const longNote = FIGURE_ROWS.replace(
       "就業人員数であります。",
       "就業人員数であり、臨時従業員数は年間の平均人員を括弧内に外数で記載しており、季節工及びパートタイマーなどの従業員を含め、派遣社員は除いておりますが、当連結会計年度から集計の方法を改め、出向者と休職者の扱いも見直しましたので、前連結会計年度の数とはそのまま比べることができません。",
+    );
+    assert.equal(jaFindings(longNote).length, 1);
+  });
+});
+
+const HEADER_ROW =
+  "４【関係会社の状況】名称住所資本金（千円）主要な事業の内容議決権の所有割合（％）関係内容（連結子会社）     みどり商事株式会社名古屋市中区20,000情報処理サービス100.0当社業務の一部委託経理事務総務事務人事業務の一部受託役員の兼任 ２名（注）「主要な事業の内容」欄には、事業の区分の名称を記載しております。";
+
+describe("a flattened table with a header row of cells closed by units (ja)", () => {
+  it("cuts the cells at each unit glued to the next header cell", () => {
+    const parts = unitHeaderParts(HEADER_ROW);
+    assert.equal(parts?.at(0), "４【関係会社の状況】名称住所資本金");
+    assert.equal(parts?.at(1), "主要な事業の内容議決権の所有割合");
+    assert.deepEqual(jaFindings(HEADER_ROW), []);
+  });
+
+  it("leaves a sentence that names a unit before a particle or a comma alone", () => {
+    [
+      "売上高（千円）と営業利益（千円）は、いずれも前期を上回りました。",
+      "表の金額（千円）、比率（％）は四捨五入しております。",
+      "従業員数（人）を記載しております。",
+    ].forEach((text) => assert.equal(unitHeaderParts(text), undefined, text));
+  });
+
+  it("still reports a long sentence after such a header row", () => {
+    const longNote = HEADER_ROW.replace(
+      "記載しております。",
+      "記載しており、事業の区分は当連結会計年度から改めましたので、前連結会計年度の区分とはそのまま比べることができず、比べる場合には前連結会計年度の数を新しい区分に組み替えた上で、注記に記載した方法に従って読み替えていただく必要がございますので、ご注意ください。",
     );
     assert.equal(jaFindings(longNote).length, 1);
   });
