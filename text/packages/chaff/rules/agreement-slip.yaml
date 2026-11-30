@@ -15,6 +15,7 @@ extra_word_lists:
     misnumbered-phrase,
     determiner-after-article,
     homophone-slip,
+    noun-for-verb,
   ]
 severity: warning
 
@@ -23,8 +24,8 @@ name:
   en: Words that do not agree
 
 why:
-  ja: 「a significant changes」「these new version」のように限定詞と名詞の単数・複数が食い違う文や、「Your can check」のように所有の語が主語の位置にある文や、「the some roads」のように冠詞の後ろに限定詞が続く文は、書き換えの途中で片方だけ直した跡です。読み手はつまずき、急いで書いた文書に見えます。解析器の読みが一通りに決まる形だけを数え、単数と複数が同じ綴りの語（series / data）、代名詞にも読める this / these の直後の語、名詞を重ねた語（a sales team）は数えていません。
-  en: A determiner and a noun that differ in number ("a significant changes", "these new version"), a possessive where the subject belongs ("Your can check"), or two determiners in a row ("the some roads"), is left over from an edit that fixed one word and not the other. The reader stumbles, and the document looks rushed. Only forms with one reading are counted; nouns spelled alike in both numbers ("series", "data"), a word right after "this" or "these" (which can stand alone), and nouns that modify another noun ("a sales team") are not.
+  ja: 「a significant changes」「these new version」のように限定詞と名詞の単数・複数が食い違う文や、「Your can check」のように所有の語が主語の位置にある文や、「the some roads」のように冠詞の後ろに限定詞が続く文、「to watch and photography wildlife」のように動詞を並べる所に名詞がある文は、書き換えの途中で片方だけ直した跡です。読み手はつまずき、急いで書いた文書に見えます。解析器の読みが一通りに決まる形だけを数え、単数と複数が同じ綴りの語（series / data）、代名詞にも読める this / these の直後の語、名詞を重ねた語（a sales team）は数えていません。
+  en: A determiner and a noun that differ in number ("a significant changes", "these new version"), a possessive where the subject belongs ("Your can check"), two determiners in a row ("the some roads"), or a noun where a second verb belongs ("to watch and photography wildlife"), is left over from an edit that fixed one word and not the other. The reader stumbles, and the document looks rushed. Only forms with one reading are counted; nouns spelled alike in both numbers ("series", "data"), a word right after "this" or "these" (which can stand alone), and nouns that modify another noun ("a sales team") are not.
 
 message:
   ja: 「{word}」で単数と複数が合っていません
@@ -40,10 +41,13 @@ messages:
   determiner:
     ja: 「{word}」で、限定詞が二つ続いています
     en: '"{word}" puts two determiners in a row'
+  conjunct:
+    ja: 「{word}」で、動詞を並べる所に名詞があります（{verb} のつもりかもしれません）
+    en: '"{word}" puts a noun where a second verb belongs ("{verb}" may be meant)'
 
 how_to_fix:
-  ja: 限定詞か名詞のどちらかに揃えてください（a significant change / significant changes）。所有の語なら、主語の語に直してください（Your can → You can、their will → they will）。限定詞が二つ続いていれば、どちらかを消してください（the some roads → some roads か that some roads）。
-  en: Make the determiner and the noun agree ("a significant change" or "significant changes"). For a possessive, write the subject you meant ("Your can" becomes "You can", "their will" becomes "they will"). For two determiners in a row, drop one ("the some roads" becomes "some roads", or "that some roads" if that was meant).
+  ja: 限定詞か名詞のどちらかに揃えてください（a significant change / significant changes）。所有の語なら、主語の語に直してください（Your can → You can、their will → they will）。限定詞が二つ続いていれば、どちらかを消してください（the some roads → some roads か that some roads）。動詞を並べる所の名詞は、動詞に直してください（photography → photograph）。
+  en: Make the determiner and the noun agree ("a significant change" or "significant changes"). For a possessive, write the subject you meant ("Your can" becomes "You can", "their will" becomes "they will"). For two determiners in a row, drop one ("the some roads" becomes "some roads", or "that some roads" if that was meant). For a noun where a verb belongs, write the verb ("photography" becomes "photograph").
 
 levels: { strict: error, normal: warning, relaxed: info }
 
@@ -62,5 +66,5 @@ example:
     after: This new version will ship in May.
 
 not_flagged:
-  ja: 単数と複数で形が同じ名詞（series、data）、this や these の直後の語、名詞を修飾する名詞（a sales team）、前置詞の後ろの所有の語と名詞の will や can（at its will）は指しません。homophone-slip が一覧に持つ組（their are）は、正しい語まで言うその規則が指し、ここでは指しません。
-  en: Nouns spelled alike in both numbers ("series", "data"), a word right after "this" or "these", nouns that modify another noun ("a sales team"), and a possessive after a preposition with "will" or "can" as its noun ("at its will") are not reported. A pair homophone-slip lists ("their are") is reported by that rule, with the word meant, and not here.
+  ja: 単数と複数で形が同じ名詞（series、data）、this や these の直後の語、名詞を修飾する名詞（a sales team）、前置詞の後ろの所有の語と名詞の will や can（at its will）は指しません。homophone-slip が一覧に持つ組（their are）は、正しい語まで言うその規則が指し、ここでは指しません。to と動詞と and の後ろの名詞は、後ろに目的語が無ければ（to hike and photography.）名詞を並べた文かもしれないので指しません。
+  en: Nouns spelled alike in both numbers ("series", "data"), a word right after "this" or "these", nouns that modify another noun ("a sales team"), and a possessive after a preposition with "will" or "can" as its noun ("at its will") are not reported. A pair homophone-slip lists ("their are") is reported by that rule, with the word meant, and not here. A noun after "to", a verb and "and" is not reported without an object after it ("to hike and photography."), where it may be a second noun phrase.

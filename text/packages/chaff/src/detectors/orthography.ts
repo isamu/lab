@@ -230,6 +230,7 @@ export const latinSpacing: Detector = (doc, options): Finding[] => {
   };
   // 文書の最後の利用条件の断り書き（クリエイティブ・コモンズ 表示 4.0 国際）は、掲載先の書き方で書き手の空け方ではない。
   const licence = licenceNoticeSentences(doc, doc.lexicons["licence-word"] ?? []);
+  const accessLabels = patternList(doc, "access-date-label");
   const located: Located[] = doc.sentences.flatMap((sentence) => {
     if (licence.has(sentence)) return [];
     // 「」『』のほか、“”で引いた題名（“パブリック・ドメイン・マーク 1.0 全世界コモンズ証”）も元の書き方。
@@ -243,7 +244,7 @@ export const latinSpacing: Detector = (doc, options): Finding[] => {
     return (
       latinBoundaries(sentence.text, doc.source.slice(sentence.span.start, sentence.span.end))
         .filter((boundary) => !isQuoted(quoted, boundary) && !isInsideLink(doc.links, sentence.span.start + boundary.offset))
-        .filter((boundary) => !isCitedEntryLine(lineAt(doc.source, sentence.span.start + boundary.offset)))
+        .filter((boundary) => !isCitedEntryLine(lineAt(doc.source, sentence.span.start + boundary.offset), accessLabels))
         // 変換で一続きになった数の表の、升の区切りの空白。
         .filter((boundary) => !isNumberTableBoundary(sentence.text, boundary))
         .filter((boundary) => isCounted(sentence, boundary, context, codes))

@@ -1,0 +1,24 @@
+# A sentence of personal reflection closing a section. Groups as section-reflection-ending.ts reads them: open, the
+# sentence opens with the words ("I think ..."); end, it ends with them ("..., I think.").
+# One is ordinary in an essay or a report; only many sections closing so are counted.
+id: section-reflection-ending
+language: en
+entries:
+  - pattern: I think
+    group: open
+  - pattern: I feel
+    group: open
+  - pattern: I believe
+    group: open
+  - pattern: I suspect
+    group: open
+  - pattern: I'd say
+    group: open
+  - pattern: Personally
+    group: open
+  - pattern: I think
+    group: end
+  - pattern: I feel
+    group: end
+  - pattern: I believe
+    group: end
