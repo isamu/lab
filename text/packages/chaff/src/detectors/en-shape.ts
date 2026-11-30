@@ -1,6 +1,6 @@
 import { lengthOf } from "../measure.ts";
 import { isClosed } from "../sentence-shape.ts";
-import { enclosingHeadingOf, isTitleCase, minorityCase } from "./heading-case.ts";
+import { enclosingHeadingOf, isTitleCase, minorityCase, separateTitlesOf } from "./heading-case.ts";
 import { namesWrittenMidSentence } from "./heading-names.ts";
 import type { Detector, Finding, Lexicon, ProseDocument, Section, Sentence, Token } from "../plugin.ts";
 import { entryOpens } from "./lexicon-match.ts";
@@ -255,12 +255,15 @@ export const titleCaseMix: Detector = (doc, options): Finding[] => {
   const minorityIsTitle = minorityCase({ titleCase, sentenceCase: judged.length - titleCase }, pageTitleCase);
   const few = minorityIsTitle === undefined ? [] : judged.filter((entry) => entry.title === minorityIsTitle);
   if (few.length > options.limit) return [];
-  return few.map(({ section }) => ({
-    rule: "title-case-consistency",
-    severity: "info",
-    line: 0,
-    column: 0,
-    quote: section.heading,
-    values: { count: few.length, limit: options.limit, offset: section.span.start },
-  }));
+  const separateTitles = new Set(separateTitlesOf(doc.sections));
+  return few
+    .filter(({ section }) => !separateTitles.has(section))
+    .map(({ section }) => ({
+      rule: "title-case-consistency",
+      severity: "info",
+      line: 0,
+      column: 0,
+      quote: section.heading,
+      values: { count: few.length, limit: options.limit, offset: section.span.start },
+    }));
 };

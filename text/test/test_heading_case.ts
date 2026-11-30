@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { buildDocument } from "../packages/chaff/src/document.ts";
 import { loadRules } from "../packages/chaff/src/rule-load.ts";
 import { runRules } from "../packages/chaff/src/run.ts";
-import { isTitleCase, minorityCase, pageTitleOf, withoutLeadingLabel } from "../packages/chaff/src/detectors/heading-case.ts";
+import { isTitleCase, minorityCase, pageTitleOf, separateTitlesOf, withoutLeadingLabel } from "../packages/chaff/src/detectors/heading-case.ts";
 import { namesWrittenMidSentence } from "../packages/chaff/src/detectors/heading-names.ts";
 import { adapter as en } from "../packages/lang-en/src/index.ts";
 
@@ -47,6 +47,26 @@ describe("pageTitleOf", () => {
   });
 });
 
+describe("separateTitlesOf", () => {
+  it("深さ 1 が 2 つ以上あれば、深さ 1 のすべて", () => {
+    assert.deepEqual(
+      separateTitlesOf(at(1, 2, 1, 2)).map((section) => section.index),
+      [0, 2],
+    );
+    assert.deepEqual(
+      separateTitlesOf(at(0, 1, 1, 1)).map((section) => section.index),
+      [1, 2, 3],
+    );
+  });
+
+  it("深さ 1 が 1 つ以下なら無い", () => {
+    assert.deepEqual(separateTitlesOf(at(1, 2, 2)), []);
+    assert.deepEqual(separateTitlesOf(at(2, 2, 3)), []);
+    assert.deepEqual(separateTitlesOf(at(0)), []);
+    assert.deepEqual(separateTitlesOf([]), []);
+  });
+});
+
 describe("title-case-consistency と題名", () => {
   before(async () => {
     await en.prepare?.({ pos: true });
@@ -86,15 +106,40 @@ describe("title-case-consistency と題名", () => {
     assert.deepEqual(quotesFor(source), ["Reducing Household Risk"]);
   });
 
-  it("invalid: 深さ 1 が複数あれば、最初のものも節として比べる", () => {
+  it("valid: 深さ 1 が複数あれば、別の記事の題名かもしれないので、深さ 1 は指摘しない", () => {
+    const source = [
+      "# New Online at the Library",
+      "## New legal gazettes\n\nText.",
+      "# Harbour Town Photographs\n\nText.",
+      "# Now online: two new grants\n\nText.",
+      "## Silent film scores\n\nText.",
+      "## New web archives\n\nText.",
+    ].join("\n\n");
+    assert.deepEqual(quotesFor(source), []);
+  });
+
+  it("invalid: 深さ 1 が複数あっても、その下の節の見出しどうしの混在は指摘する", () => {
     const source = [
       "# New Online at the Library",
       "## New legal gazettes\n\nText.",
       "# Now online: two new grants\n\nText.",
       "## Silent film scores\n\nText.",
       "## New web archives\n\nText.",
+      "## Fresh Harbour Photographs\n\nText.",
     ].join("\n\n");
-    assert.deepEqual(quotesFor(source), ["New Online at the Library"]);
+    assert.deepEqual(quotesFor(source), ["Fresh Harbour Photographs"]);
+  });
+
+  it("invalid: 章としての深さ 1 も流儀の証拠に数え、少数派の節の見出しは指摘する", () => {
+    const source = [
+      "# Shared values\n\nText.",
+      "# Team membership\n\nText.",
+      "# Team groups\n\nText.",
+      "## Planning Groups\n\nText.",
+      "## Yearly Group Reports\n\nText.",
+      "# Repository guidelines\n\nText.",
+    ].join("\n\n");
+    assert.deepEqual(quotesFor(source), ["Planning Groups", "Yearly Group Reports"]);
   });
 
   it("invalid: 最初の見出しが深さ 2 なら、それも節として比べる", () => {

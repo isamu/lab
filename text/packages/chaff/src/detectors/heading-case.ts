@@ -100,6 +100,15 @@ export const enclosingHeadingOf = <T extends { readonly depth: number }>(section
   return first;
 };
 
+/**
+ * Depth-1 headings, when there is more than one: each may title a separate piece (a roundup of posts) or be a chapter, and
+ * the structure cannot tell which. A title is a name, so these still count as the document's style but are never reported.
+ */
+export const separateTitlesOf = <T extends { readonly depth: number }>(sections: readonly T[]): readonly T[] => {
+  const titles = sections.filter((section) => section.depth === TITLE_DEPTH);
+  return titles.length > 1 ? titles : [];
+};
+
 export type CaseCounts = { readonly titleCase: number; readonly sentenceCase: number };
 
 /**
