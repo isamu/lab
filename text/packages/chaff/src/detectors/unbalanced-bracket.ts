@@ -196,12 +196,32 @@ const findingOf = (text: string, problem: BracketProblem): Finding => ({
   variant: problem.kind,
 });
 
-/** 見出しで区切った節ごとに読む。見出しの行は本文で覆ってある。 */
+/** 見出しの行のうち、字のまま見える範囲（texts）だけを残し、ほかの字（# の印、コード、リンク）を空白にしたもの。位置は見出しの始まりから。 */
+export const visibleHeading = (source: string, heading: Span, texts: readonly Span[]): string => {
+  const parts: string[] = [];
+  const cursor = { at: heading.start };
+  clippedTo(mergeSpans(texts, true), heading).forEach((span) => {
+    parts.push(" ".repeat(span.start - cursor.at), source.slice(span.start, span.end));
+    cursor.at = span.end;
+  });
+  parts.push(" ".repeat(Math.max(0, heading.end - cursor.at)));
+  return parts.join("");
+};
+
+/** 見出しは一行で閉じる言葉なので、見出しごとに組にする。 */
+const headingFindings = (source: string, headings: readonly Span[], texts: readonly Span[]): Finding[] =>
+  headings.flatMap((heading) =>
+    bracketProblems(visibleHeading(source, heading, texts)).map((problem) => findingOf(source, { ...problem, offset: heading.start + problem.offset })),
+  );
+
+/** 見出しで区切った節ごとに読む。見出しの行は本文で覆ってあるので、見出しは一つずつ読む。 */
 export const unbalancedBracket: Detector = (doc): Finding[] => {
-  const text = withRunOnRestored(doc.prose ?? doc.source, doc.source, doc.markup?.texts ?? []);
-  return doc.sections.flatMap((section) =>
+  const texts = doc.markup?.texts ?? [];
+  const text = withRunOnRestored(doc.prose ?? doc.source, doc.source, texts);
+  const inSections = doc.sections.flatMap((section) =>
     bracketProblems(text.slice(section.span.start, section.span.end)).map((problem) =>
       findingOf(text, { ...problem, offset: section.span.start + problem.offset }),
     ),
   );
+  return [...inSections, ...headingFindings(doc.source, doc.markup?.headings ?? [], texts)];
 };
