@@ -80,6 +80,17 @@ describe("文献の記載の行", () => {
     assert.deepEqual(spacing(withBody("図書館の夢を見るか LRG編を読みました。")), ["英字:空けています"]);
   });
 
+  it("URL と参照日の括弧書き（（2024/3/12参照））を書いた行も、出典の記載と読む", () => {
+    const labels = ["参照", "閲覧"];
+    const footnote = "12　架空県 DX推進会議「地域の計画」，<https://example.com/plan.pdf>（2024/3/12参照）";
+    assert.equal(isCitedEntryLine(footnote, labels), true);
+    assert.equal(isCitedEntryLine("架空県 DX推進会議の資料は https://example.com/plan.pdf にあります（閲覧日 2024年3月12日）", labels), true);
+    assert.equal(isCitedEntryLine("架空県 DX推進会議の資料は https://example.com/plan.pdf にあります。", labels), false);
+    assert.equal(isCitedEntryLine("架空県 DX推進会議の資料を参照してください（2024/3/12参照）", labels), false);
+    assert.equal(isCitedEntryLine(footnote), false);
+    assert.deepEqual(spacing(withBody(footnote)), []);
+  });
+
   it("lineAt は位置を含む行", () => {
     assert.equal(lineAt("一\n二三\n四", 3), "二三");
     assert.equal(lineAt("一\n二三\n四", 0), "一");

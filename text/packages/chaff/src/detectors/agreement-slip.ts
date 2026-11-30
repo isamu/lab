@@ -28,9 +28,17 @@ export type AgreementLists = {
   readonly prepositions?: ReadonlySet<string>;
   /** homophone-slip が言う組（their are）。その規則が正しい語まで言うので、ここでは数えない。 */
   readonly homophones?: ReadonlySet<string>;
+  /** 動詞の所に書いた、綴りの違う派生名詞と、意図した動詞（photography → photograph）。 */
+  readonly nounForVerb?: ReadonlyMap<string, string>;
 };
 
-export type Slip = { readonly variant: "number" | "possessive" | "determiner"; readonly first: Token; readonly last: Token; readonly word: string };
+export type Slip = {
+  readonly variant: "number" | "possessive" | "determiner" | "conjunct";
+  readonly first: Token;
+  readonly last: Token;
+  readonly word: string;
+  readonly verb?: string;
+};
 
 const SPACE_ONLY = /^\s+$/u;
 const UPPER_START = /^\p{Lu}/u;
@@ -221,17 +229,41 @@ const doubledDeterminerAt = (source: string, tokens: readonly Token[], at: numbe
   return slipOf("determiner", source, article, second);
 };
 
+/** 名詞の後ろで、目的語の頭になる品詞。名詞は目的語を取らないので、ここに立つ名詞は動詞の書き損じ。 */
+const OBJECT_START = new Set(["NOUN", "PROPN", "DET", "PRON"]);
+
+/**
+ * to と動詞の原形と and の後ろの、目的語を取る派生名詞（to safely watch and photography wildlife）。動詞を並べる所に、名詞を書いた跡。
+ * 名詞の後ろに目的語が無ければ（to hike and photography.）、名詞句を並べた文かもしれないので数えない。
+ */
+const conjunctSlipAt = (source: string, tokens: readonly Token[], at: number, lists: AgreementLists): Slip | undefined => {
+  const to = tokens[at];
+  if (to === undefined || to.pos !== "PART" || lower(to) !== "to") return undefined;
+  const verbAt = tokens.findIndex((token, index) => index > at && token.pos !== "ADV");
+  const [verb, and, noun, object] = [tokens[verbAt], tokens[verbAt + 1], tokens[verbAt + 2], tokens[verbAt + 3]];
+  if (verbAt === -1 || !isBaseVerb(verb) || and === undefined || lower(and) !== "and" || !isCommonNoun(noun)) return undefined;
+  const meant = lists.nounForVerb?.get(lower(noun));
+  if (meant === undefined || object === undefined || !OBJECT_START.has(object.pos)) return undefined;
+  const span = tokens.slice(at, verbAt + 3);
+  if (!joinedBySpace(source, span) || !joinedBySpace(source, [noun, object])) return undefined;
+  return { ...slipOf("conjunct", source, to, noun), verb: meant };
+};
+
 export const agreementIn = (source: string, tokens: readonly Token[], lists: AgreementLists): Slip[] =>
   tokens.flatMap((_, at) => {
     const slip =
       numberSlipAt(source, tokens, at, lists) ??
       possessiveSlipAt(source, tokens, at, lists) ??
       misnumberedAt(source, tokens, at, lists) ??
-      doubledDeterminerAt(source, tokens, at, lists);
+      doubledDeterminerAt(source, tokens, at, lists) ??
+      conjunctSlipAt(source, tokens, at, lists);
     return slip === undefined ? [] : [slip];
   });
 
 const setOf = (lexicon: Lexicon | undefined): ReadonlySet<string> => new Set((lexicon ?? []).map((entry) => entry.pattern.toLowerCase()));
+
+const rewritesOf = (lexicon: Lexicon | undefined): ReadonlyMap<string, string> =>
+  new Map((lexicon ?? []).flatMap((entry): [string, string][] => (entry.rewrite === undefined ? [] : [[entry.pattern.toLowerCase(), entry.rewrite]])));
 
 const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists => ({
   singular: lexicons["singular-determiner"] ?? [],
@@ -244,6 +276,7 @@ const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists =>
   afterArticle: setOf(lexicons["determiner-after-article"]),
   prepositions: setOf(lexicons["object-preposition"]),
   homophones: setOf(lexicons["homophone-slip"]),
+  nounForVerb: rewritesOf(lexicons["noun-for-verb"]),
 });
 
 export const agreementSlip: Detector = (doc): Finding[] => {
@@ -255,7 +288,7 @@ export const agreementSlip: Detector = (doc): Finding[] => {
       line: 0,
       column: 0,
       quote: sentence.text.trim(),
-      values: { word: slip.word, offset: slip.first.span.start },
+      values: { word: slip.word, offset: slip.first.span.start, ...(slip.verb === undefined ? {} : { verb: slip.verb }) },
       variant: slip.variant,
     })),
   );

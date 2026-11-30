@@ -11,7 +11,23 @@ import { hasGluedNumbers } from "./detectors/sentence-parts.ts";
 const ENTRY_AUTHOR = /^[ \t]*[^.。．\n]{1,60}\.\s/u;
 const ENTRY_YEAR = /\.\s(?:1[89]|20)\d{2}[,，]/u;
 
-export const isCitedEntryLine = (line: string): boolean => ENTRY_AUTHOR.test(line) && ENTRY_YEAR.test(line);
+const URL_MARK = /https?:\/\//u;
+/** 括弧書き（（2024/3/12参照）、（閲覧日 2024年3月12日））の中身。 */
+const ASIDES = /[（(]([^（）()]*)[）)]/gu;
+const NUMERAL = /\d/u;
+
+/** 出典の後ろの参照日の括弧書き: 中身が参照日の語（語彙表 access-date-label）で始まるか終わる。 */
+const hasAccessDate = (line: string, accessLabels: readonly string[]): boolean =>
+  [...line.matchAll(ASIDES)].some(
+    ([, inside = ""]) => NUMERAL.test(inside) && accessLabels.some((label) => inside.trim().startsWith(label) || inside.trim().endsWith(label)),
+  );
+
+/**
+ * 文献の記載の行: SIST の書き方か、URL と参照日の括弧書きを書いた出典の行（注の「内閣府 ○○会議「題」，<URL>（2024/3/12参照）」）。
+ * 出典の行の空白は発行元と会議の名前の区切りのような記載の区切りで、文の中の空け方ではない。
+ */
+export const isCitedEntryLine = (line: string, accessLabels: readonly string[] = []): boolean =>
+  (ENTRY_AUTHOR.test(line) && ENTRY_YEAR.test(line)) || (URL_MARK.test(line) && hasAccessDate(line, accessLabels));
 
 /** at を含む行。 */
 export const lineAt = (text: string, at: number): string => {

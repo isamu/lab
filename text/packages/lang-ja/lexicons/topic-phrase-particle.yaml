@@ -1,0 +1,7 @@
+# 名詞の後ろで「は」と組んで主題を立てる複合の助詞（販売については、販売に関しては）。解析器は一語の助詞と読む。
+# topic-predicate-distance は、「〜については」を「〜は」と同じく後ろの節の主題として読む（〜を行っており、これらの販売については、…）。
+id: topic-phrase-particle
+language: ja
+entries:
+  - pattern: について
+  - pattern: に関して

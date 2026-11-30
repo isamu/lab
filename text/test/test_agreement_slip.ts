@@ -392,3 +392,31 @@ describe("agreement-slip — ファイル名とパス", () => {
     assert.deepEqual(findingsOf("These new version is out."), ["1:1 These new version"]);
   });
 });
+
+describe("agreement-slip — 動詞を並べる所の名詞", () => {
+  before(async () => {
+    await en.prepare?.({ pos: true });
+  });
+
+  it("invalid: to と動詞と and の後ろの、目的語を取る派生名詞（to watch and photography wildlife）", () => {
+    assert.deepEqual(findingsOf("Learn how to safely watch and photography birds on the shore."), ["1:11 to safely watch and photography"]);
+    assert.deepEqual(findingsOf("We went out to find and photography the owls."), ["1:13 to find and photography"]);
+  });
+
+  it("valid: 目的語の無い名詞、動詞の photograph、名詞を並べた文", () => {
+    const valid = [
+      "We love to hike and photography.",
+      "Learn how to watch and photograph birds.",
+      "She wanted to travel, and photography gave her a reason.",
+      "Tips on how to hike and photography for beginners.",
+    ];
+    valid.forEach((text) => assert.deepEqual(findingsOf(text), [], text));
+  });
+
+  it("names the verb meant in the message", () => {
+    const document = buildDocument("t.md", "Come to watch and photography the herd.", en);
+    const finding = runRules(document, RULES.en, {}, true, "business/report").findings.find((item) => item.rule === "agreement-slip");
+    assert.equal(finding?.values["verb"], "photograph");
+    assert.equal(finding?.variant, "conjunct");
+  });
+});

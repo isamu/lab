@@ -45,10 +45,18 @@ const isNarrowedPart = (tokens: readonly Token[], at: number): boolean =>
 /** The word before at heads a subject of its own: a noun (法律は), or a part a の phrase narrows (処理のほとんどは). */
 const headsSubject = (tokens: readonly Token[], at: number): boolean => isOwnNoun(tokens[at - 1]) || isNarrowedPart(tokens, at - 1);
 
+/** は on a compound particle after a noun of its own (販売については, 販売に関しては): a topic of its own, as 販売は is. */
+const isPhraseTopicAt = (tokens: readonly Token[], at: number, phraseParticles: readonly string[]): boolean => {
+  const particle = tokens[at - 1];
+  return particle?.pos === "ADP" && phraseParticles.includes(particle.surface) && isOwnNoun(tokens[at - 2]);
+};
+
 /** A subject of its own at at: は on its head anywhere, or が on its head when lastComma is before it (-1 to take every が). */
-const isOwnSubjectAt = (tokens: readonly Token[], at: number, lastComma: number): boolean => {
+const isOwnSubjectAt = (tokens: readonly Token[], at: number, lastComma: number, phraseParticles: readonly string[]): boolean => {
   const token = tokens[at];
-  return token !== undefined && headsSubject(tokens, at) && (isParticle(token, "は") || (isParticle(token, "が") && at > lastComma));
+  if (token === undefined) return false;
+  if (isParticle(token, "は") && isPhraseTopicAt(tokens, at, phraseParticles)) return true;
+  return headsSubject(tokens, at) && (isParticle(token, "は") || (isParticle(token, "が") && at > lastComma));
 };
 
 /**
@@ -56,9 +64,9 @@ const isOwnSubjectAt = (tokens: readonly Token[], at: number, lastComma: number)
  * noun with が that the final predicate takes (no comma after it: 動きが見られ始めている). A noun with が inside a condition
  * (債務者が請求した場合、) is not one. -1 when there is none. A clause has a subject of its own after it when this is past it.
  */
-const lastOwnSubject = (tokens: readonly Token[], last: number): number => {
+const lastOwnSubject = (tokens: readonly Token[], last: number, phraseParticles: readonly string[]): number => {
   const lastComma = tokens.findLastIndex((token, at) => at < last && isComma(token));
-  return tokens.findLastIndex((_, at) => at < last && isOwnSubjectAt(tokens, at, lastComma));
+  return tokens.findLastIndex((_, at) => at < last && isOwnSubjectAt(tokens, at, lastComma, phraseParticles));
 };
 
 /** The words of the clause after a comma at from, up to the next clause stopped by a comma, or the sentence's last word. */
@@ -279,6 +287,8 @@ export type TopicClauseWords = {
   readonly closers: readonly string[];
   /** Nouns that は makes an adverb of (最後は, in the end): the topic-adverb lexicon. Such a は is no topic. */
   readonly adverbs?: readonly string[];
+  /** Compound particles a topic stands on (について, に関して): the topic-phrase-particle lexicon. */
+  readonly phraseParticles?: readonly string[];
 };
 
 const NO_WORDS: TopicClauseWords = { closers: [] };
@@ -347,7 +357,7 @@ const newNameTopicRunsToEnd = (tokens: readonly Token[], comma: number, last: nu
   const start = isNounPrefix(tokens[comma + 1]) ? comma + 2 : comma + 1;
   const topic = tokens.findIndex((token, index) => index >= start && !isNameWord(token));
   const wa = tokens[topic];
-  return topic > start && wa !== undefined && isParticle(wa, "は") && lastOwnSubject(tokens, last) <= topic;
+  return topic > start && wa !== undefined && isParticle(wa, "は") && lastOwnSubject(tokens, last, []) <= topic;
 };
 
 /**
@@ -438,7 +448,7 @@ const closesTopicInNounClause = (tokens: readonly Token[], topic: number, at: nu
  * topic's predicate is the one the sentence ends on.
  */
 export const topicClauseEnd = (tokens: readonly Token[], topic: number, last: number, words: TopicClauseWords = NO_WORDS): number | undefined => {
-  const subject = lastOwnSubject(tokens, last);
+  const subject = lastOwnSubject(tokens, last, words.phraseParticles ?? []);
   const closes = (at: number): boolean =>
     closesSurely(tokens, at, last) ||
     (closesIfNewSubject(tokens, at) && (subject > at || requestAfter(tokens, at, last))) ||

@@ -1,0 +1,49 @@
+# 節を閉じる所感の文。group は section-reflection-ending.ts の組み方（end：文がこの語で終わる）。
+# 一つずつなら人の随筆や報告にも普通にある結び方で、節のうち多くがこれで閉じるときだけ数える。
+id: section-reflection-ending
+language: ja
+entries:
+  - pattern: と思います
+    group: end
+  - pattern: と思う
+    group: end
+  - pattern: と思いました
+    group: end
+  - pattern: と思った
+    group: end
+  - pattern: 思っています
+    group: end
+  - pattern: 思っている
+    group: end
+  - pattern: と感じます
+    group: end
+  - pattern: と感じる
+    group: end
+  - pattern: と感じています
+    group: end
+  - pattern: と感じている
+    group: end
+  - pattern: と感じました
+    group: end
+  - pattern: と感じた
+    group: end
+  - pattern: と考えます
+    group: end
+  - pattern: と考える
+    group: end
+  - pattern: と考えています
+    group: end
+  - pattern: と考えている
+    group: end
+  - pattern: 気がします
+    group: end
+  - pattern: 気がする
+    group: end
+  - pattern: 気がしています
+    group: end
+  - pattern: 気がしている
+    group: end
+  - pattern: かもしれません
+    group: end
+  - pattern: かもしれない
+    group: end
