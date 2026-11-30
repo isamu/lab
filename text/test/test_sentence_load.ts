@@ -122,6 +122,9 @@ describe("clauseCount: 節のつながり", () => {
     assert.equal(clauseCount(tokensOf("先に読んでも構わない。"), ["構う"]), 1);
     assert.equal(clauseCount(tokensOf("先に読んでも構わない。")), 2);
     assert.equal(clauseCount(tokensOf("雨が降っても行く。"), ["構う"]), 2);
+    // 文語の「よし」（辞書の形は「よい」）は自立語と読まれる。残るのは、読点で止めた二つの「よし」を一つに数えた節。
+    assert.equal(clauseCount(tokensOf("鵜呑みと言ってもよし、暗記と言ってもよし、同じことだ。"), ["よい"]), 2);
+    assert.equal(clauseCount(tokensOf("鵜呑みと言ってもよし、暗記と言ってもよし、同じことだ。")), 5);
   });
 });
 
