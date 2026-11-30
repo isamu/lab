@@ -1,0 +1,9 @@
+# Nouns made from a verb whose plain form is spelled differently, typed where the verb belongs: "to watch and
+# photography wildlife" means "photograph". Read by agreement-slip only after "to", a verb and "and", with an object
+# following, where the noun cannot stand; rewrite is the verb meant. Nouns that often modify another noun in a
+# compound ("management team", "maintenance window") are left out: after "and" they may begin a second noun phrase.
+id: noun-for-verb
+language: en
+entries:
+  - pattern: photography
+    rewrite: photograph
