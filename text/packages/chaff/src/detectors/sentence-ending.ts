@@ -7,6 +7,7 @@ import { noticeSentences } from "./notice-paragraph.ts";
 import { separatePartSentences, trailingPartSentences } from "./register-separate-part.ts";
 import { askerSentences } from "./asker-voice.ts";
 import { recordingCaptionSentences } from "../recording-title.ts";
+import { profileSentences } from "../profile-section.ts";
 import { licenceNoticeSentences } from "./licence-notice.ts";
 import { chronologyRows } from "../chronology-rows.ts";
 import { isNeutralPlainShape } from "./register-neutral-shape.ts";
@@ -114,7 +115,11 @@ export const judgedSentences = (doc: ProseDocument, polite: readonly LexiconEntr
   const words = endingWords(doc, polite, genre);
   const lists = doc.lists.map((list) => list.span);
   const rows = chronologyRows(doc);
-  const asked = new Set([...askerSentences(doc.sections, doc.lexicons["asker-heading"] ?? []), ...recordingCaptionSentences(doc.sections)]);
+  const asked = new Set([
+    ...askerSentences(doc.sections, doc.lexicons["asker-heading"] ?? []),
+    ...recordingCaptionSentences(doc.sections),
+    ...profileSentences(doc.sections, doc.lexicons["person-suffix"] ?? []),
+  ]);
   const licence = licenceNoticeSentences(doc, doc.lexicons["licence-word"] ?? []);
   const quoted = labelledQuoteSentences(doc.paragraphs, doc.source, doc.lexicons["quote-label"] ?? []);
   const fields = fieldValueSentences(doc.sentences, doc.source);
