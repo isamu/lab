@@ -1,0 +1,9 @@
+# 遅れた支払いの上に積み上がる金（遅延損害金、遅延利息）。額は遅れた期間で決まり、遅れた支払いと一緒に払うので、その支払いが義務の時になる。
+# 文にこの語があれば、obligation-without-deadline は「支払う」に期限が無いとは指さない。遅れた元の支払いの義務は、その文で見る。
+id: accrued-charge
+language: ja
+entries:
+  - pattern: 遅延損害金
+  - pattern: 遅延利息
+  - pattern: 延滞金
+  - pattern: 延滞利息
