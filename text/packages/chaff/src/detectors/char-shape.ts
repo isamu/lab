@@ -27,8 +27,8 @@ import { proseText } from "../measure.ts";
 import { maskSpans } from "../mask.ts";
 import { quotedSpans } from "../quoted-span.ts";
 import { nameSpans } from "../team-names.ts";
-import { isIn } from "../lexicon-genres.ts";
-import { type BreakMarks, holdsKnown, isBreakMark, isTitledPerson, standaloneNames, surfaceWithin, unknownPieces } from "./kanji-run-pieces.ts";
+import { isHeadwordGenre } from "./headword-genre.ts";
+import { type BreakMarks, holdsKnown, isBreakMark, isTitledPerson, repeatedTerms, standaloneNames, surfaceWithin, unknownPieces } from "./kanji-run-pieces.ts";
 import { isBibliographyEntry } from "./bibliography-entry.ts";
 import { isNamedByContext } from "./named-by-context.ts";
 
@@ -171,6 +171,8 @@ type RunContext = {
   readonly repeated: ReadonlySet<string>;
   /** 文書がほかで単独の連なりとして使う組織や題の名前（standaloneNames: 安全保障理事会、提供依頼申出書）と法令の名前とその名の元の語（statuteTerms）。 */
   readonly terms: ReadonlySet<string>;
+  /** 文書が文の中で単独で繰り返す語（repeatedTerms: 長周期地震動階級）。連なりを閉じるときだけ、その前で割る。 */
+  readonly closingTerms: ReadonlySet<string>;
   /** 文書のどこかで、括弧の中身がまるごとその連なりである名前（「署名用電子証明書確認画面」）。 */
   readonly presented: ReadonlySet<string>;
   /** 見出し語の行（文がその連なりだけ）を数えない文書か（用語集）。 */
@@ -286,13 +288,13 @@ const longestUnknown = (tokens: readonly Token[], rest: Span, keptHead: string, 
   const leadingName = leadingNamedOrganisation(runTokens, context.maxKnownWords, context.words.organisation);
   const marks: BreakMarks = { suffixes: [...context.words.listSuffixes, ...context.words.references], blockUnits: context.words.blockUnits, leadingName };
   // A run as long as the text holds no known word; reading it word by word would take a pass per word.
-  if (!holdsKnown(runTokens, words, [...context.terms, ...context.words.knownWords], marks)) return keptHead + words.join("");
+  if (!holdsKnown(runTokens, words, [...context.terms, ...context.closingTerms, ...context.words.knownWords], marks)) return keptHead + words.join("");
   const isKnown = (start: number, end: number): boolean => {
     const piece = words.slice(start, end).join("");
     return (
       isBreakMark(runTokens, words, { start, end }, marks) ||
       context.terms.has(piece) ||
-      (end === words.length && context.words.knownWords.has(piece)) ||
+      (end === words.length && (context.words.knownWords.has(piece) || context.closingTerms.has(piece))) ||
       isTitledPerson(runTokens, words, { start, end }, context.words.knownWords, context.maxKnownWords)
     );
   };
@@ -347,13 +349,6 @@ const statuteTerms = (runs: readonly DocumentRun[], fixedName: TitleWords, max: 
 const labelNames = (runs: readonly DocumentRun[]): string[] =>
   runs.flatMap(({ run }) => (run.label && [...run.text].length >= MIN_TERM_LENGTH ? [run.text] : []));
 
-/** 文書の genre が、rule の headword_genres（見出し語の行を数えない genre: 用語集）にあるか。 */
-const isHeadwordGenre = (options: DetectorOptions): boolean => {
-  const genres = options.settings?.["headword_genres"];
-  const genre = options.genre;
-  return genre !== undefined && Array.isArray(genres) && genres.some((target: string) => isIn(genre, target));
-};
-
 const nameWordsOf = (doc: ProseDocument): NameWords => {
   const patterns = (id: string): string[] => (doc.lexicons[id] ?? []).map((entry) => entry.pattern);
   const organisation: OrganisationWords = {
@@ -370,7 +365,7 @@ const nameWordsOf = (doc: ProseDocument): NameWords => {
     addressee: patterns("addressee-suffix"),
     addressees: { prefixes: patterns("addressee-prefix"), titles: patterns("addressee-title"), endings: organisation.units, forms: organisation.closingForms },
     references: patterns("reference-prefix"),
-    listSuffixes: [...patterns("list-suffix"), ...patterns("range-suffix")],
+    listSuffixes: [...patterns("list-suffix"), ...patterns("range-suffix"), ...patterns("breakdown-suffix")],
     blockUnits: patterns("address-block-unit"),
     knownWords: new Set(patterns("kanji-known-word")),
     designations: patterns("designation-phrase"),
@@ -383,17 +378,19 @@ const contextOf = (doc: ProseDocument, options: DetectorOptions): RunContext => 
   const names = doc.names ?? [];
   const runs = documentRuns(doc, doc.profile, names);
   const inSentences = runs.map(({ run }) => run.text);
+  const repeated = repeatedRuns(inSentences);
   return {
     profile: doc.profile,
     names,
     words,
     titled: titledNames(doc, runs),
-    repeated: repeatedRuns(inSentences),
+    repeated,
     terms: new Set([
       ...standaloneNames([...inSentences, ...headingRuns(doc)], MIN_TERM_LENGTH, options.limit, [...words.organisation.units, ...words.title.endings]),
       ...statuteTerms(runs, words.fixedName, options.limit),
       ...labelNames(runs),
     ]),
+    closingTerms: repeatedTerms(repeated, MIN_TERM_LENGTH, options.limit),
     presented: new Set(runs.flatMap(({ run }) => (run.quoted || run.label ? [run.text] : []))),
     headwords: isHeadwordGenre(options),
     maxKnownWords: Math.max(options.limit, ...[...words.knownWords].map((word) => [...word].length)),

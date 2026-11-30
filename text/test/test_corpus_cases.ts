@@ -17,6 +17,7 @@ import {
   type CorpusCase,
   type ExistingIssue,
 } from "../scripts/corpus-cases-plan.ts";
+import { settledOfRun, splitSettled, type SettledEntry } from "../scripts/corpus-cases-settled.ts";
 
 // chaff-corpus の未解決の case（false-positive / missed）を lab の issue 一つずつに保つ計画。開く・更新する・閉じる・触らない。
 
@@ -36,6 +37,19 @@ const CORRECT = ["  - rule: cliche", "    line: 35", "    text: on the same page
 const JUDGE = ["  - rule: test:invented-detail", "    line: 22", "    text: 42 percent of readers", "    verdict: false-positive"].join("\n");
 const JUDGE_MISSED = ["  - rule: test:moral-ending", "    line: 50", "    what: the closing lesson", "    verdict: missed"].join("\n");
 const READING = ["  - rule: cliche", "    line: 12", "    text: at the end of the day", "    verdict: false-positive", "    needs: reading"].join("\n");
+
+const HASH = "5fde570c07f531ecb7fb3135a0476d5606c21bf60b9454819dcb3195b165c472";
+const OTHER_HASH = "7d01a729c6a2fc0e0921ad7edc5f992fad0ac7f42eef3daec578e6e66c3e4ea6";
+const HASHED_FALSE_POSITIVE = [
+  "  - rule: undefined-acronym",
+  "    line: 18",
+  `    sha256: ${HASH}`,
+  "    verdict: false-positive",
+  "    note: expanded in the footer",
+].join("\n");
+const HASHED_CORRECT = ["  - rule: cliche", "    line: 35", `    sha256: ${OTHER_HASH}`, "    verdict: correct"].join("\n");
+const HASHED_JUDGE = ["  - rule: test:invented-detail", "    line: 22", `    sha256: ${OTHER_HASH}`, "    verdict: false-positive"].join("\n");
+const HASHED_DOCUMENT = "docs/en/business/report/q3.yaml";
 
 const caseOf = (findings: string): CorpusCase | CaseProblem => openCaseOf(expectedYaml(findings), "q3", DOCUMENT);
 
@@ -95,12 +109,72 @@ describe("openCaseOf", () => {
       ["  - rule: r\n    line: 3\n    verdict: false-positive", /no text/u],
       ["  - rule: r\n    line: 3\n    text: x\n    verdict: missed", /no what/u],
       ["  - rule: r\n    line: 3\n    text: x\n    verdict: false-positive\n    note: [a, list]", /note that is not text/u],
+      [`  - rule: r\n    line: 3\n    text: x\n    sha256: ${HASH}\n    verdict: false-positive`, /both text and sha256/u],
+      ["  - rule: r\n    line: 3\n    sha256: abc123\n    verdict: false-positive", /sha256 that is not 64 lowercase hex digits/u],
+      [`  - rule: r\n    line: 3\n    sha256: ${HASH.toUpperCase()}\n    verdict: correct`, /sha256 that is not 64 lowercase hex digits/u],
+      ["  - rule: r\n    line: 3\n    sha256: 12345\n    verdict: false-positive", /sha256 that is not 64 lowercase hex digits/u],
+      ["  - rule: r\n    line: 3\n    sha256:\n    verdict: false-positive", /sha256 that is not 64 lowercase hex digits/u],
+      ["  - rule: r\n    line: 3\n    text: [a, list]\n    verdict: false-positive", /no text or sha256/u],
     ];
     cases.forEach(([finding, pattern]) => {
       const result = caseOf([FALSE_POSITIVE, finding].join("\n"));
       assert.ok("problem" in result, finding);
       assert.match(result.problem, pattern);
     });
+  });
+});
+
+describe("a document that may not be redistributed (findings known by sha256)", () => {
+  const hashedCase = (findings: string): CorpusCase => {
+    const result = openCaseOf(expectedYaml(findings), "q3", HASHED_DOCUMENT);
+    if ("problem" in result) throw new Error(result.problem);
+    return result;
+  };
+
+  it("reads a file whose findings keep sha256 instead of text, and keeps its open entries", () => {
+    const result = hashedCase([HASHED_CORRECT, MISSED, HASHED_FALSE_POSITIVE].join("\n"));
+    assert.deepEqual(result.entries, [
+      { verdict: "false-positive", rule: "undefined-acronym", line: 18, sha256: HASH, note: "expanded in the footer" },
+      { verdict: "missed", rule: "numbering-gap", line: 40, text: "section 4 is followed by section 6" },
+    ]);
+  });
+
+  it("orders two hashed entries on one line by their hash", () => {
+    const second = HASHED_FALSE_POSITIVE.replace(HASH, OTHER_HASH);
+    const result = hashedCase([second, HASHED_FALSE_POSITIVE].join("\n"));
+    assert.deepEqual(
+      result.entries.map((entry) => ("sha256" in entry ? entry.sha256 : "")),
+      [HASH, OTHER_HASH],
+    );
+  });
+
+  it("says the text is not shown, and puts neither text nor hash in the issue", () => {
+    const body = bodyOf(hashedCase(HASHED_FALSE_POSITIVE));
+    assert.ok(
+      body.includes("**false-positive** `undefined-acronym`, line 18: (text not shown: the document may not be redistributed) — expanded in the footer"),
+    );
+    assert.ok(!body.includes(HASH));
+    assert.ok(!body.includes("?plain=1"));
+  });
+
+  it("lists a hashed judge entry in the judge cases issue without its text", () => {
+    const corpusCase = hashedCase([HASHED_JUDGE, HASHED_FALSE_POSITIVE].join("\n"));
+    assert.deepEqual(
+      corpusCase.entries.map((entry) => entry.rule),
+      ["undefined-acronym"],
+    );
+    const body = judgeBodyOf([corpusCase]);
+    assert.ok(body.includes("- `q3` **false-positive**, line 22: (text not shown: the document may not be redistributed)"));
+    assert.ok(!body.includes(OTHER_HASH));
+  });
+
+  it("opens an issue for the document instead of skipping its file as a problem", () => {
+    const plan = planIssues([hashedCase(HASHED_FALSE_POSITIVE)], []);
+    assert.deepEqual(plan.problems, []);
+    assert.deepEqual(
+      plan.actions.map((action) => action.kind),
+      ["create"],
+    );
   });
 });
 
@@ -424,5 +498,153 @@ describe("entries lint cannot act on", () => {
     const few = judgeBodyOf([judgeCase("a-doc", entry(1))]);
     assert.ok(few.includes(longText));
     assert.ok(!/shortened/u.test(few));
+  });
+});
+
+describe("entries chaff on lab's main settles", () => {
+  const q3 = openCase([FALSE_POSITIVE, MISSED, CORRECT].join("\n"));
+  const fpGone: SettledEntry = { id: "q3", verdict: "false-positive", rule: "undefined-acronym", line: 18, text: "TTS." };
+  const missFound: SettledEntry = { id: "q3", verdict: "missed", rule: "numbering-gap", line: 40, text: "section 4 is followed by section 6" };
+  const [fpEntry, missEntry] = q3.entries;
+
+  describe("settledOfRun", () => {
+    const run = (outcomes: unknown[]): unknown => ({ chaffVersion: "0.55.0", notRun: [], problems: [], results: [{ id: "q3", outcomes }] });
+
+    it("keeps only the false positives gone and the misses found, with their text or hash", () => {
+      const settled = settledOfRun(
+        run([
+          { kind: "false-positive-gone", rule: "undefined-acronym", line: 18, text: "TTS." },
+          { kind: "false-positive-present", rule: "cliche", line: 3, text: "x" },
+          { kind: "missed-found", rule: "numbering-gap", line: 40, text: "section 4 is followed by section 6" },
+          { kind: "missed-still", rule: "numbering-gap", line: 41, text: "y" },
+          { kind: "correct-lost", rule: "cliche", line: 35, text: "on the same page" },
+          { kind: "new", rule: "cliche", line: 9, text: "z" },
+          { kind: "false-positive-gone", rule: "cliche", line: 12, sha256: HASH },
+          { kind: "missed-found", rule: "numbering-gap", line: 50 },
+        ]),
+      );
+      assert.deepEqual(settled, {
+        settled: [
+          fpGone,
+          missFound,
+          { id: "q3", verdict: "false-positive", rule: "cliche", line: 12, sha256: HASH },
+          { id: "q3", verdict: "missed", rule: "numbering-gap", line: 50 },
+        ],
+      });
+    });
+
+    it("skips an outcome with no rule or line, and gives nothing for a run with no results", () => {
+      assert.deepEqual(settledOfRun(run([{ kind: "false-positive-gone", line: 18 }, { kind: "missed-found", rule: "r", line: "4" }, "junk", null])), {
+        settled: [],
+      });
+      assert.deepEqual(settledOfRun({ chaffVersion: "0.55.0", results: [] }), { settled: [] });
+    });
+
+    it("refuses a file that is not a run's JSON, so a broken run never closes an issue", () => {
+      for (const bad of [
+        null,
+        [],
+        "text",
+        {},
+        { results: [] },
+        { chaffVersion: "0.55.0" },
+        { chaffVersion: "0.55.0", results: [{ outcomes: [] }] },
+        { chaffVersion: "0.55.0", results: [{ id: "q3" }] },
+      ]) {
+        assert.ok("problem" in settledOfRun(bad), JSON.stringify(bad));
+      }
+    });
+  });
+
+  describe("splitSettled", () => {
+    it("settles an entry whose verdict, rule, line and text are the run's", () => {
+      assert.deepEqual(splitSettled(q3.entries, [fpGone, missFound]), { open: [], settled: q3.entries });
+    });
+
+    it("keeps an entry the run settles on another line, rule, text or verdict", () => {
+      const others: SettledEntry[] = [
+        { ...fpGone, line: 19 },
+        { ...fpGone, rule: "cliche" },
+        { ...fpGone, text: "TTS" },
+        { ...missFound, verdict: "false-positive" },
+        { ...missFound, text: "another miss" },
+      ];
+      assert.deepEqual(splitSettled(q3.entries, others), { open: q3.entries, settled: [] });
+    });
+
+    it("matches a hashed false positive by its hash, and never a text entry by a hash", () => {
+      const hashed = openCase(HASHED_FALSE_POSITIVE).entries;
+      const byHash: SettledEntry = { id: "q3", verdict: "false-positive", rule: "undefined-acronym", line: 18, sha256: HASH };
+      assert.equal(splitSettled(hashed, [byHash]).settled.length, 1);
+      assert.equal(splitSettled(hashed, [{ ...byHash, sha256: OTHER_HASH }]).settled.length, 0);
+      assert.equal(splitSettled(fpEntry === undefined ? [] : [fpEntry], [byHash]).settled.length, 0);
+    });
+
+    it("falls back to rule and line where the run shows no text, as for a document that may not be redistributed", () => {
+      const hidden: SettledEntry[] = [
+        { id: "q3", verdict: "missed", rule: "numbering-gap", line: 40, sha256: OTHER_HASH },
+        { id: "q3", verdict: "false-positive", rule: "undefined-acronym", line: 18 },
+      ];
+      assert.deepEqual(splitSettled(q3.entries, hidden).open, []);
+    });
+
+    it("lets one settled outcome answer one entry only", () => {
+      const twice = [missEntry, missEntry].flatMap((entry) => (entry === undefined ? [] : [entry]));
+      assert.deepEqual(splitSettled(twice, [missFound]), { open: [missEntry], settled: [missEntry] });
+      assert.equal(splitSettled(twice, [missFound, missFound]).open.length, 0);
+    });
+  });
+
+  describe("planIssues", () => {
+    it("leaves out of the body the entries main settles, and says so", () => {
+      const plan = planIssues([q3], [], [fpGone]);
+      const [action] = plan.actions;
+      assert.ok(action?.kind === "create");
+      assert.ok(!action.body.includes("TTS."));
+      assert.ok(action.body.includes("section 4 is followed by section 6"));
+      assert.match(action.body, /already settles/u);
+      assert.equal(action.title, "chaff-corpus: q3 — numbering-gap");
+      assert.deepEqual(plan.settledOnMain, [{ id: "q3", entries: 1 }]);
+      assert.match(planSummary(plan), /^- settled on lab main: q3 \(1 entry left out\)$/mu);
+    });
+
+    it("says nothing about main in the body when main settles none of its entries", () => {
+      const plan = planIssues([q3], [], [{ ...fpGone, id: "other" }]);
+      const [action] = plan.actions;
+      assert.ok(action?.kind === "create" && action.body === bodyOf(q3));
+      assert.deepEqual(plan.settledOnMain, []);
+    });
+
+    it("closes the open issue of a document whose entries main all settles, saying the release settles the corpus", () => {
+      const plan = planIssues([q3], [issueFor(q3)], [fpGone, missFound]);
+      assert.equal(plan.actions.length, 1);
+      const [action] = plan.actions;
+      assert.ok(action?.kind === "close" && action.number === 7);
+      assert.match(action.comment, /lab's main settles/u);
+      assert.match(action.comment, /next chaffjs release/u);
+    });
+
+    it("opens no issue for a document whose entries main all settles, and leaves its closed issue closed", () => {
+      assert.deepEqual(planIssues([q3], [], [fpGone, missFound]).actions, []);
+      assert.deepEqual(planIssues([q3], [issueFor(q3, { state: "CLOSED" })], [fpGone, missFound]).actions, []);
+    });
+
+    it("reopens the issue when main stops settling an entry (no run settles it any more)", () => {
+      const closedBySettling = issueFor(q3, { state: "CLOSED" });
+      const plan = planIssues([q3], [closedBySettling], [fpGone]);
+      const [action] = plan.actions;
+      assert.ok(action?.kind === "update" && action.reopen);
+      assert.ok(action.body.includes("section 4 is followed by section 6"));
+    });
+
+    it("settles no judge entry and counts no needs: reading entry as settled", () => {
+      const withJudge = openCase([JUDGE, READING, FALSE_POSITIVE].join("\n"));
+      const judgeGone: SettledEntry = { id: "q3", verdict: "false-positive", rule: "test:invented-detail", line: 22, text: "42 percent of readers" };
+      const plan = planIssues([withJudge], [issueFor(withJudge)], [fpGone, judgeGone]);
+      const close = plan.actions.find((action) => action.id === "q3");
+      assert.ok(close?.kind === "close");
+      const judge = plan.actions.find((action) => action.id === JUDGE_CASES_ID);
+      assert.ok(judge?.kind === "create" && judge.body.includes("42 percent of readers"));
+    });
   });
 });
