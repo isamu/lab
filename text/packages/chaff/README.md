@@ -210,7 +210,8 @@ it is not meant to be one. Among the signs: `email-stock-courtesy`, two or more 
 ("I hope this email finds you well", "I apologize for any inconvenience") in one English email; `honesty-marker`, a sentence flagged
 as candid ("Honestly,", "if I'm being honest", 「正直、」), reported alone in blog posts and business documents; `closing-exhortation`, a closing that cheers
 the reader on two or more times ("You've got this", 「ぜひ〜してみてください」); `cold-open`, an opening that piles a bare wish, a word of
-the previous sentence repeated in quotes, and a teaser ("Sounds simple. It isn't.") before any situation or example; and
+the previous sentence repeated in quotes, and a teaser ("Sounds simple. It isn't.") before any situation or example; `section-reflection-ending`, nearly every section closing on a
+personal reflection ("I think ...", 「〜と思います」); and
 `unprompted-denial`, many sentences that deny a premise nobody stated ("This isn't about tooling.", 「〜の話ではありません」).
 
 ## Grading a model's output

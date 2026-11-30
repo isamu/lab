@@ -92,7 +92,7 @@ The day goes like this:
 
 ## 🚀 Before
 
-Bring the key.
+Bring the key. I think that is enough.
 
 ## ✅ After
 

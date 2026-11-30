@@ -1,0 +1,125 @@
+id: section-reflection-ending
+layer: L2
+status: stable
+how_to_find: section-reflection-ending
+word_list: section-reflection-ending
+uses: [pos]
+severity: info
+
+name:
+  ja: どの節も所感の文で閉じる
+  en: Every section closes on a personal reflection
+
+why:
+  ja: 「〜と思います」「〜と感じています」で節を閉じるのは、人の随筆や報告にも普通にある書き方です。ただ、節のほとんどが同じように所感で閉じると、中身を書いたあとに感想を一文足す型に見え、生成文によくある形です。
+  en: Closing a section with "I think ..." or "I feel ..." is ordinary in essays and reports. When nearly every section closes that way, it reads as a template that adds a line of feeling after the content, a shape common in generated text.
+
+message:
+  ja: 「{matched}」など、{sections} 節のうち {count} 節が所感の文で閉じています（{share}%、{limit}% から）
+  en: '"{matched}" and other reflections close {count} of {sections} sections ({share}%, {limit}% needed)'
+
+how_to_fix:
+  ja: 所感の文を消すか、その節で分かったこと（数字、起きたこと、次にすること）で閉じてください。感想を残すなら、一番言いたい節だけにします。
+  en: Drop the reflection, or close the section on what it found (a number, what happened, what comes next). Keep a reflection only where it matters most.
+
+# 所感の文で閉じる節の割合（%）。人の文書で測った割合の最も高いものより上に置く（rules:measure の人の文書と、isamu/chaff-corpus の人の文書）。
+levels: { strict: 40, normal: 50, relaxed: 67 }
+
+options:
+  min_sections:
+    kind: count
+    default: 4
+    about:
+      ja: 測る節の数の下限。節が少ないと、所感で閉じる節が 1 つ 2 つでも割合が大きく出て、人の書いた文書でも当たります
+      en: The fewest sections measured. With few sections, one or two reflective closings make a large share, and a person's writing is reported too
+
+use_for: [technical/readme, blog, business, legal, docs, academic, literature, speech]
+
+group: ai-tells
+summary:
+  ja: 「〜と思います」「〜と感じています」のように、節のほとんどが所感の文で閉じている所
+  en: Nearly every section closing on "I think ..." or "I feel ..."
+example:
+  ja:
+    config: { genre: blog/essay }
+    before: |
+      # 自転車通勤を始めて
+
+      ## 朝
+
+      駅まで歩いていた道を、自転車で十分ほど走ります。朝の空気が気持ちよく、続けてよかったと思います。
+
+      ## 帰り
+
+      帰りは坂が多く、最初の週は脚が張りました。いまは慣れて、いい運動になっていると感じています。
+
+      ## 雨の日
+
+      雨の日は電車にしています。無理をしないことが、長く続けるこつかもしれません。
+
+      ## お金
+
+      定期代が月に八千円ほど浮きました。小さな額でも、積み重なると大きいと思います。
+    after: |
+      # 自転車通勤を始めて
+
+      ## 朝
+
+      駅まで歩いていた道を、自転車で十分ほど走ります。家を出るのは五分遅くなりました。
+
+      ## 帰り
+
+      帰りは坂が多く、最初の週は脚が張りました。二週目には治りました。いまは平気です。
+
+      ## 雨の日
+
+      雨の日は電車です。先月は、雨で自転車に乗れなかった日が月のうち六日ありました。
+
+      ## お金
+
+      定期代が月に八千円ほど浮きました。自転車の代金は、一年半で元が取れる計算です。
+  en:
+    config: { genre: blog/essay }
+    before: |
+      # Cycling to work
+
+      ## Mornings
+
+      The ride to the station takes about ten minutes. I think the fresh air is the best part of the day.
+
+      ## Evenings
+
+      The way home has more hills, and my legs ached the first week. I feel it has become good exercise.
+
+      ## Rainy days
+
+      On rainy days I take the train. I believe not forcing it is what keeps a habit going.
+
+      ## Money
+
+      I save about eighty dollars a month on the train pass. I think small savings add up.
+    after: |
+      # Cycling to work
+
+      ## Mornings
+
+      The ride to the station takes about ten minutes. I leave home five minutes later.
+
+      ## Evenings
+
+      The way home has more hills, and my legs ached the first week. Not now.
+
+      ## Rainy days
+
+      On rainy days I take the train, which last month meant six days out of the twenty I worked.
+
+      ## Money
+
+      I save about eighty dollars a month on the train pass. The bike pays for itself in a year and a half.
+
+not_flagged:
+  ja: 所感で閉じる節が一つでも、節のうち割合が上限より低ければ言いません。節（段落のある節）が 4 より少ない文書は測りません（min_sections で変えられます）。見るのは、節の最後の段落の最後の文だけです。箇条書きだけの節は数えません。
+  en: A reflection closing one section, or a share below the limit, is not reported. A document with fewer than 4 sections that hold a paragraph is not measured (min_sections changes it). Only the last sentence of a section's last paragraph is read; a section of only a list is not counted.
+level_meaning:
+  ja: 所感の文で閉じる節が {limit}% 以上なら指摘
+  en: reported when {limit}% or more of the sections close on a reflection
