@@ -92,9 +92,9 @@ The day goes like this:
 
 ## 🚀 Before
 
-Bring the key. I think that is enough.
-
 We packed for the trip: maps, ropes, lamps. At camp we were cooking, washing, resting. They came for the view, the quiet, the company.
+
+Bring the key. I think that is enough.
 
 ## ✅ After
 
