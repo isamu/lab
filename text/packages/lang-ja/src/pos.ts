@@ -9,6 +9,7 @@ import { predicateFrameAfter } from "./predicate-frame.ts";
 import { distributiveVocabulary, isEchoAt, type Inflection } from "./reduplication.ts";
 import { isRaDroppedAt, raDroppedVocabulary } from "./ra-dropped.ts";
 import { isSaInsertedAt } from "./sa-inserted.ts";
+import { fusedYaVocabulary, readFusedYa } from "./fused-ya.ts";
 import type { Token } from "chaffjs/plugin";
 import { kuromojiDictionaryPath, kuromojiModule } from "./kuromoji-module.ts";
 
@@ -121,6 +122,8 @@ const RA_DROPPED_VOCABULARY = raDroppedVocabulary(LEXICONS);
 const PREDICATE_FRAMES = (LEXICONS["passive-predicate-frame"] ?? []).map((entry) => entry.pattern);
 
 const REDUPLICATING_NOUNS = distributiveVocabulary(LEXICONS).nouns;
+
+const FUSED_YA_VOCABULARY = fusedYaVocabulary(LEXICONS);
 
 /**
  * 非自立名詞（の・こと・もの・ため・はず）。品詞は名詞だが、単独では何も指さない。
@@ -347,8 +350,11 @@ const tokensOf = (read: readonly Placed[]): Token[] => {
 const PIECE_LIMIT = 1000;
 
 const analyse = (tokenizer: Tokenizer, text: string): Morpheme[] =>
-  readCompoundNounEnding(
-    readCounterTsu(analyserPieces(text, PIECE_LIMIT).flatMap((piece) => toArray(callMethod(tokenizer, "tokenize", [piece])).flatMap(toMorpheme))),
+  readFusedYa(
+    readCompoundNounEnding(
+      readCounterTsu(analyserPieces(text, PIECE_LIMIT).flatMap((piece) => toArray(callMethod(tokenizer, "tokenize", [piece])).flatMap(toMorpheme))),
+    ),
+    FUSED_YA_VOCABULARY,
   );
 
 type Placed = { readonly morpheme: Morpheme; readonly start: number };
