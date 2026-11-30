@@ -61,8 +61,8 @@ example:
       Press share.
 
 not_flagged:
-  ja: 文書の題（最初の見出しで、それより浅い・同じ深さの見出しがほかに無いもの）は名前なので比べません。名前と括弧の中の略語だけの見出し（Contractor Performance Assessment Report (CPARS)）も名前なので比べません。深さ 1 の見出しが複数あるときは、どれも別の記事の題名かもしれないので、文書の流儀には数えますが指摘はしません。どちらの流儀が正しいかは決めません。
-  en: The document's title (the first heading, when no other heading is as shallow) is a name and is not compared. Nor is a heading that is a name with its acronym in brackets (Contractor Performance Assessment Report (CPARS)), either way round. When there are several depth-1 headings, each may title a separate post, so they count towards the document's style but are not reported. Neither style is called right.
+  ja: 文書の題（最初の見出しで、それより浅い・同じ深さの見出しがほかに無いもの）は名前なので比べません。名前と括弧の中の略語だけの見出し（Contractor Performance Assessment Report (CPARS)）も名前なので比べません。番号が続く型式の名前（Glider 200）と、空白を挟んだ / で並べた名前の頭の語（Ferries / Boats）は、どちらの流儀でも大文字で書くので証拠に数えません。深さ 1 の見出しが複数あるときは、どれも別の記事の題名かもしれないので、文書の流儀には数えますが指摘はしません。どちらの流儀が正しいかは決めません。
+  en: The document's title (the first heading, when no other heading is as shallow) is a name and is not compared. Nor is a heading that is a name with its acronym in brackets (Contractor Performance Assessment Report (CPARS)), either way round. A model name followed by its number (Glider 200) and the first word of each name joined by a spaced slash (Ferries / Boats) are capitalised in either style, so they count as evidence for neither. When there are several depth-1 headings, each may title a separate post, so they count towards the document's style but are not reported. Neither style is called right.
 level_meaning:
   ja: 少ないほうの流儀の見出しが {limit} 個以下のとき指摘
   en: reported when the minority style has {limit} {limit|heading|headings} or fewer
