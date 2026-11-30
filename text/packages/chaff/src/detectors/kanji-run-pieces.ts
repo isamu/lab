@@ -62,6 +62,14 @@ export const standaloneNames = (runs: readonly string[], min: number, max: numbe
     }),
   );
 
+/**
+ * 文書が文の中で単独の連なりとして繰り返す語（repeated）のうち、字数が min から max までのもの（長周期地震動階級）。
+ * 読み手は文書の中でその語を何度も読んでいるので、その語が長い連なりを閉じれば（最大長周期地震動階級）、前の語との切れ目が見える。
+ * 頭に立つだけ（電子化手数料納付案内）なら、後ろは普通の語の続きなので割らない（呼び出し側が、連なりを閉じるときだけ使う）。
+ */
+export const repeatedTerms = (repeated: ReadonlySet<string>, min: number, max: number): Set<string> =>
+  new Set([...repeated].filter((run) => [...run].length >= min && [...run].length <= max));
+
 /** 語の、範囲（span）の中の字。連なりの頭や尻で外した語にまたがる語は、範囲の中だけ。 */
 export const surfaceWithin = (token: Token, span: Span): string =>
   token.surface.slice(Math.max(0, span.start - token.span.start), Math.max(0, span.end - token.span.start));
