@@ -96,12 +96,14 @@ const runFinding = (run: readonly Ended[], limit: number): Finding => {
 
 /**
  * More than limit sentences in a row within one paragraph that end with the same words, unless they define different terms in one
- * frame. A refrain (いい船でした。…いい船でした。) counts once.
+ * frame. A refrain (いい船でした。…いい船でした。) counts once. A paragraph that opens with a flattened table (its header row) holds
+ * the table's rows, cut at the stops inside their cells, not the writer's sentences, and is not read.
  */
 export const endingRun: Detector = (doc, options): Finding[] => {
   const words = definitionWordsOf(options.lexicon);
   const eras = (doc.lexicons["calendar-era"] ?? []).map((entry) => entry.pattern);
-  return doc.paragraphs.flatMap((paragraph) =>
+  const prose = doc.paragraphs.filter((paragraph) => !isFlattenedTable(paragraph.sentences[0]?.text ?? "", eras));
+  return prose.flatMap((paragraph) =>
     endingRuns(paragraph.sentences, eras)
       .map((run) => ({ run, sentences: run.map(({ sentence }) => sentence) }))
       .filter(({ sentences }) => beatsOf(sentences, patternsOf(options.lexicon, "being")) > options.limit && !isParallelDefinition(sentences, words))
