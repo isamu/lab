@@ -174,6 +174,9 @@ describe("undefined-term in English", () => {
       "1.9 The Chief Executive Officer of the Customer signs, save for acts of God.",
       "1.10 On leaving, the Supplier signs the Exit Certificate attached hereto as Schedule B.",
       "1.11 The Customer issues the Order Form annexed to this Agreement.",
+      "1.12 The fee bears interest at the prime rate of Harbour Bank, N.A. and is advised by Barrow Hale & Co. LLC.",
+      "1.13 The notes are held by Kestrel Capital, L.P and Northwind Financial, S.A. de C.V., Sociedad Anonima.",
+      "1.14 Shares trade on Nasdaq. Returns go to the Internal Revenue Service. Notices run in The Harbour Street Journal.",
     ];
     assert.deepEqual(termsIn(en, en_(...names)), []);
   });
@@ -210,7 +213,7 @@ describe("capitalisedTerms", () => {
     divisions: ["Section"],
     joiners: ["of", "and"],
     nameEnds: ["Act"],
-    formEnds: ["Inc", "Ohio"],
+    formEnds: ["Inc", "Ohio", "N.A.", "& Co."],
     definitionMarkers: ["the"],
     definedElsewhere: ["as defined in"],
     capacityMarkers: ["as"],
@@ -264,6 +267,12 @@ describe("capitalisedTerms", () => {
     assert.deepEqual(terms("to the Master Plan , Harbour Inc ."), ["Master Plan"]);
     assert.deepEqual(terms("for the Proprietary Data , Drug and Cosmetic Act ."), ["Proprietary Data"]);
     assert.deepEqual(terms("under the Proposition\n\n65 ."), ["Proposition"]);
+    assert.deepEqual(terms("by Harbour Bank , N.A. today ."), []);
+    assert.deepEqual(terms("by Harbour Bank , N.A today ."), []);
+    assert.deepEqual(terms("by Barrow Hale & Co. LLC ."), []);
+    assert.deepEqual(terms("by Harbour Bank , N.Ax today ."), ["Harbour Bank"]);
+    assert.deepEqual(terms("by Harbour Bank N.A. today ."), ["Harbour Bank"]);
+    assert.deepEqual(terms("by Harbour Bank , Co. today ."), ["Harbour Bank"]);
   });
 
   it("leaves a run defined by the brackets after it, spelt out from a defined acronym, or naming a party's capacity", () => {
