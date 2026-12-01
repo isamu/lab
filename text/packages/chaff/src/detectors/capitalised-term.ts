@@ -220,6 +220,24 @@ const startsLongerName = (tokens: readonly Token[], end: number, ends: NameEnds,
   return glued.some((_, at) => endsName(glued, at, ends, joiners));
 };
 
+/** A form written with marks (N.A., & Co.), which the words of a sentence split into letters and marks. */
+const MARKED_FORM = /[^\p{L}\s]/u;
+
+/**
+ * A form written with marks right after the run, after a comma or starting with a mark of its own (Citibank, N.A.;
+ * Harbour Partners, L.P; Harbour Sachs & Co.), the last full stop perhaps left out. A form written as a word (Inc,
+ * Ohio) is read from the words after the run instead.
+ */
+const formAfterPattern = (forms: readonly string[]): RegExp | undefined => {
+  const written = forms
+    .filter((form) => MARKED_FORM.test(form))
+    .map((form) => {
+      const pattern = escapeRegExp(form).replace(/\\\.$/u, String.raw`\.?`);
+      return LETTER_START.test(form) ? String.raw`,[ \t]*${pattern}` : pattern;
+    });
+  return written.length === 0 ? undefined : new RegExp(String.raw`^[ \t]*(?:${written.join("|")})(?![\p{L}\p{N}])`, "u");
+};
+
 /** A number right after the run makes it a numbered name (Proposition 65, Vaccines 2Go) or a contents line's page. */
 const numberedName = (last: Token, after: Token | undefined): boolean => after !== undefined && adjacent(last, after) && DIGIT_START.test(after.surface);
 
@@ -307,6 +325,7 @@ const nameCues = (input: CapitalisedInput, joiners: ReadonlySet<string>): NameCu
   const words = input.words;
   const ends = { names: lastWordsOf(words.nameEnds), forms: lastWordsOf(words.formEnds), formEntries: new Set(words.formEnds) };
   const definitionAfter = definitionAfterPattern(words);
+  const formAfter = formAfterPattern(words.formEnds);
   const attachedTitle = titlesAttachment(words);
   const abbreviations = new Set([...input.defined.map((definition) => definition.term), ...input.named].filter((term) => ACRONYM.test(term)));
   return (tokens, start, end, term) => {
@@ -316,6 +335,7 @@ const nameCues = (input: CapitalisedInput, joiners: ReadonlySet<string>): NameCu
     return (
       numberedName(last, tokens[end]) ||
       startsLongerName(tokens, end, ends, joiners) ||
+      formAfter?.test(after) === true ||
       definitionAfter.test(after) ||
       initialsInBrackets(term, after, joiners) ||
       attachedTitle(last, after) ||

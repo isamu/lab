@@ -154,9 +154,9 @@ const findingOf = (doc: ProseDocument, use: UndefinedTerm): Finding => ({
   values: { term: use.term, offset: use.offset },
 });
 
-const NAME_LISTS = ["proper-name-word", "place-region", "calendar-name", "month-name", "company-form", "party-role"] as const;
-/** The lists whose words end a name right after a comma (Post Holdings, Inc.; Canton, Ohio). */
-const FORM_ENDS = ["company-form", "place-region"] as const;
+const NAME_LISTS = ["proper-name-word", "place-region", "calendar-name", "month-name", "company-form", "company-form-marked", "party-role"] as const;
+/** The lists whose words end a name right after a comma (Post Holdings, Inc.; Canton, Ohio; Citibank, N.A.). */
+const FORM_ENDS = ["company-form", "company-form-marked", "place-region"] as const;
 
 /** Capitalised terms, for a language whose package lists the words that join one name (name-joiner); Japanese has none. */
 const capitalisedUses = (doc: ProseDocument, sentences: readonly (readonly Token[])[], defined: readonly Defined[]): UndefinedTerm[] => {
