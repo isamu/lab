@@ -174,6 +174,7 @@ describe("undefined-term in English", () => {
       "1.9 The Chief Executive Officer of the Customer signs, save for acts of God.",
       "1.10 On leaving, the Supplier signs the Exit Certificate attached hereto as Schedule B.",
       "1.11 The Customer issues the Order Form annexed to this Agreement.",
+      "1.12 The Supplier supports projects in the Open Source Software (OSS) community.",
     ];
     assert.deepEqual(termsIn(en, en_(...names)), []);
   });
@@ -189,6 +190,7 @@ describe("undefined-term in English", () => {
     assert.deepEqual(termsIn(en, en_("1.2 Fees. The Supplier charges for Proprietary Data.")), ["Proprietary Data"]);
     assert.deepEqual(termsIn(en, en_("1.2 The Supplier keeps Proprietary Data, attached or not, in escrow.")), ["Proprietary Data"]);
     assert.deepEqual(termsIn(en, en_("1.2 The Supplier sends the Proprietary Data attached hereto as Exhibit C.")), ["Proprietary Data"]);
+    assert.deepEqual(termsIn(en, en_("1.2 The Supplier keeps Proprietary Data (PII) apart.")), ["Proprietary Data"]);
   });
 
   it("does not report a defined verb written with an ending (Exploited, Exploiting where Exploit is defined)", () => {
@@ -278,6 +280,11 @@ describe("capitalisedTerms", () => {
     assert.deepEqual(terms("keep the Proprietary Data attached hereto ."), ["Proprietary Data"]);
     assert.deepEqual(terms("sign the Exit Certificate attached hereto .", { words: { ...WORDS, attachedCues: [] } }), ["Exit Certificate"]);
     assert.deepEqual(terms("for the Proprietary Data ( see below ) ."), ["Proprietary Data"]);
+    assert.deepEqual(terms("for the Proprietary Data (PD) ."), []);
+    assert.deepEqual(terms("for the Statement of Work (SOW) ."), []);
+    assert.deepEqual(terms("for the Statement of Work (SW) ."), []);
+    assert.deepEqual(terms("for the Proprietary Data (PII) ."), ["Proprietary Data"]);
+    assert.deepEqual(terms("for the Proprietary Data (PD"), ["Proprietary Data"]);
     assert.deepEqual(terms("under the Internal Audit Team .", { named: ["IAT"] }), []);
     assert.deepEqual(terms("under the Internal Audit Team ."), ["Internal Audit Team"]);
     assert.deepEqual(terms("Harbour Ltd , as Agent , pays ."), []);

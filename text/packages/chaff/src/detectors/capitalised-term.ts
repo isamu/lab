@@ -257,6 +257,15 @@ const initialsOf = (term: string, joiners: ReadonlySet<string>): string[] => {
   return words.length < 2 ? [] : [initials(words), initials(words.filter((word) => !joiners.has(word)))];
 };
 
+/** Unquoted capitals in brackets right after a run (Open Source Software (OSS)). */
+const BRACKETED_CAPITALS = /^[ \t]*\((\p{Lu}{2,})\)/u;
+
+/** The brackets right after a run hold its initials unquoted (Open Source Software (OSS)): the run is what they abbreviate. */
+const initialsInBrackets = (term: string, after: string, joiners: ReadonlySet<string>): boolean => {
+  const bracketed = BRACKETED_CAPITALS.exec(after)?.[1];
+  return bracketed !== undefined && initialsOf(term, joiners).includes(bracketed);
+};
+
 /**
  * The run names the capacity a named party acts in, in a list of parties to some agreement (Citibank, N.A., as
  * Administrative Agent; the Company, as the Borrower): the name, a comma, a capacity word and perhaps an article.
@@ -289,7 +298,7 @@ const titlesAttachment = (words: CapitalisedWords): ((last: Token, after: string
 
 /**
  * Whether a run is a name by what surrounds it: a number after it, a longer name it starts, brackets after it that
- * define it, initials that spell a term the document defines (“IRS” means the Internal Revenue Service), a capacity, or
+ * define it or hold its initials, initials that spell a term the document defines (“IRS” means the Internal Revenue Service), a capacity, or
  * words that make it the title of an attached form.
  */
 type NameCue = (tokens: readonly Token[], start: number, end: number, term: string) => boolean;
@@ -308,6 +317,7 @@ const nameCues = (input: CapitalisedInput, joiners: ReadonlySet<string>): NameCu
       numberedName(last, tokens[end]) ||
       startsLongerName(tokens, end, ends, joiners) ||
       definitionAfter.test(after) ||
+      initialsInBrackets(term, after, joiners) ||
       attachedTitle(last, after) ||
       initialsOf(term, joiners).some((initials) => abbreviations.has(initials)) ||
       capacityOfAName(tokens, start, words)
