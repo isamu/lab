@@ -55,6 +55,11 @@ describe("defined-term-form and quoted wording", () => {
     assert.deepEqual(findingsOf(`${DEFINED}\n\n広告の「宅地」の文言は誤りである。\n`), []);
   });
 
+  it("does not report a term quoted as the term another law defines (法第２条に定義する「宅地」)", () => {
+    assert.deepEqual(findingsOf(`${DEFINED}\n\n本件の敷地は、宅地建物取引業法第２条に定義する「宅地」をいう。\n`), []);
+    assert.deepEqual(findingsOf(`${DEFINED}\n\n本件の敷地は、同法第２条第１号に規定する「宅地」に当たる。\n`), []);
+  });
+
   it("still reports a defined term quoted again in the writer's own words", () => {
     assert.deepEqual(findingsOf(`${DEFINED}\n\n本件土地は「宅地」に当たる。\n`), ["quoted"]);
   });
