@@ -69,3 +69,8 @@ entries:
   - pattern: Nasdaq
   - pattern: Internal Revenue Service
   - pattern: Journal
+  # Spanish words for a body, which the name's other words follow (Bolsa Mexicana de Valores, Banco Nacional de Comercio
+  # Exterior, Sociedad Financiera de Objeto Multiple).
+  - pattern: Bolsa
+  - pattern: Banco
+  - pattern: Sociedad

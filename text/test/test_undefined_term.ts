@@ -178,6 +178,8 @@ describe("undefined-term in English", () => {
       "1.13 The fee bears interest at the prime rate of Harbour Bank, N.A. and is advised by Barrow Hale & Co. LLC.",
       "1.14 The notes are held by Kestrel Capital, L.P and Northwind Financial, S.A. de C.V., Sociedad Anonima.",
       "1.15 Shares trade on Nasdaq. Returns go to the Internal Revenue Service. Notices run in The Harbour Street Journal.",
+      "1.16 The Supplier reports to the Committee on Harbour Trade and the State of the Bay, and follows the Guidelines on Fair Dealing.",
+      "1.17 The shares trade on the Bolsa Northwind de Valores.",
     ];
     assert.deepEqual(termsIn(en, en_(...names)), []);
   });
@@ -194,6 +196,7 @@ describe("undefined-term in English", () => {
     assert.deepEqual(termsIn(en, en_("1.2 The Supplier keeps Proprietary Data, attached or not, in escrow.")), ["Proprietary Data"]);
     assert.deepEqual(termsIn(en, en_("1.2 The Supplier sends the Proprietary Data attached hereto as Exhibit C.")), ["Proprietary Data"]);
     assert.deepEqual(termsIn(en, en_("1.2 The Supplier keeps Proprietary Data (PII) apart.")), ["Proprietary Data"]);
+    assert.deepEqual(termsIn(en, en_("1.2 The Supplier pays its Affiliates on Harbour Days.")), ["Affiliates", "Harbour Days"]);
   });
 
   it("does not report a defined verb written with an ending (Exploited, Exploiting where Exploit is defined)", () => {
@@ -211,10 +214,11 @@ describe("capitalisedTerms", () => {
     [...source.matchAll(/\S+/gu)].map((match) => token(match[0], pos[match[0]] ?? "X", match.index));
   const DEFINED = [{ term: "Services" }, { term: "Customer" }];
   const WORDS = {
-    names: ["Act"],
+    names: ["Act", "Committee"],
     divisions: ["Section"],
     joiners: ["of", "and"],
-    nameEnds: ["Act"],
+    nameEnds: ["Act", "Committee"],
+    tailJoiners: ["on", "de"],
     formEnds: ["Inc", "Ohio", "N.A.", "& Co."],
     definitionMarkers: ["the"],
     definedElsewhere: ["as defined in"],
@@ -275,6 +279,20 @@ describe("capitalisedTerms", () => {
     assert.deepEqual(terms("by Harbour Bank , N.Ax today ."), ["Harbour Bank"]);
     assert.deepEqual(terms("by Harbour Bank N.A. today ."), ["Harbour Bank"]);
     assert.deepEqual(terms("by Harbour Bank , Co. today ."), ["Harbour Bank"]);
+  });
+
+  it("reads the capitalised words after a name and small words as the rest of that name, never after a term", () => {
+    assert.deepEqual(terms("to the Committee on Harbour Trade ."), []);
+    assert.deepEqual(terms("to the Committee on the Harbour Trade ."), []);
+    assert.deepEqual(terms("under the Act of the Harbour ."), []);
+    assert.deepEqual(terms("to the Committee on Harbour Trade of the Northwind ."), []);
+    assert.deepEqual(terms("to the Committee de Valores ."), []);
+    assert.deepEqual(terms("to its Affiliates of the Harbour ."), ["Affiliates", "Harbour"]);
+    assert.deepEqual(terms("to its Affiliates on Harbour Trade ."), ["Affiliates", "Harbour Trade"]);
+    assert.deepEqual(terms("to the Committee on and on Harbour Trade ."), ["Harbour Trade"]);
+    assert.deepEqual(terms("to the Committee the Harbour Trade ."), ["Harbour Trade"]);
+    assert.deepEqual(terms("to the Committee ; on Harbour Trade ."), ["Harbour Trade"]);
+    assert.deepEqual(terms("to the Committee on Harbour Trade .", { words: { ...WORDS, tailJoiners: [] } }), ["Harbour Trade"]);
   });
 
   it("leaves a run defined by the brackets after it, spelt out from a defined acronym, or naming a party's capacity", () => {
