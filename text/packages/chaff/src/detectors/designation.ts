@@ -1,6 +1,7 @@
 // Capitals that are part of a designation cited by number, not an acronym the writer could spell out: the joint
 // designation of a standard (ISO/IEC 42001, ISO/IEC 250xx), the series after an instrument's numbers (2008/977/JHA), the
-// part after a numbered directive (GSA 9820.1 HRM), and the letters before a number in groups (SOP 60 03 7, EP 63,879).
+// part after a numbered directive (GSA 9820.1 HRM), and the letters before a number in three groups or more (SOP 60 03 7).
+// Capitals before a number grouped in thousands are left out: EP 63,879 reads like USD 1,000,000 or MAU 12,500.
 // Pure.
 
 type Span = { readonly start: number; readonly end: number };
@@ -16,8 +17,8 @@ const DESIGNATIONS: readonly RegExp[] = [
   new RegExp(String.raw`(?<=(?<![0-9/])\d{1,4}/\d{1,4}/)${CAPITALS}${EDGE_AFTER}`, "gu"),
   // Capitals after a dotted number that follows capitals: the part of a directive's number (GSA 9820.1 HRM).
   new RegExp(String.raw`(?<=${EDGE_BEFORE}${CAPITALS}[ \t]\d+(?:\.\d+)+[ \t])${CAPITALS}${EDGE_AFTER}`, "gu"),
-  // Capitals before a number in three groups or more (SOP 60 03 7), or one grouped in thousands (EP 63,879).
-  new RegExp(String.raw`${EDGE_BEFORE}${CAPITALS}(?=(?:[ \t]\d{1,4}){3,}(?![A-Za-z0-9])|[ \t]\d{1,3}(?:,\d{3})+(?![A-Za-z0-9]))`, "gu"),
+  // Capitals before a number in three groups or more (SOP 60 03 7).
+  new RegExp(String.raw`${EDGE_BEFORE}${CAPITALS}(?=(?:[ \t]\d{1,4}){3,}(?![A-Za-z0-9]))`, "gu"),
 ];
 
 /** The spans of the capitals in the text that belong to a designation. */
