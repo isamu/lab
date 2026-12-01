@@ -1,7 +1,7 @@
 import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
 import { innerLowered, lowerCaseUses, nameBefore, quotedUses } from "../packages/chaff/src/detectors/defined-term-form.ts";
-import { extendedAfter, extendedBefore } from "../packages/chaff/src/detectors/term-extension.ts";
+import { extendedAfter, extendedBefore, partOfDefinedTermAt } from "../packages/chaff/src/detectors/term-extension.ts";
 import { headsKindPhrase, insideLongerTerm, isNamedAsTerm, isNarrowedUse, isPartitiveUse } from "../packages/chaff/src/detectors/ordinary-phrase.ts";
 import { isSignatureLine, opensClosingBlock } from "../packages/chaff/src/detectors/name-field.ts";
 import { prefixGroupsOf, prefixVariants, variantUses } from "../packages/chaff/src/structure/term-prefix.ts";
@@ -184,6 +184,32 @@ describe("defined-term-form: a term written longer with a word of its definition
     ].join("\n");
     assert.deepEqual(valuesOf(en, "defined-term-form", source, "written"), ["extended Application"]);
     assert.equal(extendedAfter("the Application.", 4, "App", "the Pinecone Notes application (the App)"), "Application");
+  });
+
+  it("does not report a longer word that is part of another defined term written there (Sponsored Writer beside Sponsor)", () => {
+    const source = [
+      "# Terms",
+      "",
+      "## 1. Definitions.",
+      "",
+      '"**Sponsor**" means a reader who pays a Sponsored Writer through a Sponsored Writer Account.',
+      "",
+      '"**Sponsored Writer**" means a writer who receives payments from Sponsors.',
+      "",
+      "## 2. Payments.",
+      "",
+      "The Sponsor pays each month. Payments go to the Sponsored Writer Account of each Sponsored Writer.",
+      "",
+    ].join("\n");
+    assert.deepEqual(valuesOf(en, "defined-term-form", source, "written"), []);
+    const undefinedLonger = source.replace('"**Sponsored Writer**" means', "A writer is");
+    assert.deepEqual(valuesOf(en, "defined-term-form", undefinedLonger, "written"), ["extended Sponsored", "extended Sponsored"]);
+    assert.equal(partOfDefinedTermAt("pay the Sponsored Writer.", 8, "Sponsored", ["Sponsor", "Sponsored Writer"]), true);
+    assert.equal(partOfDefinedTermAt("x文書管理責任者会議", 1, "文書管理責任者", ["管理責任者", "文書管理責任者会議"]), true);
+    assert.equal(partOfDefinedTermAt("x主任文書管理責任者", 3, "文書管理責任者", ["主任文書管理責任者"]), true);
+    assert.equal(partOfDefinedTermAt("pay the Sponsored Fund.", 8, "Sponsored", ["Sponsor", "Sponsored Writer"]), false);
+    assert.equal(partOfDefinedTermAt("Writer", 0, "Sponsored", ["Sponsored Writer"]), false);
+    assert.equal(partOfDefinedTermAt("", 0, "", []), false);
   });
 
   it("does not read the definition's own marker (以下本契約において同じ) as a word added to the term", () => {

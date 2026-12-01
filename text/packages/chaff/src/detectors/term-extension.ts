@@ -65,3 +65,14 @@ export const exactOffsets = (text: string, start: number, term: string): number[
   for (let at = text.indexOf(term); at !== -1 && term !== ""; at = text.indexOf(term, at + term.length)) offsets.push(start + at);
   return offsets;
 };
+
+/**
+ * The longer word at start is part of another defined term written there (Sponsored Developer beside Sponsor): the
+ * document's own name for another thing, not the term made longer.
+ */
+export const partOfDefinedTermAt = (source: string, start: number, written: string, defined: readonly string[]): boolean =>
+  written !== "" &&
+  defined.some((term) => {
+    const at = term.indexOf(written);
+    return term.length > written.length && at !== -1 && start >= at && source.startsWith(term, start - at);
+  });
