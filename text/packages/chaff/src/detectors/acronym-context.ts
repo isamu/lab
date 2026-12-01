@@ -245,7 +245,10 @@ const clockZoneSpans = (source: string, timeZones: readonly string[]): Span[] =>
   return [...source.matchAll(pattern)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
 };
 
-/** 文書全体で読む、略語として数えない範囲。文献一覧の誌名や会議名、番号の付いた区切りの見出し、ABNF の文法、文に切れ目の入る所在地（Rd. NE）、値段表の品名、
+/** コードに打ち込む名前として読む大文字の長さの上限。略語として数える長さと同じ。 */
+const CODE_NAME_LETTERS = 6;
+
+/** 文書全体で読む、略語として数えない範囲。文献一覧の誌名や会議名、番号の付いた区切りの見出し、ABNF の文法、文に切れ目の入る所在地（Rd. NE）、値段表の品名、環境変数やコマンドの名前（環境変数PGDATA、VACUUMコマンド）、
  * 文書が一語でも書く名前を空けて書いたときの頭の大文字（JSConf と書く文書の JS Conf）。 */
 export const sourceNotAcronymSpans = (source: string, wordsOf: (id: string) => string[]): Span[] => [
   ...postalAddressSpans(source, wordsOf("street-suffix"), wordsOf("us-state-code")),
@@ -255,6 +258,7 @@ export const sourceNotAcronymSpans = (source: string, wordsOf: (id: string) => s
   ...clockZoneSpans(source, wordsOf("time-zone")),
   ...priceListSpans(source),
   ...spacedNameSpans(source),
+  ...codePrefixSpans(source, wordsOf("code-name-phrase"), CODE_NAME_LETTERS),
 ];
 
 /**

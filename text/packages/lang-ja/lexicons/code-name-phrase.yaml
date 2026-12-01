@@ -1,0 +1,12 @@
+# 大文字をコードに打ち込むものの名前として示す言い方（環境変数PGDATA、VACUUMコマンド、LOGIN権限）。{code} が大文字の置き場所。
+# 打ち込むとおりの名前で、語に書き出す略語ではない。undefined-acronym は数えず、指さない。英文をそのまま載せた文書のために英語の形も置く。
+id: code-name-phrase
+language: ja
+entries:
+  - pattern: "環境変数{code}"
+  - pattern: "{code}環境変数"
+  - pattern: "{code}コマンド"
+  - pattern: "{code}キーワード"
+  - pattern: "{code}権限"
+  - pattern: "environment variable {code}"
+  - pattern: "{code} command"
