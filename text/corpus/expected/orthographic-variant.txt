@@ -20,7 +20,6 @@ entaku-rb-4  1
 entaku-rb-5  1
 env-nikko-national-park-story  1
 etax-oshirase-mail-templates  4
-github-general-privacy-statement  9
 gitlab-values  1
 govuk-cddo-roadmap-2022-2025  1
 herp-da-data-product-manager  2
