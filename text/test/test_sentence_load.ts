@@ -113,6 +113,15 @@ describe("clauseCount: 節のつながり", () => {
     // 同じ動詞でも、打ち消し（とせず）と打ち消さない形（とし）は別の節。
     assert.equal(clauseCount(tokensOf("面接は必須とせず、筆記のみを必須とし、結果を伝えた。")), 3);
   });
+
+  it("動詞を含んで一つの助詞として働く言い回し（に基づき、を含めて、を除き）は、載せたものだけ節をつながない", () => {
+    const phrases = ["に基づく", "を含める", "を除く", "につく", "におく"];
+    assert.equal(clauseCount(tokensOf("規則に基づき、全員を含めて、前例を除き、準備を進めた。"), phrases), 1);
+    assert.equal(clauseCount(tokensOf("本件につきましては、各委員会におかれては周知を図る。"), phrases), 1);
+    // 載せていない言い回しと、助詞の無い同じ動詞（全員含めて）は節のつなぎ目。
+    assert.equal(clauseCount(tokensOf("規則に基づき、全員を含めて、前例を除き、準備を進めた。")), 4);
+    assert.equal(clauseCount(tokensOf("目標に向けて、規則に基づき、準備を進めた。"), phrases), 2);
+  });
 });
 
 describe("topicDistance: 主題から述語まで", () => {
@@ -209,6 +218,13 @@ describe("clause-chain", () => {
       ["一文に節が 6 つつながっています（5 つまで）"],
     );
     assert.deepEqual(findingsOf("clause-chain", "資料を調べて、内容をまとめ、課長に報告したが、返事がないので、もう一度送った。\n"), []);
+  });
+
+  it("動詞を含んだ助詞（に基づき、を含めて、を除き）は数えない", () => {
+    const chained = "来年の計画に基づき、全員を含めて、前例を除き、準備を進め、資料を作り、会場を決めたが、予算が足りないので、計画を見直した。\n";
+    assert.deepEqual(findingsOf("clause-chain", chained), []);
+    const longer = "来年の計画に基づいて準備を進め、資料を作り、会場を決めたが、予算が足りないので、日程を変えて、計画を見直した。\n";
+    assert.deepEqual(findingsOf("clause-chain", longer), ["一文に節が 6 つつながっています（5 つまで）"]);
   });
 
   it("鉤括弧で引いたものの中は数えない", () => {
