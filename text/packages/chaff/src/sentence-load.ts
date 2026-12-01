@@ -148,30 +148,28 @@ const repeatsVerb = (tokens: readonly Token[], at: number, before: number | unde
   return verbOf(tokens, at) === verbOf(tokens, before);
 };
 
-const MODAL_PARTICLES = new Set(["は", "も"]);
-
 /**
- * Whether the て at `at` opens a modal ending (してはならない, 読んでもよい, 書いても構わない): は or も, then a helper word (なら, いけ,
- * よい) or a listed predicate (`modalPredicates`: 構う, 良い). The sentence's predicate is one, said with permission or prohibition.
+ * Whether the て at `at` opens a prohibition (してはならない, してはいけない, してはだめだ): は, then a helper word (なら, いけ) or a
+ * listed predicate (`prohibitions`: だめ). The sentence's predicate is one, said as a prohibition.
  */
-const isModalFrame = (tokens: readonly Token[], at: number, modals: ReadonlySet<string>): boolean => {
+const isProhibition = (tokens: readonly Token[], at: number, prohibitions: ReadonlySet<string>): boolean => {
   const particle = tokens[at + 1];
   const predicate = tokens[at + 2];
-  if (tokens[at]?.pos !== "SCONJ" || particle?.pos !== "ADP" || !MODAL_PARTICLES.has(particle.surface) || predicate === undefined) return false;
-  return predicate.features?.["Bound"] === "Yes" || modals.has(predicate.lemma ?? predicate.surface);
+  if (tokens[at]?.pos !== "SCONJ" || particle?.pos !== "ADP" || particle.surface !== "は" || predicate === undefined) return false;
+  return predicate.features?.["Bound"] === "Yes" || prohibitions.has(predicate.lemma ?? predicate.surface);
 };
 
 /**
  * The number of clauses the tokens chain: one more than the clause ends before the last word. A sentence of one predicate is
  * one, and a sentence that ends on a particle (返信して。) has not chained another clause by it. A word in a list of names, a
- * verb repeated clause after clause, and the て of a modal ending (してはならない) end none.
+ * verb repeated clause after clause, and the て of a prohibition (してはならない) end none.
  */
-export const clauseCount = (tokens: readonly Token[], modalPredicates: readonly string[] = []): number => {
+export const clauseCount = (tokens: readonly Token[], prohibitionWords: readonly string[] = []): number => {
   const last = tokens.findLastIndex((token) => !TRAILING.has(token.pos));
   const listed = listedTokens(tokens);
-  const modals = new Set(modalPredicates);
+  const prohibitions = new Set(prohibitionWords);
   const isEnd = (token: Token, at: number): boolean =>
-    at < last && !listed.has(token) && endsClause(token, tokens[at + 1]) && !isModalFrame(tokens, at, modals);
+    at < last && !listed.has(token) && endsClause(token, tokens[at + 1]) && !isProhibition(tokens, at, prohibitions);
   const ends = tokens.flatMap((token, at) => (isEnd(token, at) ? [at] : []));
   return 1 + ends.filter((at, index) => !repeatsVerb(tokens, at, ends[index - 1])).length;
 };

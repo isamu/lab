@@ -114,17 +114,14 @@ describe("clauseCount: 節のつながり", () => {
     assert.equal(clauseCount(tokensOf("面接は必須とせず、筆記のみを必須とし、結果を伝えた。")), 3);
   });
 
-  it("許可や禁止を言う結び（してはならない、読んでもよい）の「て」は節をつながない", () => {
+  it("禁止を言う結び（してはならない、してはいけない）の「て」は節をつながない", () => {
     assert.equal(clauseCount(tokensOf("資料を持ち出してはならない。")), 1);
-    assert.equal(clauseCount(tokensOf("会議に出なくてもいい。")), 1);
-    assert.equal(clauseCount(tokensOf("先に帰ってもよいし、残ってもいけない。")), 2);
-    // 載せた述語（構う）だけ。「雨が降っても行く」の「ても」は、後ろの節につなぐ。
-    assert.equal(clauseCount(tokensOf("先に読んでも構わない。"), ["構う"]), 1);
-    assert.equal(clauseCount(tokensOf("先に読んでも構わない。")), 2);
-    assert.equal(clauseCount(tokensOf("雨が降っても行く。"), ["構う"]), 2);
-    // 文語の「よし」（辞書の形は「よい」）は自立語と読まれる。残るのは、読点で止めた二つの「よし」を一つに数えた節。
-    assert.equal(clauseCount(tokensOf("鵜呑みと言ってもよし、暗記と言ってもよし、同じことだ。"), ["よい"]), 2);
-    assert.equal(clauseCount(tokensOf("鵜呑みと言ってもよし、暗記と言ってもよし、同じことだ。")), 5);
+    assert.equal(clauseCount(tokensOf("夜に出歩いてはいけない。")), 1);
+    // 載せた述語（だめ）だけ。「降っても行く」「書いても良い」の「ても」は、節のつなぎ目のまま。
+    assert.equal(clauseCount(tokensOf("先に読んではだめだ。"), ["だめ"]), 1);
+    assert.equal(clauseCount(tokensOf("先に読んではだめだ。")), 2);
+    assert.equal(clauseCount(tokensOf("雨が降っても行く。"), ["だめ"]), 2);
+    assert.equal(clauseCount(tokensOf("先に書いても良い。"), ["だめ"]), 2);
   });
 });
 
@@ -224,9 +221,9 @@ describe("clause-chain", () => {
     assert.deepEqual(findingsOf("clause-chain", "資料を調べて、内容をまとめ、課長に報告したが、返事がないので、もう一度送った。\n"), []);
   });
 
-  it("許可や禁止を言う結び（してはならない、書いても構わない）は数えない", () => {
-    const allowed = "資料を調べて、内容をまとめ、課長に報告したが、返事がないので、もう一度送っても構わない。\n";
-    assert.deepEqual(findingsOf("clause-chain", allowed), []);
+  it("禁止を言う結び（してはならない）は数えない", () => {
+    const forbidden = "資料を調べて、内容をまとめ、課長に報告したが、返事がないので、無断で送り直してはならない。\n";
+    assert.deepEqual(findingsOf("clause-chain", forbidden), []);
   });
 
   it("鉤括弧で引いたものの中は数えない", () => {
