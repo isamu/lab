@@ -190,6 +190,13 @@ describe("undefined-term in English", () => {
     assert.deepEqual(termsIn(en, en_("1.2 The Supplier keeps Proprietary Data, attached or not, in escrow.")), ["Proprietary Data"]);
     assert.deepEqual(termsIn(en, en_("1.2 The Supplier sends the Proprietary Data attached hereto as Exhibit C.")), ["Proprietary Data"]);
   });
+
+  it("does not report a defined verb written with an ending (Exploited, Exploiting where Exploit is defined)", () => {
+    const exploit = '1.2 "Exploit" means to copy, sell or show a work.';
+    assert.deepEqual(termsIn(en, en_(exploit, "1.3 No work may be Exploited outside the agreed area.")), []);
+    assert.deepEqual(termsIn(en, en_(exploit, "1.3 The Supplier stops Exploiting the work on notice.")), []);
+    assert.deepEqual(termsIn(en, en_(exploit, "1.3 The Supplier keeps an Exploitation Record.")), ["Exploitation Record"]);
+  });
 });
 
 describe("capitalisedTerms", () => {
