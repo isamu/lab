@@ -132,6 +132,18 @@ describe("clauseCount: 節のつながり", () => {
     assert.equal(clauseCount(tokensOf("雨が降っても行く。"), { prohibitions: ["だめ"] }), 2);
     assert.equal(clauseCount(tokensOf("先に書いても良い。"), { prohibitions: ["だめ"] }), 2);
   });
+
+  it("許可を言う結び（してもよい、しても良い、しても構わない）の「て」は、載せた述語だけ節をつながない", () => {
+    const permissions = ["よい", "良い", "いい", "構う"];
+    assert.equal(clauseCount(tokensOf("先に書いてもよい。"), { permissions }), 1);
+    assert.equal(clauseCount(tokensOf("先に書いても良いです。"), { permissions }), 1);
+    assert.equal(clauseCount(tokensOf("先に書いてもいい。"), { permissions }), 1);
+    assert.equal(clauseCount(tokensOf("先に書いても構わない。"), { permissions }), 1);
+    // 譲歩の「ても」と、載せていない述語は節のつなぎ目のまま。
+    assert.equal(clauseCount(tokensOf("雨が降っても行く。"), { permissions }), 2);
+    assert.equal(clauseCount(tokensOf("何度書いても同じだ。"), { permissions }), 2);
+    assert.equal(clauseCount(tokensOf("先に書いても良い。")), 2);
+  });
 });
 
 describe("topicDistance: 主題から述語まで", () => {
@@ -240,6 +252,15 @@ describe("clause-chain", () => {
   it("禁止を言う結び（してはならない）は数えない", () => {
     const forbidden = "資料を調べて、内容をまとめ、課長に報告したが、返事がないので、無断で送り直してはならない。\n";
     assert.deepEqual(findingsOf("clause-chain", forbidden), []);
+  });
+
+  it("言い回しの助詞（に向けて、に応じて、に沿って）と許可の結び（しても良い）は数えない", () => {
+    const phrases = "目標に向けて準備を進め、人数に応じて会場を選び、手順に沿って資料を作ったが、返事が少ないので、もう一度送った。\n";
+    assert.deepEqual(findingsOf("clause-chain", phrases), []);
+    const permitted = "資料を調べて、内容をまとめ、課長に報告したが、返事がないので、もう一度送っても良い。\n";
+    assert.deepEqual(findingsOf("clause-chain", permitted), []);
+    const conceded = "資料を調べて、内容をまとめ、課長に報告したが、返事がないので、何度送っても届かない。\n";
+    assert.deepEqual(findingsOf("clause-chain", conceded), ["一文に節が 6 つつながっています（5 つまで）"]);
   });
 
   it("鉤括弧で引いたものの中は数えない", () => {
