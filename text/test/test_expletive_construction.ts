@@ -109,6 +109,17 @@ describe("expletive-construction: an it that names a thing", () => {
     assert.equal(counted("It is designed to show members the plan, and that view helps them vote."), false);
   });
 
+  it("does not count a passive about a thing whose only that points at a noun", () => {
+    assert.equal(counted("It was replaced in that role by two newer boats."), false);
+    assert.equal(counted("It was built for that reason by the town."), false);
+  });
+
+  it("still counts a passive with a that-clause beside a pointing that", () => {
+    assert.equal(counted("It was decided in that meeting that the fee rises."), true);
+    assert.equal(counted("It was decided by the board that the fee rises."), true);
+    assert.equal(counted("It is known that members pay in that month."), true);
+  });
+
   it("still counts an adjective's empty it, a that-clause after a participle and a cleft", () => {
     assert.equal(counted("It is important for members to read the plan, and that reading takes an hour."), true);
     assert.equal(counted("It's tempting to start projects that grow too big."), true);
