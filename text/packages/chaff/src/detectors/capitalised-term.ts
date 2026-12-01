@@ -372,6 +372,8 @@ const nameCues = (input: CapitalisedInput, joiners: ReadonlySet<string>): NameCu
   };
 };
 
+const holdsAnyForm = (text: string, forms: ReadonlySet<string>): boolean => partsOf(text).some((part) => formsOf(part).some((form) => forms.has(form)));
+
 /**
  * The first use of each capitalised run used inside a sentence like a defined term that names nothing the language
  * package lists, is not set apart by markup, is never written in lower case, and neither is nor holds a defined or named
@@ -394,7 +396,7 @@ export const capitalisedTerms = (input: CapitalisedInput): CapitalisedTerm[] => 
     if (capitalisesSmallWords(tokens, small)) return [];
     const runs = runsOf(tokens, joiners, near);
     const textOf = (run: Run): string => input.source.slice(tokens[run.start]?.span.start ?? 0, tokens[run.end - 1]?.span.end ?? 0);
-    const isNameRun = (run: Run): boolean => partsOf(textOf(run)).some((part) => formsOf(part).some((form) => nameWords.has(form)));
+    const isNameRun = (run: Run): boolean => holdsAnyForm(textOf(run), nameWords);
     const tails = nameTails(tokens, runs, isNameRun, tailSmall, near);
     return runs.flatMap(({ start, end }): CapitalisedTerm[] => {
       const first = tokens[start];
