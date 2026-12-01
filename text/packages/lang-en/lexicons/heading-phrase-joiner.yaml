@@ -1,0 +1,12 @@
+# Words that join two phrases of a heading (European Union vs European Community, Real Time Information and RTI).
+# undefined-acronym reads each phrase alone when it looks for the name of an acronym used under the heading. Matched in
+# any case.
+id: heading-phrase-joiner
+language: en
+entries:
+  - pattern: and
+  - pattern: or
+  - pattern: vs
+  - pattern: vs.
+  - pattern: versus
+  - pattern: "&"

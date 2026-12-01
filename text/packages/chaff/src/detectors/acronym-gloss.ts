@@ -1,5 +1,6 @@
 // An acronym the document explains without the "Name (ACR)" form. Pure.
 import { numberedSeries } from "./acronym-series.ts";
+import { escapeRegExp } from "../orthography.ts";
 
 /**
  * "The VIX—a forward-looking measure of near-term stock market volatility—declined": an apposition between dashes right
@@ -34,10 +35,56 @@ const spelledBy = (heading: string): string | undefined => {
   return named ? words.map((word) => word.charAt(0)).join("") : undefined;
 };
 
-/** Whether one of the headings spells out the acronym. The headings are read once, however many acronyms are asked about. */
-export const headingsSpellingOut = (headings: readonly string[]): ((acronym: string) => boolean) => {
+/** An acronym used in a section, two letters or more. */
+const SECTION_ACRONYM = /(?<![\p{L}\p{N}_&])[A-Z]{2,10}(?![\p{L}\p{N}_&])/gu;
+const HEADING_WORD = /[\p{L}\p{N}][\p{L}\p{N}'’.-]*/gu;
+/** Marks that end a phrase of a heading: a colon, a comma, brackets, a dash between spaces. */
+const PHRASE_BREAK = /[:;,!?()[\]（）「」、。：]|\s[-–—/]\s/u;
+
+/** The phrases of a heading: split at its marks and at the words that join two phrases (European Union vs European Community). */
+const phrasesOf = (heading: string, joiners: readonly string[]): string[] => {
+  const joiner = joiners.length === 0 ? undefined : new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${joiners.map(escapeRegExp).join("|")})(?![\p{L}\p{N}])`, "iu");
+  return heading.split(PHRASE_BREAK).flatMap((part) => (joiner === undefined ? [part] : part.split(joiner)));
+};
+
+/** The initials of a whole phrase, small words after its first skipped (Bureau of Labor Statistics → BLS). */
+const initialsOf = (phrase: string): string =>
+  (phrase.match(HEADING_WORD) ?? [])
+    .filter((word, index) => index === 0 || !JOINERS.has(word))
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+
+type HeadedSection = { readonly heading: string; readonly sentences: readonly { readonly text: string }[] };
+
+/**
+ * Acronyms whose section heading pairs them with their name as two phrases ("### Real Time Information and RTI" above "under
+ * RTI"): the heading is the entry the section is about, and it gives both. A heading with the name alone ("### Official
+ * languages" above "rules on OL") does not tie the letters to it, and a run of words inside a longer phrase (Tech Talent
+ * Strategy in "GSA Advances Tech Talent Strategy with …") gives letters by chance. joiners: the words that join two phrases.
+ */
+export const spelledInOwnHeading = (sections: readonly HeadedSection[], joiners: readonly string[] = []): ReadonlySet<string> =>
+  new Set(
+    sections.flatMap((section) => {
+      const phrases = phrasesOf(section.heading, joiners).map((phrase) => phrase.trim());
+      const spelled = new Set(phrases.map(initialsOf));
+      return section.sentences
+        .flatMap((sentence) => sentence.text.match(SECTION_ACRONYM) ?? [])
+        .filter((acronym) => phrases.includes(acronym) && spelled.has(acronym));
+    }),
+  );
+
+/**
+ * Whether one of the headings spells out the acronym, or a phrase of the heading of a section that uses it does (see
+ * spelledInOwnHeading). The headings are read once, however many acronyms are asked about.
+ */
+export const headingsSpellingOut = (
+  headings: readonly string[],
+  sections: readonly HeadedSection[] = [],
+  joiners: readonly string[] = [],
+): ((acronym: string) => boolean) => {
   const spelled = new Set(headings.flatMap((heading) => spelledBy(heading) ?? []));
-  return (acronym) => spelled.has(acronym.replaceAll(/[^A-Z]/gu, ""));
+  const ownHeading = spelledInOwnHeading(sections, joiners);
+  return (acronym) => spelled.has(acronym.replaceAll(/[^A-Z]/gu, "")) || ownHeading.has(acronym);
 };
 
 /** The longest acronym read as spelled out in a sentence; a run of name words stops being followed past it. */

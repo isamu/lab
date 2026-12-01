@@ -299,8 +299,8 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
     ...referenceEntryLabels(doc.source),
     ...headingSeries(headings),
   ]);
-  // 見出しが略語の名前を書き出していれば（## Federal Open Market Committee の下の FOMC）、説明済み。
-  const spelledInHeading = headingsSpellingOut(headings);
+  // 見出しが略語の名前を書き出していれば（## Federal Open Market Committee の下の FOMC、節の中で使う ### Real Time Information and RTI の下の RTI）、説明済み。
+  const spelledInHeading = headingsSpellingOut(headings, doc.sections, patternsOf(doc, "heading-phrase-joiner"));
   const explainedAsWritten = (word: string): boolean =>
     common.has(word) ||
     entries.has(word) ||
