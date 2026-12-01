@@ -28,6 +28,7 @@ const countable = (word: string): boolean => word.length <= MAX_COUNTED_LETTERS;
     it("語彙表があり、語は大文字だけ", () => {
       const keywords = keywordsOf(adapter);
       assert.ok(keywords.includes("VIEW"));
+      ["CAST", "CALL", "ROLE", "NULL"].forEach((word) => assert.ok(keywords.includes(word), word));
       assert.deepEqual(
         keywords.filter((word) => !/^[A-Z]+$/u.test(word)),
         [],
@@ -36,6 +37,14 @@ const countable = (word: string): boolean => word.length <= MAX_COUNTED_LETTERS;
 
     it("どのキーワードも数えず、SRE は数える", () => {
       keywordsOf(adapter).forEach((word) => assert.deepEqual(reportedAcronyms(adapter, usage(adapter, word)), ["SRE"], word));
+    });
+
+    it("SQL の文の名前（CREATE CAST、CALLコマンド）と値の NULL を数えず、SRE は数える", () => {
+      const source =
+        adapter.id === "ja"
+          ? "# 用語\n\n詳細はCREATE CASTとCREATE ROLEを参照してください。CALLコマンドで呼びます。値はNULLになりません。SREも見ます。\n"
+          : "# Terms\n\nFor details, see CREATE CAST and CREATE ROLE. It is invoked via the CALL command. The value is never NULL. The SRE joins.\n";
+      assert.deepEqual(reportedAcronyms(adapter, source), ["SRE"]);
     });
 
     it("語彙表から抜いたキーワードは数える", () => {

@@ -24,6 +24,8 @@ describe("statedAcronyms", () => {
     ["別の呼び名と並べた語", '13. **"Protected Health Information"** or **"PHI"** has the meaning given to it.', ["PHI"]],
     ["定義の語の前に 1 語", '"SOW" shall mean a statement of work.', ["SOW"]],
     ["曲がった引用符", "“EEA” means the member states.", ["EEA"]],
+    ["引用符の内側の太字の語", '"**USD**" means the currency of the United States.', ["USD"]],
+    ["曲がった引用符の内側の太字の語", "“__EEA__” means the member states.", ["EEA"]],
     ["当事者の呼び名の並び", 'Premier Nutrition Company, LLC ("Buyer" or "PNC"), and the supplier', ["PNC"]],
     ["the を挟んだ呼び名の並び", '(the "Company" and "ACME")', ["ACME"]],
     ["読点と引用符の後ろの言い換え", "Travel is for “temporary duty,” also known as “TDY” travel.", ["TDY"]],
@@ -52,6 +54,8 @@ describe("statedAcronyms", () => {
     ["項目名の後ろの略語そのものを含む行", "From:\nNASA website team\n"],
     ["項目名の後ろの、大文字で始まる語が 1 つの行", "From:\nVAT registration number\n"],
     ["表の欄で隔てた定義の語", '<td>"GDPR"</td><td>means of payment</td>'],
+    ["引用符の内側の太字の語、定義の語が無い", '"**USD**" is the currency.'],
+    ["太字の印だけで引用符の無い語", "**USD** means the currency."],
   ].forEach(([form, source]) => {
     it(`invalid: ${String(form)}`, () => assert.deepEqual(stated(String(source)), []));
   });

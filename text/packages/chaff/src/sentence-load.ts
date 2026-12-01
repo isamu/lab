@@ -148,15 +148,47 @@ const repeatsVerb = (tokens: readonly Token[], at: number, before: number | unde
   return verbOf(tokens, at) === verbOf(tokens, before);
 };
 
+/** The verb a clause end at `at` stands on: before its particle (基づいて), past its auxiliaries (つきまして, おかれて). */
+const verbBefore = (tokens: readonly Token[], at: number): number => headOf(tokens, tokens[at]?.pos === "SCONJ" ? at - 1 : at);
+
+/**
+ * Whether the clause end at `at` is a particle written with a verb (に基づき, を含めて, を除き): the particle and the verb's
+ * dictionary form are listed (に基づく). It relates the noun before it to the predicate, as について does, which the tokenizer
+ * already reads as one particle; it ends no clause.
+ */
+const isPhraseParticle = (tokens: readonly Token[], at: number, phrases: ReadonlySet<string>): boolean => {
+  const verb = verbBefore(tokens, at);
+  const particle = tokens[verb - 1];
+  return tokens[verb]?.pos === "VERB" && particle?.pos === "ADP" && phrases.has(`${particle.surface}${tokens[verb]?.lemma ?? ""}`);
+};
+
+/**
+ * Whether the て at `at` opens a prohibition (してはならない, してはいけない, してはだめだ): は, then a helper word (なら, いけ) or a
+ * listed predicate (`prohibitions`: だめ). The sentence's predicate is one, said as a prohibition.
+ */
+const isProhibition = (tokens: readonly Token[], at: number, prohibitions: ReadonlySet<string>): boolean => {
+  const particle = tokens[at + 1];
+  const predicate = tokens[at + 2];
+  if (tokens[at]?.pos !== "SCONJ" || particle?.pos !== "ADP" || particle.surface !== "は" || predicate === undefined) return false;
+  return predicate.features?.["Bound"] === "Yes" || prohibitions.has(predicate.lemma ?? predicate.surface);
+};
+
+/** The listed words that end no clause: particles written with a verb (に基づく) and prohibition predicates (だめ). */
+export type ClauseWords = { readonly phraseParticles?: readonly string[]; readonly prohibitions?: readonly string[] };
+
 /**
  * The number of clauses the tokens chain: one more than the clause ends before the last word. A sentence of one predicate is
- * one, and a sentence that ends on a particle (返信して。) has not chained another clause by it. A word in a list of names, and
- * a verb repeated clause after clause, end none.
+ * one, and a sentence that ends on a particle (返信して。) has not chained another clause by it. A word in a list of names, a
+ * verb repeated clause after clause, a particle written with a verb (に基づく) and the て of a prohibition (してはならない) end none.
  */
-export const clauseCount = (tokens: readonly Token[]): number => {
+export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): number => {
   const last = tokens.findLastIndex((token) => !TRAILING.has(token.pos));
   const listed = listedTokens(tokens);
-  const ends = tokens.flatMap((token, at) => (at < last && !listed.has(token) && endsClause(token, tokens[at + 1]) ? [at] : []));
+  const phrases = new Set(words.phraseParticles);
+  const prohibitions = new Set(words.prohibitions);
+  const isEnd = (token: Token, at: number): boolean =>
+    at < last && !listed.has(token) && endsClause(token, tokens[at + 1]) && !isPhraseParticle(tokens, at, phrases) && !isProhibition(tokens, at, prohibitions);
+  const ends = tokens.flatMap((token, at) => (isEnd(token, at) ? [at] : []));
   return 1 + ends.filter((at, index) => !repeatsVerb(tokens, at, ends[index - 1])).length;
 };
 

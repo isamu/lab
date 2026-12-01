@@ -8,7 +8,7 @@ import { prefixGroupsOf, prefixVariants, variantUses } from "../structure/term-p
 import { quoteAt } from "./structure-tree.ts";
 import { quotesWording, wordingCuesOf } from "./quoted-wording.ts";
 import { isPartOfAddress } from "./address-word.ts";
-import { exactOffsets, extendedAfter, extendedBefore } from "./term-extension.ts";
+import { exactOffsets, extendedAfter, extendedBefore, partOfDefinedTermAt } from "./term-extension.ts";
 import { headsKindPhrase, insideLongerTerm, isCoordinatedModifier, isNamedAsTerm, isNarrowedUse, isPartitiveUse } from "./ordinary-phrase.ts";
 import { CLOSES_SENTENCE, isNameField, isSignatureLine, opensClosingBlock, SLACK } from "./name-field.ts";
 import type { Detector, Finding, ProseDocument, Sentence, Span, Token } from "../plugin.ts";
@@ -211,6 +211,7 @@ const extendedFindings = (doc: ProseDocument, texts: readonly BodyText[], term: 
       // The term written twice in a row (ライセンス対象物ライセンス対象物) is a run-in heading joined to its text, not a longer name.
       if (written === undefined || defined.includes(written) || written === term.term.repeat(2)) return [];
       const start = before === undefined ? offset : offset + term.term.length - written.length;
+      if (partOfDefinedTermAt(doc.source, start, written, defined)) return [];
       return [finding(doc, "defined-term-form", start, "extended", { term: term.term, written, line: term.line })];
     });
 };

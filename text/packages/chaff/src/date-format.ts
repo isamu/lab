@@ -211,9 +211,31 @@ const listedDate = (text: string, date: WrittenDate): boolean => {
   );
 };
 
-const groupOf = (text: string, date: WrittenDate, places: DatePlaces): DateGroup => {
+/** 同じ形でこの回数以上出る行は、ページごとに繰り返す行。二度なら、同じ文を二か所に書いただけのことがある。 */
+const REPEATED_LINE_MIN = 3;
+
+/** 同じ形（前後の空白を除く）で REPEATED_LINE_MIN 回以上出る、空でない行。 */
+const repeatedLines = (text: string): ReadonlySet<string> => {
+  const counts = new Map<string, number>();
+  text.split("\n").forEach((line) => {
+    const key = line.trim();
+    if (key !== "") counts.set(key, (counts.get(key) ?? 0) + 1);
+  });
+  return new Set([...counts].filter(([, count]) => count >= REPEATED_LINE_MIN).map(([key]) => key));
+};
+
+/**
+ * 日付が、ページごとに同じ形で繰り返す行にある。綴じた写しの各ページに付く出所の刻印（届け出の名前と日付）で、本文の日付の書き方とは別のもの。
+ * 数えれば本文の日付より多くなり、本文の書き方を少ないほうと読ませてしまう。
+ */
+const repeatedDate = (text: string, date: WrittenDate, repeated: ReadonlySet<string>): boolean => {
+  const line = lineAround(text, date.offset);
+  return repeated.has(text.slice(line.start, line.end).trim());
+};
+
+const groupOf = (text: string, date: WrittenDate, places: DatePlaces, repeated: ReadonlySet<string>): DateGroup => {
   if (isWithin(places.cited ?? [], date.offset)) return "cited";
-  if (stampedDate(text, date.offset, places.stampLabels ?? []) || bracketedDate(text, date)) return "stamp";
+  if (stampedDate(text, date.offset, places.stampLabels ?? []) || bracketedDate(text, date) || repeatedDate(text, date, repeated)) return "stamp";
   if (places.source !== undefined && headerDate(places.source, date)) return "stamp";
   if (opensLine(text, date.offset)) return "head";
   return listedDate(places.source ?? text, date) ? "listed" : "body";
@@ -232,13 +254,15 @@ const bySection = (dates: readonly WrittenDate[], headings: readonly number[]): 
 };
 
 /**
- * 行の頭の日付と、文の中の日付と、更新日・公開日の刻印の日付と、項目の終わりの括弧の日付を分ける。予定表を 2026-10-16 で並べ、
+ * 行の頭の日付と、文の中の日付と、更新日・公開日の刻印（ページごとに繰り返す行も）の日付と、項目の終わりの括弧の日付を分ける。予定表を 2026-10-16 で並べ、
  * 文では 14 October 2026 と書くのは使い分けで、混ざりではない。行の頭の日付は、節ごとに分ける（予定表の節と
  * 更新の記録の節）。刻印のラベルは言語パッケージの語彙表（date-stamp-label）が渡す。書き方はそれぞれの組の中でだけ比べる。
  * 文献一覧と注の並びの中の日付は、どの組にも入れない。
  */
-export const dateGroups = (text: string, dates: readonly WrittenDate[], places: DatePlaces = {}): WrittenDate[][] =>
-  GROUP_ORDER.flatMap((group) => {
-    const inGroup = dates.filter((date) => groupOf(text, date, places) === group);
+export const dateGroups = (text: string, dates: readonly WrittenDate[], places: DatePlaces = {}): WrittenDate[][] => {
+  const repeated = repeatedLines(text);
+  return GROUP_ORDER.flatMap((group) => {
+    const inGroup = dates.filter((date) => groupOf(text, date, places, repeated) === group);
     return group === "head" ? bySection(inGroup, places.headings ?? []) : [inGroup];
   }).filter((group) => group.length > 0);
+};

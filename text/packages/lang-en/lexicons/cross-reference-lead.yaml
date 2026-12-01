@@ -1,0 +1,8 @@
+# Words that open a glossary entry pointing to another entry (WAL / See Write-ahead log.). When the entry under an acronym's
+# headword is only such a pointer to the acronym's name, undefined-acronym reads the acronym as spelled out. Matched as written,
+# at the head of the entry.
+id: cross-reference-lead
+language: en
+entries:
+  - pattern: "See also"
+  - pattern: "See"
