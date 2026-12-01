@@ -1,5 +1,5 @@
 # Words written inside brackets before an acronym to define it: Service Level Agreement (hereinafter "SLA"),
-# (the "SLA"), (aka the "GDPR"). They count only when the brackets hold nothing but these words and the acronym.
+# (the "SLA"), (aka the "GDPR"), Astronomical Unit (abbrev. AU). They count only when the brackets hold nothing but these words and the acronym.
 # Matched without regard to case.
 id: definition-marker
 language: en
@@ -12,3 +12,5 @@ entries:
   - pattern: aka
   - pattern: a.k.a.
   - pattern: also known as
+  - pattern: abbrev.
+  - pattern: abbr.

@@ -326,9 +326,15 @@ const NAME_END = /[.;:：(（。|]|\s[-–—]\s|[–—]/u;
 const NAME_COMMA = /[,，、]/u;
 const LEADING_MARKS = /^[\s:：>*+-]+/u;
 
+/** 語のすぐ後ろの括弧に入れた訳（Atomicity（原子性））。名前の語ではないので外して読む。 */
+const WORD_GLOSS = /(?<=\p{L})[(（][^()（）\n]*[)）]/gu;
+/** 和文の読点で並べた語（Atomicity、Consistency）は、空白で並べた語と同じく一語ずつ頭文字を拾う。 */
+const IDEOGRAPHIC_COMMA = /、/gu;
+
 /** 項目の頭の名前と、その読点の前まで（Service Level Agreement, a contract → Service Level Agreement）。 */
 const namesOf = (text: string): string[] => {
-  const clause = (text.replaceAll(STRONG, "").replace(LEADING_MARKS, "").split(NAME_END)[0] ?? "").trim();
+  const written = text.replaceAll(STRONG, "").replace(WORD_GLOSS, "").replace(IDEOGRAPHIC_COMMA, "、 ");
+  const clause = (written.replace(LEADING_MARKS, "").split(NAME_END)[0] ?? "").trim();
   return [clause, (clause.split(NAME_COMMA)[0] ?? "").trim()].filter((name) => name !== "");
 };
 

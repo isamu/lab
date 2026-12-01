@@ -24,7 +24,7 @@ gitlab-values  8
 go-1-23-release-notes  8
 govuk-cddo-roadmap-2022-2025  8
 govuk-incident-safe-browsing  2
-govuk-style-guide-a-to-z  24
+govuk-style-guide-a-to-z  23
 gsa-press-pif-2026  1
 irs-online-account-faq  3
 kep-2214-indexed-job  5
@@ -38,7 +38,7 @@ neeview-changelog-ja  16
 noaa-press-flood-mapping  3
 nodejs-tsc-minutes-2026-05-06  4
 nttcom-onboarding-week1  2
-nws-glossary-a  9
+nws-glossary-a  8
 rfc3693-geopriv-requirements  12
 rfc9293-tcp  26
 rust-lang-minutes-2022-11-22  3
