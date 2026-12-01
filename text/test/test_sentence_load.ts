@@ -116,11 +116,21 @@ describe("clauseCount: 節のつながり", () => {
 
   it("動詞を含んで一つの助詞として働く言い回し（に基づき、を含めて、を除き）は、載せたものだけ節をつながない", () => {
     const phrases = ["に基づく", "を含める", "を除く", "につく", "におく"];
-    assert.equal(clauseCount(tokensOf("規則に基づき、全員を含めて、前例を除き、準備を進めた。"), phrases), 1);
-    assert.equal(clauseCount(tokensOf("本件につきましては、各委員会におかれては周知を図る。"), phrases), 1);
+    assert.equal(clauseCount(tokensOf("規則に基づき、全員を含めて、前例を除き、準備を進めた。"), { phraseParticles: phrases }), 1);
+    assert.equal(clauseCount(tokensOf("本件につきましては、各委員会におかれては周知を図る。"), { phraseParticles: phrases }), 1);
     // 載せていない言い回しと、助詞の無い同じ動詞（全員含めて）は節のつなぎ目。
     assert.equal(clauseCount(tokensOf("規則に基づき、全員を含めて、前例を除き、準備を進めた。")), 4);
-    assert.equal(clauseCount(tokensOf("目標に向けて、規則に基づき、準備を進めた。"), phrases), 2);
+    assert.equal(clauseCount(tokensOf("目標に向けて、規則に基づき、準備を進めた。"), { phraseParticles: phrases }), 2);
+  });
+
+  it("禁止を言う結び（してはならない、してはいけない）の「て」は節をつながない", () => {
+    assert.equal(clauseCount(tokensOf("資料を持ち出してはならない。")), 1);
+    assert.equal(clauseCount(tokensOf("夜に出歩いてはいけない。")), 1);
+    // 載せた述語（だめ）だけ。「降っても行く」「書いても良い」の「ても」は、節のつなぎ目のまま。
+    assert.equal(clauseCount(tokensOf("先に読んではだめだ。"), { prohibitions: ["だめ"] }), 1);
+    assert.equal(clauseCount(tokensOf("先に読んではだめだ。")), 2);
+    assert.equal(clauseCount(tokensOf("雨が降っても行く。"), { prohibitions: ["だめ"] }), 2);
+    assert.equal(clauseCount(tokensOf("先に書いても良い。"), { prohibitions: ["だめ"] }), 2);
   });
 });
 
@@ -225,6 +235,11 @@ describe("clause-chain", () => {
     assert.deepEqual(findingsOf("clause-chain", chained), []);
     const longer = "来年の計画に基づいて準備を進め、資料を作り、会場を決めたが、予算が足りないので、日程を変えて、計画を見直した。\n";
     assert.deepEqual(findingsOf("clause-chain", longer), ["一文に節が 6 つつながっています（5 つまで）"]);
+  });
+
+  it("禁止を言う結び（してはならない）は数えない", () => {
+    const forbidden = "資料を調べて、内容をまとめ、課長に報告したが、返事がないので、無断で送り直してはならない。\n";
+    assert.deepEqual(findingsOf("clause-chain", forbidden), []);
   });
 
   it("鉤括弧で引いたものの中は数えない", () => {
