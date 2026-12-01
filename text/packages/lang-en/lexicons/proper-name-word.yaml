@@ -64,3 +64,8 @@ entries:
   # A line of insurance cover (Occupational Disease Insurance, Workers' Compensation Insurance), which a contract lists by
   # the name the insurance trade gives it.
   - pattern: Insurance
+  # Spanish words for a body, which the name's other words follow (Bolsa Mexicana de Valores, Banco Nacional de Comercio
+  # Exterior, Sociedad Financiera de Objeto Multiple).
+  - pattern: Bolsa
+  - pattern: Banco
+  - pattern: Sociedad

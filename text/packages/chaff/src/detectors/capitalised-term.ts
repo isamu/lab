@@ -16,8 +16,10 @@ export type CapitalisedWords = {
   readonly divisions: readonly string[];
   /** Small words inside one name (Statement of Work, Trials and Betas). */
   readonly joiners: readonly string[];
-  /** Words that end a longer name the run only starts (Federal Food, Drug, and Cosmetic Act). */
+  /** Words that end a longer name the run only starts (Federal Food, Drug, and Cosmetic Act), and that carry a name on past tailJoiners. */
   readonly nameEnds: readonly string[];
+  /** Small words that carry a name on only after a run holding a nameEnds word (the Committee on Foreign Investment, Bolsa Mexicana de Valores). */
+  readonly tailJoiners: readonly string[];
   /** Company forms and places, which end a name right after a comma too (Post Holdings, Inc.; Canton, Ohio). */
   readonly formEnds: readonly string[];
   /** Words before the quoted label in brackets that define the run ((the "FDA")). */
@@ -144,6 +146,31 @@ const capitalisesSmallWords = (tokens: readonly Token[], small: ReadonlySet<stri
 /** One word that is the last word of a longer run earlier in the sentence: a shortened back-reference (Master Purchase Commitments … such Commitments). */
 const shortensEarlierRun = (tokens: readonly Token[], runs: readonly Run[], at: number): boolean =>
   runs.some((run) => run.end - run.start > 1 && run.end <= at && tokens[run.end - 1]?.surface === tokens[at]?.surface);
+
+/** Small words between a name and the capitalised words that go on with it (State of the Hall, Committee on Foreign Investment). */
+const MAX_TAIL_SMALL_WORDS = 2;
+
+/**
+ * The runs of a sentence that go on with a name: a run holding a name word, then one or two small words, at least one a
+ * joiner or a tail joiner, and the run (State of the Hall, the Committee on Foreign Investment, Bolsa Mexicana de
+ * Valores). The run before must be a name itself or go on with one; a term before small words (Affiliates of the
+ * Company) carries nothing on.
+ */
+const nameTails = (tokens: readonly Token[], runs: readonly Run[], isNameRun: (run: Run) => boolean, small: TailSmallWords, near: Near): Set<number> =>
+  runs.reduce((tails, run, at) => {
+    const before = runs[at - 1];
+    if (before === undefined || !(tails.has(before.start) || isNameRun(before))) return tails;
+    const between = tokens.slice(before.end, run.start);
+    const joined = between.some((token) => small.carriers.has(token.surface));
+    const chained = [tokens[before.end - 1], ...between, tokens[run.start]].every((token, index, all) => {
+      const previous = all[index - 1];
+      return token !== undefined && (previous === undefined || near(previous, token));
+    });
+    const smallOnly = between.every((token) => small.all.has(token.surface));
+    return between.length > 0 && between.length <= MAX_TAIL_SMALL_WORDS && joined && smallOnly && chained ? new Set([...tails, run.start]) : tails;
+  }, new Set<number>());
+
+type TailSmallWords = { readonly carriers: ReadonlySet<string>; readonly all: ReadonlySet<string> };
 
 const inside = (offset: number, spans: readonly Span[]): boolean => spans.some((span) => span.start <= offset && offset < span.end);
 
@@ -330,13 +357,19 @@ export const capitalisedTerms = (input: CapitalisedInput): CapitalisedTerm[] => 
   const divisions = new Set(input.words.divisions.flatMap(formsOf));
   const known = new Set([...input.defined.map((definition) => definition.term), ...input.named, ...input.words.names].flatMap(formsOf));
   const isKnown = (term: string): boolean => partsOf(term).some((part) => writtenFormsOf(part).some((form) => known.has(form)));
+  const nameWords = new Set(input.words.nameEnds.flatMap(formsOf));
+  const carriers = new Set([...input.words.joiners, ...input.words.tailJoiners]);
+  const tailSmall = { carriers, all: new Set([...carriers, ...input.words.articles]) };
   const uses = input.sentences.flatMap((tokens) => {
     if (capitalisesSmallWords(tokens, small)) return [];
     const runs = runsOf(tokens, joiners, near);
+    const textOf = (run: Run): string => input.source.slice(tokens[run.start]?.span.start ?? 0, tokens[run.end - 1]?.span.end ?? 0);
+    const isNameRun = (run: Run): boolean => partsOf(textOf(run)).some((part) => formsOf(part).some((form) => nameWords.has(form)));
+    const tails = nameTails(tokens, runs, isNameRun, tailSmall, near);
     return runs.flatMap(({ start, end }): CapitalisedTerm[] => {
       const first = tokens[start];
       const last = tokens[end - 1];
-      if (first === undefined || last === undefined || !placedLikeATerm(tokens[start - 1], tokens[end])) return [];
+      if (first === undefined || last === undefined || tails.has(start) || !placedLikeATerm(tokens[start - 1], tokens[end])) return [];
       if (end - start === 1 && shortensEarlierRun(tokens, runs, start)) return [];
       if (inside(first.span.start, input.marked) || formsOf(first.surface).some((form) => divisions.has(form))) return [];
       const term = input.source.slice(first.span.start, last.span.end);

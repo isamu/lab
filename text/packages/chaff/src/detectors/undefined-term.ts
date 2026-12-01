@@ -165,6 +165,7 @@ const capitalisedUses = (doc: ProseDocument, sentences: readonly (readonly Token
     names: NAME_LISTS.flatMap((id) => patternsOf(doc, id)),
     divisions: patternsOf(doc, "numbered-division"),
     joiners: patternsOf(doc, "name-joiner"),
+    tailJoiners: patternsOf(doc, "name-tail-joiner"),
     nameEnds: patternsOf(doc, "proper-name-word"),
     formEnds: FORM_ENDS.flatMap((id) => patternsOf(doc, id)),
     definitionMarkers: patternsOf(doc, "definition-marker"),
