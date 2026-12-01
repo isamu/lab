@@ -113,18 +113,29 @@ const beAfter = (tokens: readonly Token[], head: Token): Token | undefined => {
 /** The sentence's opening, from There / It through its be: the finding names the form this sentence uses (There were, It was). */
 type Opening = { readonly head: Token; readonly be: Token };
 
+const isThat = (token: Token | undefined): boolean => token?.surface.toLowerCase() === "that";
+
+const NOUN_PHRASE = new Set(["NOUN", "PROPN", "ADJ", "NUM"]);
+
+/** A that between a preposition and a noun ("in that task", "for that reason") points at a thing; it opens no clause. */
+const isDemonstrativeThat = (tokens: readonly Token[], at: number): boolean => tokens[at - 1]?.pos === "ADP" && NOUN_PHRASE.has(tokens[at + 1]?.pos ?? "");
+
+const hasClauseThat = (tokens: readonly Token[]): boolean => tokens.some((token, at) => isThat(token) && !isDemonstrativeThat(tokens, at));
+
 /**
  * It + be + a past participle + to ("It is designed to give the public a clear sense …") is a passive whose it names the
- * thing before it: the that later in the sentence (", and that understanding is …") belongs to another clause. A be
- * before an adjective (It is important to, It's tempting to, which the tagger may call a verb) stays the empty it.
+ * thing before it: the that later in the sentence (", and that understanding is …") belongs to another clause. So is a
+ * passive whose only that points at a thing ("It was preceded in that task by four boats"). A be before an adjective
+ * (It is important to, It's tempting to, which the tagger may call a verb) stays the empty it.
  */
 const isPassiveOfThing = (tokens: readonly Token[], be: Token): boolean => {
   const after = tokens.filter((token) => token.span.start >= be.span.end && token.pos !== "ADV");
   const verb = after[0];
-  return verb?.pos === "VERB" && !verb.surface.toLowerCase().endsWith("ing") && after[1]?.surface.toLowerCase() === "to";
+  if (verb?.pos !== "VERB" || verb.surface.toLowerCase().endsWith("ing")) return false;
+  return after[1]?.surface.toLowerCase() === "to" || !hasClauseThat(tokens);
 };
 
-const hasThat = (tokens: readonly Token[]): boolean => tokens.some((token) => token.surface.toLowerCase() === "that");
+const hasThat = (tokens: readonly Token[]): boolean => tokens.some(isThat);
 
 const expletiveAt = (tokens: readonly Token[]): Opening | undefined => {
   const head = tokens.find((token) => token.pos !== "PUNCT");
