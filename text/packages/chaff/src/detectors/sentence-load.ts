@@ -51,12 +51,14 @@ export const bracketNesting: Detector = (doc, options) => {
 
 const PHRASE_PARTICLE_LEXICON = "verb-phrase-particle";
 const PROHIBITION_LEXICON = "te-prohibition-predicate";
+const PERMISSION_LEXICON = "te-permission-predicate";
 
 /** Clauses chained in one sentence (調べて、まとめ、報告したが、返事がないので、…). Needs the language's tokens. */
 export const clauseChain: Detector = (doc, options) => {
   const words = {
     phraseParticles: (doc.lexicons[PHRASE_PARTICLE_LEXICON] ?? []).map((entry) => entry.pattern),
     prohibitions: (doc.lexicons[PROHIBITION_LEXICON] ?? []).map((entry) => entry.pattern),
+    permissions: (doc.lexicons[PERMISSION_LEXICON] ?? []).map((entry) => entry.pattern),
   };
   return overLimit((sentence) => (sentence.tokens === undefined ? undefined : clauseCount(ownTokens(sentence), words)))(doc, options);
 };
