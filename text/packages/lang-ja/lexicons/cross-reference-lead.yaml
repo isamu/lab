@@ -1,0 +1,8 @@
+# 用語集で、別の項目を指す項目の頭の語（WAL / See Write-ahead log.）。略語の見出し語の下が、その略語の名前を指すだけの項目なら、
+# undefined-acronym は略語を説明済みと読む。和文の用語集の後ろに置く「参照」（Write-ahead log【先行書き込みログ】参照）は、名前の語に
+# 続けて読めるので語彙表に要らない。和文の中の英文の項目のために英語の語を持つ。字面どおりに、項目の頭で照らす。
+id: cross-reference-lead
+language: ja
+entries:
+  - pattern: "See also"
+  - pattern: "See"

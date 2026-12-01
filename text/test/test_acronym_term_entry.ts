@@ -41,6 +41,10 @@ const DEFINED: readonly Case[] = [
   ["名前の後ろに読点で説明が続く", "- AFD: Area Forecast Discussion, the Product of a forecast office", "AFD"],
   ["1 語を縮めた略語", "- ABV: Above", "ABV"],
   ["1 語を縮めた略語、字を飛ばす", "- ABNDT: Abundant", "ABNDT"],
+  ["見出し語の次の段落が名前を指す参照", "AFD\n\nSee Area Forecast Discussion.", "AFD"],
+  ["見出し語の次の段落が名前を指す参照（see also）", "AFD\n\nSee also Area Forecast Discussion.", "AFD"],
+  ["ハイフンで繋いだ語の名前", "WAL\n\nWrite-ahead log. A journal of changes.", "WAL"],
+  ["参照の先がハイフンで繋いだ語の名前", "WAL\n\nSee Write-ahead log.", "WAL"],
 ];
 
 const REPORTED: readonly Case[] = [
@@ -66,6 +70,9 @@ const REPORTED: readonly Case[] = [
   ["見出しの次が同じ略語", "## AFD\n\nAFD.", "AFD"],
   ["1 語の名前で文字が足りない", "- ACCUMS: accumulation", "ACCUMS"],
   ["1 語の名前が略語の頭の文字で始まらない", "- BV: Above", "BV"],
+  ["参照の先が名前でない", "AFD\n\nSee the forecast products.", "AFD"],
+  ["参照の語が文の途中", "AFD\n\nForecasters See Area Forecast Discussion.", "AFD"],
+  ["ハイフンで繋いだ語の名前と文字が揃わない", "WAX\n\nWrite-ahead log. A journal of changes.", "WAX"],
 ];
 
 describe("略語の用語集：見出し語のすぐ後ろの名前", () => {
@@ -108,6 +115,12 @@ describe("略語の用語集：見出し語のすぐ後ろの名前", () => {
   it("日本語の用語集：英語の名前は揃えば説明済み、日本語の名前は確かめられない", () => {
     assert.deepEqual(reportedAcronyms(ja, "# 用語集\n\n## SLA\n\nService Level Agreement。サービス品質の約束。\n\nSLA を結ぶ。\n"), []);
     assert.deepEqual(reportedAcronyms(ja, "# 用語集\n\n## SLA\n\nサービス品質の約束。\n\nSLA を結ぶ。\n"), ["SLA"]);
+  });
+
+  it("日本語の用語集：見出し語の次の段落が名前を指す参照（Service Level Agreement【サービス品質の約束】参照）", () => {
+    assert.deepEqual(reportedAcronyms(ja, "# 用語集\n\nSLA\n\nService Level Agreement【サービス品質の約束】参照\n\nSLA を結ぶ。\n"), []);
+    assert.deepEqual(reportedAcronyms(ja, "# 用語集\n\nSLA\n\nService Level Agreementを参照\n\nSLA を結ぶ。\n"), []);
+    assert.deepEqual(reportedAcronyms(ja, "# 用語集\n\nSLA\n\n品質の約束【やくそく】参照\n\nSLA を結ぶ。\n"), ["SLA"]);
   });
 });
 
