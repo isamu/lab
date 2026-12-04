@@ -1,7 +1,7 @@
 18f-handbook-one-on-ones  3
 18f-handbook-projects-in-distress  3
 18f-handbook-travel  4
-18f-handbook-travel-faq  13
+18f-handbook-travel-faq  12
 aoml-hurricane-faq  52
 asf-board-minutes-2025-01  89
 automattic-privacy-policy  8
@@ -9,12 +9,12 @@ bls-glossary  4
 cisa-scuba-teams  5
 cloudgov-security-ir-guide  9
 crs-r47235-budget-timeline  3
-crs-r47585-subcontracting  9
+crs-r47585-subcontracting  8
 crs-rl32781-salt  3
-da-ai-advisory-board-1  10
+da-ai-advisory-board-1  9
 da-annual-report-2024  2
 da-priority-policy-program  3
-da-service-design-guidelines-2  4
+da-service-design-guidelines-2  3
 ecfr-16-cfr-310-telemarketing  3
 fed-powell-2025-08-22-framework-review  1
 genai-web-procedure  2
@@ -24,7 +24,7 @@ gitlab-values  8
 go-1-23-release-notes  8
 govuk-cddo-roadmap-2022-2025  8
 govuk-incident-safe-browsing  2
-govuk-style-guide-a-to-z  24
+govuk-style-guide-a-to-z  12
 gsa-press-pif-2026  1
 irs-online-account-faq  3
 kep-2214-indexed-job  5
@@ -38,7 +38,7 @@ neeview-changelog-ja  16
 noaa-press-flood-mapping  3
 nodejs-tsc-minutes-2026-05-06  4
 nttcom-onboarding-week1  2
-nws-glossary-a  9
+nws-glossary-a  8
 rfc3693-geopriv-requirements  12
 rfc9293-tcp  26
 rust-lang-minutes-2022-11-22  3

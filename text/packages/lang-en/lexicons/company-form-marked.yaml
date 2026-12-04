@@ -1,0 +1,14 @@
+# Forms of banks, partnerships and companies abroad that end a name after a comma, most written with full stops
+# (Citibank, N.A.; Harbour Partners, L.P; Harbour Financial, S.A. de C.V. or SA; Harbour Sachs & Co. LLC). undefined-term
+# reads the capitalised words before them as a name. Kept out of company-form, which name-variant reads to compare one
+# company's names: these forms also stand inside other names (U.S.A.), and a group's companies abroad share a name with
+# its company at home (Harbour Financial, S.A. de C.V. beside Harbour Financial Corporation). Matched as written.
+id: company-form-marked
+language: en
+entries:
+  - pattern: N.A.
+  - pattern: L.P.
+  - pattern: S.A.
+  - pattern: SA
+  - pattern: S.A. de C.V.
+  - pattern: "& Co."

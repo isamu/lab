@@ -1,0 +1,9 @@
+# Small words that carry a name on only after a word that makes a run a name (proper-name-word): the Committee on
+# Foreign Investment, the Guidelines on Endorsements, Bolsa Mexicana de Valores. undefined-term reads the capitalised
+# words after them as the rest of that name, and never after a term (Affiliates on Record stays two runs). Matched as written.
+id: name-tail-joiner
+language: en
+entries:
+  - pattern: "on"
+  - pattern: de
+  - pattern: del

@@ -64,3 +64,13 @@ entries:
   # A line of insurance cover (Occupational Disease Insurance, Workers' Compensation Insurance), which a contract lists by
   # the name the insurance trade gives it.
   - pattern: Insurance
+  # Well-known institutions and publications, named without a word of the lists above (Nasdaq, the Internal Revenue
+  # Service, The Wall Street Journal).
+  - pattern: Nasdaq
+  - pattern: Internal Revenue Service
+  - pattern: Journal
+  # Spanish words for a body, which the name's other words follow (Bolsa Mexicana de Valores, Banco Nacional de Comercio
+  # Exterior, Sociedad Financiera de Objeto Multiple).
+  - pattern: Bolsa
+  - pattern: Banco
+  - pattern: Sociedad

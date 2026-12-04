@@ -1,0 +1,9 @@
+# 「〜ても」の後ろに来て許可を言う述語（してもよい、しても良い、しても構わない）。辞書の形で書く。
+# clause-chain は、この結びの「て」を節のつなぎ目に数えない。「雨が降っても行く」の「て」は節のつなぎ目のまま。
+id: te-permission-predicate
+language: ja
+entries:
+  - pattern: よい
+  - pattern: 良い
+  - pattern: いい
+  - pattern: 構う

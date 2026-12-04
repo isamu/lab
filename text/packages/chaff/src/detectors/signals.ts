@@ -12,6 +12,7 @@ import { linkedListTerms } from "./acronym-link.ts";
 import { headingSeries } from "./acronym-series.ts";
 import { citationSpans } from "./acronym-name.ts";
 import { referenceEntryLabels } from "./reference-entry.ts";
+import { designationSpans } from "./designation.ts";
 import { caseVariantsIn, spelledOutAcronyms, writtenAsWordIn } from "./acronym-mention.ts";
 import { conjugatedForms } from "./conjugated-form.ts";
 import { knownByDocument } from "./acronym-known.ts";
@@ -143,6 +144,7 @@ const spansOf = (text: string, notation: NotAcronymSpans): Span[] => [
   ...[...text.matchAll(UNCASED_STRETCH)].filter((match) => SHOUTED_RUN.test(match[0])).map(spanOf),
   ...[...text.matchAll(IDENTIFIER)].filter((match) => /\d/u.test(match[0])).map(spanOf),
   ...[...text.matchAll(IDENTIFIER_KIND)].map(spanOf),
+  ...designationSpans(text),
   ...[SHOUTED_PAIR, QUOTED_CAPS, REQUIREMENT_WORD, LICENCE].flatMap((pattern) => [...text.matchAll(pattern)].map(spanOf)),
   ...notation(text),
 ];
@@ -230,6 +232,12 @@ const countedHitsOf = (doc: ProseDocument): AcronymHit[] =>
     ...titledCodeSpans(doc.source, patternsOf(doc, "citation-series")),
   ]);
 
+/** 文書が自分で知らせた語と、語彙表の略語ではない語（HTTP のメソッド名、SQL のキーワード、税の名前）。 */
+const knownWordsOf = (doc: ProseDocument): string[] => [
+  ...knownByDocument(doc.source, doc.links, patternsOf(doc, "abbreviation-noun")),
+  ...["http-method", "sql-keyword", "tax-code"].flatMap((id) => patternsOf(doc, id)),
+];
+
 const acronymFinding = (acronym: string, hit: Hit, count: number, limit: number): Finding => ({
   rule: "undefined-acronym",
   severity: "info",
@@ -261,13 +269,8 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   const body = halfWidth(bodyOf(doc));
   // HTTP のメソッド名（GET）と SQL のキーワード（VIEW）は略語ではなく、税の名前（VAT、GST）は読み手が名前として知るので、通じる略語と同じく展開を求めない。
   // 並べた名前（JAXA）も、繋いだ略語（JAXA-ISAS）の片割れとして説明済みに数える。
-  // 文書が自分で知らせた語（select を書いた文書の SELECT、リンクで引いた講演の場 [Jane Roe, FOSDEM 2024](…)）も同じ。
-  const common = new Set([
-    ...(options.lexicon ?? []).map((entry) => entry.pattern),
-    ...knownByDocument(doc.source, doc.links).concat(patternsOf(doc, "http-method"), patternsOf(doc, "sql-keyword"), patternsOf(doc, "tax-code")),
-    ...(doc.names ?? []),
-    ...citedSeriesOf(doc, body),
-  ]);
+  // 文書が自分で知らせた語（select を書いた文書の SELECT、リンクで引いた講演の場 [Jane Roe, FOSDEM 2024](…)、略語の一覧に挙げた CCTV）も同じ。
+  const common = new Set([...(options.lexicon ?? []).map((entry) => entry.pattern), ...knownWordsOf(doc), ...(doc.names ?? []), ...citedSeriesOf(doc, body)]);
   const expandedAt = expansionAt(definitionWordsOf(doc));
   const stated = statedAcronyms(doc.source, { statements: patternsOf(doc, "definition-statement"), markers: patternsOf(doc, "definition-marker") });
   // 一覧の語のすぐ下でその語を名指すリンク（- GPL / [GNU General Public License …](…)）と、略語を話題にして書き出した文
@@ -296,8 +299,8 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
     ...referenceEntryLabels(doc.source),
     ...headingSeries(headings),
   ]);
-  // 見出しが略語の名前を書き出していれば（## Federal Open Market Committee の下の FOMC）、説明済み。
-  const spelledInHeading = headingsSpellingOut(headings);
+  // 見出しが略語の名前を書き出していれば（## Federal Open Market Committee の下の FOMC、節の中で使う ### Real Time Information and RTI の下の RTI）、説明済み。
+  const spelledInHeading = headingsSpellingOut(headings, doc.sections, patternsOf(doc, "heading-phrase-joiner"));
   const explainedAsWritten = (word: string): boolean =>
     common.has(word) ||
     entries.has(word) ||

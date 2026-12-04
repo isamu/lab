@@ -185,6 +185,12 @@ describe("orthographic-variant: カタカナ語と英字", () => {
     assert.deepEqual(findingsOf("GitHub hosts it. GitHub runs it. Write to help@github.com today.\n", en), []);
   });
 
+  it("[at] や (dot) でぼかしたメールアドレスの一部（help[at]github[dot]com）は書き方の違いにしない", () => {
+    assert.deepEqual(findingsOf("GitHub hosts it. GitHub runs it. Write to help[at]github[dot]com today.\n", en), []);
+    assert.deepEqual(findingsOf("GitHub hosts it. GitHub runs it. Write to help (at) github (dot) com today.\n", en), []);
+    assert.equal(findingsOf("GitHub hosts it. GitHub runs it. Our github page lists it.\n", en).length, 1);
+  });
+
   it("ハイフンで別の語になるもの（re-sign と resign）は比べない", () => {
     assert.deepEqual(findingsOf("Staff resign today. Managers resign tomorrow. Please re-sign the offer.\n", en), []);
   });

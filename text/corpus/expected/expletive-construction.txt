@@ -4,4 +4,4 @@ fed-powell-2025-08-22-framework-review  4
 gitlab-values  13
 govuk-style-guide-a-to-z  7
 nsf-19-582-reu-solicitation  4
-wikivoyage-belgian-coast-tram  6
+wikivoyage-belgian-coast-tram  5

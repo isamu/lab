@@ -1,0 +1,13 @@
+# Phrases that name capitals as a thing typed in code: an environment variable, a command, a keyword or a privilege (the
+# environment variable PGDATA, the VACUUM command, the LOGIN privilege). {code} stands where the capitals are. They are the
+# name as it is typed, not an acronym with words to spell out: undefined-acronym neither counts nor reports them.
+id: code-name-phrase
+language: en
+entries:
+  - pattern: "environment variable {code}"
+  - pattern: "environment variables {code}"
+  - pattern: "{code} environment variable"
+  - pattern: "{code} command"
+  - pattern: "{code} commands"
+  - pattern: "{code} keyword"
+  - pattern: "{code} privilege"

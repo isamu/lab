@@ -1,0 +1,10 @@
+# Nouns that name abbreviations themselves. undefined-acronym reads a list whose lead line holds one (the following
+# abbreviations need no explanation:), or an item that holds one (qualification abbreviations, like BA), as a list of
+# abbreviations the document names as known to its readers. Matched without regard to case, also inside a longer word
+# (abbreviations).
+id: abbreviation-noun
+language: en
+entries:
+  - pattern: abbreviation
+  - pattern: acronym
+  - pattern: initialism

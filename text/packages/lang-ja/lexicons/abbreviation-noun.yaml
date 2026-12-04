@@ -1,0 +1,9 @@
+# 略語そのものを指す名詞。undefined-acronym は、導入の行がこの語を含む一覧（次の略語は説明しなくてよい：）と、この語を含む項目を、
+# 文書が読み手の知る略語として挙げた一覧と読む。大文字小文字を問わず、長い語の中でも照らす。英文をそのまま載せた文書のために英語の形も置く。
+id: abbreviation-noun
+language: ja
+entries:
+  - pattern: 略語
+  - pattern: 略称
+  - pattern: abbreviation
+  - pattern: acronym

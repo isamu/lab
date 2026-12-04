@@ -10,7 +10,7 @@ const CAPITAL = /\p{Lu}/gu;
 /** A capitalisation of an acronym keeps at least this many capitals (TCoP); fewer is a word (Tcop). */
 const MIN_CAPITALS = 2;
 
-const mentionsAbbreviation = (sentence: string, mentions: readonly string[]): boolean => {
+export const mentionsAbbreviation = (sentence: string, mentions: readonly string[]): boolean => {
   const lowered = sentence.toLowerCase();
   return mentions.some((mention) => lowered.includes(mention.toLowerCase()));
 };

@@ -83,6 +83,26 @@ describe("orthographic-variant: 決まった言い方の「よかった」（〜
   });
 });
 
+describe("orthographic-variant: 決まった言い方の「にかかわらず」と「におかれては」", () => {
+  it("「にかかわらず」「にもかかわらず」を、動詞の「関わる」と比べない", () => {
+    assert.deepEqual(findingsOf("# 報告\n\n多くの部署が事業に関わる。外部の人も研究に関わっている。年齢にかかわらず応募できる。\n"), []);
+    assert.deepEqual(findingsOf("# 報告\n\n多くの部署が事業に関わる。外部の人も研究に関わっている。雨にもかかわらず人が集まった。\n"), []);
+  });
+
+  it("「におかれては」を、動詞の「置く」と比べない", () => {
+    assert.deepEqual(findingsOf("# 通知\n\n各委員会におかれては、周知願います。各課におかれては、確認願います。窓口を置く法人に送ります。\n"), []);
+  });
+
+  it("決まった言い方の書き方どうしは比べる", () => {
+    assert.equal(findingsOf("# 報告\n\n年齢にかかわらず応募できる。経験にかかわらず歓迎する。国籍に関わらず参加できる。\n").length, 1);
+  });
+
+  it("動詞どうしは今までどおり比べる", () => {
+    assert.equal(findingsOf("# 報告\n\n多くの部署が事業に関わる。外部の人も研究に関わっている。若手も運営にかかわる。\n").length, 1);
+    assert.equal(findingsOf("# 手順\n\n鍵を置く。箱を置く。本を机におく。\n").length, 1);
+  });
+});
+
 describe("orthographic-variant: 熟語の頭の一字の漢字", () => {
   it("「曇雨天」の「曇」を、「曇り」と比べない", () => {
     assert.deepEqual(

@@ -20,7 +20,6 @@ entaku-rb-4  1
 entaku-rb-5  1
 env-nikko-national-park-story  1
 etax-oshirase-mail-templates  4
-github-general-privacy-statement  9
 gitlab-values  1
 govuk-cddo-roadmap-2022-2025  1
 herp-da-data-product-manager  2
@@ -31,10 +30,10 @@ jp-2011-056072-seiu-kenyo-gasa  5
 jstage-jniph-74-1-2-rehabilitation  2
 kantei-221-shisei-hoshin  5
 kantei-unga81-general-debate-speech  1
-kokkai-217-sangiin-shohisha-7  18
+kokkai-217-sangiin-shohisha-7  14
 maff-kyodo-ryori-okaisan-ja  1
 mdn-using-fetch-ja  1
-mext-heatstroke-after-holidays  5
+mext-heatstroke-after-holidays  1
 mhlw-norovirus-qa  17
 moriguchi-satsuki-gakuen-ijime-houshin  3
 neeview-changelog-ja  9
@@ -42,7 +41,7 @@ nsf-19-582-reu-solicitation  1
 nta-taxanswer-1120  2
 nws-glossary-a  2
 openapi-spec-3-1-0  2
-ppc-guidelines-tsusoku  10
+ppc-guidelines-tsusoku  9
 python-code-quality-list-2016-03  4
 qiita-jnchito-good-sample-code  1
 react-ja-thinking  3
