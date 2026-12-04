@@ -2,20 +2,92 @@
 
 Newest first.
 
-## 0.55.0 — 2026-11-29
+## 0.55.0 — 2026-12-05
 
-This release comes from judging findings in isamu/chaff-corpus: every change narrows a rule where a judged document
-showed a false positive.
+This release comes from judging findings in isamu/chaff-corpus: most changes narrow a rule where a judged document
+showed a false positive, and four new checks report the habits of generated prose and a common grammar slip. The
+language packages move to @chaffjs/lang-en 0.52.0 and @chaffjs/lang-ja 0.54.0.
+
+### New checks
+
+- section-reflection-ending reports a document where most sections close on a personal reflection (#2982).
+- inline-triad reports three short phrases strung on commas with no "and", again and again (#2992).
+- agreement-slip reports a noun where a second verb belongs after "to" (#2998).
+- unbalanced-bracket pairs the brackets of each heading on its own line (#3003).
 
 ### Fewer false positives
 
-- max-kanji-continuous reads a run made of proper nouns by their part of speech and does not count it as a run of kanji
-  (東北地方太平洋沖地震), and counts an organisation's name apart from the ordinary words after it (#2914).
-- max-sentence-length measures a sentence quoted from an article the writer names beside it (第13条「…。」) apart from
-  the words around it (#2916), does not count the label that opens a note (（注）１．, ※3:) (#2917), and measures a
-  flattened table whose cells are a figure with another in brackets (201（16）) cell by cell (#2918).
-- ngram-repetition leaves one-line status items that differ only by a leading name (#2910) and the outcome line recorded
-  after each resolution (#2911).
+- undefined-acronym:
+  - reports a name-heading acronym only when the document never writes its name out (#2928);
+  - reads DC, which a general reader names by its letters, as an everyday word (#2933);
+  - reads a particle closing a sentence after "be" as emphasis (#2988);
+  - reads a noun and である before an acronym as its gloss (#2991);
+  - reads a definition with the term in bold inside the quotes (#3011);
+  - reads a glossary entry pointing to the acronym's name (#3012);
+  - knows the SQL keywords CAST, CALL, ROLE and NULL (#3013);
+  - does not count the capitals of a designation cited by number (#3044);
+  - reads the acronyms a style guide lists as abbreviations as known (#3047);
+  - does not count capitals named as a thing typed in code (#3048);
+  - reads a name given in the heading or headword above the acronym (#3049).
+- undefined-term:
+  - leaves a line of insurance cover named in a list of required coverages (#2941);
+  - leaves a defined verb written with an ending (#3015);
+  - leaves a run whose initials follow it in brackets, unquoted (OSS) (#3043);
+  - leaves company forms written with marks (Citibank, N.A.) and well-known institutions (#3045);
+  - reads the capitalised words after a name and a small word as the rest of that name (#3046).
+- orthographic-variant:
+  - compares 支払後 with the compound heads the document writes so (#2923);
+  - does not compare a dish name's 丼 with the bowl どんぶり (#2984);
+  - skips a word of an obfuscated email address (#3039);
+  - compares にかかわらず and におかれては apart from their verbs (#3040).
+- max-kanji-continuous:
+  - reads a run made of proper nouns by their part of speech (東北地方太平洋沖地震), and counts an organisation's name
+    apart from the ordinary words after it (#2914);
+  - breaks a run at a 別 that breaks things down (#2931);
+  - splits a run closed by a term the document repeats on its own (#2934);
+  - does not count a run followed by its reading in hiragana (#2997).
+- max-sentence-length:
+  - measures a sentence quoted from an article the writer names beside it (第13条「…。」) apart from the words around it
+    (#2916);
+  - does not count the label that opens a note (（注）１．, ※3:) (#2917);
+  - measures a flattened table whose cells are a figure with another in brackets (201（16）) cell by cell (#2918);
+  - counts each title listed after a colon as one word (#2987);
+  - cuts a flattened table at a header row of unit cells (#2999).
+- clause-chain does not count a particle written with a verb (に基づき, を含めて) (#3009), the て of a prohibition
+  (してはならない) (#3016), or に向けて, に応じて, に沿って, をもって and a permission ending (#3041).
+- concrete-evidence-density leaves a checklist of list items with no full stop (#2927) and a procedure the reader will go
+  through ("you will") (#2930).
+- bold-label-list does not count a glossary term given with its name in another script (#2922), and leaves a tips list
+  whose items link to the page behind each piece of advice (#2936).
+- defined-term-form leaves a longer word that is part of another defined term (#3008) and a term quoted as the term a
+  law's article defines (#3014).
+- weasel-word leaves と言われている after a clause on how a temple or shrine was founded (#2921).
+- heading-echo leaves a tutorial step whose first sentence gives its heading's instruction (#2924).
+- closing-cliche reads a last line that urges a try with a chatty ね (#2925).
+- preamble-length leaves a page whose only body headings are its examples (#2929).
+- list-item-form-mix reads a noun after an adverb (発売はまだ先) as a predicate, not a phrase (#2939).
+- oxford-comma-consistency reads the item after "and then" by the word past "then" (#2985).
+- number-style-consistency skips a figure glued to a name and one opening a log entry (#2986).
+- latin-spacing does not count a source line with a URL and an access date (#2989).
+- no-mixed-desumasu does not compare a contributor's profile section (#2990).
+- repeated-sentence-ending skips a paragraph that opens with a flattened table (#2993).
+- topic-predicate-distance reads 〜については as a later clause's own topic (#2995).
+- obligation-without-deadline leaves a duty to pay a charge accruing on a late payment (#3000).
+- ngram-repetition leaves the phrase each named entry of a specification carries (#3001), one-line status items that
+  differ only by a leading name (#2910), and the outcome line recorded after each resolution (#2911).
+- comparative-without-baseline reads 〜することで before a comparison as its cause (#3002).
+- date-format-consistency compares a line repeated on every page apart from the body (#3010).
+- expletive-construction skips a passive whose only "that" points at a noun (#3042).
+
+### Parsing
+
+- The Japanese adapter reads 学びや before a noun as 学び and the coordinating や (#2996).
+- A run of hyphens written as text in HTML no longer becomes a setext heading (#2940).
+
+### Corpus tooling
+
+- Corpus-case issues track only what lint can act on, and judge cases go to one summary issue (#2932); the sync reads
+  findings known by sha256 (#2943) and leaves out entries lab main already settles (#2983).
 
 ### Documentation
 
