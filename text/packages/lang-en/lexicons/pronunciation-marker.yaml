@@ -1,0 +1,7 @@
+# Words that say how a term is pronounced (ACCAS, usually pronounced ACK-kis). undefined-acronym reads the respelling right
+# after one as a pronunciation: its capitals mark the stressed syllable, not an acronym. Matched without regard to case.
+id: pronunciation-marker
+language: en
+entries:
+  - pattern: pronounced
+  - pattern: pronunciation
