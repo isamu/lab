@@ -229,6 +229,10 @@ const isClosedByCopula = (tokens: readonly Token[], at: number, copulas: Readonl
 const isLinkedVerb = (tokens: readonly Token[], at: number, linked: ReadonlySet<string>): boolean =>
   tokens[at]?.pos === "SCONJ" && linked.has(surfaces(tokens, verbBefore(tokens, at), at + 1));
 
+/** Whether the conjunctive particle at `at` and the word after it are listed as one phrase (送ると同時に): it says when, not if. */
+const isConjunctivePhrase = (tokens: readonly Token[], at: number, phrases: ReadonlySet<string>): boolean =>
+  tokens[at]?.pos === "SCONJ" && phrases.has(surfaces(tokens, at, at + 1));
+
 const OPENING_PAREN = new Set(["(", "（"]);
 const CLOSING_PAREN = new Set([")", "）"]);
 const ITEM_NUMBER = /^[0-9０-９]+$/u;
@@ -256,8 +260,8 @@ const joinsNouns = (tokens: readonly Token[], at: number): boolean => tokens[at]
 
 /**
  * The listed words that end no clause: particles written with a verb (に基づく), prohibition predicates (だめ), permission
- * predicates (よい), helper verbs after a particle (ておる), copulas that close a particle (からです) and pairs of verbs that
- * name one act (読み替えて適用).
+ * predicates (よい), helper verbs after a particle (ておる), copulas that close a particle (からです), pairs of verbs that
+ * name one act (読み替えて適用) and conjunctive particles written with the word after them (と同時に).
  */
 export type ClauseWords = {
   readonly phraseParticles?: readonly string[];
@@ -266,6 +270,7 @@ export type ClauseWords = {
   readonly helpers?: readonly string[];
   readonly copulas?: readonly string[];
   readonly linkedVerbs?: readonly string[];
+  readonly conjunctivePhrases?: readonly string[];
 };
 
 /**
@@ -273,8 +278,8 @@ export type ClauseWords = {
  * one, and a sentence that ends on a particle (返信して。) has not chained another clause by it. A word in a list of names, a
  * verb repeated clause after clause, a particle written with a verb (に基づく), the て of a prohibition (してはならない) or a
  * permission (してもよい), a particle before a listed helper verb (ておる) and a particle closed by a copula (からです) the て of a
- * listed pair of verbs (読み替えて適用), a clause that という or a numbered item takes after a comma, and a particle after a noun
- * end none.
+ * listed pair of verbs (読み替えて適用), a listed conjunctive phrase (と同時に), a clause that という or a numbered item takes after
+ * a comma, and a particle after a noun end none.
  */
 export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): number => {
   const last = tokens.findLastIndex((token) => !TRAILING.has(token.pos));
@@ -285,12 +290,14 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
   const helpers = new Set(words.helpers);
   const copulas = new Set(words.copulas);
   const linked = new Set(words.linkedVerbs);
+  const conjunctives = new Set(words.conjunctivePhrases);
   const isNoJoin = (at: number): boolean =>
     isProhibition(tokens, at, prohibitions) ||
     isPermission(tokens, at, permissions) ||
     isListedHelper(tokens, at, helpers) ||
     isClosedByCopula(tokens, at, copulas) ||
     isLinkedVerb(tokens, at, linked) ||
+    isConjunctivePhrase(tokens, at, conjunctives) ||
     closesContent(tokens, at) ||
     joinsNouns(tokens, at);
   const isEnd = (token: Token, at: number): boolean =>
