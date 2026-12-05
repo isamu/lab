@@ -16,7 +16,7 @@ import { designationSpans } from "./designation.ts";
 import { caseVariantsIn, spelledOutAcronyms, writtenAsWordIn } from "./acronym-mention.ts";
 import { conjugatedForms } from "./conjugated-form.ts";
 import { knownByDocument } from "./acronym-known.ts";
-import { explainedInText, headingsSpellingOut, namesWrittenOut } from "./acronym-gloss.ts";
+import { explainedInText, headingsSpellingOut, namesWrittenOut, paragraphPassages } from "./acronym-gloss.ts";
 import { fileTypeNames, type AcronymUse } from "./acronym-file-type.ts";
 import { nameSpans } from "../team-names.ts";
 import { DASH, introducesList, opensLine } from "./lead-in-dash.ts";
@@ -273,12 +273,9 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   const common = new Set([...(options.lexicon ?? []).map((entry) => entry.pattern), ...knownWordsOf(doc), ...(doc.names ?? []), ...citedSeriesOf(doc, body)]);
   const expandedAt = expansionAt(definitionWordsOf(doc));
   const stated = statedAcronyms(doc.source, { statements: patternsOf(doc, "definition-statement"), markers: patternsOf(doc, "definition-marker") });
-  // 一覧の語のすぐ下でその語を名指すリンク（- GPL / [GNU General Public License …](…)）と、略語を話題にして書き出した文
-  // （the abbreviation DOB … date of birth）も、略語の説明と読む。
-  const spelled = spelledOutAcronyms(
-    doc.sentences.map((sentence) => sentence.text),
-    patternsOf(doc, "abbreviation-mention"),
-  );
+  // 一覧の語のすぐ下でその語を名指すリンク（- GPL / [GNU General Public License …](…)）と、略語を話題にして書き出した段落
+  // （the abbreviation DOB … date of birth、This abbreviation means small and medium-sized enterprises. Use SME …）も、略語の説明と読む。
+  const spelled = spelledOutAcronyms(paragraphPassages(doc.sentences, doc.paragraphs), patternsOf(doc, "abbreviation-mention"));
   // 略語のすぐ後ろのダッシュで挟んだ同格（the VIX—a measure of …—）、同じ文か段落の前に書いた名前（Small Business Administration … SBA、Social Security number … SSN）、
   // 2 つ以上の番号で引く続き物の名前（BCP 78、BCP 14）も、略語の説明と読む。
   // 文献一覧の見出し語（[UNIX]    The Open Group, "The Single UNIX Specification"）と、見出しに番号で立てた書簡の続き物（### SR 26-8: …）も。
