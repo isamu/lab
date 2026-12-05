@@ -29,6 +29,8 @@ export type TotalWords = {
   readonly roundedUnits: readonly string[];
   /** 次の文で内訳の語の前に書いて、前の文の合計を指す語（This、It、その）。何も書かなくてもよい。 */
   readonly backReferences: readonly string[];
+  /** 合計の語を中に含むが合計を言わない語（力を合わせて、需要に合わせて）。この中の合計の語は読まない。 */
+  readonly exceptions: readonly string[];
 };
 
 type Span = { readonly start: number; readonly end: number };
@@ -67,6 +69,12 @@ export const phraseSpans = (text: string, start: number, phrases: readonly strin
   return found
     .filter((span, index) => found.slice(0, index).every((before) => before.end <= span.start))
     .map((span) => ({ start: start + span.start, end: start + span.end }));
+};
+
+/** 文の中の合計の語。合計を言わない語（exceptions）の中にあるものは除く。 */
+const totalSpans = (text: string, start: number, words: TotalWords): Span[] => {
+  const exceptions = phraseSpans(text, start, words.exceptions);
+  return phraseSpans(text, start, words.totals).filter((span) => !exceptions.some((outer) => outer.start <= span.start && span.end <= outer.end));
 };
 
 /** 金額の前に書いた単位（$9,000 の $）を除いた、語と金額のあいだ。 */
@@ -120,7 +128,7 @@ const saysMainOnly = (source: string, start: number, end: number, words: TotalWo
 /** 合計の語のすぐ後ろの金額を、その前の内訳と比べる。内訳は、前の合計の語か内訳の語より後ろから。 */
 const totalsAfterParts = (source: string, sentence: Span, amounts: readonly Amount[], words: TotalWords): StructureIssue[] => {
   const text = source.slice(sentence.start, sentence.end);
-  const markers = phraseSpans(text, sentence.start, words.totals);
+  const markers = totalSpans(text, sentence.start, words);
   const breakdowns = phraseSpans(text, sentence.start, words.breakdowns);
   return markers.flatMap((marker, index) => {
     const total = amounts.find((amount) => amount.offset >= marker.end && isTotalGap(gapBefore(source, marker.end, amount)));
@@ -135,7 +143,7 @@ const totalsAfterParts = (source: string, sentence: Span, amounts: readonly Amou
 /** 内訳の語のすぐ前の金額を合計とし、内訳の語の後ろ（括弧の中なら括弧の終わりまで、次の合計の語まで）の金額と比べる。 */
 const totalsBeforeParts = (source: string, sentence: Span, amounts: readonly Amount[], words: TotalWords): StructureIssue[] => {
   const text = source.slice(sentence.start, sentence.end);
-  const totalMarkers = phraseSpans(text, sentence.start, words.totals);
+  const totalMarkers = totalSpans(text, sentence.start, words);
   return phraseSpans(text, sentence.start, words.breakdowns).flatMap((marker) => {
     const total = amounts.findLast((amount) => amount.end <= marker.start);
     if (total === undefined || phraseSpans(source.slice(total.end, marker.start), total.end, words.joiners).length > 0) return [];
@@ -172,7 +180,7 @@ const fullBreakdown = (source: string, total: Amount, listed: readonly Amount[],
 /** 文の中で、合計の語の金額のすぐ後ろに内訳を始める記号や語（": "）があれば、その後ろから文の終わりか次の記号までが内訳。 */
 const totalsThenLead = (source: string, sentence: Span, amounts: readonly Amount[], words: TotalWords): StructureIssue[] => {
   const text = source.slice(sentence.start, sentence.end);
-  const markers = phraseSpans(text, sentence.start, words.totals);
+  const markers = totalSpans(text, sentence.start, words);
   const leads = phraseSpans(text, sentence.start, words.leads);
   return totalsAt(source, markers, amounts).flatMap((total) => {
     const lead = leads.find((span) => span.start >= total.end && isLeadGap(source.slice(total.end, span.start)));
@@ -185,7 +193,7 @@ const totalsThenLead = (source: string, sentence: Span, amounts: readonly Amount
 /** 文の最後の金額が合計の語のすぐ後ろの金額なら、その金額。 */
 const closingTotal = (source: string, sentence: Span, amounts: readonly Amount[], words: TotalWords): Amount | undefined => {
   const last = inside(amounts, sentence.start, sentence.end).at(-1);
-  const markers = phraseSpans(source.slice(sentence.start, sentence.end), sentence.start, words.totals);
+  const markers = totalSpans(source.slice(sentence.start, sentence.end), sentence.start, words);
   return totalsAt(source, markers, amounts).find((total) => total === last);
 };
 
@@ -204,7 +212,7 @@ const totalThenNextSentence = (source: string, pair: readonly [Span, Span], amou
   const marker = phraseSpans(text, next.start, words.breakdowns)[0];
   if (marker === undefined || !refersBack(source.slice(next.start, marker.start), words.backReferences)) return [];
   const inNext = inside(amounts, next.start, next.end);
-  const end = phraseSpans(text, next.start, words.totals).find((span) => span.start >= marker.end)?.start ?? next.end;
+  const end = totalSpans(text, next.start, words).find((span) => span.start >= marker.end)?.start ?? next.end;
   return fullBreakdown(source, total, inside(inNext, marker.end, end), marker.end, words);
 };
 

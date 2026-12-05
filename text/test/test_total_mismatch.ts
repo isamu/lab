@@ -696,6 +696,14 @@ describe("total-mismatch", () => {
       assert.deepEqual(jaFound("費用は、要件定義3,000円、設計5,000円、開発6,000円とする。"), []);
     });
 
+    it("does not read 合わせて used as a verb (力を合わせて, 需要に合わせて) as a total word", () => {
+      assert.deepEqual(jaFound("新規が30件、改修が12件で、皆が力を合わせて48件を片付けた。"), []);
+      assert.deepEqual(jaFound("新規が30件、改修が12件で、需要に合わせて48件に増やした。"), []);
+      assert.deepEqual(jaFound("設計に30,000円、開発に12,000円をかけ、日程にあわせて48,000円を追加した。"), []);
+      assert.deepEqual(jaFound("新規が30件、改修が12件で、両方を合わせて48件です。"), ["48件≠42件"]);
+      assert.deepEqual(jaFound("新規が30件、改修が12件で、合わせて48件です。"), ["48件≠42件"]);
+    });
+
     it("adds English counts of the same noun (people, items, documents)", () => {
       assert.deepEqual(found(doc("The team hired 30 people in March, 12 people in April and 8 people in May, for a total of 48 people.")), [
         "48 people≠50 people",

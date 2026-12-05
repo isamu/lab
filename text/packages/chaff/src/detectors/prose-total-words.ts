@@ -15,4 +15,5 @@ export const proseTotalWordsOf = (doc: ProseDocument): TotalWords => ({
   mainOnly: patternsOf(doc, "breakdown-partial-word", "main"),
   backReferences: patternsOf(doc, "total-back-reference"),
   roundedUnits: patternsOf(doc, "rounded-amount-unit"),
+  exceptions: patternsOf(doc, "total-phrase-exception"),
 });
