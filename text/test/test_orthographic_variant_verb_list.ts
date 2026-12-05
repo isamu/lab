@@ -14,7 +14,9 @@ const findingsOf = (source: string): readonly string[] => namedRuleRun("orthogra
 describe("orthographic-variant: 読点で並べた動詞", () => {
   it("動詞の間の「取り消し」を、名詞の「取消し」と比べない", () => {
     assert.deepEqual(
-      findingsOf("# 規約\n\n取消しの請求は書面でする。取消しの効果は前に及ぶ。取消しの期間は一年とする。会員は申込みを確認し、取り消し、又は変更することができる。\n"),
+      findingsOf(
+        "# 規約\n\n取消しの請求は書面でする。取消しの効果は前に及ぶ。取消しの期間は一年とする。会員は申込みを確認し、取り消し、又は変更することができる。\n",
+      ),
       [],
     );
   });
