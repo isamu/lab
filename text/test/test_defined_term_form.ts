@@ -613,7 +613,14 @@ describe("defined-term-form: an ordinary phrase that shares a word with a define
   });
 
   it("does not report the rest of a kind (other companies), but does report the others among the defined ones", () => {
-    const head = ["# Merger Agreement", "", '1. "Company" means Southfield Tools. "Parent" means Northwind Holdings.', "", "2. The Company acts. The Company pays.", ""];
+    const head = [
+      "# Merger Agreement",
+      "",
+      '1. "Company" means Southfield Tools. "Parent" means Northwind Holdings.',
+      "",
+      "2. The Company acts. The Company pays.",
+      "",
+    ];
     const kind = [...head, "3. An effect is measured relative to other companies in the industries in which the Company operates.", ""];
     assert.deepEqual(valuesOf(en, "defined-term-form", kind.join("\n"), "term"), []);
     const others = [...head, "3. Parent may merge with the other companies before the Company closes.", ""];
@@ -624,12 +631,24 @@ describe("defined-term-form: an ordinary phrase that shares a word with a define
     const plural = (words: readonly (readonly [string, string])[]): Token[] =>
       tokensOf(words).map((token, index, all) => (index === all.length - 1 ? { ...token, features: { Number: "Plur" } } : token));
     const at = (tokens: readonly Token[]): number => tokens.length - 1;
-    const bare = plural([["to", "PART"], ["other", "ADJ"], ["companies", "NOUN"]]);
+    const bare = plural([
+      ["to", "PART"],
+      ["other", "ADJ"],
+      ["companies", "NOUN"],
+    ]);
     assert.equal(isNarrowedUse(bare, at(bare), ["other"], ["other"]), true);
     assert.equal(isNarrowedUse(bare, at(bare), ["other"]), false);
-    const determined = plural([["the", "DET"], ["other", "ADJ"], ["companies", "NOUN"]]);
+    const determined = plural([
+      ["the", "DET"],
+      ["other", "ADJ"],
+      ["companies", "NOUN"],
+    ]);
     assert.equal(isNarrowedUse(determined, at(determined), ["other"], ["other"]), false);
-    const singular = tokensOf([["to", "PART"], ["other", "ADJ"], ["party", "NOUN"]]);
+    const singular = tokensOf([
+      ["to", "PART"],
+      ["other", "ADJ"],
+      ["party", "NOUN"],
+    ]);
     assert.equal(isNarrowedUse(singular, 2, ["other"], ["other"]), false);
   });
 
