@@ -80,6 +80,9 @@ describe("spelledInSentence", () => {
     assert.deepEqual([...spelledInSentence(["Member with Senedd and the MS rule."])], []);
     assert.deepEqual([...spelledInSentence(["Ask the Member of, Senedd and the MS rule."])], []);
     assert.deepEqual([...spelledInSentence(["The Member of the panel and the MP vote."])], []);
+    // The head of a longer name: Bureau of Lisbon Enterprise Board is not BL.
+    assert.deepEqual([...spelledInSentence(["The Bureau of Lisbon Enterprise Board reviews it so that the BL acts as one."])], []);
+    assert.deepEqual([...spelledInSentence(["The Bureau of Lisbon of Portugal reviews it so that the BL acts as one."])], []);
   });
 
   it("abnormal input: no sentences, empty sentences, two letters only", () => {

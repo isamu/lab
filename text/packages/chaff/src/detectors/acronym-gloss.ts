@@ -22,8 +22,8 @@ export const glossedAcronyms = (source: string): ReadonlySet<string> =>
 const MIN_SPELLED = 3;
 
 /**
- * Two letters spelled across a small word ("Member of the Senedd" → MS) are a name's own structure, not two capitalised words
- * side by side by chance.
+ * Two letters spelled across a small word by a whole name ("Member of the Senedd" → MS) are the name's own structure, not two
+ * capitalised words side by side by chance.
  */
 const MIN_JOINED = 2;
 
@@ -142,7 +142,16 @@ const stopsAt = (word: SentenceWord, letters: readonly string[], runs: Spelled[]
   return !JOINERS.has(word.core) || word.closes;
 };
 
-const isSpelled = (letters: readonly string[], joined: boolean): boolean => letters.length >= MIN_SPELLED || (joined && letters.length >= MIN_JOINED);
+/** Whether the run of name words ends at this word: the next word opens a bracket, or is neither a name word nor a small word. */
+const endsRun = (word: SentenceWord, next: SentenceWord | undefined): boolean =>
+  word.closes || next === undefined || next.opens || (!NAME_WORD.test(next.core) && !JOINERS.has(next.core));
+
+/**
+ * Three letters or more, or two joined across a small word by a whole name: the head of a longer one ("Government of Canada
+ * Enterprise ARB") does not give GC.
+ */
+const isSpelled = (letters: readonly string[], joined: boolean, ended: boolean): boolean =>
+  letters.length >= MIN_SPELLED || (joined && ended && letters.length >= MIN_JOINED);
 
 // A loop that stops at the run's end: slicing the rest of the sentence for every word would be quadratic in a long one.
 const runsFrom = (words: readonly SentenceWord[], from: number): Spelled[] => {
@@ -158,7 +167,7 @@ const runsFrom = (words: readonly SentenceWord[], from: number): Spelled[] => {
       continue;
     }
     letters.push(word.core.charAt(0));
-    if (isSpelled(letters, joined)) runs.push({ letters: letters.join(""), end: word.end });
+    if (isSpelled(letters, joined, endsRun(word, words[index + 1]))) runs.push({ letters: letters.join(""), end: word.end });
     if (word.closes) break;
   }
   return runs;
