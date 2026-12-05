@@ -2,7 +2,7 @@ import { before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { namedRuleRun } from "./rule-run.ts";
 import { adapter as en } from "../packages/lang-en/src/index.ts";
-import { spellsAcronymByCapitals } from "../packages/chaff/src/detectors/orthographic-variant-acronym-letters.ts";
+import { picksAcronymInside, spellsAcronymByCapitals } from "../packages/chaff/src/detectors/orthographic-variant-acronym-letters.ts";
 
 // orthographic-variant (en): an acronym's letters picked out in capitals across its expansion (AltoCumulus CAStellanus for ACCAS)
 // are not a spelling of the word. The sentences are self-written.
@@ -48,5 +48,26 @@ describe("orthographic-variant: an acronym's letters across its expansion", () =
     assert.equal(at("Universally Unique\n   IDentifiers (UUIDs)", "IDentifiers", ["UUID"]), true);
     assert.equal(at("The Apache CloudStack project", "CloudStack", ["ACS"]), false);
     assert.equal(at("", "x", []), false);
+  });
+});
+
+describe("orthographic-variant: an acronym's letters inside one word", () => {
+  it("does not count a plain Coalition in another body's name beside cOAlition, which picks out OA", () => {
+    const article =
+      "# Open access\n\nOpen access (OA) grows. The group cOAlition S set a plan. cOAlition S funds research. cOAlition S met. Coalition for Fair Sharing replied.\n";
+    assert.deepEqual(findingsOf(article), []);
+  });
+
+  it("still reports a word whose capitals inside spell no acronym of the document", () => {
+    assert.equal(findingsOf("# Plan\n\nThe group cOAlition S set a plan. cOAlition S funds research. cOAlition S met. Coalition S replied.\n").length, 1);
+  });
+
+  it("picksAcronymInside: small letters, two capitals or more of a document's acronym, small letters", () => {
+    assert.equal(picksAcronymInside("cOAlition", new Set(["OA"])), true);
+    assert.equal(picksAcronymInside("cOAlition", new Set(["OAS"])), false);
+    assert.equal(picksAcronymInside("iPhone", new Set(["P"])), false);
+    assert.equal(picksAcronymInside("Coalition", new Set(["OA"])), false);
+    assert.equal(picksAcronymInside("mRNA", new Set(["RNA"])), false);
+    assert.equal(picksAcronymInside("", new Set()), false);
   });
 });

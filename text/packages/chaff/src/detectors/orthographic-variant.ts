@@ -32,7 +32,7 @@ import { teFormOf, withTeFormFullVerbs, type TeForm } from "../te-form-helper.ts
 import { citedSpans, isOpenIn, namesOf, patternsOf, type IsOpen, type Names } from "./orthographic-variant-open.ts";
 import { headingSentences } from "./heading-sentences.ts";
 import { isHashtag, latinSpelling, withoutInlineCode, withoutLinkChrome } from "./orthographic-variant-text.ts";
-import { spellsAcronymByCapitals } from "./orthographic-variant-acronym-letters.ts";
+import { picksAcronymInside, spellsAcronymByCapitals } from "./orthographic-variant-acronym-letters.ts";
 import { isOneKanjiElement, isSetCompoundBesideGeneralRules, isStemWithoutItsKanji, writesSuffixedAsCompound } from "./orthographic-variant-kanji-word.ts";
 
 /**
@@ -262,7 +262,7 @@ const LOWER = /\p{Ll}/u;
  * Latin words keyed without hyphens and case (e-mail and email, GitHub and Github). A word in capitals only (TEAMS, MAY) is
  * emphasis or an acronym, not a spelling of the word, and is left out; so are a name in capitals with an ending (SENDs) and
  * the letters of an acronym of the sentence picked out (CLImatology for CLIPER), or of the document's acronym picked out across
- * its expansion (AltoCumulus CAStellanus for ACCAS).
+ * its expansion (AltoCumulus CAStellanus for ACCAS) or inside one word (cOAlition for OA).
  */
 const latinWords = ({ sentence, isOpen, cited }: Place, skip: ReadonlySet<string>, { nameJoiners: joiners, acronyms: documentAcronyms }: Reading): Placed[] => {
   const { text } = sentence;
@@ -281,7 +281,9 @@ const latinWords = ({ sentence, isOpen, cited }: Place, skip: ReadonlySet<string
     const [start, end] = [match.index, match.index + word.length];
     if (plain.length < MIN_LATIN_KEY || !LOWER.test(word) || isCapitalsNotSpelling(word, acronyms) || skip.has(word.toLowerCase())) return [];
     if (isPartOfAddress(text, start, end) || isHashtag(text, start) || !isOpen(start, end) || isInCapitalsPassage(text, start, end)) return [];
-    if (isNameInCapitals(text, start, word) || spellsAcronymByCapitals(text, start, end, documentAcronyms)) return [];
+    if (isNameInCapitals(text, start, word) || spellsAcronymByCapitals(text, start, end, documentAcronyms) || picksAcronymInside(word, documentAcronyms)) {
+      return [];
+    }
     return [{ key: `latin|${plain}`, spelling: latinSpelling(word), shown: word, sentence, offset: sentence.span.start + start, ...quotedAt(start, end) }];
   });
 };
