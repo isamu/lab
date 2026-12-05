@@ -1,5 +1,6 @@
 // The capitals of an acronym's letters picked out across the words of its expansion (AltoCumulus CAStellanus for ACCAS): they
-// mark where the acronym comes from, and are not a spelling of the word (Altocumulus).
+// mark where the acronym comes from, and are not a spelling of the word (Altocumulus). So are capitals picked out inside one
+// word (cOAlition for OA).
 
 const LETTERS = /\p{L}+/gu;
 const CAPITAL = /\p{Lu}/gu;
@@ -49,4 +50,16 @@ export const spellsAcronymByCapitals = (text: string, start: number, end: number
     const capitals = capitalsOf(stretch.map((part) => part.text).join(""));
     return capitals.length >= MIN_ACRONYM && acronyms.has(capitals) && stretch.some((part) => PICKED_OUT.test(part.text));
   });
+};
+
+/** Small letters, then two capitals or more, then small letters (cOAlition): capitals picked out inside one word. */
+const PICKED_INSIDE = /^\p{Ll}+(\p{Lu}{2,})\p{Ll}/u;
+
+/**
+ * Whether a word picks out one of the document's acronyms inside it (cOAlition, OA): a coinage of its owner's, not a spelling of
+ * the plain word (Coalition for Responsible Sharing, another body's name). A capital alone inside (iPhone, eBay) is no acronym.
+ */
+export const picksAcronymInside = (word: string, acronyms: ReadonlySet<string>): boolean => {
+  const capitals = PICKED_INSIDE.exec(word)?.[1];
+  return capitals !== undefined && acronyms.has(capitals);
 };
