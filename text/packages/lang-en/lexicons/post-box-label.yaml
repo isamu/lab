@@ -1,0 +1,8 @@
+# Labels written before the number of a post office box in an address (Haifa, POB 123; PMB 45). The label names the box that
+# follows and is not spelled out in practice. Matched as written, and only straight before a number: POB alone (place of
+# birth) stays an acronym.
+id: post-box-label
+language: en
+entries:
+  - pattern: POB
+  - pattern: PMB
