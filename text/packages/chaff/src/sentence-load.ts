@@ -229,9 +229,16 @@ const isClosedByCopula = (tokens: readonly Token[], at: number, copulas: Readonl
 const isLinkedVerb = (tokens: readonly Token[], at: number, linked: ReadonlySet<string>): boolean =>
   tokens[at]?.pos === "SCONJ" && linked.has(surfaces(tokens, verbBefore(tokens, at), at + 1));
 
-/** Whether the conjunctive particle at `at` and the word after it are listed as one phrase (送ると同時に): it says when, not if. */
+/** Where the stretch holding `at` starts: after the last punctuation before it, or at the start of the sentence. */
+const stretchStart = (tokens: readonly Token[], at: number): number => tokens.slice(0, at).findLastIndex((token) => token.pos === "PUNCT") + 1;
+
+/**
+ * Whether the conjunctive particle at `at` is listed as one phrase with the word after it (送ると同時に: it says when, not if),
+ * or with the words from the start of its sentence or comma (それだのに: it takes up what was said before, with no clause of
+ * its own).
+ */
 const isConjunctivePhrase = (tokens: readonly Token[], at: number, phrases: ReadonlySet<string>): boolean =>
-  tokens[at]?.pos === "SCONJ" && phrases.has(surfaces(tokens, at, at + 1));
+  tokens[at]?.pos === "SCONJ" && (phrases.has(surfaces(tokens, at, at + 1)) || phrases.has(surfaces(tokens, stretchStart(tokens, at), at)));
 
 const OPENING_PAREN = new Set(["(", "（"]);
 const CLOSING_PAREN = new Set([")", "）"]);
@@ -261,7 +268,7 @@ const joinsNouns = (tokens: readonly Token[], at: number): boolean => tokens[at]
 /**
  * The listed words that end no clause: particles written with a verb (に基づく), prohibition predicates (だめ), permission
  * predicates (よい), helper verbs after a particle (ておる), copulas that close a particle (からです), pairs of verbs that
- * name one act (読み替えて適用) and conjunctive particles written with the word after them (と同時に).
+ * name one act (読み替えて適用) and conjunctive particles written with the words around them (と同時に, それだのに).
  */
 export type ClauseWords = {
   readonly phraseParticles?: readonly string[];
@@ -278,7 +285,7 @@ export type ClauseWords = {
  * one, and a sentence that ends on a particle (返信して。) has not chained another clause by it. A word in a list of names, a
  * verb repeated clause after clause, a particle written with a verb (に基づく), the て of a prohibition (してはならない) or a
  * permission (してもよい), a particle before a listed helper verb (ておる) and a particle closed by a copula (からです) the て of a
- * listed pair of verbs (読み替えて適用), a listed conjunctive phrase (と同時に), a clause that という or a numbered item takes after
+ * listed pair of verbs (読み替えて適用), a listed conjunctive phrase (と同時に, それだのに), a clause that という or a numbered item takes after
  * a comma, and a particle after a noun end none.
  */
 export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): number => {
