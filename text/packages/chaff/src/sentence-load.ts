@@ -151,9 +151,6 @@ const repeatsVerb = (tokens: readonly Token[], at: number, before: number | unde
 /** The verb a clause end at `at` stands on: before its particle (基づいて), past its auxiliaries (つきまして, おかれて). */
 const verbBefore = (tokens: readonly Token[], at: number): number => headOf(tokens, tokens[at]?.pos === "SCONJ" ? at - 1 : at);
 
-/** Parts of speech of the particle a phrase particle opens with: に after a na-adjective (必要に応じて) is read as PART. */
-const PHRASE_OPENER = new Set(["ADP", "PART"]);
-
 const surfaces = (tokens: readonly Token[], from: number, to: number): string =>
   tokens
     .slice(from, to + 1)
@@ -162,13 +159,13 @@ const surfaces = (tokens: readonly Token[], from: number, to: number): string =>
 
 /**
  * The ways a phrase particle ending at `at` can be listed: the particle and the verb's dictionary form (に基づく), with the noun
- * a する verb is written on (と比較する), or as written through the clause end, and through the word after it (によると, にしても).
+ * a する verb is written on (と比較する), or as written through the clause end, and through the word after it (によると).
  */
 const phraseKeys = (tokens: readonly Token[], at: number): readonly string[] => {
   const verb = verbBefore(tokens, at);
   const written = tokens[verb - 1]?.pos === "NOUN" && tokens[verb]?.lemma === "する" ? verb - 1 : verb;
   const particle = tokens[written - 1];
-  if (tokens[verb]?.pos !== "VERB" || particle === undefined || !PHRASE_OPENER.has(particle.pos)) return [];
+  if (tokens[verb]?.pos !== "VERB" || particle?.pos !== "ADP") return [];
   const lemma = `${surfaces(tokens, written - 1, verb - 1)}${tokens[verb]?.lemma ?? ""}`;
   return [lemma, surfaces(tokens, written - 1, at), surfaces(tokens, written - 1, at + 1)];
 };
