@@ -1,10 +1,10 @@
 da-ai-advisory-board-1  1
-da-minister-press-conference-2026-09-18  8
+da-minister-press-conference-2026-09-18  7
 da-service-design-guidelines-2  1
 jstage-jnlp-32-1-114-nmt  1
 kantei-221-shisei-hoshin  1
-kokkai-217-sangiin-shohisha-7  53
+kokkai-217-sangiin-shohisha-7  51
 mhlw-norovirus-qa  1
 saikosai-h26-09-02-nagano  2
-wikipedia-ja-talk-oden  3
+wikipedia-ja-talk-oden  1
 zenn-kaityo256-happy-presentation  1
