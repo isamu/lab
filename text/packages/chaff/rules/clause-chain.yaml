@@ -3,7 +3,8 @@ layer: L3
 status: stable
 how_to_find: clause-chain
 requires: [pos]
-extra_word_lists: [verb-phrase-particle, te-prohibition-predicate, te-permission-predicate, te-helper-verb, clause-closing-copula, te-linked-verb]
+extra_word_lists:
+  [verb-phrase-particle, te-prohibition-predicate, te-permission-predicate, te-helper-verb, clause-closing-copula, te-linked-verb, conjunctive-phrase]
 languages: [ja]
 severity: info
 
