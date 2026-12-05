@@ -1,0 +1,7 @@
+# 所在地で私書箱の番号の前に置く札（Haifa, POB 123、PMB 45）。札は後ろの番号が私書箱だと言うだけで、実務で展開しない。
+# 日本語の文書も海外の会社の所在地を写すので、英語と同じ語を置く。字面どおりに照らし、番号のすぐ前でだけ外す。POB だけなら略語のまま。
+id: post-box-label
+language: ja
+entries:
+  - pattern: POB
+  - pattern: PMB

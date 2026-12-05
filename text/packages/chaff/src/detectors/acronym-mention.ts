@@ -1,4 +1,4 @@
-// Acronyms a sentence about abbreviations spells out in words (the abbreviation DOB … spell out the field to date of birth),
+// Acronyms a passage about abbreviations spells out in words (the abbreviation DOB … spell out the field to date of birth),
 // and the other capitalisations of an acronym that a text writes (TCoP beside TCOP). Pure; the mention words come from the
 // abbreviation-mention lexicon.
 import { escapeRegExp } from "../orthography.ts";
@@ -15,25 +15,44 @@ export const mentionsAbbreviation = (sentence: string, mentions: readonly string
   return mentions.some((mention) => lowered.includes(mention.toLowerCase()));
 };
 
-/** Whether some run of consecutive words, other than the acronym itself, has the acronym's letters as its initials. */
-const spellsOutInWords = (sentence: string, acronym: string): boolean => {
-  const letters = acronym.replaceAll(/[&-]/gu, "").toLowerCase();
-  const words = (sentence.match(LATIN_WORD) ?? []).filter((word) => word !== acronym.replaceAll(/[&-]/gu, ""));
-  return words.some(
+/** A word with its hyphened parts (medium-sized), which gives one letter in "small and medium-sized enterprises" → SME. */
+const COMPOUND_WORD = /[A-Za-z]{2,}(?:-[A-Za-z]+)*/gu;
+/** Small words a name holds without an initial ("small and medium-sized enterprises"); "date of birth" (DOB) keeps them. */
+const JOINERS: ReadonlySet<string> = new Set(["of", "and", "the", "for", "on", "in", "to"]);
+
+const initialsRunFrom = (words: readonly string[], letters: string): boolean =>
+  words.some(
     (_, start) =>
       words
         .slice(start, start + letters.length)
         .map((word) => word.charAt(0).toLowerCase())
         .join("") === letters,
   );
+
+/**
+ * Whether some run of consecutive words, other than the acronym itself, has the acronym's letters as its initials: every
+ * word giving one, or the small words skipped, a hyphened word read as one or as its parts.
+ */
+const spellsOutInWords = (passage: string, acronym: string): boolean => {
+  const letters = acronym.replaceAll(/[&-]/gu, "").toLowerCase();
+  const bare = acronym.replaceAll(/[&-]/gu, "");
+  const wordLists = [passage.match(LATIN_WORD) ?? [], passage.match(COMPOUND_WORD) ?? []].map((words) => words.filter((word) => word !== bare));
+  return wordLists.some(
+    (words) =>
+      initialsRunFrom(words, letters) ||
+      initialsRunFrom(
+        words.filter((word) => !JOINERS.has(word.toLowerCase())),
+        letters,
+      ),
+  );
 };
 
-/** The acronyms that a sentence naming an abbreviation also writes out in full. */
-export const spelledOutAcronyms = (sentences: readonly string[], mentions: readonly string[]): Set<string> =>
+/** The acronyms that a passage naming an abbreviation also writes out in full. The caller passes sentences or paragraphs. */
+export const spelledOutAcronyms = (passages: readonly string[], mentions: readonly string[]): Set<string> =>
   new Set(
-    sentences
-      .filter((sentence) => mentionsAbbreviation(sentence, mentions))
-      .flatMap((sentence) => (sentence.match(ACRONYM) ?? []).filter((acronym) => spellsOutInWords(sentence, acronym))),
+    passages
+      .filter((passage) => mentionsAbbreviation(passage, mentions))
+      .flatMap((passage) => (passage.match(ACRONYM) ?? []).filter((acronym) => spellsOutInWords(passage, acronym))),
   );
 
 /** Capitals and a plural s (CRs): the plural of a shorter acronym (CR), not the longer one (CRS) set in other capitals. */

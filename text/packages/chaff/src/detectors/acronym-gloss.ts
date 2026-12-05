@@ -21,6 +21,12 @@ export const glossedAcronyms = (source: string): ReadonlySet<string> =>
 /** Two letters are spelled by chance too often ("Data Protection" is not always DP). */
 const MIN_SPELLED = 3;
 
+/**
+ * Two letters spelled across a small word by a whole name ("Member of the Senedd" → MS) are the name's own structure, not two
+ * capitalised words side by side by chance.
+ */
+const MIN_JOINED = 2;
+
 /** Small words a name holds without an initial: "Bureau of Labor Statistics". */
 const JOINERS: ReadonlySet<string> = new Set(["of", "and", "the", "for", "on", "in", "to", "&"]);
 
@@ -107,7 +113,7 @@ const NAME_BREAK = /[)\]”’",;:!?.]$/u;
  * expansion reader decides, with its own conditions.
  */
 const BRACKET_AFTER_NAME = /^[\s\p{L}'’.&-]*[(（][^)）]*$/u;
-const SPELLED_ACRONYM = new RegExp(String.raw`(?<![\p{L}\p{N}_&])[A-Z]{${MIN_SPELLED},${MAX_SPELLED}}(?![\p{L}\p{N}_&])`, "gu");
+const SPELLED_ACRONYM = new RegExp(String.raw`(?<![\p{L}\p{N}_&])[A-Z]{${MIN_JOINED},${MAX_SPELLED}}(?![\p{L}\p{N}_&])`, "gu");
 
 type SentenceWord = { readonly core: string; readonly end: number; readonly opens: boolean; readonly closes: boolean };
 
@@ -136,19 +142,32 @@ const stopsAt = (word: SentenceWord, letters: readonly string[], runs: Spelled[]
   return !JOINERS.has(word.core) || word.closes;
 };
 
+/** Whether the run of name words ends at this word: the next word opens a bracket, or is neither a name word nor a small word. */
+const endsRun = (word: SentenceWord, next: SentenceWord | undefined): boolean =>
+  word.closes || next === undefined || next.opens || (!NAME_WORD.test(next.core) && !JOINERS.has(next.core));
+
+/**
+ * Three letters or more, or two joined across a small word by a whole name: the head of a longer one ("Government of Canada
+ * Enterprise ARB") does not give GC.
+ */
+const isSpelled = (letters: readonly string[], joined: boolean, ended: boolean): boolean =>
+  letters.length >= MIN_SPELLED || (joined && ended && letters.length >= MIN_JOINED);
+
 // A loop that stops at the run's end: slicing the rest of the sentence for every word would be quadratic in a long one.
 const runsFrom = (words: readonly SentenceWord[], from: number): Spelled[] => {
   const runs: Spelled[] = [];
   const letters: string[] = [];
+  let joined = false;
   for (let index = from; index < words.length && letters.length < MAX_SPELLED; index += 1) {
     const word = words[index];
     if (word === undefined || (index > from && word.opens)) break;
     if (!NAME_WORD.test(word.core)) {
       if (index === from || stopsAt(word, letters, runs)) break;
+      joined = true;
       continue;
     }
     letters.push(word.core.charAt(0));
-    if (letters.length >= MIN_SPELLED) runs.push({ letters: letters.join(""), end: word.end });
+    if (isSpelled(letters, joined, endsRun(word, words[index + 1]))) runs.push({ letters: letters.join(""), end: word.end });
     if (word.closes) break;
   }
   return runs;
@@ -160,7 +179,8 @@ const runsFrom = (words: readonly SentenceWord[], from: number): Spelled[] => {
  * 30, 2002) (NIGC Final Order)"), or a paragraph names the thing and then uses its short name ("your stolen Social Security
  * number … filed using your SSN"). Each passage is read alone: the caller passes sentences or paragraphs. The name must give
  * the acronym's letters word for word, and come before the acronym's first use: a name written out only after the reader has
- * met the acronym, or in another passage, does not explain it.
+ * met the acronym, or in another passage, does not explain it. Two letters count only when the name joins them across a small
+ * word ("Member of the Senedd (Wales), just MS").
  */
 export const spelledInSentence = (sentences: readonly string[]): ReadonlySet<string> => {
   const seen = new Set<string>();
@@ -190,7 +210,7 @@ export const namesWrittenOut = (sentences: readonly string[]): ReadonlySet<strin
   new Set(
     sentences.flatMap((sentence) => {
       const words = sentenceWords(sentence);
-      return words.flatMap((_, index) => runsFrom(words, index).map((run) => run.letters));
+      return words.flatMap((_, index) => runsFrom(words, index).flatMap((run) => (run.letters.length >= MIN_SPELLED ? [run.letters] : [])));
     }),
   );
 
@@ -255,17 +275,20 @@ const passagesOf = (sentences: readonly PassageSentence[], paragraphOf: (start: 
   return passages.map((passage) => passage.join(" "));
 };
 
+type PassageParagraph = { readonly sentences: readonly { readonly span: { readonly start: number } }[] };
+
+/** The texts of the passages: each paragraph's sentences joined, and every other sentence alone. */
+export const paragraphPassages = (sentences: readonly PassageSentence[], paragraphs: readonly PassageParagraph[]): string[] => {
+  const paragraphAt = new Map(paragraphs.flatMap((paragraph, index) => paragraph.sentences.map((sentence): [number, number] => [sentence.span.start, index])));
+  return passagesOf(sentences, (start) => paragraphAt.get(start));
+};
+
 /**
  * The acronyms the text explains without brackets: glossed between dashes, named earlier in the paragraph, named in lower case
  * earlier in the sentence before the same noun, or a series cited by number.
  */
-export const explainedInText = (
-  body: string,
-  sentences: readonly PassageSentence[],
-  paragraphs: readonly { readonly sentences: readonly { readonly span: { readonly start: number } }[] }[],
-): ReadonlySet<string> => {
-  const paragraphAt = new Map(paragraphs.flatMap((paragraph, index) => paragraph.sentences.map((sentence): [number, number] => [sentence.span.start, index])));
+export const explainedInText = (body: string, sentences: readonly PassageSentence[], paragraphs: readonly PassageParagraph[]): ReadonlySet<string> => {
   const texts = sentences.map((sentence) => sentence.text);
-  const passages = passagesOf(sentences, (start) => paragraphAt.get(start));
+  const passages = paragraphPassages(sentences, paragraphs);
   return new Set([...glossedAcronyms(body), ...spelledInSentence(passages), ...spelledBeforeSameNoun(texts), ...numberedSeries(body)]);
 };
