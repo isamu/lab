@@ -89,8 +89,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.125.0",
-    "@chaffjs/lang-en": "0.51.0",
-    "@chaffjs/lang-ja": "0.53.0",
+    "@chaffjs/lang-en": "0.52.0",
+    "@chaffjs/lang-ja": "0.54.0",
     "character-entities": "^2.0.2",
     "ignore": "^7.0.5",
     "mdast-util-from-markdown": "^2.0.3",
