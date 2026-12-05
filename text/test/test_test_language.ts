@@ -167,6 +167,45 @@ describe("chaff test の AI の判定の言語", () => {
   });
 });
 
+describe("SDK が入っていないとき", () => {
+  /** Node が投げる「入っていない」と同じ形。パッケージを消さずに、その道を通す。 */
+  const notInstalled = (name: string) => () =>
+    Promise.reject(Object.assign(new Error(`Cannot find package '${name}' imported from /work/x.js`), { code: "ERR_MODULE_NOT_FOUND" }));
+  const cases: readonly [UiLanguage, Readonly<Record<string, string>>, RegExp][] = [
+    [
+      "en",
+      { "a.md": EN, "checks.yaml": CHECKS_EN },
+      /Judging with openai needs the openai package, which is not installed\.\n {2}Add it next to chaff: npm i openai\. With npx: npx -p chaffjs -p openai chaffjs test\n {2}Every machine check ran\./u,
+    ],
+    [
+      "ja",
+      { "a.md": JA, "checks.yaml": CHECKS_JA },
+      /openai で判定するには openai が要りますが、入っていません。\n {2}chaff と同じ所に入れてください: npm i openai。npx なら: npx -p chaffjs -p openai chaffjs test\n {2}機械による判定はすべて動いています。/u,
+    ],
+  ];
+  cases.forEach(([language, files, expected]) => {
+    it(`どのパッケージをどう足すかを、文書の言語で言う（${language}）`, async () => {
+      const result = await run(files, [], {
+        ui: language === "en" ? "ja" : "en",
+        config: { ...EMPTY, aiBackend: "openai" },
+        clients: { importers: { openai: notInstalled("openai") } },
+      });
+      assert.match(result.out, expected);
+      assert.equal(result.code, 0);
+      if (language === "en") assert.doesNotMatch(result.out, JAPANESE);
+    });
+  });
+
+  it("--dry-run は SDK が無くても送る範囲を出す", async () => {
+    const result = await run({ "a.md": EN, "checks.yaml": CHECKS_EN }, ["--dry-run"], {
+      config: { ...EMPTY, aiBackend: "openai" },
+      clients: { importers: { openai: notInstalled("openai") } },
+    });
+    assert.match(result.out, /With --dry-run the API was not called\./u);
+    assert.doesNotMatch(result.out, /not installed/u);
+  });
+});
+
 describe("原因の無い失敗と鍵の案内", () => {
   it("原因が返らなかった失敗は、言葉を足さずに渡す（言語は描く側が決める）", () => {
     assert.equal(toFailure({ status: 500, message: "" }).message, undefined);

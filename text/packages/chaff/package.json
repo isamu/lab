@@ -88,7 +88,6 @@
     "prepack": "yarn build"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.125.0",
     "@chaffjs/lang-en": "0.52.0",
     "@chaffjs/lang-ja": "0.54.0",
     "character-entities": "^2.0.2",
@@ -98,7 +97,22 @@
     "mdast-util-gfm-table": "^2.0.0",
     "micromark-extension-frontmatter": "^2.0.0",
     "micromark-extension-gfm-table": "^2.1.1",
-    "openai": "^7.15.0",
     "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^0.125.0",
+    "openai": "^7.15.0"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/sdk": "^0.125.0",
+    "openai": "^7.15.0"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/sdk": {
+      "optional": true
+    },
+    "openai": {
+      "optional": true
+    }
   }
 }

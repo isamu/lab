@@ -134,14 +134,14 @@ describe("認証情報があるかの判定", () => {
 });
 
 describe("認証の失敗判定", () => {
-  it("401 を認証の失敗とみなす", () => {
-    assert.equal(isAuthFailure("anthropic", new Anthropic.AuthenticationError(401, undefined, "unauthorized", new Headers())), true);
+  it("401 を認証の失敗とみなす", async () => {
+    assert.equal(await isAuthFailure("anthropic", new Anthropic.AuthenticationError(401, undefined, "unauthorized", new Headers())), true);
   });
 
-  it("ほかの失敗は認証の失敗としない", () => {
+  it("ほかの失敗は認証の失敗としない", async () => {
     // ここを広く取ると、ネットワーク断や 500 まで「key がありません」と誤報する。
-    assert.equal(isAuthFailure("anthropic", new Error("boom")), false);
-    assert.equal(isAuthFailure("anthropic", new Anthropic.RateLimitError(429, undefined, "slow down", new Headers())), false);
+    assert.equal(await isAuthFailure("anthropic", new Error("boom")), false);
+    assert.equal(await isAuthFailure("anthropic", new Anthropic.RateLimitError(429, undefined, "slow down", new Headers())), false);
   });
 });
 
@@ -211,27 +211,27 @@ describe("判定役の差し替え", () => {
 
 describe("API が返した失敗の分類", () => {
   /** 実際に走らせて見つけた。429 は認証の失敗ではないので、素通りしてスタックトレースになっていた。 */
-  it("401 は auth、429 は quota、その他は api", () => {
+  it("401 は auth、429 は quota、その他は api", async () => {
     const headers = new Headers();
-    assert.equal(describeFailure("anthropic", new Anthropic.AuthenticationError(401, undefined, "unauthorized", headers))?.kind, "auth");
-    assert.equal(describeFailure("anthropic", new Anthropic.RateLimitError(429, undefined, "slow down", headers))?.kind, "quota");
-    assert.equal(describeFailure("anthropic", new Anthropic.InternalServerError(500, undefined, "boom", headers))?.kind, "api");
+    assert.equal((await describeFailure("anthropic", new Anthropic.AuthenticationError(401, undefined, "unauthorized", headers)))?.kind, "auth");
+    assert.equal((await describeFailure("anthropic", new Anthropic.RateLimitError(429, undefined, "slow down", headers)))?.kind, "quota");
+    assert.equal((await describeFailure("anthropic", new Anthropic.InternalServerError(500, undefined, "boom", headers)))?.kind, "api");
   });
 
-  it("openai でも同じ分類になる", () => {
+  it("openai でも同じ分類になる", async () => {
     const headers = new Headers();
-    assert.equal(describeFailure("openai", new OpenAIModule.AuthenticationError(401, undefined, "unauthorized", headers))?.kind, "auth");
-    assert.equal(describeFailure("openai", new OpenAIModule.RateLimitError(429, undefined, "no credits", headers))?.kind, "quota");
+    assert.equal((await describeFailure("openai", new OpenAIModule.AuthenticationError(401, undefined, "unauthorized", headers)))?.kind, "auth");
+    assert.equal((await describeFailure("openai", new OpenAIModule.RateLimitError(429, undefined, "no credits", headers)))?.kind, "quota");
   });
 
-  it("API の失敗でないものは拾わない。握りつぶすと原因が消える", () => {
+  it("API の失敗でないものは拾わない。握りつぶすと原因が消える", async () => {
     // ネットワーク断やコードの誤りまで「鍵を確かめてください」と言わせない。
-    assert.equal(describeFailure("openai", new Error("ECONNREFUSED")), undefined);
-    assert.equal(describeFailure("anthropic", new TypeError("x is not a function")), undefined);
+    assert.equal(await describeFailure("openai", new Error("ECONNREFUSED")), undefined);
+    assert.equal(await describeFailure("anthropic", new TypeError("x is not a function")), undefined);
   });
 
-  it("provider 自身の文言を残す。残高切れは鍵の問題ではない", () => {
-    const failure = describeFailure("openai", new OpenAIModule.RateLimitError(429, undefined, "You have no credits remaining.", new Headers()));
+  it("provider 自身の文言を残す。残高切れは鍵の問題ではない", async () => {
+    const failure = await describeFailure("openai", new OpenAIModule.RateLimitError(429, undefined, "You have no credits remaining.", new Headers()));
     assert.match(failure?.message ?? "", /no credits/u);
   });
 });

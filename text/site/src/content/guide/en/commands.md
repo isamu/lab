@@ -36,7 +36,7 @@ The list `npx chaffjs --help` prints, as a table.
 | `npx chaffjs grade <items.jsonl>` | Grades a JSONL file of model outputs: finding rates, facts, quotations, pass or fail. Sends nothing. `--out <results.jsonl>` writes one result per output, `--json` prints the summary as JSON |
 | `npx chaffjs skill` | Installs the Claude Code skill |
 | `npx chaffjs feedback <file> --rule <rule>` | Drafts a report of a wrong or missed finding |
-| `npx chaffjs test <file\|dir>...` | Also runs the checks that read meaning. Needs an API key. `--checks ai-tells` asks the AI-likeness questions chaff ships |
+| `npx chaffjs test <file\|dir>...` | Also runs the checks that read meaning. Needs an API key and the backend's SDK. `--checks ai-tells` asks the AI-likeness questions chaff ships |
 | `npx chaffjs eval <dir>` | Re-measures the limits on your own documents |
 
 These options go with a check.
@@ -544,9 +544,16 @@ and `stop` (when to stop), and its last constraint loops until `stop` holds, thr
 `chaff test` has an AI read what a machine cannot judge. It needs an API key. Without one it runs the machine
 checks only and says so; it never passes in silence.
 
+It also needs the SDK of the AI it asks: `@anthropic-ai/sdk` for Anthropic, the default, or `openai`. chaff does not
+install either, since a plain check never uses them. Add the one you use next to chaff, or name it to npx:
+
 ```bash
-npx chaffjs test docs/
+npm i -D chaffjs @anthropic-ai/sdk && npx chaffjs test docs/
+npx -p chaffjs -p @anthropic-ai/sdk chaffjs test docs/
 ```
+
+Without the SDK, `chaff test` runs the machine checks, names the package to add and how, and asks no AI.
+`--dry-run` needs neither the SDK nor a key.
 
 It never hands the whole document to the AI. The machine narrows the candidates first and the AI reads only those
 passages. `risk-disclosure` does not even ask when a heading already names the risks.
@@ -604,10 +611,10 @@ ai_backend: openai     # anthropic by default
 ai_model: gpt-5
 ```
 
-| Backend | Credentials | Default model |
-| --- | --- | --- |
-| `anthropic` | `ANTHROPIC_API_KEY`, or `ant auth login` | `claude-opus-5` |
-| `openai` | `OPENAI_API_KEY` | `gpt-5` |
+| Backend | Package to add | Credentials | Default model |
+| --- | --- | --- | --- |
+| `anthropic` | `@anthropic-ai/sdk` | `ANTHROPIC_API_KEY`, or `ant auth login` | `claude-opus-5` |
+| `openai` | `openai` | `OPENAI_API_KEY` | `gpt-5` |
 
 The key can also be written in `.env`. A variable set in the shell wins, so you can try another key for one run.
 Keep `.env` in `.gitignore`; the `.gitignore` that `chaff init` writes has it.
