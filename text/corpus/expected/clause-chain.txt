@@ -4,7 +4,6 @@ jstage-jnlp-32-1-114-nmt  1
 kantei-221-shisei-hoshin  1
 kokkai-217-sangiin-shohisha-7  53
 mhlw-norovirus-qa  1
-ppc-guidelines-tsusoku  2
 saikosai-h26-09-02-nagano  2
 wikipedia-ja-talk-oden  3
 zenn-kaityo256-happy-presentation  1
