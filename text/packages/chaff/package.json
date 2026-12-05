@@ -27,27 +27,33 @@
   },
   "exports": {
     ".": {
-      "types": "./src/index.ts",
+      "chaff-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
     "./plugin": {
-      "types": "./src/plugin.ts",
+      "chaff-source": "./src/plugin.ts",
+      "types": "./dist/plugin.d.ts",
       "import": "./dist/plugin.js"
     },
     "./api": {
-      "types": "./src/api.ts",
+      "chaff-source": "./src/api.ts",
+      "types": "./dist/api.d.ts",
       "import": "./dist/api.js"
     },
     "./grade": {
-      "types": "./src/grade-api.ts",
+      "chaff-source": "./src/grade-api.ts",
+      "types": "./dist/grade-api.d.ts",
       "import": "./dist/grade-api.js"
     },
     "./browser": {
-      "types": "./src/browser.ts",
+      "chaff-source": "./src/browser.ts",
+      "types": "./dist/browser.d.ts",
       "import": "./dist/browser.js"
     },
     "./browser-files": {
-      "types": "./src/browser-files.ts",
+      "chaff-source": "./src/browser-files.ts",
+      "types": "./dist/browser-files.d.ts",
       "import": "./dist/browser-files.js"
     }
   },
@@ -77,8 +83,7 @@
     "structure-baseline.yaml",
     "rules",
     "skills",
-    "styles",
-    "src"
+    "styles"
   ],
   "engines": {
     "node": ">=24"
