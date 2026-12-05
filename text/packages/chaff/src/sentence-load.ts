@@ -231,6 +231,26 @@ const isClosedByCopula = (tokens: readonly Token[], at: number, copulas: Readonl
 const isLinkedVerb = (tokens: readonly Token[], at: number, linked: ReadonlySet<string>): boolean =>
   tokens[at]?.pos === "SCONJ" && linked.has(surfaces(tokens, verbBefore(tokens, at), at + 1));
 
+const OPENING_PAREN = new Set(["(", "（"]);
+const CLOSING_PAREN = new Set([")", "）"]);
+const ITEM_NUMBER = /^[0-9０-９]+$/u;
+
+/** Whether a numbering marker written in parentheses ((2), （3）) starts at `at`. */
+const isItemNumberAt = (tokens: readonly Token[], at: number): boolean =>
+  OPENING_PAREN.has(tokens[at]?.surface ?? "") && ITEM_NUMBER.test(tokens[at + 1]?.surface ?? "") && CLOSING_PAREN.has(tokens[at + 2]?.surface ?? "");
+
+/**
+ * Whether the clause end at `at` closes a part of what comes next rather than chaining a clause to it: a comma, then a particle
+ * that takes the clause as its content (〜を公開する、という制度) or the number of the next item ((1)…する、(2)…).
+ */
+const closesContent = (tokens: readonly Token[], at: number): boolean =>
+  COMMA.has(tokens[at + 1]?.surface ?? "") && (tokens[at + 2]?.pos === "ADP" || isItemNumberAt(tokens, at + 2));
+
+const NOMINAL = new Set(["NOUN", "PROPN", "PRON"]);
+
+/** Whether the conjunctive particle at `at` stands right after a noun (担当者および部長): it joins nouns, not clauses. */
+const joinsNouns = (tokens: readonly Token[], at: number): boolean => tokens[at]?.pos === "SCONJ" && NOMINAL.has(tokens[at - 1]?.pos ?? "");
+
 /**
  * The listed words that end no clause: particles written with a verb (に基づく), prohibition predicates (だめ), permission
  * predicates (よい), helper verbs after a particle (ておる), copulas that close a particle (からです) and pairs of verbs that
@@ -249,8 +269,9 @@ export type ClauseWords = {
  * The number of clauses the tokens chain: one more than the clause ends before the last word. A sentence of one predicate is
  * one, and a sentence that ends on a particle (返信して。) has not chained another clause by it. A word in a list of names, a
  * verb repeated clause after clause, a particle written with a verb (に基づく), the て of a prohibition (してはならない) or a
- * permission (してもよい), a particle before a listed helper verb (ておる) and a particle closed by a copula (からです) and the て of a
- * listed pair of verbs (読み替えて適用) end none.
+ * permission (してもよい), a particle before a listed helper verb (ておる) and a particle closed by a copula (からです) the て of a
+ * listed pair of verbs (読み替えて適用), a clause that という or a numbered item takes after a comma, and a particle after a noun
+ * end none.
  */
 export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): number => {
   const last = tokens.findLastIndex((token) => !TRAILING.has(token.pos));
@@ -261,14 +282,16 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
   const helpers = new Set(words.helpers);
   const copulas = new Set(words.copulas);
   const linked = new Set(words.linkedVerbs);
-  const isClosingTe = (at: number): boolean =>
+  const isNoJoin = (at: number): boolean =>
     isProhibition(tokens, at, prohibitions) ||
     isPermission(tokens, at, permissions) ||
     isListedHelper(tokens, at, helpers) ||
     isClosedByCopula(tokens, at, copulas) ||
-    isLinkedVerb(tokens, at, linked);
+    isLinkedVerb(tokens, at, linked) ||
+    closesContent(tokens, at) ||
+    joinsNouns(tokens, at);
   const isEnd = (token: Token, at: number): boolean =>
-    at < last && !listed.has(token) && endsClause(token, tokens[at + 1]) && !isPhraseParticle(tokens, at, phrases) && !isClosingTe(at);
+    at < last && !listed.has(token) && endsClause(token, tokens[at + 1]) && !isPhraseParticle(tokens, at, phrases) && !isNoJoin(at);
   const ends = tokens.flatMap((token, at) => (isEnd(token, at) ? [at] : []));
   return 1 + ends.filter((at, index) => !repeatsVerb(tokens, at, ends[index - 1])).length;
 };
