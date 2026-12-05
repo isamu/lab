@@ -184,6 +184,19 @@ describe("undefined-term in English", () => {
     assert.deepEqual(termsIn(en, en_(...names)), []);
   });
 
+  it("does not report the titles a run-together list's bullets open (· Knock at the Gate, o Harbour Lights Show)", () => {
+    const items = [
+      "1.2 The following are excluded: · Annual Gala Events reserved for the network o Harbour Lights Show one hour o Five One Hour Harbour Contender Shows.",
+      "1.3 Any content utilizing the following trademarks: · Knock at the Gate (Trademarked) · Hometown Hero (Trademarked).",
+      "1.4 Any content utilizing the following properties: · State of the Bay · Salute to Courage · Inspiration Project · The Mission",
+    ];
+    assert.deepEqual(termsIn(en, en_(...items)), []);
+  });
+
+  it("still reports a term inside a bulleted item that goes on as a sentence", () => {
+    assert.deepEqual(termsIn(en, en_("1.2 The Supplier shall: · deliver the goods · Harbour Works shall protect Proprietary Data.")), ["Proprietary Data"]);
+  });
+
   it("still reports a term the words around it do not make a name", () => {
     assert.deepEqual(termsIn(en, en_("1.2 With respect to Proprietary Data, Receiving Party shall return it.")), ["Proprietary Data"]);
     assert.deepEqual(termsIn(en, en_("1.2 Under the Master Plan, Harbour Works Ltd pays the Supplier.")), ["Master Plan"]);
