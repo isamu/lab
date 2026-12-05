@@ -20,4 +20,10 @@ describe("clause-chain: 接続助詞を後ろの語と合わせた言い回し",
     assert.deepEqual(findingsOf(`${CHAIN}もう一度送ると同時に、電話した。`), []);
     assert.deepEqual(findingsOf(`${CHAIN}もう一度送ると翌日に届いた。`), SIX);
   });
+
+  it("文や読点の頭で前の文を受ける「それだのに」は数えない。中身のある節（原因はそれだのに）は数える", () => {
+    assert.deepEqual(findingsOf(`それだのに${CHAIN}もう一度送った。`), []);
+    assert.deepEqual(findingsOf(`雨だった。しかし、それだのに${CHAIN}もう一度送った。`), []);
+    assert.deepEqual(findingsOf(`原因はそれだのに${CHAIN}もう一度送った。`), SIX);
+  });
 });
