@@ -1,0 +1,7 @@
+# 接続助詞のすぐ後ろに来て、文の述語を結ぶ助動詞（遅れたからです、足りないからである、近いからだ）。辞書の形で書く。
+# clause-chain は、この助動詞が続く接続助詞を節のつなぎ目に数えない。理由を述語として言い切っていて、後ろに節をつながない。
+id: clause-closing-copula
+language: ja
+entries:
+  - pattern: だ
+  - pattern: です
