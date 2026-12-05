@@ -38,7 +38,12 @@ const spellsOutInWords = (passage: string, acronym: string): boolean => {
   const bare = acronym.replaceAll(/[&-]/gu, "");
   const wordLists = [passage.match(LATIN_WORD) ?? [], passage.match(COMPOUND_WORD) ?? []].map((words) => words.filter((word) => word !== bare));
   return wordLists.some(
-    (words) => initialsRunFrom(words, letters) || initialsRunFrom(words.filter((word) => !JOINERS.has(word.toLowerCase())), letters),
+    (words) =>
+      initialsRunFrom(words, letters) ||
+      initialsRunFrom(
+        words.filter((word) => !JOINERS.has(word.toLowerCase())),
+        letters,
+      ),
   );
 };
 
