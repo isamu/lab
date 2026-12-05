@@ -18,3 +18,13 @@ export const withoutInlineCode = (sentence: Sentence): Sentence => ({
   ...sentence,
   text: sentence.text.replaceAll(INLINE_CODE, (code) => " ".repeat(code.length)),
 });
+
+/**
+ * The case of the first letter of each part is left out of the spelling: a sentence, a title or a name gives it (Email and email,
+ * Long-Term and long-term), the writer does not. Capitals after it are the spelling (GitHub and Github).
+ */
+export const latinSpelling = (word: string): string =>
+  word
+    .split("-")
+    .map((part) => part.charAt(0).toLowerCase() + part.slice(1))
+    .join("-");
