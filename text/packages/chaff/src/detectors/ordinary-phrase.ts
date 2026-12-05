@@ -10,13 +10,28 @@ const CUE_LOOK_BACK = 40;
 const LETTER = /\p{L}/u;
 const LATIN = /\p{Script=Latin}/u;
 
+/** Words that open a noun phrase: a gerund after one is inside the phrase, modifying the noun (a certain branding agreement). */
+const PHRASE_OPENERS = new Set(["DET", "ADJ"]);
+
 /**
- * An adjective or a noun of the same Latin-script phrase right before the use narrows it into a phrase of its own (the
- * common parent, a limited liability company), unless it is a word that points at the defined thing (the other party).
+ * A gerund inside a noun phrase works as an adjective (that certain branding license agreement, a hosting agreement): it
+ * narrows the noun after it into a kind of its own. After a preposition or a verb it is a verb taking an object
+ * (including license agreements), and narrows nothing.
+ */
+const isGerundModifier = (tokens: readonly Token[], at: number): boolean => {
+  const gerund = tokens[at];
+  return gerund?.features?.["VerbForm"] === "Ger" && LOWER_START.test(gerund.surface) && PHRASE_OPENERS.has(tokens[at - 1]?.pos ?? "");
+};
+
+/**
+ * An adjective, a noun or a gerund of the same Latin-script phrase right before the use narrows it into a phrase of its own
+ * (the common parent, a limited liability company, a branding agreement), unless it is a word that points at the defined
+ * thing (the other party).
  */
 export const isNarrowedUse = (tokens: readonly Token[], at: number, pointers: readonly string[]): boolean => {
   const before = tokens[at - 1];
-  if (before === undefined || !NARROWING.has(before.pos) || !LATIN.test(before.surface)) return false;
+  if (before === undefined || !LATIN.test(before.surface)) return false;
+  if (!NARROWING.has(before.pos)) return isGerundModifier(tokens, at - 1);
   return !pointers.some((pointer) => pointer.toLowerCase() === before.surface.toLowerCase());
 };
 
