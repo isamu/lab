@@ -216,21 +216,31 @@ const isListedHelper = (tokens: readonly Token[], at: number, helpers: ReadonlyS
 };
 
 /**
+ * Whether the conjunctive particle at `at` is closed by a listed copula (遅れたからです, 足りないからである): the sentence's
+ * predicate says a reason, and no clause follows from it.
+ */
+const isClosedByCopula = (tokens: readonly Token[], at: number, copulas: ReadonlySet<string>): boolean => {
+  const next = tokens[at + 1];
+  return tokens[at]?.pos === "SCONJ" && next?.pos === "AUX" && copulas.has(next.lemma ?? next.surface);
+};
+
+/**
  * The listed words that end no clause: particles written with a verb (に基づく), prohibition predicates (だめ), permission
- * predicates (よい) and helper verbs after a particle (ておる).
+ * predicates (よい), helper verbs after a particle (ておる) and copulas that close a particle (からです).
  */
 export type ClauseWords = {
   readonly phraseParticles?: readonly string[];
   readonly prohibitions?: readonly string[];
   readonly permissions?: readonly string[];
   readonly helpers?: readonly string[];
+  readonly copulas?: readonly string[];
 };
 
 /**
  * The number of clauses the tokens chain: one more than the clause ends before the last word. A sentence of one predicate is
  * one, and a sentence that ends on a particle (返信して。) has not chained another clause by it. A word in a list of names, a
  * verb repeated clause after clause, a particle written with a verb (に基づく), the て of a prohibition (してはならない) or a
- * permission (してもよい) and a particle before a listed helper verb (ておる) end none.
+ * permission (してもよい), a particle before a listed helper verb (ておる) and a particle closed by a copula (からです) end none.
  */
 export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): number => {
   const last = tokens.findLastIndex((token) => !TRAILING.has(token.pos));
@@ -239,8 +249,12 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
   const prohibitions = new Set(words.prohibitions);
   const permissions = new Set(words.permissions);
   const helpers = new Set(words.helpers);
+  const copulas = new Set(words.copulas);
   const isClosingTe = (at: number): boolean =>
-    isProhibition(tokens, at, prohibitions) || isPermission(tokens, at, permissions) || isListedHelper(tokens, at, helpers);
+    isProhibition(tokens, at, prohibitions) ||
+    isPermission(tokens, at, permissions) ||
+    isListedHelper(tokens, at, helpers) ||
+    isClosedByCopula(tokens, at, copulas);
   const isEnd = (token: Token, at: number): boolean =>
     at < last && !listed.has(token) && endsClause(token, tokens[at + 1]) && !isPhraseParticle(tokens, at, phrases) && !isClosingTe(at);
   const ends = tokens.flatMap((token, at) => (isEnd(token, at) ? [at] : []));
