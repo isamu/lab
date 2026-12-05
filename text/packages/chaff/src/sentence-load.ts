@@ -236,12 +236,17 @@ const ITEM_NUMBER = /^[0-9０-９]+$/u;
 const isItemNumberAt = (tokens: readonly Token[], at: number): boolean =>
   OPENING_PAREN.has(tokens[at]?.surface ?? "") && ITEM_NUMBER.test(tokens[at + 1]?.surface ?? "") && CLOSING_PAREN.has(tokens[at + 2]?.surface ?? "");
 
+/** Whether the clause end at `at` is followed by a comma and a particle that takes the clause as its content (〜を公開する、という制度). */
+const takenAsContent = (tokens: readonly Token[], at: number): boolean => COMMA.has(tokens[at + 1]?.surface ?? "") && tokens[at + 2]?.pos === "ADP";
+
 /**
- * Whether the clause end at `at` closes a part of what comes next rather than chaining a clause to it: a comma, then a particle
- * that takes the clause as its content (〜を公開する、という制度) or the number of the next item ((1)…する、(2)…).
+ * Whether the clause end at `at` closes a part of what comes next rather than chaining a clause to it: content a particle takes
+ * after a comma, or an item numbered after a comma ((1)…する、(2)…) when a later item is taken that way (…する、という). Numbered
+ * steps that go on to a predicate of their own ((1)…し、(2)…し、得る) still chain.
  */
 const closesContent = (tokens: readonly Token[], at: number): boolean =>
-  COMMA.has(tokens[at + 1]?.surface ?? "") && (tokens[at + 2]?.pos === "ADP" || isItemNumberAt(tokens, at + 2));
+  takenAsContent(tokens, at) ||
+  (COMMA.has(tokens[at + 1]?.surface ?? "") && isItemNumberAt(tokens, at + 2) && tokens.some((_, later) => later > at && takenAsContent(tokens, later)));
 
 const NOMINAL = new Set(["NOUN", "PROPN", "PRON"]);
 

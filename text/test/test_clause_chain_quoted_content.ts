@@ -26,6 +26,11 @@ describe("clause-chain: 「という」で受ける中身", () => {
     assert.deepEqual(findingsOf(numbered), []);
   });
 
+  it("番号を振っても、「という」で受けずに述語へ続く手順（（1）…し、（2）…し、）は数える", () => {
+    const steps = "会員は（1）資料を受け取り、（2）内容を読み、（3）返事を書き、（4）封筒に入れ、（5）事務局に送り、控えを残す。";
+    assert.deepEqual(findingsOf(steps), SIX);
+  });
+
   it("読点のあとに節が続くもの（延ばし、案を出した）は数える", () => {
     assert.deepEqual(findingsOf(`${CHAIN}期限を延ばし、案を出した。`), SIX);
   });
