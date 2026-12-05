@@ -11,7 +11,8 @@ import { scheduledPoints } from "../structure/due-column.ts";
 import { totalMismatches, type Amount } from "../structure/total.ts";
 import { isListedTotal, isPeriodTotalLine, isTotalLikeLine, isTotalLine } from "../structure/total-line.ts";
 import { proseTotalMismatches } from "../structure/prose-total.ts";
-import { proseTotalWordsOf } from "./prose-total-words.ts";
+import { listedCountWordsOf, proseTotalWordsOf } from "./prose-total-words.ts";
+import { listedCountMismatches } from "../structure/prose-listed-counts.ts";
 import { countedAmounts, type SummedCounter } from "../structure/counted-amounts.ts";
 import { measuredAmounts, type MeasureMarks, type SummedMeasure } from "../structure/measured-amounts.ts";
 import { withCompoundHours } from "../structure/compound-hours.ts";
@@ -246,6 +247,18 @@ const lineAmountsOf = (doc: ProseDocument, amounts: readonly Amount[]): Amount[]
     [...amounts, ...measuredAmounts(doc.source, summedMeasuresOf(doc), measureMarksOf(doc), amounts)].toSorted((left, right) => left.offset - right.offset),
   );
 
+/** 文の中で、合計の語のすぐ前に並べた助数詞の無い数（"30 new features, 12 revisions and 8 notes, for a total of 48"）。 */
+const listedCountIssues = (doc: ProseDocument, sentences: readonly { start: number; end: number }[], measured: readonly Amount[]): StructureIssue[] =>
+  listedCountMismatches(
+    doc.source,
+    sentences,
+    measured,
+    listedCountWordsOf(
+      doc,
+      summedCountersOf(doc).map((counter) => counter.unit),
+    ),
+  );
+
 /** 合計の行と内訳の行、文の中の合計と内訳。同じ金額は一度だけ言う。単位の付いた量は、表と箇条書きの合計だけで足す。 */
 const totalIssues = (doc: ProseDocument, tree: NonNullable<ProseDocument["structure"]>): StructureIssue[] => {
   const amounts = summableAmountsOf(doc, tree);
@@ -259,20 +272,18 @@ const totalIssues = (doc: ProseDocument, tree: NonNullable<ProseDocument["struct
     listedNouns: patternsOf(doc, "total-noun-listed"),
     amountNames: patternsOf(doc, "net-amount-label"),
   };
+  const measured = lineAmountsOf(doc, amounts);
   const lines = totalMismatches(
     doc.source,
-    lineAmountsOf(doc, amounts),
+    measured,
     (text, header) => isTotalLine(text, words, header),
     (text) => isPeriodTotalLine(text, words),
     { isListed: (text) => isListedTotal(text, words), isTotalLike: (text, header) => isTotalLikeLine(text, words, header) },
   );
-  const prose = proseTotalMismatches(
-    doc.source,
-    doc.sentences.map((sentence) => sentence.span),
-    amounts,
-    proseTotalWordsOf(doc),
-  );
-  return [...lines, ...prose.filter((issue) => !lines.some((line) => line.offset === issue.offset))];
+  const sentences = doc.sentences.map((sentence) => sentence.span);
+  const prose = proseTotalMismatches(doc.source, sentences, amounts, proseTotalWordsOf(doc));
+  const issues = [...lines, ...prose, ...listedCountIssues(doc, sentences, measured)];
+  return issues.filter((issue, index) => issues.findIndex((other) => other.offset === issue.offset) === index);
 };
 
 /**
