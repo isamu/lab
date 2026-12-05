@@ -1,0 +1,7 @@
+# 語の読み方を書き添える語（ACCAS (usually pronounced ACK-kis)）。すぐ後ろの綴り直しの大文字は強く読む音節の印で、略語ではない。
+# 日本語の文書も英語の用語集の見出し語と読み方を写すので、英語と同じ語を置く。大文字と小文字を区別せずに照らす。
+id: pronunciation-marker
+language: ja
+entries:
+  - pattern: pronounced
+  - pattern: pronunciation

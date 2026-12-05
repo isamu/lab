@@ -20,6 +20,7 @@ import { eventTitleSpans } from "./event-title-item.ts";
 import { priceListSpans } from "./price-list.ts";
 import { codePrefixSpans } from "./code-prefix.ts";
 import { spacedNameSpans } from "./spaced-name.ts";
+import { pronunciationSpans } from "./pronunciation.ts";
 
 /**
  * 大文字の語が略語ではなく、決まった書き方の一部として読める所（3:30 PM、1pm ET、USD 1,000、Kansas City, MO 64108、Fort Lauderdale FL 33304）。
@@ -54,6 +55,8 @@ export type NotationWords = {
   readonly phoneLabels?: readonly string[];
   /** 登記や届出の番号の前に置く札（ACN、EIN）。番号のすぐ前でだけ外す。 */
   readonly registryLabels?: readonly string[];
+  /** 発音を書き添える語（pronounced）。すぐ後ろの綴り直し（ACK-kis）の大文字は強く読む音節の印。 */
+  readonly pronunciationMarkers?: readonly string[];
 };
 
 const MINUTES = String.raw`:[0-5]\d`;
@@ -198,6 +201,7 @@ export const notAcronymSpansOf = (words: NotationWords): NotAcronymSpans => {
     ...seriesLabelSpans(text),
     ...placeholderSpans(text, words.dateTimeUnits),
     ...numeralWordSpans(text),
+    ...pronunciationSpans(text, words.pronunciationMarkers ?? []),
   ];
 };
 
@@ -220,6 +224,7 @@ export const lexiconNotationOf = (wordsOf: (id: string) => string[]): NotAcronym
     openingConjunctions: wordsOf("opening-conjunction"),
     phoneLabels: wordsOf("phone-label"),
     registryLabels: wordsOf("registry-label"),
+    pronunciationMarkers: wordsOf("pronunciation-marker"),
   });
   const names = nameSpansOf({
     legalForms: wordsOf("legal-form"),
