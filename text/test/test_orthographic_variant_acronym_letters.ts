@@ -25,13 +25,17 @@ describe("orthographic-variant: an acronym's letters across its expansion", () =
 
   it("still reports a name in camel case whose capitals spell an acronym (Apache CloudStack, ACS)", () => {
     assert.equal(
-      findingsOf("# Report\n\nThe ACS team met. Apache CloudStack shipped. Apache CloudStack grew. Apache CloudStack moved. Apache Cloudstack is next.\n").length,
+      findingsOf("# Report\n\nThe ACS team met. Apache CloudStack shipped. Apache CloudStack grew. Apache CloudStack moved. Apache Cloudstack is next.\n")
+        .length,
       1,
     );
   });
 
   it("still reports a mixed-case spelling that spells no acronym", () => {
-    assert.equal(findingsOf("# Clouds\n\nAltocumulus is a mid-level cloud. Altocumulus forms in layers. Thin altocumulus may glow. AltoCumulus clouds pass.\n").length, 1);
+    assert.equal(
+      findingsOf("# Clouds\n\nAltocumulus is a mid-level cloud. Altocumulus forms in layers. Thin altocumulus may glow. AltoCumulus clouds pass.\n").length,
+      1,
+    );
   });
 
   it("spellsAcronymByCapitals: the capitals of two words or more spell an acronym of the document", () => {

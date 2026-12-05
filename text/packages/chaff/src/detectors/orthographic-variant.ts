@@ -31,7 +31,7 @@ import { withoutQuotedSpellings, type Quoted } from "../quoted-spelling.ts";
 import { teFormOf, withTeFormFullVerbs, type TeForm } from "../te-form-helper.ts";
 import { citedSpans, isOpenIn, namesOf, patternsOf, type IsOpen, type Names } from "./orthographic-variant-open.ts";
 import { headingSentences } from "./heading-sentences.ts";
-import { isHashtag, withoutInlineCode, withoutLinkChrome } from "./orthographic-variant-text.ts";
+import { isHashtag, latinSpelling, withoutInlineCode, withoutLinkChrome } from "./orthographic-variant-text.ts";
 import { spellsAcronymByCapitals } from "./orthographic-variant-acronym-letters.ts";
 import { isOneKanjiElement, isSetCompoundBesideGeneralRules, isStemWithoutItsKanji, writesSuffixedAsCompound } from "./orthographic-variant-kanji-word.ts";
 
@@ -259,16 +259,6 @@ const LATIN_WORD = /[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*/gu;
 const LOWER = /\p{Ll}/u;
 
 /**
- * The case of the first letter of each part is left out of the spelling: a sentence, a title or a name gives it (Email and email,
- * Long-Term and long-term), the writer does not. Capitals after it are the spelling (GitHub and Github).
- */
-const latinSpelling = (word: string): string =>
-  word
-    .split("-")
-    .map((part) => part.charAt(0).toLowerCase() + part.slice(1))
-    .join("-");
-
-/**
  * Latin words keyed without hyphens and case (e-mail and email, GitHub and Github). A word in capitals only (TEAMS, MAY) is
  * emphasis or an acronym, not a spelling of the word, and is left out; so are a name in capitals with an ending (SENDs) and
  * the letters of an acronym of the sentence picked out (CLImatology for CLIPER), or of the document's acronym picked out across
@@ -355,7 +345,6 @@ const textPlace = (written: Sentence, names: Names, heading: boolean): Place => 
 
 /** The odd spellings among places that speak in one voice. */
 const findingsIn = (placed: readonly Place[], skips: Skips, readWith: Reading, limit: number): Finding[] => {
-  const { isWord } = readWith;
   const japanese = placed.filter((place) => place.readsJapanese);
   const reading = byKanji(
     withTeFormFullVerbs(japanese.flatMap(({ sentence, isOpen }) => readingWords(withCutNounsJoined(sentence, skips.nouns), isOpen, skips))),
@@ -365,9 +354,9 @@ const findingsIn = (placed: readonly Place[], skips: Skips, readWith: Reading, l
   const latin = withoutQuotedSpellings(
     withoutCoinedNames(
       placed.flatMap((place) => (place.readsLatin ? latinWords(place, skips.skip, readWith) : [])),
-      isWord,
+      readWith.isWord,
     ),
-    isWord,
+    readWith.isWord,
   );
   const odd = [reading, katakana, latin].flatMap((words) => oddSpellings(words, limit));
   const oddRuns = oddSpellings(runs, limit).filter(({ word }) => !odd.some((other) => coversOffset(word, other.word.offset)));
