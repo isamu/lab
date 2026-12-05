@@ -1,11 +1,13 @@
 # Words that point at one of the things a defined term names: "the other party", "such company", "the next succeeding
 # business day" where Party, Company and Business Day are defined. defined-term-form reads a lower-case term after an adjective as an ordinary phrase (a common parent, a
 # limited liability company); after one of these words it is the defined term written in lower case, and is reported.
-# Matched without regard to case.
+# Matched without regard to case. Group kind: a word that, with no article, determiner or possessive before it and a
+# plural after it, names the rest of a kind (relative to other companies in the industry), so the ordinary word.
 id: defined-term-pointer
 language: en
 entries:
   - pattern: other
+    group: kind
   - pattern: such
   - pattern: said
   - pattern: same
