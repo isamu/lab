@@ -1,0 +1,21 @@
+# 合計の語（total-phrase）を中に含むが、合計を言わない語。total-mismatch は、この語の中の合計の語を合計の語と読まない。
+# 「合わせて」は動詞としても使う（力を合わせて、需要に合わせて）。「AとBを合わせて48件」のような合計の使い方は残す。
+id: total-phrase-exception
+language: ja
+entries:
+  - pattern: に合わせて
+  - pattern: にあわせて
+  - pattern: 力を合わせて
+  - pattern: 心を合わせて
+  - pattern: 声を合わせて
+  - pattern: 手を合わせて
+  - pattern: 顔を合わせて
+  - pattern: 息を合わせて
+  - pattern: 口裏を合わせて
+  - pattern: 足並みを合わせて
+  - pattern: 歩調を合わせて
+  - pattern: 目線を合わせて
+  - pattern: 照準を合わせて
+  - pattern: 焦点を合わせて
+  - pattern: ピントを合わせて
+  - pattern: 時計を合わせて
