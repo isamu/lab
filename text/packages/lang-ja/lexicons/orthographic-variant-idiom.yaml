@@ -47,3 +47,15 @@ entries:
   # 「憂き目にあう」「ひどい目にあう」の「あう」は「遭う」で、「合う」「会う」とは別の語。
   - pattern: 目にあう
   - pattern: 目に遭う
+  # 「裏をかく」「恥をかく」「汗をかく」の「かく」は「掻く」で、「書く」「描く」とは別の語。かなで書くことが多い。
+  - pattern: 裏をかく
+  - pattern: 裏を掻く
+  - pattern: 恥をかく
+  - pattern: 恥を掻く
+  - pattern: 汗をかく
+  - pattern: 汗を掻く
+  - pattern: いびきをかく
+  - pattern: 鼾を掻く
+  - pattern: あぐらをかく
+  - pattern: 胡坐を掻く
+  - pattern: べそをかく

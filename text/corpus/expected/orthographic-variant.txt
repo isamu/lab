@@ -8,7 +8,7 @@ cloudgov-security-ir-guide  1
 cloudgov-your-first-deploy  1
 commonpaper-csa  1
 da-agile-review-4  1
-da-ai-advisory-board-1  11
+da-ai-advisory-board-1  10
 da-area-data-model  2
 da-legal-practice  2
 da-minister-press-conference-2026-09-18  1
