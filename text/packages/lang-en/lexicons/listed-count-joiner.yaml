@@ -1,0 +1,9 @@
+# What joins two counts of different things listed right before a total phrase ("30 new features, 12 revisions and 8 notes,
+# for a total of 48 items"). total-mismatch adds such a list only when each count is followed by a few words and then one of
+# these, so "3 sessions of 2 hours each" (a product, not a list) is not added. Written with the spaces around it.
+id: listed-count-joiner
+language: en
+entries:
+  - pattern: ", and "
+  - pattern: ", "
+  - pattern: " and "

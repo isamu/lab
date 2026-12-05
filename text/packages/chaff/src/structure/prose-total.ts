@@ -33,18 +33,18 @@ export type TotalWords = {
 
 type Span = { readonly start: number; readonly end: number };
 
-const CENTS = 100;
-const MIN_PARTS = 2;
+export const CENTS = 100;
+export const MIN_PARTS = 2;
 
 /** 合計の語と金額のあいだに書いてよいもの: 空白と、コロンか読点一つ。 */
-const isTotalGap = (gap: string): boolean => /^[:：、,，]?$/u.test(gap.trim());
+export const isTotalGap = (gap: string): boolean => /^[:：、,，]?$/u.test(gap.trim());
 const OPENERS = "（(";
 const CLOSERS = "）)";
 const CLOSER = /[）)]/u;
 
 const centsOf = (amount: Amount): number => Math.round(amount.value * CENTS);
 
-const sumOf = (values: readonly number[]): number => values.reduce((sum, value) => sum + value, 0);
+export const sumOf = (values: readonly number[]): number => values.reduce((sum, value) => sum + value, 0);
 
 /** 英字で始まる語は、英字の続き（subtotal の total）では語と読まない。 */
 const LATIN = /[A-Za-z0-9]/u;
@@ -77,7 +77,7 @@ const gapBefore = (source: string, from: number, amount: Amount): string => {
 };
 
 /** 合計の語に近いほうから続く、二つ以上の並び（後ろ寄せ: 合計の前の内訳、前寄せ: 合計の後ろの内訳）。 */
-const nearRuns = (parts: readonly number[], nearEnd: boolean): number[][] =>
+export const nearRuns = (parts: readonly number[], nearEnd: boolean): number[][] =>
   parts.slice(MIN_PARTS - 1).map((_, index) => (nearEnd ? parts.slice(parts.length - MIN_PARTS - index) : parts.slice(0, MIN_PARTS + index)));
 
 /** 内訳の金額。前の金額（並びの始まり）からこの金額までに値引きの語があれば、負の数。 */
