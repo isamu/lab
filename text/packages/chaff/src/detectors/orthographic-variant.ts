@@ -32,6 +32,7 @@ import { teFormOf, withTeFormFullVerbs, type TeForm } from "../te-form-helper.ts
 import { citedSpans, isOpenIn, namesOf, patternsOf, type IsOpen, type Names } from "./orthographic-variant-open.ts";
 import { headingSentences } from "./heading-sentences.ts";
 import { isHashtag, withoutInlineCode, withoutLinkChrome } from "./orthographic-variant-text.ts";
+import { spellsAcronymByCapitals } from "./orthographic-variant-acronym-letters.ts";
 import { isOneKanjiElement, isSetCompoundBesideGeneralRules, isStemWithoutItsKanji, writesSuffixedAsCompound } from "./orthographic-variant-kanji-word.ts";
 
 /**
@@ -270,9 +271,10 @@ const latinSpelling = (word: string): string =>
 /**
  * Latin words keyed without hyphens and case (e-mail and email, GitHub and Github). A word in capitals only (TEAMS, MAY) is
  * emphasis or an acronym, not a spelling of the word, and is left out; so are a name in capitals with an ending (SENDs) and
- * the letters of an acronym of the sentence picked out (CLImatology for CLIPER).
+ * the letters of an acronym of the sentence picked out (CLImatology for CLIPER), or of the document's acronym picked out across
+ * its expansion (AltoCumulus CAStellanus for ACCAS).
  */
-const latinWords = ({ sentence, isOpen, cited }: Place, skip: ReadonlySet<string>, joiners: readonly string[]): Placed[] => {
+const latinWords = ({ sentence, isOpen, cited }: Place, skip: ReadonlySet<string>, { nameJoiners: joiners, acronyms: documentAcronyms }: Reading): Placed[] => {
   const { text } = sentence;
   const acronyms = acronymsIn(text);
   const names = [...bracketedTitleRuns(text), ...titleCaseNameRuns(text, joiners)];
@@ -289,7 +291,7 @@ const latinWords = ({ sentence, isOpen, cited }: Place, skip: ReadonlySet<string
     const [start, end] = [match.index, match.index + word.length];
     if (plain.length < MIN_LATIN_KEY || !LOWER.test(word) || isCapitalsNotSpelling(word, acronyms) || skip.has(word.toLowerCase())) return [];
     if (isPartOfAddress(text, start, end) || isHashtag(text, start) || !isOpen(start, end) || isInCapitalsPassage(text, start, end)) return [];
-    if (isNameInCapitals(text, start, word)) return [];
+    if (isNameInCapitals(text, start, word) || spellsAcronymByCapitals(text, start, end, documentAcronyms)) return [];
     return [{ key: `latin|${plain}`, spelling: latinSpelling(word), shown: word, sentence, offset: sentence.span.start + start, ...quotedAt(start, end) }];
   });
 };
@@ -322,8 +324,11 @@ type Place = {
   readonly cited: readonly Span[];
 };
 
-/** What the words of a document are read with besides the lexicons of uses: the dictionary, and the small words inside a name (of). */
-type Reading = { readonly isWord: (word: string) => boolean; readonly nameJoiners: readonly string[] };
+/**
+ * What the words of a document are read with besides the lexicons of uses: the dictionary, the small words inside a name (of),
+ * and the document's words in capitals only (ACCAS).
+ */
+type Reading = { readonly isWord: (word: string) => boolean; readonly nameJoiners: readonly string[]; readonly acronyms: ReadonlySet<string> };
 
 /** A body cell of a table read as a sentence of its own: the prose covers tables, so a cell's words (片栗粉 in a list of ingredients) are not in the sentences. Header rows stay out. */
 const cellPlace = (cell: TableCell, names: Names): Place => {
@@ -349,7 +354,8 @@ const textPlace = (written: Sentence, names: Names, heading: boolean): Place => 
 };
 
 /** The odd spellings among places that speak in one voice. */
-const findingsIn = (placed: readonly Place[], skips: Skips, { isWord, nameJoiners }: Reading, limit: number): Finding[] => {
+const findingsIn = (placed: readonly Place[], skips: Skips, readWith: Reading, limit: number): Finding[] => {
+  const { isWord } = readWith;
   const japanese = placed.filter((place) => place.readsJapanese);
   const reading = byKanji(
     withTeFormFullVerbs(japanese.flatMap(({ sentence, isOpen }) => readingWords(withCutNounsJoined(sentence, skips.nouns), isOpen, skips))),
@@ -358,7 +364,7 @@ const findingsIn = (placed: readonly Place[], skips: Skips, { isWord, nameJoiner
   const runs = japanese.flatMap(({ sentence, isOpen }) => katakanaRunWords(sentence, isOpen));
   const latin = withoutQuotedSpellings(
     withoutCoinedNames(
-      placed.flatMap((place) => (place.readsLatin ? latinWords(place, skips.skip, nameJoiners) : [])),
+      placed.flatMap((place) => (place.readsLatin ? latinWords(place, skips.skip, readWith) : [])),
       isWord,
     ),
     isWord,
@@ -405,6 +411,7 @@ export const orthographicVariant: Detector = (doc, options): Finding[] => {
   const reading: Reading = {
     isWord: (word: string): boolean => dictionary?.has(word) ?? true,
     nameJoiners: (doc.lexicons[NAME_JOINER] ?? []).map((entry) => entry.pattern),
+    acronyms: new Set(placed.flatMap(({ sentence }) => acronymsIn(sentence.text))),
   };
   const starts = voiceStarts(
     doc.sentences,
