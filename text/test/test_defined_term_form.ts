@@ -612,6 +612,27 @@ describe("defined-term-form: an ordinary phrase that shares a word with a define
     assert.deepEqual(valuesOf(en, "defined-term-form", quoted.join("\n"), "term"), ["quoted Material Adverse Effect"]);
   });
 
+  it("does not report the rest of a kind (other companies), but does report the others among the defined ones", () => {
+    const head = ["# Merger Agreement", "", '1. "Company" means Southfield Tools. "Parent" means Northwind Holdings.', "", "2. The Company acts. The Company pays.", ""];
+    const kind = [...head, "3. An effect is measured relative to other companies in the industries in which the Company operates.", ""];
+    assert.deepEqual(valuesOf(en, "defined-term-form", kind.join("\n"), "term"), []);
+    const others = [...head, "3. Parent may merge with the other companies before the Company closes.", ""];
+    assert.deepEqual(valuesOf(en, "defined-term-form", others.join("\n"), "term"), ["case Company"]);
+  });
+
+  it("isNarrowedUse: a kind pointer bare before a plural narrows; after a determiner or before a singular it points", () => {
+    const plural = (words: readonly (readonly [string, string])[]): Token[] =>
+      tokensOf(words).map((token, index, all) => (index === all.length - 1 ? { ...token, features: { Number: "Plur" } } : token));
+    const at = (tokens: readonly Token[]): number => tokens.length - 1;
+    const bare = plural([["to", "PART"], ["other", "ADJ"], ["companies", "NOUN"]]);
+    assert.equal(isNarrowedUse(bare, at(bare), ["other"], ["other"]), true);
+    assert.equal(isNarrowedUse(bare, at(bare), ["other"]), false);
+    const determined = plural([["the", "DET"], ["other", "ADJ"], ["companies", "NOUN"]]);
+    assert.equal(isNarrowedUse(determined, at(determined), ["other"], ["other"]), false);
+    const singular = tokensOf([["to", "PART"], ["other", "ADJ"], ["party", "NOUN"]]);
+    assert.equal(isNarrowedUse(singular, 2, ["other"], ["other"]), false);
+  });
+
   it("isNarrowedUse: an adjective or a noun before the use, not a pointing word", () => {
     const pointers = ["other", "next"];
     assert.equal(

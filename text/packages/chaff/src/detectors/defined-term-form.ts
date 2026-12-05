@@ -155,6 +155,10 @@ const prefixFindings = (doc: ProseDocument, texts: readonly BodyText[], term: De
 
 const patternsOf = (doc: ProseDocument, lexicon: string): string[] => (doc.lexicons[lexicon] ?? []).map((entry) => entry.pattern);
 
+/** The pointing words that, bare before a plural, name the rest of a kind (other companies): group kind of defined-term-pointer. */
+const kindPointersOf = (doc: ProseDocument): string[] =>
+  (doc.lexicons["defined-term-pointer"] ?? []).filter((entry) => entry.group === "kind").map((entry) => entry.pattern);
+
 /**
  * The term set in quotes again, unless the document's profile says a quoted term is the term mentioned (「株主」とあるのは),
  * the words before the quote name it as a term (the definition of "Material Adverse Effect"), or the quote is a provision's
@@ -187,7 +191,7 @@ const isOrdinaryPhraseAt = (doc: ProseDocument, offset: number, term: string, de
   if (at === -1) return false;
   const last = tokens.findLastIndex((token) => token.span.start < offset + term.length);
   return (
-    isNarrowedUse(tokens, at, patternsOf(doc, "defined-term-pointer")) ||
+    isNarrowedUse(tokens, at, patternsOf(doc, "defined-term-pointer"), kindPointersOf(doc)) ||
     isPartitiveUse(tokens, at, patternsOf(doc, "defined-term-partitive")) ||
     isCoordinatedModifier(tokens, at, last) ||
     headsKindPhrase(tokens, last)

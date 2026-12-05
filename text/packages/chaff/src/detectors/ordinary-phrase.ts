@@ -10,14 +10,31 @@ const CUE_LOOK_BACK = 40;
 const LETTER = /\p{L}/u;
 const LATIN = /\p{Script=Latin}/u;
 
+/** Words that make a noun phrase point at particular things: an article, a determiner, a number, a possessive. */
+const DETERMINING = new Set(["DET", "NUM"]);
+
+const isDetermining = (token: Token | undefined): boolean =>
+  token !== undefined && (DETERMINING.has(token.pos) || token.features?.["Poss"] === "Yes" || token.surface === "'s" || token.surface === "’s");
+
+/**
+ * A kind pointer with nothing that determines it, before a plural (relative to other companies in the industry): the rest
+ * of a kind of thing, not the others among the defined ones (the other parties, its other subsidiaries).
+ */
+const namesRestOfKind = (tokens: readonly Token[], at: number, kindPointers: readonly string[]): boolean => {
+  const pointer = tokens[at - 1];
+  const isKind = pointer !== undefined && kindPointers.some((word) => word.toLowerCase() === pointer.surface.toLowerCase());
+  return isKind && tokens[at]?.features?.["Number"] === "Plur" && !isDetermining(tokens[at - 2]);
+};
+
 /**
  * An adjective or a noun of the same Latin-script phrase right before the use narrows it into a phrase of its own (the
  * common parent, a limited liability company), unless it is a word that points at the defined thing (the other party).
+ * A kind pointer bare before a plural (other companies) names the rest of a kind and narrows too.
  */
-export const isNarrowedUse = (tokens: readonly Token[], at: number, pointers: readonly string[]): boolean => {
+export const isNarrowedUse = (tokens: readonly Token[], at: number, pointers: readonly string[], kindPointers: readonly string[] = []): boolean => {
   const before = tokens[at - 1];
   if (before === undefined || !NARROWING.has(before.pos) || !LATIN.test(before.surface)) return false;
-  return !pointers.some((pointer) => pointer.toLowerCase() === before.surface.toLowerCase());
+  return !pointers.some((pointer) => pointer.toLowerCase() === before.surface.toLowerCase()) || namesRestOfKind(tokens, at, kindPointers);
 };
 
 const COORDINATORS = new Set(["and", "or"]);
