@@ -86,6 +86,12 @@ If you’re building an application that needs higher rate limits, please reach 
 
 Certain, general errors will be returned in a standardized way from all API Umbrella web services. Additional, service-specific error messages may also be returned (see individual service documentation for those details). The following list describes the general errors any application may return:
 
+Error Code
+
+HTTP Status Code
+
+Description
+
 API_KEY_MISSING
 
 An API key was not supplied. See API key usage for details on how to pass your API key to the API.

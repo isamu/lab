@@ -26,6 +26,8 @@ Face or touch unlock has different experiences for mobile and desktop.
 
 After setting a device nickname, please follow the appropriate steps below, depending on which device you are using to create your account.
 
+<!-- https://secure.login.gov/ -->
+
 ## Mobile devices
 
 With compatible devices, instead of picking an option between using “This device” or “Phone or tablet”, after clicking continue, you will see the opportunity to authenticate by using your device screen lock. This could be face or touch, such as with Apple’s TouchID/FaceID, or it could be a PIN number.
@@ -36,12 +38,12 @@ After creating your device nickname, you will see a pop-up appear immediately af
 
 You will be prompted to create a passkey by selecting one of two available options: "This device", or "Use a phone or tablet".
 
--  If you opt to use a passkey using “This device”, you will proceed to either use a face or touch scan or a device password to use face or touch unlock.
--  If you opt to “Use a phone or tablet,” you will see a QR code appear on your screen instead.
+- If you opt to use a passkey using “This device”, you will proceed to either use a face or touch scan or a device password to use face or touch unlock.
+- If you opt to “Use a phone or tablet,” you will see a QR code appear on your screen instead.
 
--  Scanning this QR code with the Camera app on your Android or iOS device will allow you to use your phone as a passkey instead of your face or fingerprint scan.
--  This will rely on the screen lock on your phone, such as a PIN or phone-based fingerprint.
+- Scanning this QR code with the Camera app on your Android or iOS device will allow you to use your phone as a passkey instead of your face or fingerprint scan.
+- This will rely on the screen lock on your phone, such as a PIN or phone-based fingerprint.
 
--  If you are on a device that requires cloud syncing to access passkeys, such as a macOS computer, you will be required to set up cloud sync at this time.
+- If you are on a device that requires cloud syncing to access passkeys, such as a macOS computer, you will be required to set up cloud sync at this time.
 
--  The Login.gov help desk unfortunately does not provide specific instructions for this pathway as this flow is by a third party. We recommend the vendor’s instructions, or contacting the vendor directly for assistance. (e.g. Apple for macOS)
+- The Login.gov help desk unfortunately does not provide specific instructions for this pathway as this flow is by a third party. We recommend the vendor’s instructions, or contacting the vendor directly for assistance. (e.g. Apple for macOS)

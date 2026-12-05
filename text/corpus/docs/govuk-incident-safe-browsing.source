@@ -4,6 +4,8 @@ https://insidegovuk.blog.gov.uk/2022/11/24/incident-report-some-gov-uk-urls-bloc
 
 GOV.UK support team, 24 November 2022 - Incident reports
 
+<!-- https://insidegovuk.blog.gov.uk/author/gov-uk-support-team/ https://insidegovuk.blog.gov.uk/category/incident-reports/ -->
+
 ## What happened
 
 On Friday 30 September the GOV.UK Team became aware that some users of GOV.UK were being prevented from accessing files hosted on GOV.UK. This was because some browsers were blocking the files with a message saying: “Deceptive site ahead”. The issue affected supplementary resources for government publications, such as PDF files.
@@ -20,6 +22,8 @@ Users attempting to view an attachment that renders in their browser, such as a 
 
 The warning displayed the domain name of the site that was blocked: "assets-origin.production.govuk.digital". This is an internal domain that GOV.UK uses and is not available to the public. It seemed odd that we were only seeing the warning when trying to view certain file types, and that the files could still be downloaded using the right-click workaround.
 
+<!-- http://www.gov.uk https://www.ncsc.gov.uk/guidance/phishing%20 https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks https://www.gov.uk/government/publications/household-support-fund-guidance-for-local-councils -->
+
 ## Cause of the problem
 
 There were 2 factors that contributed to the cause of this incident. These were:
@@ -35,6 +39,8 @@ As a government website, we highly value this Safe Browsing API tool as it helps
 
 We understand that this Safe Browsing API tool became aware of an internal domain we were testing on the public internet. As the software we were testing looks similar to GOV.UK, as a pre-release version, it was added to the list. The site was hosted on a subdomain of “govuk.digital”, however we found that it wasn’t just that site that was flagged as potentially deceptive. Instead, the whole “govuk.digital” domain was flagged. This meant this problem affected not just the site being tested, but any of our other internal tools that use the “govuk.digital” domain.
 
+<!-- https://safebrowsing.google.com/ -->
+
 ### Earlier Misconfiguration
 
 It was a surprise to us that having the “govuk.digital” domain marked as deceptive was impacting members of the public. It was only for internal usage and there should not be any internal tooling exposed when files are served to users.
@@ -47,6 +53,8 @@ The consequence of this problem is very modest for users: it doesn’t affect vi
 
 Once the internal domain was marked as deceptive, this modest problem became significant. When users requested a PDF in their web browser, their browser would also attempt to request the icon from the blocked domain. The browser would then automatically block all other requests so that the user would not be served the PDF or image they requested.
 
+<!-- https://en.wikipedia.org/wiki/Favicon -->
+
 ## How we fixed it
 
 Once we’d identified the code change that introduced the issue, we reached out to the team that authored the change, to check that undoing it wouldn’t cause additional issues. We then checked on a test environment to make sure that reverting the change would fix the issue as expected. Finally, we applied the revert to our production environment.
@@ -54,6 +62,8 @@ Once we’d identified the code change that introduced the issue, we reached out
 This resolved the issue for our users, who could now access all attachments as normal. However, we still had some internal tooling that relied on the govuk.digital domain, which was still being blocked by the browser.
 
 We followed Google’s well-documented process to request a review of our domain. Within 24 hours, the domain was successfully removed from the Safe Browsing block list, meaning we now had full access to our tooling.
+
+<!-- https://web.dev/request-a-review/ -->
 
 ## Next steps
 
@@ -67,6 +77,8 @@ Subscribe to Inside GOV.UK to keep up to date with our work
 
 Interested in this work? Come work at GDS
 
+<!-- https://insidegovuk.blog.gov.uk/subscribe/ https://gdscareers.gov.uk/ -->
+
 ### Inside GOV.UK
 
 A blog about running and improving GOV.UK, for anyone who is working on GOV.UK or interested in how the digital home of the UK government works. Written by the Government Digital Service team.
@@ -75,10 +87,16 @@ A blog about running and improving GOV.UK, for anyone who is working on GOV.UK o
 
 Subscribe to Inside GOV.UK to keep up to date with our work.
 
+<!-- https://insidegovuk.blog.gov.uk/subscribe/ -->
+
 ### Standards and guidelines
 
 Read GOV.UK standards and guidelines on blogs, URLs, service requests, Welsh, logos and more.
 
+<!-- https://insidegovuk.blog.gov.uk/gov-uk-standards-and-guidelines/ -->
+
 ### Download the GOV.UK app
 
 The GOV.UK app went live in public beta in July 2025. Find out how to download it for free on GOV.UK.
+
+<!-- https://www.gov.uk/guidance/download-the-govuk-app -->

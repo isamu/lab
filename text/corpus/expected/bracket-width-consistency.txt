@@ -4,6 +4,7 @@ entaku-rb-5  1
 env-nikko-national-park-story  1
 etax-oshirase-mail-templates  2
 jma-press-hot-2026-07  1
+jma-yougo-kaze  2
 jstage-jkg-72-4-133  1
 jstage-jniph-74-1-2-rehabilitation  2
 jstage-jniph-74-2-119-wbgt  2
@@ -17,7 +18,7 @@ koho-tokyo-2026-06-suigai  1
 mhlw-norovirus-qa  2
 nta-tsutatsu-shohi-05-01  1
 nttcom-onboarding-week1  1
-ppc-guidelines-tsusoku  17
+ppc-guidelines-tsusoku  35
 saikosai-h26-09-02-nagano  1
 soumu-kokumin-cyber-phishing  1
 tcu-rishu-toroku-2026-kouki  3

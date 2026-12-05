@@ -4,6 +4,8 @@ The Government Digital Service style guide covers style, spelling and grammar co
 
 This page will be unpublished soon. There’s a new version of this content in the GOV.UK content and publishing guidance.
 
+<!-- https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/style-guides/a-to-z-style-guide/ -->
+
 ## About the A to Z
 
 These style points apply to all content published on GOV.UK.
@@ -21,6 +23,8 @@ You can search the style guide by:
 - Pressing Ctrl+f on your keyboard if you’re using a PC or ⌘+f if you’re using a Mac.
 - Typing the word or search term that you’re looking for.
 
+<!-- http://www.theguardian.com/guardian-observer-style-guide-a -->
+
 ## Suggest a change or addition
 
 If you’re a publisher or content designer in government, you can suggest an addition, change or clarification to the style guide.
@@ -37,6 +41,8 @@ Most entries in the GOV.UK style guide do not include a definition but explain h
 
 All entries in the GOV.UK style guide should be plain English rather than jargon.
 
+<!-- https://www.theguardian.com/guardian-observer-style-guide-a https://www.gov.uk/guidance/content-design/writing-for-gov-uk -->
+
 ### How to suggest a change
 
 You can suggest a change by raising a support ticket. You’ll need a GOV.UK Signon account. If you do not have a GOV.UK Signon account, contact your organisation’s GOV.UK lead or managing editor to send a ticket on your behalf.
@@ -47,6 +53,8 @@ In your request include:
 - the reason for the suggestion
 - what the style guide currently says (if you’re suggesting a change to an existing entry)
 - evidence to support the change - for example, user insights or research
+
+<!-- https://support.publishing.service.gov.uk/content_advice_request/new -->
 
 ### What happens next
 
@@ -217,6 +225,8 @@ American proper nouns, like 4th Mechanized Brigade or Pearl Harbor, take America
 ### Ampersand
 
 Use and rather than &, unless it’s a department’s logo image or a company’s name as it appears on the Companies House register.
+
+<!-- https://find-and-update.company-information.service.gov.uk/ -->
 
 ### animal health
 
@@ -412,6 +422,8 @@ The number and type of examples in a list may lead the user to believe the list 
 
 Use numbered steps instead of bullet points to guide a user through a process. You do not need a lead-in line and you can use links and downloads (with appropriate Markdown) in steps. Steps end in a full stop because each should be a complete sentence.
 
+<!-- https://www.gov.uk/guidance/how-to-publish-on-gov-uk/markdown#numbered-list -->
+
 ### business continuity management
 
 Lower case.
@@ -482,6 +494,8 @@ Do not capitalise:
 - policy themes like sustainable communities, promoting economic growth, local enterprise zones
 - general mention of select committees (but do cap specific ones - see above)
 - the military
+
+<!-- https://www.gov.uk/guidance/style-guide/a-to-z-of-gov-uk-style#government -->
 
 #### Capitals for government departments
 
@@ -689,6 +703,8 @@ Upper case.
 
 When referring to a country or territory, use the names listed in the country register or territory register.
 
+<!-- https://data.gov.uk/dataset/0b412b57-6934-4f28-b495-640cdc7e8f7f/foreign-commonwealth-and-development-office-geographical-names-index -->
+
 ### County Court
 
 Upper case as it represents a single court system.
@@ -784,6 +800,8 @@ Not “datastore”.
 
 Read more about dates.
 
+<!-- https://www.gov.uk/guidance/content-design/writing-for-gov-uk#date-ranges -->
+
 ### Daycare Trust
 
 Two words. Upper case.
@@ -845,6 +863,8 @@ Upper case.
 Not ‘the disabled’ or ‘people with disabilities’.
 
 Read more about words to use and avoid when writing about disability.
+
+<!-- https://www.gov.uk/government/publications/inclusive-communication/inclusive-language-words-to-use-and-avoid-when-writing-about-disability -->
 
 ### dispensation
 
@@ -966,6 +986,8 @@ Do not use the terms BAME (Black, Asian and minority ethnic) and BME (Black and 
 
 See the ‘Writing about ethnicity’ guidance for more details.
 
+<!-- https://www.ethnicity-facts-figures.service.gov.uk/style-guide/writing-about-ethnicity/ -->
+
 ### European Commission
 
 Leave unabbreviated to distinguish from the European Community. Write out in full at first mention, then call it the Commission.
@@ -1013,6 +1035,8 @@ Hyphenated
 Do not use FAQs on GOV.UK. If you write content by starting with user needs, you will not need to use FAQs.
 
 Read more about FAQs.
+
+<!-- https://www.gov.uk/guidance/content-design/writing-for-gov-uk#dont-use-faqs -->
 
 ### finance and procurement
 
@@ -1296,9 +1320,11 @@ Do not hyphenate:
 - reopen
 - email
 
-Do not use a hyphen unless it’s confusing without it, for example, a little used-car is different from a little-used car. You can also refer to The Guardian style guide  for advice on hyphenation.
+Do not use a hyphen unless it’s confusing without it, for example, a little used-car is different from a little-used car. You can also refer to The Guardian style guide for advice on hyphenation.
 
 Use ‘to’ for time and date ranges, not hyphens.
+
+<!-- https://www.theguardian.com/guardian-observer-style-guide-h https://www.gov.uk/guidance/style-guide/a-to-z-of-gov-uk-style#times https://www.gov.uk/guidance/style-guide/a-to-z-of-gov-uk-style#dates -->
 
 ## I
 
@@ -1436,6 +1462,8 @@ Where evidence shows there’s a clear user need for including a legal term (lik
 
 Read more about writing legal content
 
+<!-- https://www.gov.uk/guidance/content-design/writing-for-gov-uk#legal-content -->
+
 ### legislative competence order
 
 Upper case if used as the full title: the National Assembly for Wales (Legislative Competence) (Social Welfare) Order 2008.
@@ -1456,6 +1484,8 @@ Front-load your link text with the relevant terms and make them active and speci
 
 Learn more about links.
 
+<!-- https://www.gov.uk/guidance/content-design/links -->
+
 ### Lists
 
 Lists should be bulleted to make them easier to read. See bullets and steps.
@@ -1466,6 +1496,8 @@ In an alphanumeric list:
 
 - put entries that start with numbers before entries that start with letters
 - order the numbers numerically in the correct order for the whole number
+
+<!-- https://www.gov.uk/guidance/style-guide/a-to-z-of-gov-uk-style#bullet-points-steps -->
 
 ### local authority
 
@@ -1720,6 +1752,8 @@ When you mention a person again, use one of the following:
 
 Avoid using titles from other languages, like ‘Herr’ or ‘Madame’.
 
+<!-- https://members.parliament.uk/members/Lords -->
+
 ### national curriculum
 
 Lower case.
@@ -1849,6 +1883,8 @@ Keep it as accurate as possible and up to 2 decimal places: 4.03MB.
 
 Addresses: use ‘to’ in address ranges: 49 to 53 Cherry Street.
 
+<!-- https://www.gov.uk/guidance/style-guide/a-to-z#millions https://www.gov.uk/guidance/style-guide/a-to-z#billions -->
+
 #### Ordinal numbers
 
 Spell out first to ninth. After that use 10th, 11th and so on.
@@ -1892,6 +1928,8 @@ For example:
 
 - ‘You can visit someone in prison by booking online.’
 - ‘You can apply for Marriage Allowance online.’
+
+<!-- https://www.gov.uk/prison-visits https://www.gov.uk/apply-marriage-allowance -->
 
 ### open source software
 
@@ -2048,6 +2086,8 @@ Lower case plain and upper case English unless in a title: the Plain English Cam
 
 All content on GOV.UK should be written in plain English. You should also make sure you use language your audience will understand - check which words you should avoid.
 
+<!-- https://www.gov.uk/guidance/content-design/writing-for-gov-uk#plain-english https://www.gov.uk/guidance/style-guide/a-to-z-of-gov-uk-style#words-to-avoid -->
+
 ### Planet Earth
 
 Upper case.
@@ -2171,6 +2211,8 @@ Only use double quotes in body text for direct quotations of something that a pe
 
 Use the block quote Markdown for quotes longer than a few sentences.
 
+<!-- https://www.gov.uk/guidance/how-to-publish-on-gov-uk/markdown#blockquotes -->
+
 ## R
 
 ### Real Time Information and RTI
@@ -2208,6 +2250,8 @@ They should follow the style guide. When writing a reference:
 If the reference is available online, make the title a link and include the date you accessed the online version:
 
 Corallo AN and others. ‘A systematic review of medical practice variation in OECD countries’ Health Policy 2014: volume 114, pages 5-14 (viewed on 18 November 2014)
+
+<!-- http://www.healthpolicyjrnl.com/article/S0168-8510%2813%2900215-7/fulltext -->
 
 ### reform plan
 
@@ -2391,6 +2435,8 @@ Do not use long sentences. Check sentences with more than 25 words to see if you
 
 Read more about short sentences.
 
+<!-- https://www.gov.uk/guidance/content-design/writing-for-gov-uk#short-sentences -->
+
 ### serious case review
 
 Lower case when written in full.
@@ -2510,6 +2556,8 @@ Lower case.
 Read Style.ONS to find out how to write about statistics. This has been produced by the Office for National Statistics for all members of the Government Statistical Service.
 
 Upper case National Statistics for the official statistics quality mark. Lower case for anything else, including statistics that are national in scope.
+
+<!-- http://style.ons.gov.uk -->
 
 ### Statutory pay and leave
 
@@ -2633,6 +2681,8 @@ A performance measure of level 3 vocational qualifications.
 Use technical terms where you need to. They’re not jargon. You just need to explain what they mean the first time you use them.
 
 Read more about writing for specialists.
+
+<!-- https://www.gov.uk/guidance/content-design/writing-for-gov-uk#writing-specialists -->
 
 ### Telephone numbers
 
@@ -2933,6 +2983,8 @@ Avoid using metaphors - they do not say what you actually mean and lead to slowe
 With all of these words you can generally replace them by breaking the term into what you’re actually doing. Be open and specific.
 
 Read more about plain English and words to avoid.
+
+<!-- https://www.gov.uk/guidance/content-design/writing-for-gov-uk#plain-english -->
 
 ### Working Tax Credit
 

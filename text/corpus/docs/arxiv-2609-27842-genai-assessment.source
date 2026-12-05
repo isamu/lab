@@ -1,4 +1,4 @@
-AI Can Do Your Homework.  Now What?
+AI Can Do Your Homework. Now What?
 
 Report from an online workshop on computing assessment in the age of generative AI
 
@@ -6,7 +6,7 @@ SIGCSE Virtual Working Group: A Taxonomy of Computing Assignments Designed for G
 
 WORKING GROUP MEMBERS
 
-Muhammad Sajjad Akbar, University of Sydney (sydney.edu.au)  Geoffrey Challen, University of Illinois Urbana-Champaign (illinois.edu)  Fraida Fund, NYU Tandon School of Engineering (engineering.nyu.edu)  Casey Hopkins, Swansea University (swansea.ac.uk)  Oscar Karnalim, Maranatha Christian University (maranatha.edu)  Kevin Lin, University of Washington (washington.edu)  James McGuffee, Columbia College (Missouri) (ccis.edu)  Shubbhi Taneja, Worcester Polytechnic Institute (wpi.edu)  Ranysha Ware, Swarthmore College (swarthmore.edu)
+Muhammad Sajjad Akbar, University of Sydney (sydney.edu.au) Geoffrey Challen, University of Illinois Urbana-Champaign (illinois.edu) Fraida Fund, NYU Tandon School of Engineering (engineering.nyu.edu) Casey Hopkins, Swansea University (swansea.ac.uk) Oscar Karnalim, Maranatha Christian University (maranatha.edu) Kevin Lin, University of Washington (washington.edu) James McGuffee, Columbia College (Missouri) (ccis.edu) Shubbhi Taneja, Worcester Polytechnic Institute (wpi.edu) Ranysha Ware, Swarthmore College (swarthmore.edu)
 
 WORKSHOP PARTICIPANTS
 
@@ -51,6 +51,8 @@ Participants are listed here at their own request. Listing was optional and opt-
 Workshop held online, 28 July 2026 · Report revised 18 August 2026
 
 Contents
+
+<!-- https://sigcsevirtual2026.acm.org/track/sigcse-virtual-2026-working-groups https://www.sydney.edu.au/ https://illinois.edu/ https://engineering.nyu.edu/ https://www.swansea.ac.uk/ https://www.maranatha.edu/ https://www.washington.edu/ https://www.ccis.edu/ https://www.wpi.edu/ https://www.swarthmore.edu/ https://www.southwestern.edu/ https://www.bath.ac.uk/ https://www.knox.edu/ https://www.drew.edu/ https://www.depaul.edu/ https://www.cmu.edu/ https://www.ut.edu/ https://www.berry.edu/ https://www.umkc.edu/ https://www.pdx.edu/ https://www.colby.edu/ https://www.carleton.edu/ https://www.tcnj.edu/ https://www.utoronto.ca/ https://www.dawsoncollege.qc.ca/ https://www.bowiestate.edu/ https://www.sxu.edu/ https://www.ramapo.edu/ -->
 
 ### Introduction
 
@@ -430,6 +432,8 @@ The facilitator’s own Build Your Own Feature assignment was discussed as a wor
 
 The room closed on what future assessment might actually look for. Not whether the student produced the artifact, but whether they went through a process, and how they coached the AI through it. Participants pointed to the AI-Enhanced Developer profile in the appendix of Kam et al. (2025) as one attempt to characterize what that competence consists of22 2 https://doi.org/10.1145/3696630.3727251. Note that the appendix containing the AI-Enhanced Developer profile appears only in the authors’ arXiv version, not in the version of record., and raised structured decomposition as a candidate skill to assess in its own right.
 
+<!-- https://github.com/kevinlin1/huskymaps/blob/main/src/main/java/BYOF.md https://doi.org/10.1145/3696630.3727251 -->
+
 ### 6. Rubric & Grading Redesign
 
 Facilitator: Shubbhi Taneja, Worcester Polytechnic Institute
@@ -565,6 +569,8 @@ Two design principles followed. An oral assessment should not consist only of ex
 The scale room extended this into institutional and legal constraints participants had hit rather than theorized. Distance and short courses of fifty to seventy students make synchronous oral assessment across time zones impractical. Testing centers change the question from whether assessment scales to what belongs in it: one participant runs four fifty-minute exams with students choosing their own sitting times, and reported a five-point drop in scores between semesters alongside complaints about not finishing in the same time—their hypothesis being that the gap reflects assignments now being done with AI. Remote proctoring has shifted from a human watcher plus lockdown browser to recorded sessions with AI flagging and human review, which participants observed has increased rather than decreased the review burden—and recording is unavailable in some jurisdictions, where GDPR prohibits capturing biometric data. Global cohorts push toward two sittings split by hemisphere, or delegating final exams to physical centers in each country under national rather than international law. Who may grade varies too: in the UK, TAs cannot.
 
 On AI’s own role in assessment the room split. Some described local models generating per-student assessments, and question generators that analyze a student’s artifact and produce questions from it with TAs marking the answers—not implemented, on grounds of time and risk. Another participant declined the direction on principle, holding that the human value added in grading is the point. The closing observations were diagnostic rather than prescriptive: the same student scoring in the seventieth percentile on an oral assessment and the ninetieth on homework; the sense that a struggling student registers as the instructor’s failure; and the framing that we assess answers when what we want to assess is learning, which we can only reach through students’ responses.
+
+<!-- https://cmu.box.com/s/p7nd2bju11f35pcaub8qg0q284b1giej https://drive.google.com/file/d/1ghhnsgdBIHhfpiFT5ZaQhGoePmtS1GuS/view -->
 
 ## Part II: Cross-cutting Question Rooms
 
@@ -749,3 +755,5 @@ Continuing the conversation. Attendees were invited to continue this discussion 
 Citation. Akbar, M. S., Challen, G., Fund, F., Hopkins, C., Karnalim, O., Lin, K., McGuffee, J., Taneja, S., and Ware, R. (2026). AI Can Do Your Homework. Now What? Report from an online workshop on computing assessment in the age of generative AI. SIGCSE Virtual Working Group. [identifier pending]
 
 Authors are listed alphabetically by surname; all nine facilitated or supported rooms at the workshop and contributed to this report. Contributors are acknowledged separately, also alphabetically, and are not authors.
+
+<!-- https://computingeducators.org -->

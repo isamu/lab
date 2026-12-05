@@ -12,6 +12,8 @@ Where we have identified any third party copyright information you will need to 
 
 This publication is available at https://www.gov.uk/government/publications/roadmap-for-digital-and-data-2022-to-2025/transforming-for-a-digital-future-2022-to-2025-roadmap-for-digital-and-data
 
+<!-- https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3 -->
+
 ## Foreword from the Parliamentary Secretary for the Cabinet Office, Alex Burghart MP
 
 Digital transformation has unrivalled potential to improve the lives of citizens throughout the UK and modernise the way government works. People across the country rightly expect public services to be high quality, easy to access and available whenever they need them. They also have a right to expect that every penny they pay in tax is used as productively and efficiently as possible.
@@ -25,6 +27,8 @@ Over the past year, we’ve seen rapid technological advances - most notably in 
 As the Parliamentary Secretary with responsibility for digital government, I remain focused on the targets and commitments we set out last year. I also believe it is essential we stay at the cutting edge of digital and remain relevant. Consequently, I am launching an iteration of the roadmap, which includes additional targets around AI and a heightened focus in several existing areas, agreed with colleagues across departments.
 
 By delivering against the roadmap, it’s my firm belief we will build the foundations for a better and more productive economy and society.
+
+<!-- https://www.gov.uk/government/publications/organising-for-digital-delivery/organising-for-digital-delivery https://www.nao.org.uk/insights/the-challenges-in-implementing-digital-change/ https://www.nao.org.uk/reports/digital-transformation-in-government-addressing-the-barriers/ -->
 
 ## Message from Paul Willmott, Executive Chair, Central Digital and Data Office
 
@@ -48,6 +52,8 @@ This roadmap is designed to be different. The creation of the CDDO has marked a 
 
 This roadmap is for central government departments and does not directly apply to local government or the devolved administrations. However, CDDO and the Department of Levelling Up, Housing and Communities are jointly engaging local government to help create alignment with these plans by supporting reform of local services and, where appropriate, encouraging join up with central government services. CDDO is also working closely with the devolved administrations to ensure there is close alignment between the government roadmap and their existing plans.
 
+<!-- https://www.nao.org.uk/report/the-challenges-in-implementing-digital-change/ -->
+
 ## Background
 
 The government has a set of ambitious priorities, from Net Zero, the plan to decarbonise our economy to net zero by 2050, to Levelling Up, the programme to spread opportunity more equally across the UK. These priorities and others could be delivered more quickly and more effectively through wider use of digital and data. Improving the way we use digital and data will also enable the government to operate more efficiently, delivering savings for the taxpayer.
@@ -55,6 +61,8 @@ The government has a set of ambitious priorities, from Net Zero, the plan to dec
 New technology has revolutionised every aspect of our society and the economy, including the way that we deliver our public services. The government has come a long way over the past ten years to improve use of digital and data. In many areas, however, we still lag behind the private sector and other countries around the world.
 
 Transforming for a Digital Future: Alex Chisholm
+
+<!-- https://youtu.be/7kjbdN0u50I -->
 
 ## Where are we today?
 
@@ -72,6 +80,8 @@ We have significant challenges to overcome. We need to address years of uneven p
 
 Government is committed to addressing these problems. Significant financial investment has already been made in previous years, and in the 2021 Spending Review we committed to investing an additional £8bn in digital, data and technology transformation by 2025. This will mean outdated and inefficient legacy systems can be replaced, delivering better services and greater value for taxpayers. This ambition and investment now needs to be backed by a clear vision and a specific plan to transform the whole of government.
 
+<!-- https://www.cdbb.cam.ac.uk/what-we-do/national-digital-twin-programme https://www.gov.uk/government/publications/autumn-budget-and-spending-review-2021-documents -->
+
 ### September 2023 update
 
 Government Digital and Data teams across government have already delivered significant progress and substantial outcomes against the roadmap. This includes:
@@ -83,10 +93,12 @@ Government Digital and Data teams across government have already delivered signi
 
 #### Mission Two: GOV.UK One Login
 
--  GOV.UK One Login is the new way for people to access government services online; quickly, safely, with one username and password, and without having to repeatedly confirm their identity. The core of the system is live, allowing users to create an account, log in securely and prove who they are via a web-based journey or smartphone app. Over 2.5 million people have already proved their identity through these routes, and One Login’s app has been downloaded more than 3 million times.
+- GOV.UK One Login is the new way for people to access government services online; quickly, safely, with one username and password, and without having to repeatedly confirm their identity. The core of the system is live, allowing users to create an account, log in securely and prove who they are via a web-based journey or smartphone app. Over 2.5 million people have already proved their identity through these routes, and One Login’s app has been downloaded more than 3 million times.
 - The first 23 government services have onboarded to One Login; this includes the Disclosure and Barring Service’s Basic Check and HM Land Registry’s Sign Your Mortgage Deed.
 - These developments have allowed the retirement of GOV.UK Verify as planned, with several services moving directly to GOV.UK One Login.
 - One Login will scale up considerably over the next 18 months, as more government services and users onboard, as customer and technical support operations expand and as additional identity checking options are implemented. The latter will further improve inclusion so that more people - including those without a passport or driving licence - will be able to access services online.
+
+<!-- http://gov.uk http://gov.uk http://gov.uk -->
 
 #### Mission Three: Better data to power decision making
 
@@ -95,6 +107,8 @@ Chief Data Officers and their teams have:
 - Created a data ownership model which sets out the core responsibilities and roles to support consistent data governance.
 - Developed and launched the Data Maturity Assessment for government - all departments have agreed to run an assessment by the end of the 23/24 financial year.
 - Developed a prototype cross-government data catalogue and data marketplace, the first key steps to making it easier for civil servants to find and access vital data they need for delivery and decision-making.
+
+<!-- https://www.gov.uk/government/collections/data-maturity-assessment-for-government -->
 
 #### Mission Four: Efficient, secure and sustainable technology
 
@@ -111,6 +125,8 @@ Chief Technology Officers and their teams have:
 - 32 organisations across the civil service have now adopted the common Government Digital and Data pay framework, helping to reduce reliance on contractors and save taxpayer money.
 - More than 600 senior civil servants have been upskilled on digital and data essentials, helping build a cadre of leaders with digital skills.
 
+<!-- https://www.gov.uk/government/publications/digital-data-and-technology-essentials-for-senior-civil-servants -->
+
 #### Mission Six: A system that unlocks digital transformation
 
 - Digital leaders across government agreed and published a new version of the digital functional standard to guide senior leaders on how to manage digital, data and technology in government.
@@ -120,6 +136,8 @@ Chief Technology Officers and their teams have:
 We’ve also learnt a lot since we launched the roadmap. We’ve used data and insight from across government to help identify the great challenges and areas in need of support, so that teams can prioritise activity and adjust their approach.
 
 We are also continuously reviewing deliverability, in line with the recommendations of reviews by the National Audit Office in 2021 and 2023. Digital and business leaders have again come together, this time to review the commitments they made last year and propose a series of alterations and additions that will keep them targeted, focused on driving change and up-to-date with the evolving technology landscape. The full list of updated commitments is listed below under ‘What will it take?’.
+
+<!-- https://www.gov.uk/government/publications/government-functional-standard-govs-005-digital -->
 
 ## Where will we be by 2025?
 
@@ -235,6 +253,8 @@ Sponsored by Matthew Rycroft, Permanent Secretary at the Home Office
 
 *The Civil Service operates a delegated pay model. As set out in the 22/23 Civil Service Pay Remit Guidance, departments are required to submit a business case to the Cabinet Office for ministerial approval to implement the Government Digital and Data pay framework within their organisation. CDDO will support departmentally led Government Digital and Data pay reform as appropriate.
 
+<!-- https://www.gov.uk/government/publications/civil-service-pay-remit-guidance-2022-to-2023/civil-service-pay-remit-guidance-2022-to-2023 -->
+
 ### Mission Six: A system that unlocks digital transformation
 
 Sponsored by Conrad Smewing, Director General, Public Spending at HM Treasury
@@ -256,6 +276,8 @@ Each cross-government commitment is being translated into quantifiable, departme
 CDDO’s spend controls function, which through delegated authority from HM Treasury approves and assures digital spend in departments, will work with departments and HM Treasury to align criteria for spend approval to the roadmap. This will help ensure that any newly approved spend will support delivery of both the strategy missions and departmental priorities.
 
 For more information see our latest updates
+
+<!-- https://www.gov.uk/government/publications/transforming-for-a-digital-future-governments-2022-to-25-roadmap-for-digital-and-data/transforming-for-a-digital-future-governments-2022-to-25-roadmap-for-digital-and-data -->
 
 ## Annex: Top 75 services
 
