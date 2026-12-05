@@ -8,7 +8,7 @@ cloudgov-security-ir-guide  1
 cloudgov-your-first-deploy  1
 commonpaper-csa  1
 da-agile-review-4  1
-da-ai-advisory-board-1  11
+da-ai-advisory-board-1  10
 da-area-data-model  2
 da-legal-practice  2
 da-minister-press-conference-2026-09-18  1
@@ -34,12 +34,12 @@ kokkai-217-sangiin-shohisha-7  14
 maff-kyodo-ryori-okaisan-ja  1
 mdn-using-fetch-ja  1
 mext-heatstroke-after-holidays  1
-mhlw-norovirus-qa  17
+mhlw-norovirus-qa  15
 moriguchi-satsuki-gakuen-ijime-houshin  3
 neeview-changelog-ja  9
 nsf-19-582-reu-solicitation  1
 nta-taxanswer-1120  2
-nws-glossary-a  2
+nws-glossary-a  1
 openapi-spec-3-1-0  2
 ppc-guidelines-tsusoku  9
 python-code-quality-list-2016-03  4
