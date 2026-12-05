@@ -54,6 +54,8 @@ export type NotationWords = {
   readonly phoneLabels?: readonly string[];
   /** 登記や届出の番号の前に置く札（ACN、EIN）。番号のすぐ前でだけ外す。 */
   readonly registryLabels?: readonly string[];
+  /** 私書箱の番号の前に置く札（POB 533）。番号のすぐ前でだけ外す。 */
+  readonly postBoxLabels?: readonly string[];
 };
 
 const MINUTES = String.raw`:[0-5]\d`;
@@ -157,6 +159,15 @@ const labelledNumberSpans = (labels: readonly string[]): ((text: string) => Span
       .map((match) => ({ start: match.index, end: match.index + match[0].length }));
 };
 
+/**
+ * 私書箱の番号の前の大文字の札（POB 533、PMB 12）。私書箱の番号は短いので桁の数は問わない。番号の無い POB（place of birth）は略語のまま数える。
+ */
+const postBoxSpans = (labels: readonly string[]): ((text: string) => Span[]) => {
+  if (labels.length === 0) return () => [];
+  const pattern = new RegExp(String.raw`(?<![\p{L}\p{N}_])${oneOf(labels)}\.?[ \t]*\d+(?![\p{L}\p{N}_])`, "gu");
+  return (text) => [...text.matchAll(pattern)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
+};
+
 // 強調の記号は空白に置き換えてある（**3:30** PM）ので、部品の間の空白は数を問わない。
 const patternsOf = (words: NotationWords): readonly RegExp[] => [
   new RegExp(String.raw`${CLOCK_12}\s*${oneOf(words.meridiem)}`, "gu"),
@@ -186,8 +197,10 @@ export type NotAcronymSpans = (text: string) => Span[];
 export const notAcronymSpansOf = (words: NotationWords): NotAcronymSpans => {
   const patterns = patternsOf(words);
   const numberLabels = labelledNumberSpans([...(words.phoneLabels ?? []), ...(words.registryLabels ?? [])]);
+  const postBoxes = postBoxSpans(words.postBoxLabels ?? []);
   return (text) => [
     ...numberLabels(text),
+    ...postBoxes(text),
     ...patterns.flatMap((pattern) => [...text.matchAll(pattern)].map((match) => ({ start: match.index, end: match.index + match[0].length }))),
     ...citationKeySpans(text),
     ...dottedNameSpans(text),
@@ -220,6 +233,7 @@ export const lexiconNotationOf = (wordsOf: (id: string) => string[]): NotAcronym
     openingConjunctions: wordsOf("opening-conjunction"),
     phoneLabels: wordsOf("phone-label"),
     registryLabels: wordsOf("registry-label"),
+    postBoxLabels: wordsOf("post-box-label"),
   });
   const names = nameSpansOf({
     legalForms: wordsOf("legal-form"),
