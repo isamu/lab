@@ -9,7 +9,15 @@ import { quoteAt } from "./structure-tree.ts";
 import { quotesWording, wordingCuesOf } from "./quoted-wording.ts";
 import { isPartOfAddress } from "./address-word.ts";
 import { exactOffsets, extendedAfter, extendedBefore, partOfDefinedTermAt } from "./term-extension.ts";
-import { headsKindPhrase, insideLongerTerm, isCoordinatedModifier, isInNamingBracket, isNamedAsTerm, isNarrowedUse, isPartitiveUse } from "./ordinary-phrase.ts";
+import {
+  headsKindPhrase,
+  insideLongerTerm,
+  isCoordinatedModifier,
+  isInNamingBracket,
+  isNamedAsTerm,
+  isNarrowedUse,
+  isPartitiveUse,
+} from "./ordinary-phrase.ts";
 import { CLOSES_SENTENCE, isNameField, isSignatureLine, opensClosingBlock, SLACK } from "./name-field.ts";
 import type { Detector, Finding, ProseDocument, Sentence, Span, Token } from "../plugin.ts";
 
