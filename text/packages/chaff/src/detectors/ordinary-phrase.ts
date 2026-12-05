@@ -1,5 +1,6 @@
 // Where a lower-case word that a defined term shares is the ordinary word in a phrase of its own, not the term, and where
 // a quoted term is named rather than used. Pure: the tokens, the source and the lexicons' words are passed in.
+import { escapeRegExp } from "../orthography.ts";
 import type { Token } from "../plugin.ts";
 
 /** Words that narrow a noun into a kind of its own (a common parent, a limited liability company). */
@@ -82,4 +83,25 @@ export const isNamedAsTerm = (source: string, opening: number, cues: readonly st
     const lower = cue.toLowerCase();
     return lower !== "" && before.endsWith(lower) && !LETTER.test(before.charAt(before.length - lower.length - 1));
   });
+};
+
+/** How far back from an opening quote the bracket that holds it is looked for. */
+const BRACKET_LOOK_BACK = 60;
+const OPENING_BRACKETS = ["(", "（"];
+
+/**
+ * A quote right after an opening bracket and words that give a name (referred to herein as the "Series B Stock",
+ * hereinafter "SLA"): the bracket names the term there, a definition of its own, not a use set in quotes again.
+ * opening is the offset of the opening quote; markers are the definition-marker words.
+ */
+export const isInNamingBracket = (source: string, opening: number, markers: readonly string[]): boolean => {
+  const before = source.slice(Math.max(0, opening - BRACKET_LOOK_BACK), opening);
+  const bracket = Math.max(...OPENING_BRACKETS.map((open) => before.lastIndexOf(open)));
+  const words = markers
+    .filter((marker) => marker !== "")
+    .toSorted((left, right) => right.length - left.length)
+    .map(escapeRegExp);
+  if (bracket === -1 || words.length === 0) return false;
+  const inside = before.slice(bracket + 1).trim();
+  return inside !== "" && new RegExp(String.raw`^(?:(?:${words.join("|")})[\s,、]*)+$`, "iu").test(inside);
 };
