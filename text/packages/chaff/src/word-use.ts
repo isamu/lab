@@ -162,6 +162,26 @@ const isCoordinatedThing = ({ token, following }: InContext): boolean => {
   return token.pos === "NOUN" && joiner?.pos === "CCONJ" && partner?.pos === "NOUN" && partner.features?.["NounType"] !== "Dependent";
 };
 
+/** A noun spelled as a verb's stem with its okurigana (取り消し, 申し込み). */
+const STEM_WITH_OKURIGANA = /\p{Script=Han}[ぁ-ゖ]+$/u;
+
+/**
+ * The end of a verb no noun is read as: する after a verbal noun (撤回し) or a helper (させ). A verb's stem like 申込み may be a
+ * noun the tokenizer reads as the verb (申込み、取消し、変更の手続).
+ */
+const isPlainVerbEnd = (token: Token | undefined): boolean => token?.features?.["VerbType"] === "Light" || token?.pos === "AUX";
+
+/**
+ * A noun spelled as a verb's stem between commas, after a verb (撤回し、取り消し、又は変更する): one of a list of verbs, which the
+ * tokenizer reads as the noun without the を before it. The noun (取消しの請求) is written apart from the verb by many guides.
+ */
+const isVerbInList = ({ token, previous, before, following }: InContext): boolean =>
+  token.pos === "NOUN" &&
+  STEM_WITH_OKURIGANA.test(token.surface) &&
+  COMMA.has(previous?.surface ?? "") &&
+  isPlainVerbEnd(before) &&
+  COMMA.has(following?.[0]?.surface ?? "");
+
 /** A word used freely, or as a helper: a bound noun after a word is a suffix, and anything else bound a helper. */
 const helperUseOf = (word: InContext, lightVerbs: ReadonlySet<string>): string => {
   if ((!isHelper(word) && !isLightVerbAfterQuotative(word, lightVerbs)) || isCoordinatedThing(word)) return "free";
@@ -173,7 +193,7 @@ const helperUseOf = (word: InContext, lightVerbs: ReadonlySet<string>): string =
  * The two uses are compared apart, so a document that follows that convention is consistent. A suffix (業務用, 全員ぶん) is a third use:
  * it is not the dependent noun of the same reading (このように). The verb of an idiom (気をつける) is a fourth, and a
  * conjunction (あわせて、, さらに、) a fifth, a verb of judging (〜とみられる) a sixth, a katakana spelling with a sense of its own (モノ)
- * a seventh, the head of a compound verb (出来上る) an eighth, its tail (貼り付ける) a ninth and 以て (〜でもって) a tenth. A light verb
+ * a seventh, the head of a compound verb (出来上る) an eighth, its tail (貼り付ける) a ninth, 以て (〜でもって) a tenth and a verb's stem in a list of verbs (撤回し、取り消し、) an eleventh. A light verb
  * after と (議題といたします) is a helper.
  */
 export const useOf = (word: InContext, { idioms, conjunctions, judging, senses, means, lightVerbs }: Uses): string => {
@@ -185,6 +205,7 @@ export const useOf = (word: InContext, { idioms, conjunctions, judging, senses, 
   if (isCompoundVerbHead(word)) return "compound-verb";
   if (isCompoundVerbTail(word)) return "compound-tail";
   if (isKanaSuffix(word)) return "suffix";
+  if (isVerbInList(word)) return "verb-in-list";
   return helperUseOf(word, lightVerbs);
 };
 
