@@ -19,7 +19,7 @@ export const OWN_JOB_FILES: readonly string[] = ["test/test_rule_samples.ts"];
  * to the other parts', because the heavy files' time swings more between runners than the rest; at the typical ratio part 1
  * was the slowest part on the runs where they were slow. Re-measure with yarn test:times and the job times when it drifts.
  */
-export const HEAVY_FILE_WIDTH = 4.5;
+export const HEAVY_FILE_WIDTH = 3.5;
 
 /** The time a file not yet in the table is taken to need, when the table has no times to take a middle value from. */
 export const UNMEASURED_FILE_MS = 1000;
