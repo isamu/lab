@@ -3,8 +3,10 @@
 
 const LETTERS = /\p{L}+/gu;
 const CAPITAL = /\p{Lu}/gu;
-/** Only a space or a hyphen between two words of one expansion. */
-const JOINER = /^[ -]$/u;
+/** Only spaces (a line break too) or a hyphen between two words of one expansion. */
+const JOINER = /^(?:\s+|-)$/u;
+/** Two capitals or more opening a word in small letters (CAStellanus): letters picked out, which a name in camel case (CloudStack) does not do. */
+const PICKED_OUT = /^\p{Lu}{2,}\p{Ll}/u;
 const MIN_ACRONYM = 3;
 const MIN_WORD_CAPITALS = 2;
 
@@ -33,7 +35,8 @@ const stretchesAround = (length: number, at: number): { readonly first: number; 
 
 /**
  * Whether the word at start..end in text, with two or more capitals, stands among the words of an expansion whose capitals
- * spell one of the document's acronyms (AltoCumulus CAStellanus, ACCAS). Two words at least: one word alone is a name (HBase).
+ * spell one of the document's acronyms (AltoCumulus CAStellanus, ACCAS), one of them opening with two capitals or more. Two
+ * words at least: one word alone is a name (HBase), and so is a name in camel case after another word (Apache CloudStack, ACS).
  */
 export const spellsAcronymByCapitals = (text: string, start: number, end: number, acronyms: ReadonlySet<string>): boolean => {
   const words: Word[] = [...text.matchAll(LETTERS)].map((match) => ({ text: match[0], start: match.index, end: match.index + match[0].length }));
@@ -42,7 +45,8 @@ export const spellsAcronymByCapitals = (text: string, start: number, end: number
   if (word === undefined || capitalsOf(word.text).length < MIN_WORD_CAPITALS) return false;
   const run = capitalisedRun(words, text, index);
   return stretchesAround(run.length, run.indexOf(word)).some(({ first, last }) => {
-    const capitals = capitalsOf(run.slice(first, last + 1).map((part) => part.text).join(""));
-    return capitals.length >= MIN_ACRONYM && acronyms.has(capitals);
+    const stretch = run.slice(first, last + 1);
+    const capitals = capitalsOf(stretch.map((part) => part.text).join(""));
+    return capitals.length >= MIN_ACRONYM && acronyms.has(capitals) && stretch.some((part) => PICKED_OUT.test(part.text));
   });
 };

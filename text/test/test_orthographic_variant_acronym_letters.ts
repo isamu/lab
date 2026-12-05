@@ -23,6 +23,13 @@ describe("orthographic-variant: an acronym's letters across its expansion", () =
     assert.deepEqual(findingsOf(glossary), []);
   });
 
+  it("still reports a name in camel case whose capitals spell an acronym (Apache CloudStack, ACS)", () => {
+    assert.equal(
+      findingsOf("# Report\n\nThe ACS team met. Apache CloudStack shipped. Apache CloudStack grew. Apache CloudStack moved. Apache Cloudstack is next.\n").length,
+      1,
+    );
+  });
+
   it("still reports a mixed-case spelling that spells no acronym", () => {
     assert.equal(findingsOf("# Clouds\n\nAltocumulus is a mid-level cloud. Altocumulus forms in layers. Thin altocumulus may glow. AltoCumulus clouds pass.\n").length, 1);
   });
@@ -34,6 +41,8 @@ describe("orthographic-variant: an acronym's letters across its expansion", () =
     assert.equal(at("Use HBase Tables today", "HBase", ["HB"]), false);
     assert.equal(at("Use HBase today", "HBase", ["HBT"]), false);
     assert.equal(at("Altocumulus Castellanus", "Altocumulus", ["AC"]), false);
+    assert.equal(at("Universally Unique\n   IDentifiers (UUIDs)", "IDentifiers", ["UUID"]), true);
+    assert.equal(at("The Apache CloudStack project", "CloudStack", ["ACS"]), false);
     assert.equal(at("", "x", []), false);
   });
 });
