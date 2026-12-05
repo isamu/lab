@@ -172,6 +172,35 @@ const nameTails = (tokens: readonly Token[], runs: readonly Run[], isNameRun: (r
 
 type TailSmallWords = { readonly carriers: ReadonlySet<string>; readonly all: ReadonlySet<string> };
 
+/** Bullets set inside a line, where a conversion ran a list's items together; o is a word processor's second-level bullet. */
+const INLINE_BULLETS = new Set(["·", "•", "▪", "◦", "‣", "o"]);
+/** Function words a title keeps in lower case (Knock on the Door, Salute to Courage), by their part of speech. */
+const TITLE_SMALL_POS = new Set(["ADP", "DET", "PART", "CCONJ"]);
+
+const isBullet = (token: Token | undefined, next: Token | undefined): boolean =>
+  token !== undefined && INLINE_BULLETS.has(token.surface) && isCapitalised(next);
+
+const isTitleSmallWord = (token: Token): boolean => TITLE_SMALL_POS.has(token.pos) && LOWER_WORD.test(token.surface);
+
+/**
+ * The runs that make the title an inline bullet opens (· Knock on the Door, o Harbour Lights Show): the run right after the
+ * bullet, and each run after one of them past one or two lower-case function words. An item of a run-together list names a
+ * programme, a mark or a property; its capitalised words are that name, not terms.
+ */
+const itemTitles = (tokens: readonly Token[], runs: readonly Run[], near: Near): Set<number> =>
+  runs.reduce((titles, run, at) => {
+    if (isBullet(tokens[run.start - 1], tokens[run.start])) return new Set([...titles, run.start]);
+    const before = runs[at - 1];
+    if (before === undefined || !titles.has(before.start)) return titles;
+    const between = tokens.slice(before.end, run.start);
+    const chained = [tokens[before.end - 1], ...between, tokens[run.start]].every((token, index, all) => {
+      const previous = all[index - 1];
+      return token !== undefined && (previous === undefined || near(previous, token));
+    });
+    const small = between.length > 0 && between.length <= MAX_TAIL_SMALL_WORDS && between.every(isTitleSmallWord);
+    return small && chained ? new Set([...titles, run.start]) : titles;
+  }, new Set<number>());
+
 const inside = (offset: number, spans: readonly Span[]): boolean => spans.some((span) => span.start <= offset && offset < span.end);
 
 /** Used like a defined term: after a lower-case word, and not a modifier of a lower-case noun after it (the Premium plan). */
@@ -397,7 +426,7 @@ export const capitalisedTerms = (input: CapitalisedInput): CapitalisedTerm[] => 
     const runs = runsOf(tokens, joiners, near);
     const textOf = (run: Run): string => input.source.slice(tokens[run.start]?.span.start ?? 0, tokens[run.end - 1]?.span.end ?? 0);
     const isNameRun = (run: Run): boolean => holdsAnyForm(textOf(run), nameWords);
-    const tails = nameTails(tokens, runs, isNameRun, tailSmall, near);
+    const tails = new Set([...nameTails(tokens, runs, isNameRun, tailSmall, near), ...itemTitles(tokens, runs, near)]);
     return runs.flatMap(({ start, end }): CapitalisedTerm[] => {
       const first = tokens[start];
       const last = tokens[end - 1];
