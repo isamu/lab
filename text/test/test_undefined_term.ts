@@ -218,6 +218,17 @@ describe("undefined-term in English", () => {
     assert.deepEqual(termsIn(en, en_(exploit, "1.3 The Supplier stops Exploiting the work on notice.")), []);
     assert.deepEqual(termsIn(en, en_(exploit, "1.3 The Supplier keeps an Exploitation Record.")), ["Exploitation Record"]);
   });
+
+  it("does not report the name of a trust, a stock exchange, a foreign institution or an official manual", () => {
+    const names = [
+      "1.2 The notes were issued by Harbour Dealer Note Owner Trust II under an indenture with the Supplier.",
+      "1.3 The paper is listed with the Northwind Stock Exchange under a programme of the Supplier.",
+      "1.4 The loan was made between Nacional Harbour and the Supplier.",
+      "1.5 The Supplier keeps its records in accordance with the Harbour Security Operating Manual.",
+    ];
+    assert.deepEqual(termsIn(en, en_(...names)), []);
+    assert.deepEqual(termsIn(en, en_("1.2 The Supplier adjusts each Stock Award Exchange Ratio.")), ["Stock Award Exchange Ratio"]);
+  });
 });
 
 describe("capitalisedTerms", () => {
