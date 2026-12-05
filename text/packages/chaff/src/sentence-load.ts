@@ -206,18 +206,31 @@ const predicateAfterTe = (tokens: readonly Token[], at: number, particle: string
   return isTe ? tokens[at + 2] : undefined;
 };
 
-/** The listed words that end no clause: particles written with a verb (に基づく), prohibition predicates (だめ) and permission predicates (よい). */
+/**
+ * Whether the conjunctive particle at `at` and the helper verb after it are listed (ておる, つつある): the two verbs make one
+ * predicate, as 調べている does, in a form the tokenizer does not read as a helper (待っておられる).
+ */
+const isListedHelper = (tokens: readonly Token[], at: number, helpers: ReadonlySet<string>): boolean => {
+  const next = tokens[at + 1];
+  return tokens[at]?.pos === "SCONJ" && next?.pos === "VERB" && helpers.has(`${tokens[at]?.surface ?? ""}${next.lemma ?? next.surface}`);
+};
+
+/**
+ * The listed words that end no clause: particles written with a verb (に基づく), prohibition predicates (だめ), permission
+ * predicates (よい) and helper verbs after a particle (ておる).
+ */
 export type ClauseWords = {
   readonly phraseParticles?: readonly string[];
   readonly prohibitions?: readonly string[];
   readonly permissions?: readonly string[];
+  readonly helpers?: readonly string[];
 };
 
 /**
  * The number of clauses the tokens chain: one more than the clause ends before the last word. A sentence of one predicate is
  * one, and a sentence that ends on a particle (返信して。) has not chained another clause by it. A word in a list of names, a
- * verb repeated clause after clause, a particle written with a verb (に基づく) and the て of a prohibition (してはならない) or a
- * permission (してもよい) end none.
+ * verb repeated clause after clause, a particle written with a verb (に基づく), the て of a prohibition (してはならない) or a
+ * permission (してもよい) and a particle before a listed helper verb (ておる) end none.
  */
 export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): number => {
   const last = tokens.findLastIndex((token) => !TRAILING.has(token.pos));
@@ -225,7 +238,9 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
   const phrases = new Set(words.phraseParticles);
   const prohibitions = new Set(words.prohibitions);
   const permissions = new Set(words.permissions);
-  const isClosingTe = (at: number): boolean => isProhibition(tokens, at, prohibitions) || isPermission(tokens, at, permissions);
+  const helpers = new Set(words.helpers);
+  const isClosingTe = (at: number): boolean =>
+    isProhibition(tokens, at, prohibitions) || isPermission(tokens, at, permissions) || isListedHelper(tokens, at, helpers);
   const isEnd = (token: Token, at: number): boolean =>
     at < last && !listed.has(token) && endsClause(token, tokens[at + 1]) && !isPhraseParticle(tokens, at, phrases) && !isClosingTe(at);
   const ends = tokens.flatMap((token, at) => (isEnd(token, at) ? [at] : []));
