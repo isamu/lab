@@ -26,6 +26,13 @@ describe("clause-chain: 動詞を含んだ助詞の形", () => {
     assert.deepEqual(findingsOf(`${CHAIN}彼に任せると早く届いた。`), SIX);
   });
 
+  it("名詞に読点で区切った「にしても、」（その方法にしても、）は数えない。述語を続けた形（方法にしてもそうですし）と、動詞や形容詞の後ろ（行くにしても、）は数える", () => {
+    assert.deepEqual(findingsOf(`その方法にしても、${CHAIN}もう一度送った。`), []);
+    assert.deepEqual(findingsOf(`${CHAIN}方法にしてもそうですし、もう一度送った。`), ["一文に節が 7 つつながっています（5 つまで）"]);
+    assert.deepEqual(findingsOf(`行くにしても、${CHAIN}もう一度送った。`), SIX);
+    assert.deepEqual(findingsOf(`高いにしても、${CHAIN}もう一度送った。`), SIX);
+  });
+
   it("名詞に「する」が付いた言い回し（前回と比較して）も載せたものは数えない。助詞の違うもの（資料を比較して）は数える", () => {
     assert.deepEqual(findingsOf(`${CHAIN}前回と比較して早めに送った。`), []);
     assert.deepEqual(findingsOf(`${CHAIN}資料を比較して早めに送った。`), SIX);
