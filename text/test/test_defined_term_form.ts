@@ -2,7 +2,14 @@ import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
 import { innerLowered, lowerCaseUses, nameBefore, quotedUses } from "../packages/chaff/src/detectors/defined-term-form.ts";
 import { extendedAfter, extendedBefore, partOfDefinedTermAt } from "../packages/chaff/src/detectors/term-extension.ts";
-import { headsKindPhrase, insideLongerTerm, isNamedAsTerm, isNarrowedUse, isPartitiveUse } from "../packages/chaff/src/detectors/ordinary-phrase.ts";
+import {
+  headsKindPhrase,
+  insideLongerTerm,
+  isInNamingBracket,
+  isNamedAsTerm,
+  isNarrowedUse,
+  isPartitiveUse,
+} from "../packages/chaff/src/detectors/ordinary-phrase.ts";
 import { isSignatureLine, opensClosingBlock } from "../packages/chaff/src/detectors/name-field.ts";
 import { prefixGroupsOf, prefixVariants, variantUses } from "../packages/chaff/src/structure/term-prefix.ts";
 import { buildDocument } from "../packages/chaff/src/document.ts";
@@ -610,6 +617,122 @@ describe("defined-term-form: an ordinary phrase that shares a word with a define
     assert.deepEqual(valuesOf(en, "defined-term-form", named.join("\n"), "term"), []);
     const quoted = [...head, '2. No "Material Adverse Effect" has occurred.', ""];
     assert.deepEqual(valuesOf(en, "defined-term-form", quoted.join("\n"), "term"), ["quoted Material Adverse Effect"]);
+  });
+
+  it("does not report the rest of a kind (other companies), but does report the others among the defined ones", () => {
+    const head = [
+      "# Merger Agreement",
+      "",
+      '1. "Company" means Southfield Tools. "Parent" means Northwind Holdings.',
+      "",
+      "2. The Company acts. The Company pays.",
+      "",
+    ];
+    const kind = [...head, "3. An effect is measured relative to other companies in the industries in which the Company operates.", ""];
+    assert.deepEqual(valuesOf(en, "defined-term-form", kind.join("\n"), "term"), []);
+    const others = [...head, "3. Parent may merge with the other companies before the Company closes.", ""];
+    assert.deepEqual(valuesOf(en, "defined-term-form", others.join("\n"), "term"), ["case Company"]);
+  });
+
+  it("isNarrowedUse: a kind pointer bare before a plural narrows; after a determiner or before a singular it points", () => {
+    const plural = (words: readonly (readonly [string, string])[]): Token[] =>
+      tokensOf(words).map((token, index, all) => (index === all.length - 1 ? { ...token, features: { Number: "Plur" } } : token));
+    const at = (tokens: readonly Token[]): number => tokens.length - 1;
+    const bare = plural([
+      ["to", "PART"],
+      ["other", "ADJ"],
+      ["companies", "NOUN"],
+    ]);
+    assert.equal(isNarrowedUse(bare, at(bare), ["other"], ["other"]), true);
+    assert.equal(isNarrowedUse(bare, at(bare), ["other"]), false);
+    const determined = plural([
+      ["the", "DET"],
+      ["other", "ADJ"],
+      ["companies", "NOUN"],
+    ]);
+    assert.equal(isNarrowedUse(determined, at(determined), ["other"], ["other"]), false);
+    const singular = tokensOf([
+      ["to", "PART"],
+      ["other", "ADJ"],
+      ["party", "NOUN"],
+    ]);
+    assert.equal(isNarrowedUse(singular, 2, ["other"], ["other"]), false);
+  });
+
+  it("does not report another agreement a gerund inside the noun phrase narrows, but does report one a verb takes as its object", () => {
+    const head = [
+      "# License Agreement",
+      "",
+      'This License Agreement (the "License Agreement") is made between Harbour Works Ltd (the "Licensor") and Northwind Media Inc.',
+      "",
+    ];
+    const narrowed = [
+      ...head,
+      "1. The Licensor keeps rights under that certain branding license agreement with a third party. The License Agreement binds the Licensor.",
+      "",
+    ];
+    assert.deepEqual(valuesOf(en, "defined-term-form", narrowed.join("\n"), "term"), []);
+    const object = [...head, "1. The Licensor may end it by terminating license agreement in writing. The License Agreement binds the Licensor.", ""];
+    assert.deepEqual(valuesOf(en, "defined-term-form", object.join("\n"), "term"), ["case License Agreement"]);
+  });
+
+  it("isNarrowedUse: a gerund inside the noun phrase narrows the use; one after a preposition does not", () => {
+    const gerund = (opener: readonly [string, string]): Token[] => [
+      ...tokensOf([opener, ["branding", "VERB"], ["agreement", "NOUN"]]).map((token, index) =>
+        index === 1 ? { ...token, features: { VerbForm: "Ger" } } : token,
+      ),
+    ];
+    assert.equal(isNarrowedUse(gerund(["certain", "ADJ"]), 2, ["other"]), true);
+    assert.equal(isNarrowedUse(gerund(["a", "DET"]), 2, ["other"]), true);
+    assert.equal(isNarrowedUse(gerund(["by", "ADP"]), 2, ["other"]), false);
+    assert.equal(
+      isNarrowedUse(
+        tokensOf([
+          ["a", "DET"],
+          ["signed", "VERB"],
+          ["agreement", "NOUN"],
+        ]),
+        2,
+        ["other"],
+      ),
+      false,
+    );
+  });
+
+  it('does not report a term an attached instrument names again in a bracket (referred to herein as the "Series B Stock")', () => {
+    const head = [
+      "# Merger Agreement",
+      "",
+      '1. "Company" means Southfield Tools. "Series B Stock" means the preference stock of the Company.',
+      "",
+      "2. The Company holds the Series B Stock.",
+      "",
+    ];
+    const attached = [
+      ...head,
+      "EXHIBIT A",
+      "",
+      'A series is designated "Series B Preference Stock" (referred to herein as the "Series B Stock"). The Company may redeem it.',
+      "",
+    ];
+    assert.deepEqual(valuesOf(en, "defined-term-form", attached.join("\n"), "term"), []);
+    const quoted = [...head, '3. The Company may redeem the "Series B Stock" (in whole or in part).', ""];
+    assert.deepEqual(valuesOf(en, "defined-term-form", quoted.join("\n"), "term"), ["quoted Series B Stock"]);
+  });
+
+  it("isInNamingBracket: only naming words between the opening bracket and the quote", () => {
+    const markers = ["the", "hereinafter", "referred to as", "referred to herein as"];
+    const at = (text: string): number => text.lastIndexOf('"');
+    const named = 'Preference Stock (referred to herein as the "';
+    assert.equal(isInNamingBracket(named, at(named), markers), true);
+    const hereinafter = 'Agreement (hereinafter "';
+    assert.equal(isInNamingBracket(hereinafter, at(hereinafter), markers), true);
+    const other = 'Stock (as amended by the "';
+    assert.equal(isInNamingBracket(other, at(other), markers), false);
+    const bare = 'Stock ("';
+    assert.equal(isInNamingBracket(bare, at(bare), markers), false);
+    const none = 'redeem the "';
+    assert.equal(isInNamingBracket(none, at(none), markers), false);
   });
 
   it("isNarrowedUse: an adjective or a noun before the use, not a pointing word", () => {

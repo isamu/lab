@@ -9,7 +9,15 @@ import { quoteAt } from "./structure-tree.ts";
 import { quotesWording, wordingCuesOf } from "./quoted-wording.ts";
 import { isPartOfAddress } from "./address-word.ts";
 import { exactOffsets, extendedAfter, extendedBefore, partOfDefinedTermAt } from "./term-extension.ts";
-import { headsKindPhrase, insideLongerTerm, isCoordinatedModifier, isNamedAsTerm, isNarrowedUse, isPartitiveUse } from "./ordinary-phrase.ts";
+import {
+  headsKindPhrase,
+  insideLongerTerm,
+  isCoordinatedModifier,
+  isInNamingBracket,
+  isNamedAsTerm,
+  isNarrowedUse,
+  isPartitiveUse,
+} from "./ordinary-phrase.ts";
 import { CLOSES_SENTENCE, isNameField, isSignatureLine, opensClosingBlock, SLACK } from "./name-field.ts";
 import type { Detector, Finding, ProseDocument, Sentence, Span, Token } from "../plugin.ts";
 
@@ -155,20 +163,27 @@ const prefixFindings = (doc: ProseDocument, texts: readonly BodyText[], term: De
 
 const patternsOf = (doc: ProseDocument, lexicon: string): string[] => (doc.lexicons[lexicon] ?? []).map((entry) => entry.pattern);
 
+/** The pointing words that, bare before a plural, name the rest of a kind (other companies): group kind of defined-term-pointer. */
+const kindPointersOf = (doc: ProseDocument): string[] =>
+  (doc.lexicons["defined-term-pointer"] ?? []).filter((entry) => entry.group === "kind").map((entry) => entry.pattern);
+
 /**
  * The term set in quotes again, unless the document's profile says a quoted term is the term mentioned (「株主」とあるのは),
- * the words before the quote name it as a term (the definition of "Material Adverse Effect"), or the quote is a provision's
+ * the words before the quote name it as a term (the definition of "Material Adverse Effect") or define it again in a
+ * bracket ((referred to herein as the "Series B Stock")), or the quote is a provision's
  * or a document's wording (憲法一九条にいう「良心の自由」, 「謝罪」の文言). The name that opens a definitions entry
  * (a. "Capital Contributions" The capital …) defines the term again; it is no quoted use.
  */
 const quotedFindings = (doc: ProseDocument, term: DefinedTerm, uses: readonly number[], definingEnd: number): Finding[] => {
   if (doc.profile?.quoteMentionsTerm === true) return [];
   const cues = patternsOf(doc, "term-mention-cue");
+  const markers = patternsOf(doc, "definition-marker");
   const wording = wordingCuesOf(doc.lexicons["quoted-wording-cue"] ?? []);
   return quotedUses(doc.source, term.term, uses, definingEnd)
     .filter(
       (offset) =>
         !isNamedAsTerm(doc.source, offset - 1, cues) &&
+        !isInNamingBracket(doc.source, offset - 1, markers) &&
         !quotesWording(doc.source, offset - 1, closingAt(doc.source, term.term, offset), wording) &&
         !opensEntryOfTerm(doc.sentences, term.term, offset),
     )
@@ -187,7 +202,7 @@ const isOrdinaryPhraseAt = (doc: ProseDocument, offset: number, term: string, de
   if (at === -1) return false;
   const last = tokens.findLastIndex((token) => token.span.start < offset + term.length);
   return (
-    isNarrowedUse(tokens, at, patternsOf(doc, "defined-term-pointer")) ||
+    isNarrowedUse(tokens, at, patternsOf(doc, "defined-term-pointer"), kindPointersOf(doc)) ||
     isPartitiveUse(tokens, at, patternsOf(doc, "defined-term-partitive")) ||
     isCoordinatedModifier(tokens, at, last) ||
     headsKindPhrase(tokens, last)

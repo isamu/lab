@@ -1,5 +1,6 @@
 # Words written inside brackets before an acronym to define it: Service Level Agreement (hereinafter "SLA"),
 # (the "SLA"), (aka the "GDPR"), Astronomical Unit (abbrev. AU). They count only when the brackets hold nothing but these words and the acronym.
+# defined-term-form reads a quoted term after them in a bracket (referred to herein as the "Series B Stock") as a definition, not a quoted use.
 # Matched without regard to case.
 id: definition-marker
 language: en
@@ -8,6 +9,7 @@ entries:
   - pattern: hereinafter
   - pattern: hereafter
   - pattern: referred to as
+  - pattern: referred to herein as
   - pattern: called
   - pattern: aka
   - pattern: a.k.a.

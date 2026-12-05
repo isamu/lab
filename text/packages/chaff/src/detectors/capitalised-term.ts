@@ -4,6 +4,7 @@
 // part of the document, so every name the language package lists is left, and so is every run set apart by markup (a
 // heading, a link, bold, an HTML element, a table row, a list item's label). Pure.
 import { escapeRegExp } from "../orthography.ts";
+import { itemTitles } from "./inline-list-title.ts";
 import type { Span, Token } from "../plugin.ts";
 
 export type CapitalisedTerm = { readonly offset: number; readonly term: string };
@@ -397,7 +398,7 @@ export const capitalisedTerms = (input: CapitalisedInput): CapitalisedTerm[] => 
     const runs = runsOf(tokens, joiners, near);
     const textOf = (run: Run): string => input.source.slice(tokens[run.start]?.span.start ?? 0, tokens[run.end - 1]?.span.end ?? 0);
     const isNameRun = (run: Run): boolean => holdsAnyForm(textOf(run), nameWords);
-    const tails = nameTails(tokens, runs, isNameRun, tailSmall, near);
+    const tails = new Set([...nameTails(tokens, runs, isNameRun, tailSmall, near), ...itemTitles(tokens, runs, near, isCapitalised)]);
     return runs.flatMap(({ start, end }): CapitalisedTerm[] => {
       const first = tokens[start];
       const last = tokens[end - 1];

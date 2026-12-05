@@ -47,6 +47,8 @@ entries:
   - pattern: Organization
   - pattern: Organisation
   - pattern: University
+  # A trust that issues notes or holds assets is named like a company (Harbour Dealer Note Owner Trust II).
+  - pattern: Trust
   - pattern: List
   - pattern: State
   - pattern: City
@@ -69,8 +71,13 @@ entries:
   - pattern: Nasdaq
   - pattern: Internal Revenue Service
   - pattern: Journal
+  # A stock exchange, named by its place or its owner; Exchange alone also stands in terms (Exchange Agent, Exchange Ratio).
+  - pattern: Stock Exchange
+  # A body's manual issued for those it governs (the Harbour Security Operating Manual).
+  - pattern: Manual
   # Spanish words for a body, which the name's other words follow (Bolsa Mexicana de Valores, Banco Nacional de Comercio
   # Exterior, Sociedad Financiera de Objeto Multiple).
   - pattern: Bolsa
   - pattern: Banco
   - pattern: Sociedad
+  - pattern: Nacional
