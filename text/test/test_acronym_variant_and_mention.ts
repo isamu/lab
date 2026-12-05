@@ -67,6 +67,14 @@ describe("undefined-acronym: a sentence about the abbreviation that spells it ou
     assert.deepEqual(reportedAcronyms(ja, "フォームの DOB は date of birth の略です。\n"), []);
   });
 
+  it("does not report an acronym the paragraph about it writes out in its sentence before", () => {
+    assert.deepEqual(reportedAcronyms(en, "### SMEs\n\nThis abbreviation means small and medium-sized enterprises. Use SME for the singular.\n"), []);
+  });
+
+  it("still reports it when the words are in another paragraph", () => {
+    assert.deepEqual(reportedAcronyms(en, "This abbreviation means small and medium-sized enterprises.\n\nUse SME for the singular.\n"), ["SME"]);
+  });
+
   it("still reports it without the words, without a word about abbreviations, or spelled only with its letters", () => {
     assert.deepEqual(reportedAcronyms(en, "Decide whether the abbreviation DOB is clear to every reader.\n"), ["DOB"]);
     assert.deepEqual(reportedAcronyms(en, "Check whether DOB is right for the date of birth.\n"), ["DOB"]);
@@ -78,6 +86,18 @@ describe("undefined-acronym: a sentence about the abbreviation that spells it ou
     assert.deepEqual([...spelledOutAcronyms(["The SLO is a service level objective."], MENTIONS)], []);
     assert.deepEqual([...spelledOutAcronyms([], MENTIONS)], []);
     assert.deepEqual([...spelledOutAcronyms(["The acronym SLO is short for service level objective."], [])], []);
+  });
+
+  it("spelledOutAcronyms skips small words and reads a hyphened word as one, across the sentences of a passage", () => {
+    const passage = "This abbreviation means small and medium-sized enterprises. Use SME for the singular.";
+    assert.deepEqual([...spelledOutAcronyms([passage], MENTIONS)], ["SME"]);
+    assert.deepEqual([...spelledOutAcronyms(["The acronym RTI stands for real-time information."], MENTIONS)], ["RTI"]);
+    assert.deepEqual([...spelledOutAcronyms(["The abbreviation BLS is short for the bureau of labor statistics."], MENTIONS)], ["BLS"]);
+  });
+
+  it("spelledOutAcronyms does not join words out of order, or passages", () => {
+    assert.deepEqual([...spelledOutAcronyms(["This abbreviation means enterprises of small and medium size. Use SME for one."], MENTIONS)], []);
+    assert.deepEqual([...spelledOutAcronyms(["This abbreviation means small and medium-sized enterprises.", "Use SME for one."], MENTIONS)], []);
   });
 });
 
