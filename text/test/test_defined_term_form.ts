@@ -2,7 +2,14 @@ import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
 import { innerLowered, lowerCaseUses, nameBefore, quotedUses } from "../packages/chaff/src/detectors/defined-term-form.ts";
 import { extendedAfter, extendedBefore, partOfDefinedTermAt } from "../packages/chaff/src/detectors/term-extension.ts";
-import { headsKindPhrase, insideLongerTerm, isNamedAsTerm, isNarrowedUse, isPartitiveUse } from "../packages/chaff/src/detectors/ordinary-phrase.ts";
+import {
+  headsKindPhrase,
+  insideLongerTerm,
+  isInNamingBracket,
+  isNamedAsTerm,
+  isNarrowedUse,
+  isPartitiveUse,
+} from "../packages/chaff/src/detectors/ordinary-phrase.ts";
 import { isSignatureLine, opensClosingBlock } from "../packages/chaff/src/detectors/name-field.ts";
 import { prefixGroupsOf, prefixVariants, variantUses } from "../packages/chaff/src/structure/term-prefix.ts";
 import { buildDocument } from "../packages/chaff/src/document.ts";
@@ -690,6 +697,42 @@ describe("defined-term-form: an ordinary phrase that shares a word with a define
       ),
       false,
     );
+  });
+
+  it('does not report a term an attached instrument names again in a bracket (referred to herein as the "Series B Stock")', () => {
+    const head = [
+      "# Merger Agreement",
+      "",
+      '1. "Company" means Southfield Tools. "Series B Stock" means the preference stock of the Company.',
+      "",
+      "2. The Company holds the Series B Stock.",
+      "",
+    ];
+    const attached = [
+      ...head,
+      "EXHIBIT A",
+      "",
+      'A series is designated "Series B Preference Stock" (referred to herein as the "Series B Stock"). The Company may redeem it.',
+      "",
+    ];
+    assert.deepEqual(valuesOf(en, "defined-term-form", attached.join("\n"), "term"), []);
+    const quoted = [...head, '3. The Company may redeem the "Series B Stock" (in whole or in part).', ""];
+    assert.deepEqual(valuesOf(en, "defined-term-form", quoted.join("\n"), "term"), ["quoted Series B Stock"]);
+  });
+
+  it("isInNamingBracket: only naming words between the opening bracket and the quote", () => {
+    const markers = ["the", "hereinafter", "referred to as", "referred to herein as"];
+    const at = (text: string): number => text.lastIndexOf('"');
+    const named = 'Preference Stock (referred to herein as the "';
+    assert.equal(isInNamingBracket(named, at(named), markers), true);
+    const hereinafter = 'Agreement (hereinafter "';
+    assert.equal(isInNamingBracket(hereinafter, at(hereinafter), markers), true);
+    const other = 'Stock (as amended by the "';
+    assert.equal(isInNamingBracket(other, at(other), markers), false);
+    const bare = 'Stock ("';
+    assert.equal(isInNamingBracket(bare, at(bare), markers), false);
+    const none = 'redeem the "';
+    assert.equal(isInNamingBracket(none, at(none), markers), false);
   });
 
   it("isNarrowedUse: an adjective or a noun before the use, not a pointing word", () => {
