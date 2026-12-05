@@ -10,6 +10,7 @@ import { nameSpans, touchesAny } from "../team-names.ts";
 import { furiganaSpans } from "../furigana.ts";
 import { contactEntrySpans } from "../contact-entry.ts";
 import { japaneseCompanyNameSpans } from "../company-name-run.ts";
+import { companyKatakanaNameSpans, companyKatakanaNames } from "./orthographic-variant-company-name.ts";
 import { leadingLabelSpans } from "../leading-label.ts";
 import { markedWrongSpans, mentionedSpellingSpans } from "../spelling-mention.ts";
 import { quoteGlossSpans } from "../quote-gloss.ts";
@@ -47,6 +48,8 @@ const allPatternsOf = (doc: ProseDocument, id: string): string[] => (doc.lexicon
 export type Names = {
   readonly team: readonly string[];
   readonly companyForms: readonly string[];
+  /** The katakana company names the document writes beside a company form, read as the company's also where the form is left out. */
+  readonly companyNames: ReadonlySet<string>;
   readonly linkTitles: readonly Span[];
   /** Quotations in single quotation marks (an opinion quoting a statute), placed in the source: they can span sentences. */
   readonly singleQuoted: readonly Span[];
@@ -65,6 +68,7 @@ export type Names = {
 export const namesOf = (doc: ProseDocument, genre: string | undefined): Names => ({
   team: doc.names ?? [],
   companyForms: allPatternsOf(doc, COMPANY_FORM),
+  companyNames: companyKatakanaNames(doc.sentences, allPatternsOf(doc, COMPANY_FORM)),
   linkTitles: [...externalLinkTitleSpans(doc.source, doc.links), ...runInTitleSpans(doc.source)],
   singleQuoted: singleQuotedSpans(doc.source),
   mentions: allPatternsOf(doc, SPELLING_MENTION),
@@ -102,7 +106,7 @@ const ownSpellingSpans = (sentence: Sentence, names: Names): Span[] => [
 ];
 
 /**
- * Whether a stretch of the sentence is outside a quotation, the team's names, a company's name (関東珪曹硝子㈱), a reading in
+ * Whether a stretch of the sentence is outside a quotation, the team's names, a company's name (関東珪曹硝子㈱, also without its form), a reading in
  * brackets (HTTP（えいちてぃーてぃーぴー）), a label opening the sentence (（答）), a spelling mentioned (（曇）とも書く) or marked wrong (× Rspec), a
  * contact's name beside its phone number, what keeps a spelling of its own and a phrase repeated from a quotation: a reading is
  * not a spelling at all, a label is a fixed short form, a mention is the subject, and the rest keep their own spelling.
@@ -113,6 +117,7 @@ export const isOpenIn = (sentence: Sentence, names: Names): IsOpen => {
     ...furiganaSpans(sentence.text),
     ...contactEntrySpans(sentence.text),
     ...japaneseCompanyNameSpans(sentence.text, names.companyForms),
+    ...companyKatakanaNameSpans(sentence.text, names.companyNames),
     ...inSentence(sentence, names.linkTitles),
     ...inSentence(sentence, names.singleQuoted),
     ...leadingLabelSpans(sentence.text),
