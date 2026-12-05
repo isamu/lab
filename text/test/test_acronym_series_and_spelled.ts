@@ -69,14 +69,39 @@ describe("spelledInSentence", () => {
     assert.deepEqual([...spelledInSentence(["The Advanced Research Projects Agency for Health (ARPA-H program) funds it."])], []);
   });
 
+  it("valid: two letters a name joins across a small word", () => {
+    assert.deepEqual([...spelledInSentence(["Do not write Member of the Senedd (Wales), just MS."])], ["MS"]);
+    assert.deepEqual([...spelledInSentence(["The Bank of Lisbon publishes it, and the BL desk answers."])], ["BL"]);
+    assert.deepEqual([...spelledInSentence(["Ask the Office for Grants; the OG list is short."])], ["OG"]);
+  });
+
+  it("invalid: two letters joined after the first use, by a word that is not small, or by a small word that ends the name", () => {
+    assert.deepEqual([...spelledInSentence(["Write MS, not Member of the Senedd."])], []);
+    assert.deepEqual([...spelledInSentence(["Member with Senedd and the MS rule."])], []);
+    assert.deepEqual([...spelledInSentence(["Ask the Member of, Senedd and the MS rule."])], []);
+    assert.deepEqual([...spelledInSentence(["The Member of the panel and the MP vote."])], []);
+    // The head of a longer name: Bureau of Lisbon Enterprise Board is not BL.
+    assert.deepEqual([...spelledInSentence(["The Bureau of Lisbon Enterprise Board reviews it so that the BL acts as one."])], []);
+    assert.deepEqual([...spelledInSentence(["The Bureau of Lisbon of Portugal reviews it so that the BL acts as one."])], []);
+  });
+
   it("abnormal input: no sentences, empty sentences, two letters only", () => {
     assert.deepEqual([...spelledInSentence([])], []);
     assert.deepEqual([...spelledInSentence(["", " "])], []);
     assert.deepEqual([...spelledInSentence(["Data Protection by the DP team."])], []);
+    assert.deepEqual([...spelledInSentence(["of the MS"])], []);
   });
 });
 
 describe("undefined-acronym and a name written out earlier in the paragraph", () => {
+  it("en: a name of two letters joined by a small word explains the acronym after it", () => {
+    assert.deepEqual(reportedAcronyms(en, doc("Do not use Member of the Senedd (Wales), just MS.")), ["SRE"]);
+  });
+
+  it("en: two capitalised words side by side do not", () => {
+    assert.deepEqual(reportedAcronyms(en, doc("Data Protection is run by the DP team.")), ["DP", "SRE"]);
+  });
+
   it("en: the name in the sentence before, in the same paragraph, explains the acronym", () => {
     const paragraph = "Identity theft occurs when someone uses your stolen Social Security number to file a return. A return was filed using your SSN.";
     assert.deepEqual(reportedAcronyms(en, doc(paragraph)), ["SRE"]);
