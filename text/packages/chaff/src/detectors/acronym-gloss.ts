@@ -275,17 +275,20 @@ const passagesOf = (sentences: readonly PassageSentence[], paragraphOf: (start: 
   return passages.map((passage) => passage.join(" "));
 };
 
+type PassageParagraph = { readonly sentences: readonly { readonly span: { readonly start: number } }[] };
+
+/** The texts of the passages: each paragraph's sentences joined, and every other sentence alone. */
+export const paragraphPassages = (sentences: readonly PassageSentence[], paragraphs: readonly PassageParagraph[]): string[] => {
+  const paragraphAt = new Map(paragraphs.flatMap((paragraph, index) => paragraph.sentences.map((sentence): [number, number] => [sentence.span.start, index])));
+  return passagesOf(sentences, (start) => paragraphAt.get(start));
+};
+
 /**
  * The acronyms the text explains without brackets: glossed between dashes, named earlier in the paragraph, named in lower case
  * earlier in the sentence before the same noun, or a series cited by number.
  */
-export const explainedInText = (
-  body: string,
-  sentences: readonly PassageSentence[],
-  paragraphs: readonly { readonly sentences: readonly { readonly span: { readonly start: number } }[] }[],
-): ReadonlySet<string> => {
-  const paragraphAt = new Map(paragraphs.flatMap((paragraph, index) => paragraph.sentences.map((sentence): [number, number] => [sentence.span.start, index])));
+export const explainedInText = (body: string, sentences: readonly PassageSentence[], paragraphs: readonly PassageParagraph[]): ReadonlySet<string> => {
   const texts = sentences.map((sentence) => sentence.text);
-  const passages = passagesOf(sentences, (start) => paragraphAt.get(start));
+  const passages = paragraphPassages(sentences, paragraphs);
   return new Set([...glossedAcronyms(body), ...spelledInSentence(passages), ...spelledBeforeSameNoun(texts), ...numberedSeries(body)]);
 };
