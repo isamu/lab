@@ -159,15 +159,16 @@ const surfaces = (tokens: readonly Token[], from: number, to: number): string =>
 
 /**
  * The ways a phrase particle ending at `at` can be listed: the particle and the verb's dictionary form (に基づく), with the noun
- * a する verb is written on (と比較する), or as written through the clause end, and through the word after it (によると).
+ * a する verb is written on (と比較する), or as written through the clause end, through the word after it (によると), and
+ * through the two words after it (にしても、). None when the particle follows a predicate: 行くにしても is a clause of its own.
  */
 const phraseKeys = (tokens: readonly Token[], at: number): readonly string[] => {
   const verb = verbBefore(tokens, at);
   const written = tokens[verb - 1]?.pos === "NOUN" && tokens[verb]?.lemma === "する" ? verb - 1 : verb;
   const particle = tokens[written - 1];
-  if (tokens[verb]?.pos !== "VERB" || particle?.pos !== "ADP") return [];
+  if (tokens[verb]?.pos !== "VERB" || particle?.pos !== "ADP" || PREDICATE.has(tokens[written - 2]?.pos ?? "")) return [];
   const lemma = `${surfaces(tokens, written - 1, verb - 1)}${tokens[verb]?.lemma ?? ""}`;
-  return [lemma, surfaces(tokens, written - 1, at), surfaces(tokens, written - 1, at + 1)];
+  return [lemma, surfaces(tokens, written - 1, at), surfaces(tokens, written - 1, at + 1), surfaces(tokens, written - 1, at + 2)];
 };
 
 /**
