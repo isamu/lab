@@ -15,7 +15,7 @@ import { planSemantic, runSemantic, semanticNeeds } from "../run-semantic.ts";
 import { machineBanner, renderPlan, renderSemantic } from "../render/semantic.ts";
 import type { Config } from "../config/load.ts";
 import type { Finding, ProseDocument, RuleDefinition } from "../plugin.ts";
-import type { BackendName, Failure } from "../backends/types.ts";
+import type { BackendName, Failure, LoadedBackend } from "../backends/types.ts";
 import { profileFor } from "../profile/for-file.ts";
 import { CLI_TEXT } from "../cli-text.ts";
 import { sharedLanguage, type Texts, type UiLanguage } from "../ui.ts";
@@ -168,6 +168,14 @@ const whyFailed = (failure: Failure, backend: BackendName, language: UiLanguage)
 const notRunNotice = (why: string, what: string, envFile: string | undefined, language: UiLanguage): string =>
   ["", ...TEXT[language].notRun(why, what, TEXT[language].envWhere(envFile)), ""].join("\n");
 
+/** The chosen backend with its SDK, or undefined once the reader is told which package to add. */
+const backendOrNotice = async (choice: BackendChoice, language: UiLanguage): Promise<LoadedBackend | undefined> => {
+  const backend = await loadBackend(choice);
+  if ("loaded" in backend) return backend.loaded;
+  console.log(["", ...TEXT[language].noSdk(choice.backend, backend.missing), ""].join("\n"));
+  return undefined;
+};
+
 /**
  * 機械と AI を見出しで分けて出す。読む人が「これは揺れる判定か」を知らないと、
  * AI の誤検知に振り回される。workflow spec §7、samples/README の軸 2。
@@ -204,11 +212,8 @@ export const runTest = async (targets: readonly string[], argv: readonly string[
     await dryRun(paths, config, checks, resolveGenre, { envFile, language: closing });
     return machineOnly;
   }
-  const backend = await loadBackend({ backend: config.aiBackend, ...context.clients });
-  if ("missing" in backend) {
-    console.log(["", ...TEXT[closing].noSdk(config.aiBackend, backend.missing), ""].join("\n"));
-    return machineOnly;
-  }
+  const backend = await backendOrNotice({ backend: config.aiBackend, ...context.clients }, closing);
+  if (backend === undefined) return machineOnly;
   // 呼んでから落ちるのを待たない。認証が無いときの SDK の例外は型で判別できない。
   if (!hasCredentials(config.aiBackend)) {
     console.log(notRunNotice(TEXT[closing].noCredentials(config.aiBackend), credentialHint(config.aiBackend, closing), envFile, closing));
@@ -223,7 +228,7 @@ export const runTest = async (targets: readonly string[], argv: readonly string[
   };
   const semantic = await judgeAll(paths, config, checks, options, resolveGenre).catch((error: unknown) => {
     // API が返した失敗だけを受け止める。ネットワーク断やコードの誤りは握りつぶさない。
-    const failure = backend.loaded.describeFailure(error);
+    const failure = backend.describeFailure(error);
     if (failure === undefined) throw error;
     const { why, what } = whyFailed(failure, config.aiBackend, closing);
     console.log(notRunNotice(why, what, envFile, closing));

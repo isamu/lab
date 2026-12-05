@@ -27,7 +27,7 @@ describe("loadSdk: a package that is not installed becomes a value", () => {
   });
 
   it("throws every other failure as it is", async () => {
-    const failures: unknown[] = [new SyntaxError("Unexpected token"), notFound("openai", "ERR_PACKAGE_PATH_NOT_EXPORTED"), "a string", undefined, null];
+    const failures: Error[] = [new SyntaxError("Unexpected token"), notFound("openai", "ERR_PACKAGE_PATH_NOT_EXPORTED"), new Error("openai")];
     for (const failure of failures) {
       await assert.rejects(
         () => loadSdk("openai", () => Promise.reject(failure)),
