@@ -54,6 +54,7 @@ const PROHIBITION_LEXICON = "te-prohibition-predicate";
 const PERMISSION_LEXICON = "te-permission-predicate";
 const HELPER_LEXICON = "te-helper-verb";
 const COPULA_LEXICON = "clause-closing-copula";
+const LINKED_VERB_LEXICON = "te-linked-verb";
 
 /** Clauses chained in one sentence (調べて、まとめ、報告したが、返事がないので、…). Needs the language's tokens. */
 export const clauseChain: Detector = (doc, options) => {
@@ -63,6 +64,7 @@ export const clauseChain: Detector = (doc, options) => {
     permissions: (doc.lexicons[PERMISSION_LEXICON] ?? []).map((entry) => entry.pattern),
     helpers: (doc.lexicons[HELPER_LEXICON] ?? []).map((entry) => entry.pattern),
     copulas: (doc.lexicons[COPULA_LEXICON] ?? []).map((entry) => entry.pattern),
+    linkedVerbs: (doc.lexicons[LINKED_VERB_LEXICON] ?? []).map((entry) => entry.pattern),
   };
   return overLimit((sentence) => (sentence.tokens === undefined ? undefined : clauseCount(ownTokens(sentence), words)))(doc, options);
 };

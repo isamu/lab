@@ -225,8 +225,16 @@ const isClosedByCopula = (tokens: readonly Token[], at: number, copulas: Readonl
 };
 
 /**
+ * Whether the て at `at` is in a listed pair of verbs, written from the first verb through the word after て (読み替えて適用,
+ * 読み替えて準用): the two name one act, as a statute's citation of a provision does.
+ */
+const isLinkedVerb = (tokens: readonly Token[], at: number, linked: ReadonlySet<string>): boolean =>
+  tokens[at]?.pos === "SCONJ" && linked.has(surfaces(tokens, verbBefore(tokens, at), at + 1));
+
+/**
  * The listed words that end no clause: particles written with a verb (に基づく), prohibition predicates (だめ), permission
- * predicates (よい), helper verbs after a particle (ておる) and copulas that close a particle (からです).
+ * predicates (よい), helper verbs after a particle (ておる), copulas that close a particle (からです) and pairs of verbs that
+ * name one act (読み替えて適用).
  */
 export type ClauseWords = {
   readonly phraseParticles?: readonly string[];
@@ -234,13 +242,15 @@ export type ClauseWords = {
   readonly permissions?: readonly string[];
   readonly helpers?: readonly string[];
   readonly copulas?: readonly string[];
+  readonly linkedVerbs?: readonly string[];
 };
 
 /**
  * The number of clauses the tokens chain: one more than the clause ends before the last word. A sentence of one predicate is
  * one, and a sentence that ends on a particle (返信して。) has not chained another clause by it. A word in a list of names, a
  * verb repeated clause after clause, a particle written with a verb (に基づく), the て of a prohibition (してはならない) or a
- * permission (してもよい), a particle before a listed helper verb (ておる) and a particle closed by a copula (からです) end none.
+ * permission (してもよい), a particle before a listed helper verb (ておる) and a particle closed by a copula (からです) and the て of a
+ * listed pair of verbs (読み替えて適用) end none.
  */
 export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): number => {
   const last = tokens.findLastIndex((token) => !TRAILING.has(token.pos));
@@ -250,11 +260,13 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
   const permissions = new Set(words.permissions);
   const helpers = new Set(words.helpers);
   const copulas = new Set(words.copulas);
+  const linked = new Set(words.linkedVerbs);
   const isClosingTe = (at: number): boolean =>
     isProhibition(tokens, at, prohibitions) ||
     isPermission(tokens, at, permissions) ||
     isListedHelper(tokens, at, helpers) ||
-    isClosedByCopula(tokens, at, copulas);
+    isClosedByCopula(tokens, at, copulas) ||
+    isLinkedVerb(tokens, at, linked);
   const isEnd = (token: Token, at: number): boolean =>
     at < last && !listed.has(token) && endsClause(token, tokens[at + 1]) && !isPhraseParticle(tokens, at, phrases) && !isClosingTe(at);
   const ends = tokens.flatMap((token, at) => (isEnd(token, at) ? [at] : []));
