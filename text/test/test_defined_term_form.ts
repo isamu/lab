@@ -613,8 +613,17 @@ describe("defined-term-form: an ordinary phrase that shares a word with a define
   });
 
   it("does not report another agreement a gerund inside the noun phrase narrows, but does report one a verb takes as its object", () => {
-    const head = ["# License Agreement", "", 'This License Agreement (the "License Agreement") is made between Harbour Works Ltd (the "Licensor") and Northwind Media Inc.', ""];
-    const narrowed = [...head, "1. The Licensor keeps rights under that certain branding license agreement with a third party. The License Agreement binds the Licensor.", ""];
+    const head = [
+      "# License Agreement",
+      "",
+      'This License Agreement (the "License Agreement") is made between Harbour Works Ltd (the "Licensor") and Northwind Media Inc.',
+      "",
+    ];
+    const narrowed = [
+      ...head,
+      "1. The Licensor keeps rights under that certain branding license agreement with a third party. The License Agreement binds the Licensor.",
+      "",
+    ];
     assert.deepEqual(valuesOf(en, "defined-term-form", narrowed.join("\n"), "term"), []);
     const object = [...head, "1. The Licensor may end it by terminating license agreement in writing. The License Agreement binds the Licensor.", ""];
     assert.deepEqual(valuesOf(en, "defined-term-form", object.join("\n"), "term"), ["case License Agreement"]);
@@ -622,12 +631,25 @@ describe("defined-term-form: an ordinary phrase that shares a word with a define
 
   it("isNarrowedUse: a gerund inside the noun phrase narrows the use; one after a preposition does not", () => {
     const gerund = (opener: readonly [string, string]): Token[] => [
-      ...tokensOf([opener, ["branding", "VERB"], ["agreement", "NOUN"]]).map((token, index) => (index === 1 ? { ...token, features: { VerbForm: "Ger" } } : token)),
+      ...tokensOf([opener, ["branding", "VERB"], ["agreement", "NOUN"]]).map((token, index) =>
+        index === 1 ? { ...token, features: { VerbForm: "Ger" } } : token,
+      ),
     ];
     assert.equal(isNarrowedUse(gerund(["certain", "ADJ"]), 2, ["other"]), true);
     assert.equal(isNarrowedUse(gerund(["a", "DET"]), 2, ["other"]), true);
     assert.equal(isNarrowedUse(gerund(["by", "ADP"]), 2, ["other"]), false);
-    assert.equal(isNarrowedUse(tokensOf([["a", "DET"], ["signed", "VERB"], ["agreement", "NOUN"]]), 2, ["other"]), false);
+    assert.equal(
+      isNarrowedUse(
+        tokensOf([
+          ["a", "DET"],
+          ["signed", "VERB"],
+          ["agreement", "NOUN"],
+        ]),
+        2,
+        ["other"],
+      ),
+      false,
+    );
   });
 
   it("isNarrowedUse: an adjective or a noun before the use, not a pointing word", () => {
