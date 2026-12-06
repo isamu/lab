@@ -1,0 +1,30 @@
+{
+  "keys": [
+    "genre",
+    "language",
+    "profile",
+    "style",
+    "rules",
+    "options",
+    "experimental",
+    "by_path",
+    "include",
+    "exclude",
+    "jargon",
+    "names",
+    "terms",
+    "consistent",
+    "prefer",
+    "required_sections",
+    "allow",
+    "custom_rules",
+    "guide",
+    "grade",
+    "fix_plan",
+    "plugins",
+    "ai_backend",
+    "ai_model",
+    "confidence_threshold"
+  ],
+  "by_path": ["files", "genre", "language", "profile", "rules", "options"]
+}

@@ -1,0 +1,129 @@
+{
+  "documents": {
+    "clean.md": "# Notes\n\nThe meeting is on Monday.\n",
+    "warning.md": "# Notes\n\nIt is important to note that the meeting is on Monday. It is important to note that it starts at ten.\n",
+    "error.md": "# Notes\n\nThe meeting is on 2025-02-30.\n",
+    "before.md": "# Notes\n\nThere are 3 cats.\n",
+    "after.md": "# Notes\n\nThere are 4 cats.\n",
+    "found.json": "[{ \"quote\": \"There are 3 cats.\" }]",
+    "missing.json": "[{ \"quote\": \"There are 5 dogs.\" }]",
+    "clean.jsonl": "{ \"id\": \"a\", \"output\": \"The meeting is on Monday.\" }\n",
+    "error.jsonl": "{ \"id\": \"a\", \"output\": \"The meeting is on 2025-02-30.\" }\n",
+    "empty/notes.txt": "Plain text, not Markdown.\n"
+  },
+  "cases": [
+    {
+      "case": "a check with no finding",
+      "args": ["clean.md"],
+      "code": 0
+    },
+    {
+      "case": "a check with findings below error",
+      "args": ["warning.md", "--compact"],
+      "code": 0,
+      "prints": "warning"
+    },
+    {
+      "case": "a check with an error finding",
+      "args": ["error.md"],
+      "code": 1
+    },
+    {
+      "case": "a check with an error finding, short form",
+      "args": ["error.md", "--compact"],
+      "code": 1
+    },
+    {
+      "case": "nothing to check found",
+      "args": ["nothing.md"],
+      "code": 1
+    },
+    {
+      "case": "a folder with no document",
+      "args": ["empty/"],
+      "code": 1
+    },
+    {
+      "case": "a genre that does not exist",
+      "args": ["clean.md", "--genre", "no/such-genre"],
+      "code": 1
+    },
+    {
+      "case": "a chaff.yaml that is not YAML",
+      "args": ["clean.md"],
+      "config": "genre: [\n",
+      "code": 1
+    },
+    {
+      "case": "--help",
+      "args": ["--help"],
+      "code": 0
+    },
+    {
+      "case": "a command's --help",
+      "args": ["rules", "--help"],
+      "code": 0
+    },
+    {
+      "case": "no arguments",
+      "args": [],
+      "code": 1
+    },
+    {
+      "case": "--version",
+      "args": ["--version"],
+      "code": 0
+    },
+    {
+      "case": "explain a rule",
+      "args": ["explain", "impossible-date"],
+      "code": 0
+    },
+    {
+      "case": "explain a rule that does not exist",
+      "args": ["explain", "no-such-rule"],
+      "code": 1
+    },
+    {
+      "case": "relax a rule that does not exist",
+      "args": ["relax", "no-such-rule"],
+      "code": 1
+    },
+    {
+      "case": "compare: no fact dropped or added",
+      "args": ["compare", "before.md", "before.md"],
+      "code": 0
+    },
+    {
+      "case": "compare: a fact changed",
+      "args": ["compare", "before.md", "after.md"],
+      "code": 1
+    },
+    {
+      "case": "cite: every quotation found",
+      "args": ["cite", "before.md", "found.json"],
+      "code": 0
+    },
+    {
+      "case": "cite: a quotation not found",
+      "args": ["cite", "before.md", "missing.json"],
+      "code": 1
+    },
+    {
+      "case": "grade: every output passes",
+      "args": ["grade", "clean.jsonl"],
+      "code": 0
+    },
+    {
+      "case": "grade: an output fails",
+      "args": ["grade", "error.jsonl"],
+      "code": 1
+    },
+    {
+      "case": "grade: settings that cannot be used",
+      "args": ["grade", "clean.jsonl"],
+      "config": "genre: no/such-genre\n",
+      "code": 2
+    }
+  ]
+}

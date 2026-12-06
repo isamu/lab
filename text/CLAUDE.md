@@ -63,6 +63,9 @@ The direction is tracked in isamu/lab#130.
 - A change that claims Japanese output is unchanged is proved by diffing the old and new builds over many
   commands, not by reading.
 - Tests use only public-domain or self-written text. Never commit a document that may not be redistributed.
+- `docs/stability.md` lists what stays the same until 2.0 (commands and flags, exit status, chaff.yaml keys, stet, stable
+  rule ids, JSON/SARIF fields). `test/test_stability_*.ts` fail when a listed item disappears; adding is free, and a new
+  item is promised by adding it to its list in `test/fixtures/stability/`.
 - Releases: `docs/ChangeLog.md` is written at release from the merged PRs' titles; a PR does not edit it.
   `npm publish` is run by the maintainer.
 
