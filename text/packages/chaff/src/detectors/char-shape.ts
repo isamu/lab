@@ -2,6 +2,7 @@ import type { Detector, DetectorOptions, DocumentProfile, Finding, ProseDocument
 import { compacted } from "./gram-place.ts";
 import { leadingCounter, trailingOrdinals, trailingPrefix, trailingQuantity } from "./counter-edge.ts";
 import { trailingAddressee, type AddresseeSuffix } from "./addressee-edge.ts";
+import { trailingDecision } from "./decision-edge.ts";
 import { leadingPrefix, trailingTitle, type AddresseeWords } from "./addressee-title-edge.ts";
 import {
   followsForm,
@@ -18,15 +19,13 @@ import {
   type Edge,
 } from "./kanji-name-edge.ts";
 import { isNameList } from "./name-list-sentence.ts";
-import { maskAddresses } from "../address-chain.ts";
+import { maskedProse } from "./kanji-run-mask.ts";
 import { isAddressRun } from "./place-run.ts";
 import { isNamed } from "./name-run.ts";
 import { closesAfterDot, isOrganisationHead, isOrganisationRun, leadingNamedOrganisation, type OrganisationWords } from "./organisation-run.ts";
 import { endsInTitle, inStatuteTitle, isTitlePosition, isTitledName, repeatedRuns, titleBody, type TitleWords } from "./titled-run.ts";
 import { proseText } from "../measure.ts";
-import { maskSpans } from "../mask.ts";
 import { quotedSpans } from "../quoted-span.ts";
-import { nameSpans } from "../team-names.ts";
 import { isHeadwordGenre } from "./headword-genre.ts";
 import { type BreakMarks, holdsKnown, isBreakMark, isTitledPerson, repeatedTerms, standaloneNames, surfaceWithin, unknownPieces } from "./kanji-run-pieces.ts";
 import { isBibliographyEntry } from "./bibliography-entry.ts";
@@ -73,20 +72,16 @@ const NAME_MARKS = { "「": "」", "『": "』", "【": "】", "［": "］" };
 const ENCLOSING_MARKS = { "「": "」", "『": "』", "（": "）", "(": ")" };
 
 /**
- * 同じ連なりが文に二度出ても、それぞれの位置で読む。proseText は空白を詰めたり除いたりするだけなので、
- * 空白でない k 文字目は元の文でも空白でない k 文字目。番地の覆いは長さを保つので、proseText の位置がそのまま使える。
- */
-/** 番地と、チームが並べた名前を空白で覆う。名前は読み手が 1 語と知っているので、前後は別の連なりになる。 */
-const maskedProse = (prose: string, profile: DocumentProfile | undefined, names: readonly string[]): string =>
-  maskSpans(maskAddresses(prose, profile), nameSpans(prose, names));
-
-/**
  * 鉤括弧と隅付き括弧の中身が、この範囲（文の先頭からの位置）と、漢字も平仮名も無い語（ページ、センター）だけか（尻の丸括弧の補いは除く）。
  * 括弧でくくった名前は、書き手が 1 つの名前として示したもの（「登録業者情報検索入力ページ」）。すぐ後ろに読みの括弧を添えた連なりも同じ。
  */
 const fillsQuote = (sentence: Sentence, start: number, end: number): boolean =>
   quotedSpans(sentence.text, NAME_MARKS).some((span) => holdsQuotedName(sentence.text, span, start, end)) || bracketNames(sentence.text, start, end);
 
+/**
+ * 同じ連なりが文に二度出ても、それぞれの位置で読む。proseText は空白を詰めたり除いたりするだけなので、
+ * 空白でない k 文字目は元の文でも空白でない k 文字目。番地の覆いは長さを保つので、proseText の位置がそのまま使える。
+ */
 const runsOf = (sentence: Sentence, profile: DocumentProfile | undefined, names: readonly string[]): KanjiRun[] => {
   const prose = proseText(sentence);
   const printed = compacted(sentence.text, "char").offsets;
@@ -159,6 +154,8 @@ type NameWords = {
   readonly noticeEndings: readonly string[];
   /** 漢数字の後ろで街区を言う単位（丁目）。漢数字と合わせた番地は、連なりの中でも切れ目を見せる。 */
   readonly blockUnits: readonly string[];
+  /** 会議や組織が決めたことを言う語（決定、決議）。組織の語で閉じる名前の尻にあれば、名前の後ろに付いた語。 */
+  readonly decisions: readonly string[];
 };
 
 /** 1 つの文書で連なりを読むのに要るもの。titled は、文書の中で題として置かれた名前（titledNames）。 */
@@ -225,7 +222,8 @@ const tailOf = (tokens: readonly Token[], run: KanjiRun, span: Span, words: Name
         trailingQuantity(tokens, span, run.text) ??
         trailingConjunction(tokens, span.start, span.end, run.text) ??
         trailingAddressee(tokens, span.end, run.text, words.addressee) ??
-        trailingAddressee(tokens, span.end, run.text, words.listSuffixes))
+        trailingAddressee(tokens, span.end, run.text, words.listSuffixes) ??
+        trailingDecision(tokens, span.end, run.text, words.decisions, words.organisation.units))
       : { surface: prefix.surface, start: prefix.span.start };
   const title = isNamedEntry(run, words) ? trailingTitle(run.text.slice(0, run.text.length - (suffix?.surface.length ?? 0)), words.addressees) : undefined;
   if (title === undefined) return suffix;
@@ -370,6 +368,7 @@ const nameWordsOf = (doc: ProseDocument): NameWords => {
     knownWords: new Set(patterns("kanji-known-word")),
     designations: patterns("designation-phrase"),
     noticeEndings: patterns("notice-title-ending"),
+    decisions: patterns("decision-suffix"),
   };
 };
 
