@@ -69,7 +69,8 @@ A few checks need a reader: does the proposal state its risks, does the conclusi
 number claiming an effect have a source, does the opening start from a generic problem instead of who did what
 (`generic-opening`). chaff never runs a model in a plain check. `npx chaffjs test <file|dir>`
 narrows the candidates by machine and sends only those passages to an AI (Anthropic or OpenAI, set by
-`ai_backend` in `chaff.yaml`; it needs an API key). Run it with `--dry-run` first: it shows what would be sent and
+`ai_backend` in `chaff.yaml`; it needs an API key, and that provider's SDK, `@anthropic-ai/sdk` or `openai`, which
+chaff does not install: `npx -p chaffjs -p @anthropic-ai/sdk chaffjs test`). Run it with `--dry-run` first: it shows what would be sent and
 calls nothing. Ask the person before a real run; the passages leave the machine.
 
 ## For each finding, choose one of three

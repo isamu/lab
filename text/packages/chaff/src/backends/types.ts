@@ -10,6 +10,13 @@ export type Prompt = { readonly system: string; readonly user: string; readonly 
 
 export type Judge = (prompt: Prompt) => Promise<string>;
 
+/** A backend once its SDK is loaded: what chaff test calls, and how it reads the SDK's errors. */
+export type LoadedBackend = {
+  readonly judge: Judge;
+  readonly isAuthFailure: (error: unknown) => boolean;
+  readonly describeFailure: (error: unknown) => Failure | undefined;
+};
+
 export type BackendName = "anthropic" | "openai";
 
 const BACKENDS: readonly BackendName[] = ["anthropic", "openai"];

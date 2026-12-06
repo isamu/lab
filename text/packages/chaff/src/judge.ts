@@ -3,9 +3,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as anthropic from "./backends/anthropic.ts";
 import * as openai from "./backends/openai.ts";
-import type { AnthropicClient } from "./backends/anthropic.ts";
-import type { OpenAIClient } from "./backends/openai.ts";
-import type { BackendName, Failure, Judge, JsonSchema } from "./backends/types.ts";
+import type { AnthropicClient, AnthropicModule } from "./backends/anthropic.ts";
+import type { OpenAIClient, OpenAIModule } from "./backends/openai.ts";
+import { loadSdk, SDK_PACKAGES, type SdkLoad } from "./backends/sdk-import.ts";
+import type { BackendName, Failure, JsonSchema, LoadedBackend } from "./backends/types.ts";
 import type { UiLanguage } from "./ui.ts";
 
 export const CACHE_DIR = ".chaff-cache";
@@ -66,25 +67,47 @@ const writeCache = (dir: string, key: string, verdict: Verdict): void => {
 const promptOf = (ask: Ask): string =>
   ["# 決まり", "", ask.rubric.trim(), "", "# 判定する文章", "", ask.candidate.trim(), "", "この文章は決まりに反していますか。"].join("\n");
 
-export type JudgeOptions = {
-  readonly model: string;
-  readonly cacheDir: string;
+/** How each SDK is imported. Tests replace one to stand for a package that is not installed. */
+export type SdkImporters = { readonly anthropic: () => Promise<AnthropicModule>; readonly openai: () => Promise<OpenAIModule> };
+
+export type BackendChoice = {
   readonly backend: BackendName;
   /** テストで差し替える口。provider ごとに型が違うので分けて持つ。 */
   readonly anthropicClient?: AnthropicClient | undefined;
   readonly openaiClient?: OpenAIClient | undefined;
+  readonly importers?: Partial<SdkImporters> | undefined;
 };
 
-const judgeFor = (options: JudgeOptions): Judge =>
-  options.backend === "openai" ? openai.judge(options.openaiClient) : anthropic.judge(options.anthropicClient);
+export type JudgeOptions = BackendChoice & { readonly model: string; readonly cacheDir: string };
+
+/** The chosen backend with its SDK loaded, or the package to add when the SDK is not installed. */
+export const loadBackend = async (choice: BackendChoice): Promise<SdkLoad<LoadedBackend>> => {
+  if (choice.backend === "openai") {
+    const sdk = await loadSdk(SDK_PACKAGES.openai, choice.importers?.openai ?? openai.importSdk);
+    return "missing" in sdk ? sdk : { loaded: openai.backendOf(sdk.loaded, choice.openaiClient) };
+  }
+  const sdk = await loadSdk(SDK_PACKAGES.anthropic, choice.importers?.anthropic ?? anthropic.importSdk);
+  return "missing" in sdk ? sdk : { loaded: anthropic.backendOf(sdk.loaded, choice.anthropicClient) };
+};
+
+const loadedBackend = async (choice: BackendChoice): Promise<LoadedBackend> => {
+  const backend = await loadBackend(choice);
+  if ("missing" in backend) throw new Error(`${choice.backend}: ${backend.missing} is not installed`);
+  return backend.loaded;
+};
 
 export const hasCredentials = (backend: BackendName): boolean => (backend === "openai" ? openai.hasCredentials() : anthropic.hasCredentials());
 
-export const isAuthFailure = (backend: BackendName, error: unknown): boolean =>
-  backend === "openai" ? openai.isAuthFailure(error) : anthropic.isAuthFailure(error);
+/** An error can only come from an SDK that is installed; without it, nothing is the SDK's. */
+const whenLoaded = async <T>(backend: BackendName, read: (loaded: LoadedBackend) => T, otherwise: T): Promise<T> => {
+  const loaded = await loadBackend({ backend });
+  return "missing" in loaded ? otherwise : read(loaded.loaded);
+};
 
-export const describeFailure = (backend: BackendName, error: unknown): Failure | undefined =>
-  backend === "openai" ? openai.describeFailure(error) : anthropic.describeFailure(error);
+export const isAuthFailure = (backend: BackendName, error: unknown): Promise<boolean> => whenLoaded(backend, (loaded) => loaded.isAuthFailure(error), false);
+
+export const describeFailure = (backend: BackendName, error: unknown): Promise<Failure | undefined> =>
+  whenLoaded(backend, (loaded) => loaded.describeFailure(error), undefined);
 
 export const credentialHint = (backend: BackendName, language: UiLanguage): string =>
   (backend === "openai" ? openai.SETUP_HINT : anthropic.SETUP_HINT)[language];
@@ -99,7 +122,8 @@ export const ask = async (request: Ask, options: JudgeOptions): Promise<Verdict>
   const key = keyOf(request, options.model);
   const cached = readCache(options.cacheDir, key);
   if (cached !== undefined) return cached;
-  const body = await judgeFor(options)({ system: SYSTEM, user: promptOf(request), schema: SCHEMA, model: options.model });
+  const { judge } = await loadedBackend(options);
+  const body = await judge({ system: SYSTEM, user: promptOf(request), schema: SCHEMA, model: options.model });
   const parsed: unknown = JSON.parse(body);
   if (!isVerdict(parsed)) throw new Error(`${request.rule}: 判定の形が違います`);
   const verdict = { ...parsed, confidence: Math.min(1, Math.max(0, parsed.confidence)) };

@@ -1,6 +1,6 @@
-import OpenAI from "openai";
+import type OpenAI from "openai";
 import { toFailure } from "./types.ts";
-import type { Failure, Judge, Prompt } from "./types.ts";
+import type { Failure, Judge, LoadedBackend, Prompt } from "./types.ts";
 import type { Texts } from "../ui.ts";
 
 type OpenAIResponse = { readonly choices: readonly { readonly message: { readonly content: string | null } }[] };
@@ -12,11 +12,16 @@ export type OpenAIClient = {
 
 export const hasCredentials = (): boolean => (process.env["OPENAI_API_KEY"] ?? "").length > 0;
 
-export const isAuthFailure = (error: unknown): boolean => error instanceof OpenAI.APIError && error.status === 401;
+export type OpenAIModule = typeof import("openai");
+
+/** Loaded only when this backend is chosen: plain lint never needs the SDK, so chaff does not install it. */
+export const importSdk = (): Promise<OpenAIModule> => import("openai");
+
+const isAuthFailure = (sdk: OpenAIModule, error: unknown): boolean => error instanceof sdk.default.APIError && error.status === 401;
 
 /** API が返した失敗だけを拾う。ネットワーク断やコードの誤りは、握りつぶさずそのまま投げる。 */
-export const describeFailure = (error: unknown): Failure | undefined => {
-  if (!(error instanceof OpenAI.APIError)) return undefined;
+const describeFailure = (sdk: OpenAIModule, error: unknown): Failure | undefined => {
+  if (!(error instanceof sdk.default.APIError)) return undefined;
   const raw: { status: unknown; message: unknown } = error;
   return toFailure(raw);
 };
@@ -25,10 +30,10 @@ export const describeFailure = (error: unknown): Failure | undefined => {
  * 同じ JSON schema をそのまま使う。包みかたが違うだけで、返させる形は provider で変えない。
  * 変えると、provider を替えたときに判定の意味まで変わる。
  */
-export const judge =
-  (client?: OpenAIClient): Judge =>
+const judge =
+  (sdk: OpenAIModule, client?: OpenAIClient): Judge =>
   async (prompt: Prompt): Promise<string> => {
-    const openai: OpenAIClient = client ?? new OpenAI();
+    const openai: OpenAIClient = client ?? new sdk.default();
     const response = await openai.chat.completions.create({
       model: prompt.model,
       messages: [
@@ -43,3 +48,9 @@ export const judge =
   };
 
 export const SETUP_HINT: Texts<string> = { ja: "OPENAI_API_KEY を設定してください。", en: "Set OPENAI_API_KEY." };
+
+export const backendOf = (sdk: OpenAIModule, client?: OpenAIClient): LoadedBackend => ({
+  judge: judge(sdk, client),
+  isAuthFailure: (error) => isAuthFailure(sdk, error),
+  describeFailure: (error) => describeFailure(sdk, error),
+});

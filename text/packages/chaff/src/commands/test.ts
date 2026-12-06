@@ -9,13 +9,13 @@ import { counted } from "../render/plural.ts";
 import { existsSync } from "node:fs";
 import { BUNDLED_CHECKS_DIR, checksPathOf, loadChecks, type UserCheck } from "../checks.ts";
 import { PACKAGE_DIR } from "../package-files.ts";
-import { CACHE_DIR, credentialHint, describeFailure, hasCredentials, type JudgeOptions } from "../judge.ts";
+import { CACHE_DIR, credentialHint, hasCredentials, loadBackend, type BackendChoice } from "../judge.ts";
 import { ENV_FILE, loadEnvFile } from "../env.ts";
 import { planSemantic, runSemantic, semanticNeeds } from "../run-semantic.ts";
 import { machineBanner, renderPlan, renderSemantic } from "../render/semantic.ts";
 import type { Config } from "../config/load.ts";
 import type { Finding, ProseDocument, RuleDefinition } from "../plugin.ts";
-import type { BackendName, Failure } from "../backends/types.ts";
+import type { BackendName, Failure, LoadedBackend } from "../backends/types.ts";
 import { profileFor } from "../profile/for-file.ts";
 import { CLI_TEXT } from "../cli-text.ts";
 import { sharedLanguage, type Texts, type UiLanguage } from "../ui.ts";
@@ -27,6 +27,7 @@ const TEXT: Texts<{
   readonly envWhere: (found: string | undefined) => string;
   readonly notRun: (why: string, what: string, where: string) => readonly string[];
   readonly noCredentials: (backend: BackendName) => string;
+  readonly noSdk: (backend: BackendName, packageName: string) => readonly string[];
   readonly refused: (backend: BackendName, status: string) => string;
   readonly checkKey: string;
   readonly quota: (backend: BackendName, status: string) => string;
@@ -43,6 +44,11 @@ const TEXT: Texts<{
     envWhere: (found) => (found === undefined ? `${ENV_FILE} に書いても読みます（いまは ${ENV_FILE} がありません）` : `${found} は読みました`),
     notRun: (why, what, where) => [`  意味を読む検査は動かしていません。${why}`, `  ${what}`, `  ${where}。`, "  機械による判定はすべて動いています。"],
     noCredentials: (backend) => `${backend} の認証情報がありません。`,
+    noSdk: (backend, packageName) => [
+      `  意味を読む検査は動かしていません。${backend} で判定するには ${packageName} が要りますが、入っていません。`,
+      `  chaff と同じ所に入れてください: npm i ${packageName}。npx なら: npx -p chaffjs -p ${packageName} chaffjs test`,
+      "  機械による判定はすべて動いています。",
+    ],
     refused: (backend, status) => `${backend} が鍵を受け付けませんでした（${status}）。`,
     checkKey: "鍵が正しいか、その provider のものかを確かめてください。",
     quota: (backend, status) => `${backend} の残高か上限に達しました（${status}）。`,
@@ -59,6 +65,11 @@ const TEXT: Texts<{
     envWhere: (found) => (found === undefined ? `A key written in ${ENV_FILE} is read too (there is no ${ENV_FILE} now)` : `${found} was read`),
     notRun: (why, what, where) => [`  The checks that read meaning did not run. ${why}`, `  ${what}`, `  ${where}.`, "  Every machine check ran."],
     noCredentials: (backend) => `There are no credentials for ${backend}.`,
+    noSdk: (backend, packageName) => [
+      `  The checks that read meaning did not run. Judging with ${backend} needs the ${packageName} package, which is not installed.`,
+      `  Add it next to chaff: npm i ${packageName}. With npx: npx -p chaffjs -p ${packageName} chaffjs test`,
+      "  Every machine check ran.",
+    ],
     refused: (backend, status) => `${backend} did not accept the key (${status}).`,
     checkKey: "Check that the key is right and that it is for that provider.",
     quota: (backend, status) => `${backend} has run out of balance or hit a limit (${status}).`,
@@ -85,8 +96,8 @@ export type TestContext = {
   ) => Promise<{ text: string; language: string; outcome: { findings: readonly Finding[] } }>;
   /** The language of what is not about the documents: chaff.yaml's language, else the locale. */
   readonly ui: UiLanguage;
-  /** The judges to call instead of the providers' own clients. Tests pass stand-ins; the command line never does. */
-  readonly clients?: Pick<JudgeOptions, "anthropicClient" | "openaiClient">;
+  /** The judges to call instead of the providers' own clients, and the SDK imports. Tests pass stand-ins; the command line never does. */
+  readonly clients?: Omit<BackendChoice, "backend">;
 };
 
 type SemanticDocument = { readonly doc: ProseDocument; readonly rules: RuleDefinition[]; readonly language: string; readonly genre: string };
@@ -157,6 +168,14 @@ const whyFailed = (failure: Failure, backend: BackendName, language: UiLanguage)
 const notRunNotice = (why: string, what: string, envFile: string | undefined, language: UiLanguage): string =>
   ["", ...TEXT[language].notRun(why, what, TEXT[language].envWhere(envFile)), ""].join("\n");
 
+/** The chosen backend with its SDK, or undefined once the reader is told which package to add. */
+const backendOrNotice = async (choice: BackendChoice, language: UiLanguage): Promise<LoadedBackend | undefined> => {
+  const backend = await loadBackend(choice);
+  if ("loaded" in backend) return backend.loaded;
+  console.log(["", ...TEXT[language].noSdk(choice.backend, backend.missing), ""].join("\n"));
+  return undefined;
+};
+
 /**
  * 機械と AI を見出しで分けて出す。読む人が「これは揺れる判定か」を知らないと、
  * AI の誤検知に振り回される。workflow spec §7、samples/README の軸 2。
@@ -193,6 +212,8 @@ export const runTest = async (targets: readonly string[], argv: readonly string[
     await dryRun(paths, config, checks, resolveGenre, { envFile, language: closing });
     return machineOnly;
   }
+  const backend = await backendOrNotice({ backend: config.aiBackend, ...context.clients }, closing);
+  if (backend === undefined) return machineOnly;
   // 呼んでから落ちるのを待たない。認証が無いときの SDK の例外は型で判別できない。
   if (!hasCredentials(config.aiBackend)) {
     console.log(notRunNotice(TEXT[closing].noCredentials(config.aiBackend), credentialHint(config.aiBackend, closing), envFile, closing));
@@ -207,7 +228,7 @@ export const runTest = async (targets: readonly string[], argv: readonly string[
   };
   const semantic = await judgeAll(paths, config, checks, options, resolveGenre).catch((error: unknown) => {
     // API が返した失敗だけを受け止める。ネットワーク断やコードの誤りは握りつぶさない。
-    const failure = describeFailure(config.aiBackend, error);
+    const failure = backend.describeFailure(error);
     if (failure === undefined) throw error;
     const { why, what } = whyFailed(failure, config.aiBackend, closing);
     console.log(notRunNotice(why, what, envFile, closing));

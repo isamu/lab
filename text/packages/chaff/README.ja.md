@@ -117,7 +117,7 @@ npx chaffjs genres                              ジャンルの一覧と、そ�
 | --- | --- |
 | 試験中のルール（まだ測っていない新しいルール） | `--experimental` で全部、`npx chaffjs enable <ルール>` で一つずつ |
 | チームの言葉が要るルール（社内用語、必須の見出し、表記、決まった書き方の名前、まぜない語の組） | `chaff.yaml` の `jargon` `required_sections` `prefer` `terms` `consistent` に書く |
-| 意味を読む検査（例: 書き出しが「多くの企業が〜」のような一般論から始まっていないか、`generic-opening`） | `npx chaffjs test`（API key が要る） |
+| 意味を読む検査（例: 書き出しが「多くの企業が〜」のような一般論から始まっていないか、`generic-opening`） | `npx chaffjs test`（API key と、判定役の SDK `@anthropic-ai/sdk` か `openai` が要る） |
 
 どちらも正しい書き方が二つある所では、一つの文書の中で揃っているかだけを見て、少ないほうを指します。たとえば `enumeration-marker-mix` は、「1.」「2.」「4.」と番号を振った並びの中の「3)」を指します。
 
@@ -302,7 +302,7 @@ npx chaffjs tree contract.txt     文書を番地の付いた木にする（条�
 npx chaffjs cite 原文 引用.json   引用が原文のその番地にあるかを確かめる
 npx chaffjs facts 前.md           compare が照合する事実を一覧にする（書き直す前の控え）
 npx chaffjs outline 前.md 後.md   見出しの構成と形、構成の AI らしさを前と後で並べる
-npx chaffjs test docs/            意味を読む検査も動かす（API key が要る。--dry-run で送るものだけを見る）
+npx chaffjs test docs/            意味を読む検査も動かす（API key と判定役の SDK が要る。--dry-run で送るものだけを見る）
 npx chaffjs skill                 Claude Code の skill を入れる（--global でホームに）
 npx chaffjs feedback a.md --rule <ルール> --line 42    誤った指摘の報告の下書きを作る（何も送らない）
 ```

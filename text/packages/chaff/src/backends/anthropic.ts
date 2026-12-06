@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
 import { toFailure } from "./types.ts";
-import type { Failure, Judge, Prompt } from "./types.ts";
+import type { Failure, Judge, LoadedBackend, Prompt } from "./types.ts";
 import type { Texts } from "../ui.ts";
 
 type AnthropicResponse = { readonly content: readonly { readonly type: string; readonly text?: string | undefined }[] };
@@ -30,20 +30,25 @@ const configDir = (): string => process.env["ANTHROPIC_CONFIG_DIR"] ?? join(home
 export const hasCredentials = (profileDir: string = configDir()): boolean =>
   ENV_KEYS.some((name) => (process.env[name] ?? "").length > 0) || existsSync(profileDir);
 
-export const isAuthFailure = (error: unknown): boolean =>
-  error instanceof Anthropic.AuthenticationError || (error instanceof Anthropic.APIError && error.status === 401);
+export type AnthropicModule = typeof import("@anthropic-ai/sdk");
+
+/** Loaded only when this backend is chosen: plain lint never needs the SDK, so chaff does not install it. */
+export const importSdk = (): Promise<AnthropicModule> => import("@anthropic-ai/sdk");
+
+const isAuthFailure = (sdk: AnthropicModule, error: unknown): boolean =>
+  error instanceof sdk.default.AuthenticationError || (error instanceof sdk.default.APIError && error.status === 401);
 
 /** API が返した失敗だけを拾う。ネットワーク断やコードの誤りは、握りつぶさずそのまま投げる。 */
-export const describeFailure = (error: unknown): Failure | undefined => {
-  if (!(error instanceof Anthropic.APIError)) return undefined;
+const describeFailure = (sdk: AnthropicModule, error: unknown): Failure | undefined => {
+  if (!(error instanceof sdk.default.APIError)) return undefined;
   const raw: { status: unknown; message: unknown } = error;
   return toFailure(raw);
 };
 
-export const judge =
-  (client?: AnthropicClient): Judge =>
+const judge =
+  (sdk: AnthropicModule, client?: AnthropicClient): Judge =>
   async (prompt: Prompt): Promise<string> => {
-    const anthropic: AnthropicClient = client ?? new Anthropic();
+    const anthropic: AnthropicClient = client ?? new sdk.default();
     const response = await anthropic.messages.create({
       model: prompt.model,
       max_tokens: 1024,
@@ -55,6 +60,12 @@ export const judge =
     if (body === undefined) throw new Error("判定が返りませんでした");
     return body;
   };
+
+export const backendOf = (sdk: AnthropicModule, client?: AnthropicClient): LoadedBackend => ({
+  judge: judge(sdk, client),
+  isAuthFailure: (error) => isAuthFailure(sdk, error),
+  describeFailure: (error) => describeFailure(sdk, error),
+});
 
 /** 認証が無いときに人へ見せる案内。 */
 export const SETUP_HINT: Texts<string> = {

@@ -36,7 +36,7 @@ chaff のコマンドとオプションを一覧にしました。どれも、�
 | `npx chaffjs grade <items.jsonl>` | model の出力を JSONL のまま採点します（指摘の率・事実・引用・合否）。何も送りません。`--out <results.jsonl>` で出力ごとの結果を書き、`--json` でまとめを JSON で出します |
 | `npx chaffjs skill` | Claude Code の skill を入れます。`--global` を付けると `~/.claude/` に入れます |
 | `npx chaffjs feedback <file> --rule <rule>` | 誤った指摘や見逃しの報告の下書きを作ります。何も送りません |
-| `npx chaffjs test <file\|dir>...` | 意味を読む検査も動かします。API key が要ります。`--checks ai-tells` で同梱の AI らしさの問いを聞きます |
+| `npx chaffjs test <file\|dir>...` | 意味を読む検査も動かします。API key と、判定役の SDK が要ります。`--checks ai-tells` で同梱の AI らしさの問いを聞きます |
 | `npx chaffjs eval <dir>` | 手元の文書で閾値を測り直します |
 
 検査のときに付けられるオプションは、次のとおりです。
@@ -525,9 +525,16 @@ npx chaffjs fix-plan after.md --all-ai-signs --before article.md --json   # 書�
 `chaff test` は、機械では判定できないものを AI に読ませます。API key が要ります。
 鍵が無ければ、機械による判定だけを動かして、そう言います。黙って通しはしません。
 
+問い合わせる AI の SDK も要ります。既定の Anthropic なら `@anthropic-ai/sdk`、OpenAI なら `openai` です。
+ふつうの検査では使わないので、chaff はどちらも入れません。使うほうを chaff と同じ所に入れるか、npx に渡します。
+
 ```bash
-npx chaffjs test docs/
+npm i -D chaffjs @anthropic-ai/sdk && npx chaffjs test docs/
+npx -p chaffjs -p @anthropic-ai/sdk chaffjs test docs/
 ```
+
+SDK が無ければ、機械による判定だけを動かし、足すパッケージと足し方を言います。AI には問い合わせません。
+`--dry-run` は SDK も鍵も要りません。
 
 ```
 ═══ 機械による判定 ═══════════════════════════════
@@ -602,10 +609,10 @@ ai_backend: openai     # 既定は anthropic
 ai_model: gpt-5
 ```
 
-| backend | 認証 | 既定モデル |
-| --- | --- | --- |
-| `anthropic` | `ANTHROPIC_API_KEY`、または `ant auth login` | `claude-opus-5` |
-| `openai` | `OPENAI_API_KEY` | `gpt-5` |
+| backend | 足すパッケージ | 認証 | 既定モデル |
+| --- | --- | --- | --- |
+| `anthropic` | `@anthropic-ai/sdk` | `ANTHROPIC_API_KEY`、または `ant auth login` | `claude-opus-5` |
+| `openai` | `openai` | `OPENAI_API_KEY` | `gpt-5` |
 
 鍵は `.env` に書いても読みます。シェルの環境変数があればそちらを使うので、一時的に別の鍵で試せます。
 `.env` は `.gitignore` に入れます。`chaff init` が作る `.gitignore` には入っています。

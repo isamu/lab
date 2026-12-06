@@ -228,7 +228,8 @@ npx chaffjs test
 ```
 
 Those send the text to a model, so that command alone needs `ANTHROPIC_API_KEY` or
-`OPENAI_API_KEY` and bills for what it uses. Everything above it runs on the machine the text was
+`OPENAI_API_KEY` and bills for what it uses. It also needs that provider's SDK (`@anthropic-ai/sdk` or `openai`),
+which chaff does not install: `npx -p chaffjs -p @anthropic-ai/sdk chaffjs test`. Everything above it runs on the machine the text was
 written on and sends nothing anywhere.
 
 ## Documentation

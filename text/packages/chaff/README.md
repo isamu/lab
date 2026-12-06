@@ -128,7 +128,8 @@ Minutes or notes made from a transcript are checked as `business/meeting-notes`,
 fillers left in ("um", "you know"); `speech/transcript`, a verbatim record, keeps them.
 
 Rules about a team's own words need their lists in `chaff.yaml`. The checks that read meaning
-rather than form run with `npx chaffjs test`; one of them, `generic-opening`, asks whether the opening starts
+rather than form run with `chaff test`, which needs an API key and the SDK of the AI it asks (`@anthropic-ai/sdk`
+or `openai`, added next to chaff: `npx -p chaffjs -p @anthropic-ai/sdk chaffjs test`); one of them, `generic-opening`, asks whether the opening starts
 from a generic problem ("Many teams struggle with…") instead of who did what.
 
 Markdown slips that drop a section from the table of contents and from a screen reader are checked too, such as a
