@@ -7,6 +7,14 @@ type Lang = "ja" | "en";
 export type Point = { readonly title: string; readonly body: string };
 /** A command beyond the plain check, with the guide page that explains it. */
 export type Tool = { readonly command: string; readonly body: string; readonly guide: string };
+/** A way to start: what it is, what to type (may be empty), and the page of this site that says more. */
+export type Entry = {
+  readonly title: string;
+  readonly body: string;
+  readonly code: string;
+  readonly linkText: string;
+  readonly path: string;
+};
 /** Another tool a reader may know: what its own site says it is, and how chaff differs. */
 export type Comparison = { readonly name: string; readonly url: string; readonly theirs: string; readonly chaff: string };
 
@@ -14,9 +22,14 @@ export type HomeText = {
   readonly documentTitle: string;
   readonly description: string;
   readonly lede: string;
+  readonly honest: string;
   readonly audience: string;
-  readonly needs: string;
   readonly sourceLink: string;
+  readonly quoteHeading: string;
+  readonly quoteIntro: string;
+  readonly quoteAfter: string;
+  readonly startHeading: string;
+  readonly start: readonly Entry[];
   readonly examplesHeading: string;
   readonly examplesNote: string;
   readonly contractHeading: string;
@@ -57,14 +70,42 @@ export type HomeText = {
 };
 
 const en: HomeText = {
-  documentTitle: "chaff: a linter for contracts, reports and docs, in English and Japanese",
+  documentTitle: "chaff: catches mistakes in what AI wrote, the same way every time",
   description:
-    "chaff checks documents for what a machine can check: sentences too long to follow, totals that do not add up, dates out of order, references to clauses that are not there. Same text, same result. It never rewrites the text.",
-  lede: "A linter for documents. chaff checks contracts, reports, manuals and blog posts for what a machine can check: sentences too long to follow, totals that do not add up, dates out of order, references to clauses that are not there. It never rewrites the text.",
+    "chaff checks documents, written by you or by an AI, for mistakes a machine can decide: a total that is not the sum of its items, a weekday that does not match its date, a name written two ways, a reference to a clause that is not there. Same text, same result. It never rewrites the text.",
+  lede: "Catches mistakes in what AI wrote, the same way every time.",
+  honest: "chaff checks and never rewrites. The writer, or the writer's AI, makes the fix.",
   audience:
-    "For people who write or review documents in English or Japanese, and for teams that have an AI draft them and want its mistakes caught by a machine, not by another AI's opinion.",
-  needs: "Node.js 24 or later. Nothing to install first, no config file, no API key.",
+    "For everyone who writes with AI or reviews what it wrote, in English or Japanese: quotes, contracts, reports, manuals, posts. Trying it needs nothing but a browser.",
   sourceLink: "Source on GitHub",
+  quoteHeading: "Mistakes a read-through misses",
+  quoteIntro: "A short quote, written for this page. Read it first: the total, the delivery day and the client's name each look right.",
+  quoteAfter:
+    "Each finding is decided by arithmetic, the calendar or the document itself, so the answer is the same on every run and on every machine.",
+  startHeading: "Three ways to start",
+  start: [
+    {
+      title: "In your browser",
+      body: "Paste a draft into the playground and see what comes back. Nothing to install, and the text stays in the page.",
+      code: "",
+      linkText: "Open the playground",
+      path: "playground",
+    },
+    {
+      title: "In Claude Code: let the AI write, then let it check with chaff",
+      body: "Add the chaff plugin, then ask the AI to check a document with chaff. It picks the kind of document, runs chaff and goes through each finding with you: the AI fixes the text, chaff only checks it. Without the plugin, `npx chaffjs skill` installs the same skill into the project.",
+      code: "/plugin marketplace add isamu/lab\n/plugin install chaff@lab",
+      linkText: "About the skill",
+      path: "guide/commands#installing-the-claude-code-skill",
+    },
+    {
+      title: "On the command line and in CI",
+      body: "With Node.js 24 or later there is nothing to install first, no config file and no API key. Every command returns an exit code, so a document can be checked on every change, the way code is.",
+      code: "npx chaffjs article.md\nnpx chaffjs --genre legal/contract contract.md",
+      linkText: "Getting started",
+      path: "guide/getting-started",
+    },
+  ],
   examplesHeading: "What it prints",
   examplesNote:
     "The documents below were written for this page. The output under each is chaff's, run on that document when this site was built; none of it is typed by hand.",
@@ -223,14 +264,42 @@ const en: HomeText = {
 };
 
 const ja: HomeText = {
-  documentTitle: "chaff: 契約書・報告書・文書の linter（日本語と英語）",
+  documentTitle: "chaff: AI が書いた文章の間違いを、機械が毎回同じように見つける",
   description:
-    "chaff は、機械で確かめられることを文書の中で見つけます。長すぎる文、合わない合計、順序の逆な日付、無い条項への参照。同じ文章なら同じ結果を出し、文章は書き換えません。",
-  lede: "文書の linter です。契約書・報告書・マニュアル・ブログ記事の中で、機械で確かめられることを見つけます。読み切れないほど長い文、内訳と合わない合計、終わりが始まりより前の期間、無い条項への参照。文章は書き換えません。",
+    "chaff は、自分や AI が書いた文書の中で、機械で決められる間違いを見つけます。内訳の和と合わない合計、日付と合わない曜日、二通りに書かれた名前、無い条項への参照。同じ文章なら同じ結果を出し、文章は書き換えません。",
+  lede: "AI が書いた文章の間違いを、機械が毎回同じように見つけます。",
+  honest: "chaff は確かめるだけで、文章を書き換えません。直すのは書いた人か、その人が頼んだ AI です。",
   audience:
-    "日本語や英語の文書を書く人・確かめる人のための道具です。AI に下書きさせているチームが、その間違いを別の AI の意見ではなく機械で捕まえるためにも使えます。",
-  needs: "Node.js 24 以上が要ります。先に入れるものも、設定ファイルも、API キーも要りません。",
+    "AI と一緒に文章を書く人、AI が書いた文章を確かめる人のための道具です。見積書、契約書、報告書、マニュアル、記事を、日本語でも英語でも見ます。試すだけなら、ブラウザがあれば足ります。",
   sourceLink: "GitHub のソース",
+  quoteHeading: "読み返しても気づきにくい間違い",
+  quoteIntro:
+    "このページのために書いた短い見積書です。先に読んでみてください。合計も、納品日の曜日も、担当者の名前も、それらしく見えます。",
+  quoteAfter: "どの指摘も、計算か暦か文書自身で決まります。だから、何度かけても、どのマシンでかけても同じ答えになります。",
+  startHeading: "始め方は 3 つ",
+  start: [
+    {
+      title: "ブラウザで試す",
+      body: "プレイグラウンドに下書きを貼ると、その場で結果が出ます。入れるものはなく、文章はページの外へ出ません。",
+      code: "",
+      linkText: "プレイグラウンドを開く",
+      path: "playground",
+    },
+    {
+      title: "Claude Code で: AI に書かせて、chaff で確かめさせる",
+      body: "chaff のプラグインを入れ、AI に「この文書を chaff で確かめて」と頼みます。AI が文書の種類を選んで chaff をかけ、指摘を一つずつ一緒に見ていきます。直すのは AI で、chaff は確かめるだけです。プラグインを使わないなら、`npx chaffjs skill` で同じ skill をこのプロジェクトに入れられます。",
+      code: "/plugin marketplace add isamu/lab\n/plugin install chaff@lab",
+      linkText: "skill について",
+      path: "guide/commands#claude-code-の-skill-を入れる",
+    },
+    {
+      title: "コマンドと CI で",
+      body: "Node.js 24 以上があれば、先に入れるものも、設定ファイルも、API key も要りません。どのコマンドも終了コードを返すので、プログラムと同じく変更のたびに文書を確かめられます。",
+      code: "npx chaffjs article.md\nnpx chaffjs --genre legal/contract 契約書.md",
+      linkText: "はじめかた",
+      path: "guide/getting-started",
+    },
+  ],
   examplesHeading: "出力の例",
   examplesNote:
     "下の文書はこのページのために書いたものです。その下の出力は、このサイトを作るときにその文書へ chaff をかけた結果で、手で書いたものはありません。",

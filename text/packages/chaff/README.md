@@ -2,22 +2,63 @@
 
 *日本語: [README.ja.md](README.ja.md)*
 
-chaff brings two habits from programming to ordinary writing. A linter checks that code follows
-rules; a unit test checks that a change did not break what must hold. chaff lints contracts, blog
-posts and technical documents for readability, consistency and contradictions, and its `compare`,
-`cite` and `test` commands check that a rewrite kept the facts, the quotations and the team's
-requirements.
+**Catches mistakes in what AI wrote, the same way every time.**
 
-It reads Japanese and English, gives the same result for the same text every time, and **never
-rewrites your text**. Every command returns an exit code, so it runs in CI on every change.
+chaff checks a document and never rewrites it. The writer, or the writer's AI, makes the fix.
 
-**Try it in your browser:** [the playground](https://isamu.github.io/lab/en/playground/). Paste
-a draft and see what comes back, with nothing to install.
+## A mistake a read-through misses
 
-**Inside a coding agent:** `/plugin marketplace add isamu/lab`, then `/plugin install chaff@lab`.
-Without the plugin, `npx skills add isamu/lab --skill chaff` installs the same skill.
-It picks the genre, runs chaff, and reads each finding back to you. It changes no text
-on its own.
+A short quote, written for this README. Read it first: the total, the delivery day and the client's
+name each look right.
+
+```markdown
+# Quote
+
+This quote is for BlueRiver. Please send any questions about it to your BlueRiver contact.
+
+| Item | Amount |
+| --- | --- |
+| Design | $3,000 |
+| Development | $4,500 |
+| Total | $7,800 |
+
+We deliver on Wednesday, 10 March 2026, and send the invoice to Blueriver the week after.
+```
+
+```text
+$ npx chaffjs --compact quote.md
+
+quote.md   blog/tech · English   genre from the default
+
+  9:12    error   The total $7,800 is not the sum of its items ($7,500)
+                  total-mismatch
+  11:26   error   10 March 2026 is a Tuesday, not a Wednesday
+                  date-weekday-mismatch
+  11:65   info    "Blueriver" is written "BlueRiver" elsewhere in the document (case, width or punctuation)
+                  name-variant
+```
+
+Each finding is decided by arithmetic, the calendar or the document itself, so the answer is the
+same on every run and on every machine. chaff reads English and Japanese documents: quotes,
+contracts, reports, manuals, blog posts.
+
+## Three ways to start
+
+1. **In your browser.** Paste a draft into [the playground](https://isamu.github.io/lab/en/playground/)
+   and see what comes back. Nothing to install, and the text stays in the page.
+2. **In Claude Code: let the AI write, then let it check with chaff.** Add the plugin:
+
+   ```text
+   /plugin marketplace add isamu/lab
+   /plugin install chaff@lab
+   ```
+
+   Then ask the AI to check a document with chaff. It picks the kind of document, runs chaff and
+   goes through each finding with you: the AI fixes the text, chaff only checks it. Without the
+   plugin, `npx chaffjs skill` writes the same skill into the project's `.claude/skills/chaff/`
+   (`--global` for `~/.claude/`), and `npx skills add isamu/lab --skill chaff` installs it for other
+   coding agents.
+3. **On the command line and in CI.** See [First run](#first-run) and [In CI](#in-ci) below.
 
 ## First run
 
@@ -65,6 +106,14 @@ that relaxes the rule if you disagree:
 ```
 
 The marks are the weight of a finding: `✖` an error, `⚠` a warning, `·` for information.
+
+## A linter and a unit test, for prose
+
+chaff brings two habits from programming to ordinary writing. A linter checks that code follows
+rules; a unit test checks that a change did not break what must hold. chaff lints contracts, blog
+posts and technical documents for readability, consistency and contradictions, and its `compare`,
+`cite` and `test` commands check that a rewrite kept the facts, the quotations and the team's
+requirements. Every command returns an exit code, so it runs in CI on every change.
 
 ## It does not rewrite, and that is the point
 

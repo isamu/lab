@@ -1,19 +1,21 @@
 // The runs the home page shows. Each runs chaff's command line in site/src/home/<lang>/<example>/ when the site is built
 // (scripts/home-screens.ts, from yarn examples), so the page shows what chaff prints now, never a screen typed by hand.
 
-export const HOME_EXAMPLES = ["contract", "draft", "rewrite", "team"] as const;
+export const HOME_EXAMPLES = ["quote", "contract", "draft", "rewrite", "team"] as const;
 export type HomeExample = (typeof HOME_EXAMPLES)[number];
 type HomeLang = "ja" | "en";
 
 /** The arguments each example runs with; the last one is the document the page shows. */
 export const HOME_ARGS: Readonly<Record<HomeLang, Readonly<Record<HomeExample, readonly string[]>>>> = {
   en: {
+    quote: ["--compact", "quote.md"],
     contract: ["--compact", "--genre", "legal/contract", "contract.md"],
     draft: ["--compact", "draft.md"],
     rewrite: ["--compact", "rewrite.md"],
     team: ["--compact", "proposal.md"],
   },
   ja: {
+    quote: ["--compact", "見積書.md"],
     contract: ["--compact", "--genre", "legal/contract", "契約書.md"],
     draft: ["--compact", "下書き.md"],
     rewrite: ["--compact", "書き直し.md"],

@@ -13,7 +13,6 @@ const ja = {
   rules: "ルール",
   genres: "ジャンル",
   pickGenre: "文書の種類を選ぶ（ジャンルの一覧）",
-  tryInBrowser: "何も入れずに、ブラウザで試す",
   genresIntro:
     "文書の種類（ジャンル）を選ぶと、ルールと閾値をその種類に合わせて見ます。契約書なら、一文の長さの上限を法務の文書に合わせ、条項の番号の抜けや無い条項への参照も見ます。設定は要りません。",
   genresSuggest:
@@ -24,7 +23,6 @@ const ja = {
   genreAsDefault: "このジャンルで止めるルールはありません。",
   genresSource: "このページは chaff に同梱したジャンルの定義（genres.yaml）から作られています",
   guide: "手引き",
-  startGuide: "はじめかたを読む",
   ruleCount: "件のルール",
   layer: "層",
   status: "状態",
@@ -125,7 +123,6 @@ const en: Record<UiKey, string> = {
   rules: "Rules",
   genres: "Genres",
   pickGenre: "Pick the kind of document (the genres)",
-  tryInBrowser: "Try it in your browser, with nothing to install",
   genresIntro:
     "Pick the kind of document (the genre) and chaff sets its rules and limits to that kind. A contract gets sentence limits fit for legal writing, and its clause numbering and references to clauses are checked too. No settings needed.",
   genresSuggest:
@@ -136,7 +133,6 @@ const en: Record<UiKey, string> = {
   genreAsDefault: "This genre turns no rule off.",
   genresSource: "This page is built from the genre definitions shipped with chaff (genres.yaml)",
   guide: "Guide",
-  startGuide: "Get started",
   ruleCount: "rules",
   layer: "Layer",
   status: "Status",
