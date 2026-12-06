@@ -6,7 +6,7 @@ import type { Amount } from "../packages/chaff/src/structure/total.ts";
 // 文の中の合計と内訳（total-mismatch の文の側）。木を作らずに、金額の位置を直に渡して確かめる。
 
 const WORDS = {
-  totals: ["合計", "合計で", "a total of", "total of"],
+  totals: ["合計", "合計で", "合わせて", "a total of", "total of"],
   breakdowns: ["内訳：", "made up of"],
   discounts: ["値引き", "discount"],
   joiners: [" and "],
@@ -15,6 +15,7 @@ const WORDS = {
   backReferences: ["this"],
   mainOnly: ["主な"],
   roundedUnits: ["百万円"],
+  exceptions: ["に合わせて", "力を合わせて"],
 };
 
 /** source の中の金額を、書いた順に単位付きで拾う（テスト用の小さな読み方: 3桁区切りの数と、前の $ か後ろの 円）。 */
@@ -71,6 +72,7 @@ describe("proseTotalMismatches", () => {
         backReferences: [],
         mainOnly: [],
         roundedUnits: [],
+        exceptions: [],
       }),
       [],
     );
@@ -94,6 +96,13 @@ describe("proseTotalMismatches", () => {
   it("does not take an amount joined to another item as the total a breakdown adds up to", () => {
     assert.deepEqual(mismatches("a $1,000 fee and a subscription, made up of $600 and $300"), []);
     assert.deepEqual(mismatches("a $1,000 fee, made up of $600 and $300"), ["$1,000≠$900"]);
+  });
+
+  it("does not read a total phrase inside a longer phrase that says no total", () => {
+    assert.deepEqual(mismatches("A 30円、B 12円で、需要に合わせて48円"), []);
+    assert.deepEqual(mismatches("A 30円、B 12円で、力を合わせて48円"), []);
+    assert.deepEqual(mismatches("A 30円、B 12円で、合わせて48円"), ["48円≠42円"]);
+    assert.deepEqual(mismatches("A 30円、B 12円で、に合わせて、合計48円"), ["48円≠42円"]);
   });
 
   it("allows a comma between the total phrase and the amount", () => {

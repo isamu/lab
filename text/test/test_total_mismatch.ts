@@ -696,11 +696,45 @@ describe("total-mismatch", () => {
       assert.deepEqual(jaFound("費用は、要件定義3,000円、設計5,000円、開発6,000円とする。"), []);
     });
 
+    it("does not read 合わせて used as a verb (力を合わせて, 需要に合わせて) as a total word", () => {
+      assert.deepEqual(jaFound("新規が30件、改修が12件で、皆が力を合わせて48件を片付けた。"), []);
+      assert.deepEqual(jaFound("新規が30件、改修が12件で、需要に合わせて48件に増やした。"), []);
+      assert.deepEqual(jaFound("設計に30,000円、開発に12,000円をかけ、日程にあわせて48,000円を追加した。"), []);
+      assert.deepEqual(jaFound("新規が30件、改修が12件で、両方を合わせて48件です。"), ["48件≠42件"]);
+      assert.deepEqual(jaFound("新規が30件、改修が12件で、合わせて48件です。"), ["48件≠42件"]);
+    });
+
     it("adds English counts of the same noun (people, items, documents)", () => {
       assert.deepEqual(found(doc("The team hired 30 people in March, 12 people in April and 8 people in May, for a total of 48 people.")), [
         "48 people≠50 people",
       ]);
       assert.deepEqual(found(doc("The team hired 30 people in March, 12 people in April and 8 people in May, for a total of 50 people.")), []);
+    });
+
+    it("adds English counts of different nouns listed right before the total, when the total is a count or a bare number", () => {
+      const notes = (list: string, total: string): string[] => found(doc(`There were ${list}, for a total of ${total}.`));
+      assert.deepEqual(notes("30 new features, 12 revisions and 8 notes", "48 items"), ["48 items≠50 items"]);
+      assert.deepEqual(notes("30 new features, 12 revisions, and 8 notes", "48 documents"), ["48 documents≠50 documents"]);
+      assert.deepEqual(notes("30 new features, 12 revisions and 8 notes", "48"), ["48≠50"]);
+      assert.deepEqual(notes("30 new features, 12 revisions and 8 notes", "50 items"), []);
+      assert.deepEqual(notes("30 new features, 12 revisions and 8 notes", "50"), []);
+      assert.deepEqual(notes("30 new features and 12 revisions", "40"), ["40≠42"]);
+    });
+
+    it("does not add English counts that are not a list of the total's items", () => {
+      const sentence = (text: string): string[] => found(doc(text));
+      assert.deepEqual(sentence("The course runs 3 sessions of 2 hours each, for a total of 6 hours."), []);
+      assert.deepEqual(sentence("We ran 4 workshops with 12 attendees each, for a total of 48 attendees."), []);
+      assert.deepEqual(sentence("We ran 4 workshops with 12 attendees each, for a total of 48."), []);
+      assert.deepEqual(sentence("The trip lasts 1 week and 2 days, for a total of 9."), []);
+      assert.deepEqual(sentence("Mix 500 g of flour and 1 kg of sugar, for a total of 1.5."), []);
+      assert.deepEqual(sentence("There were 30 new features, 12 revisions and 8 notes, for a total of 48 hours."), []);
+      assert.deepEqual(sentence("There were 30 new features, 12 revisions and 8 notes, for a total of 48 new entries."), []);
+      assert.deepEqual(sentence("The release had 60 changes, including 30 features and 12 fixes, for a total of 60."), []);
+      assert.deepEqual(sentence("There were mainly 30 new features and 12 revisions, for a total of 48."), []);
+      assert.deepEqual(sentence("In 2022 and 2023 we shipped 30 features, for a total of 48."), []);
+      assert.deepEqual(sentence("Between 2021, 2022 and 2023, for a total of 3 years."), []);
+      assert.deepEqual(sentence("We hired 30 engineers, 12 designers and $8 of snacks, for a total of 48."), []);
     });
 
     it("the total, then a breakdown phrase and the items, up to the end of the brackets it is in", () => {

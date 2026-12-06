@@ -11,12 +11,9 @@ import { scheduledPoints } from "../structure/due-column.ts";
 import { totalMismatches, type Amount } from "../structure/total.ts";
 import { isListedTotal, isPeriodTotalLine, isTotalLikeLine, isTotalLine } from "../structure/total-line.ts";
 import { proseTotalMismatches } from "../structure/prose-total.ts";
-import { proseTotalWordsOf } from "./prose-total-words.ts";
+import { listedCountWordsOf, proseTotalWordsOf } from "./prose-total-words.ts";
+import { listedCountMismatches } from "../structure/prose-listed-counts.ts";
 import { countedAmounts, type SummedCounter } from "../structure/counted-amounts.ts";
-import { measuredAmounts, type MeasureMarks, type SummedMeasure } from "../structure/measured-amounts.ts";
-import { withCompoundHours } from "../structure/compound-hours.ts";
-import { timeLengths } from "../derived/time-lengths.ts";
-import { measureUnitsOf } from "../facts/measure-units.ts";
 import { rangeFrameOf, reversedRanges, type DatedSpan, type RangeWords } from "../structure/date-range.ts";
 import { isStartEndRange, startEndWordsOf } from "../structure/start-end-range.ts";
 import { afterLabel } from "../structure/stated-period.ts";
@@ -26,6 +23,7 @@ import { proseShareMismatches } from "../structure/percent-sum-prose.ts";
 import { isQuotedAlone } from "../quoted-span.ts";
 import { ordinalRunGaps } from "./ordinal-run-gaps.ts";
 import { readableDates, withReadableDates } from "./readable-dates.ts";
+import { lineAmountsOf, patternsOf } from "./line-amounts.ts";
 
 const QUOTE_LENGTH = 80;
 
@@ -193,8 +191,6 @@ export const amountsOf = (tree: NonNullable<ProseDocument["structure"]>): Amount
     node.kind === "quantity" ? [{ offset: node.span.start, end: node.span.end, value: Number(node.attrs["value"]), unit: String(node.attrs["unit"]) }] : [],
   );
 
-const patternsOf = (doc: ProseDocument, lexicon: string): string[] => (doc.lexicons[lexicon] ?? []).map((entry) => entry.pattern);
-
 const summedCountersOf = (doc: ProseDocument): SummedCounter[] =>
   (doc.lexicons["summed-counter"] ?? []).map((entry) => ({ pattern: entry.pattern, unit: entry.group ?? entry.pattern }));
 
@@ -204,46 +200,16 @@ const summableAmountsOf = (doc: ProseDocument, tree: NonNullable<ProseDocument["
   return [...known, ...countedAmounts(doc.source, summedCountersOf(doc), known)].toSorted((left, right) => left.offset - right.offset);
 };
 
-/** 合計の行で足す量の種類。換算の倍率は語彙表の weight。 */
-const SUMMED_DIMENSIONS = ["unit-mass", "unit-volume", "unit-length"] as const;
-
-/** 足す単位。零点のずれた単位（°F）は足せないので除く。 */
-const summedMeasuresOf = (doc: ProseDocument): SummedMeasure[] =>
-  measureUnitsOf(doc).filter((unit) => unit.zero === 0 && SUMMED_DIMENSIONS.some((dimension) => dimension === unit.dimension));
-
-const positionedOf = (doc: ProseDocument, lexicon: string, position: "before" | "after"): string[] =>
-  (doc.lexicons[lexicon] ?? []).filter((entry) => (entry.position ?? "before") === position).map((entry) => entry.pattern);
-
-const measureMarksOf = (doc: ProseDocument): MeasureMarks => ({
-  roughBefore: positionedOf(doc, "approximate-marker", "before"),
-  roughAfter: positionedOf(doc, "approximate-marker", "after"),
-  connectors: patternsOf(doc, "range-connector"),
-  perMarks: patternsOf(doc, "measure-per-mark"),
-});
-
-const SECONDS_PER_HOUR = 3600;
-const SECONDS_PER_MINUTE = 60;
-
-const timeUnitsOf = (doc: ProseDocument, seconds: number): string[] =>
-  (doc.lexicons["unit-time"] ?? []).filter((entry) => entry.weight === seconds).map((entry) => entry.pattern);
-
-/** 時間と分を続けて書いた長さ（9時間30分）を一つの量にする。単位は unit-time、半（7時間半）は length-half から取る。 */
-const compoundHoursOf = (doc: ProseDocument, amounts: readonly Amount[]): Amount[] => {
-  const hourUnits = timeUnitsOf(doc, SECONDS_PER_HOUR);
-  const lengths = timeLengths(doc.source, {
-    hourUnits,
-    minuteUnits: timeUnitsOf(doc, SECONDS_PER_MINUTE),
-    halves: patternsOf(doc, "length-half"),
-    numberWords: [],
-  });
-  return withCompoundHours(amounts, lengths, hourUnits);
-};
-
-/** 表と箇条書きの合計で足す数量。金額と助数詞の数に、単位の付いた量（300 mg、0.5 g）を加え、時間と分の長さを一つにする。 */
-const lineAmountsOf = (doc: ProseDocument, amounts: readonly Amount[]): Amount[] =>
-  compoundHoursOf(
-    doc,
-    [...amounts, ...measuredAmounts(doc.source, summedMeasuresOf(doc), measureMarksOf(doc), amounts)].toSorted((left, right) => left.offset - right.offset),
+/** 文の中で、合計の語のすぐ前に並べた助数詞の無い数（"30 new features, 12 revisions and 8 notes, for a total of 48"）。 */
+const listedCountIssues = (doc: ProseDocument, sentences: readonly { start: number; end: number }[], measured: readonly Amount[]): StructureIssue[] =>
+  listedCountMismatches(
+    doc.source,
+    sentences,
+    measured,
+    listedCountWordsOf(
+      doc,
+      summedCountersOf(doc).map((counter) => counter.unit),
+    ),
   );
 
 /** 合計の行と内訳の行、文の中の合計と内訳。同じ金額は一度だけ言う。単位の付いた量は、表と箇条書きの合計だけで足す。 */
@@ -259,20 +225,18 @@ const totalIssues = (doc: ProseDocument, tree: NonNullable<ProseDocument["struct
     listedNouns: patternsOf(doc, "total-noun-listed"),
     amountNames: patternsOf(doc, "net-amount-label"),
   };
+  const measured = lineAmountsOf(doc, amounts);
   const lines = totalMismatches(
     doc.source,
-    lineAmountsOf(doc, amounts),
+    measured,
     (text, header) => isTotalLine(text, words, header),
     (text) => isPeriodTotalLine(text, words),
     { isListed: (text) => isListedTotal(text, words), isTotalLike: (text, header) => isTotalLikeLine(text, words, header) },
   );
-  const prose = proseTotalMismatches(
-    doc.source,
-    doc.sentences.map((sentence) => sentence.span),
-    amounts,
-    proseTotalWordsOf(doc),
-  );
-  return [...lines, ...prose.filter((issue) => !lines.some((line) => line.offset === issue.offset))];
+  const sentences = doc.sentences.map((sentence) => sentence.span);
+  const prose = proseTotalMismatches(doc.source, sentences, amounts, proseTotalWordsOf(doc));
+  const issues = [...lines, ...prose, ...listedCountIssues(doc, sentences, measured)];
+  return issues.filter((issue, index) => issues.findIndex((other) => other.offset === issue.offset) === index);
 };
 
 /**
