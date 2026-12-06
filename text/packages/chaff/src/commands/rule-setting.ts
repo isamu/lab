@@ -12,8 +12,11 @@ import { hostLanguage, type UiLanguage } from "../ui.ts";
 
 // The commands that name one rule by id (explain, relax, strict, off, enable), and chaff.yaml read with old ids renamed.
 
-/** chaff.yaml with old rule ids read as the new ones; the warnings come with the other settings' (settingWarnings). */
-export const withRenamedRuleIds = (config: Config): Config => withCurrentRuleIds(config, ruleRenamesOf(rulesOf(config.language ?? "en", config)));
+/**
+ * chaff.yaml with old rule ids read as the new ones; the warnings come with the other settings' (settingWarnings).
+ * Read from the en rules: renamed_from is the same in every language, and an unknown language must reach settingProblems.
+ */
+export const withRenamedRuleIds = (config: Config): Config => withCurrentRuleIds(config, ruleRenamesOf(rulesOf("en", config)));
 
 const LEVEL_COMMAND: Readonly<Record<Level, string>> = { relaxed: "relax", strict: "strict", off: "off", normal: "enable" };
 
