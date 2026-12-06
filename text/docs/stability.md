@@ -59,6 +59,12 @@ The old id keeps working wherever an id is read (chaff.yaml's `rules`, `options`
 `explain`, `relax`, `strict`, `off` and `enable`), with a warning that names the new id, until the next major version.
 `relax` and the others write the new id in place of the old one.
 
+### The genre ids
+
+Every genre id that `chaff genres` lists and that chaff.yaml's `genre`, `--genre` and front matter accept
+(`legal/contract`, `business/email`, …) stays accepted.
+What a genre turns on or off is not promised (see "What a rule finds" below).
+
 ### Machine-readable output
 
 The field names of these outputs.
@@ -87,7 +93,7 @@ A field may be added. A field is not removed or renamed, and the kind of its val
   Both are still moving and are unstable in 1.0. They will be promised in a later minor release.
   What a plugin listed under `plugins` may contain follows the adapter contract.
 - **The JavaScript API** (`chaffjs`, `chaffjs/api`, `chaffjs/grade`, `chaffjs/browser`, `chaffjs/browser-files`).
-- **The list of genres and their ids**, and the bundled lexicons, styles and genre guides.
+- The bundled lexicons, styles and genre guides. A genre may be added; one is not taken away.
 - The parts of `rules --json` marked `"status": "coming"` (`style_presets`, `rule_options`).
 
 ## How the promise is checked
@@ -101,6 +107,7 @@ Each promised item is in a committed list under `test/fixtures/stability/`, and 
 | `config.json`: the chaff.yaml keys | `test/test_stability_config.ts` |
 | `stet.json`: the stet comments | `test/test_stability_config.ts` |
 | `rule-ids.json`: the ids of stable rules | `test/test_stability_rule_ids.ts` |
+| `genre-ids.json`: the genre ids | `test/test_stability_genre_ids.ts` |
 | `output.json`: the field paths of each output | `test/test_stability_output.ts` |
 
 Adding to chaff never fails these tests. To promise a new item, add it to its list in the same pull request.

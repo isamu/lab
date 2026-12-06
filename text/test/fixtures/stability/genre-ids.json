@@ -1,0 +1,28 @@
+{
+  "genres": [
+    "technical/spec",
+    "technical/readme",
+    "blog/tech",
+    "blog/essay",
+    "blog/owned-media",
+    "business/proposal",
+    "business/report",
+    "business/email",
+    "business/press-release",
+    "business/meeting-notes",
+    "legal/contract",
+    "legal/statute",
+    "legal/judgment",
+    "legal/patent",
+    "docs/manual",
+    "docs/faq",
+    "docs/glossary",
+    "academic/paper",
+    "literature/fiction",
+    "literature/essay",
+    "literature/poetry",
+    "literature/play",
+    "speech/address",
+    "speech/transcript"
+  ]
+}

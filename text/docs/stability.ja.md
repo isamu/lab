@@ -61,6 +61,12 @@ chaff.yaml の `rules` `options` `by_path` `allow` と、stet のコメント、
 そのときは新しい id を名指しする警告を出し、次のメジャー版まで古い id を受け付けます。
 `relax` などは、古い id の場所に新しい id を書きます。
 
+### ジャンルの id
+
+`chaff genres` が並べ、chaff.yaml の `genre`、`--genre`、前付けで使えるジャンルの id（`legal/contract`、`business/email` など）は、
+これからも使えます。
+ジャンルでどのルールが動くかは約束しません（下の「ルールが何を見つけるか」）。
+
 ### 機械が読む出力
 
 次に挙げる出力では、欄の名前を変えません。
@@ -89,7 +95,7 @@ chaff.yaml の `rules` `options` `by_path` `allow` と、stet のコメント、
   どちらもまだ動いているので、1.0 では約束しません。後のマイナー版で約束します。
   `plugins` に書いたプラグインの中身も、この取り決めに従います。
 - **JavaScript の API**（`chaffjs`、`chaffjs/api`、`chaffjs/grade`、`chaffjs/browser`、`chaffjs/browser-files`）。
-- **ジャンルの一覧と id**、同梱の語彙表・表記スタイル・ジャンルの指針。
+- 同梱の語彙表・表記スタイル・ジャンルの指針。ジャンルは増えることはあっても、減りません。
 - `rules --json` で `"status": "coming"` と書いた部分（`style_presets`、`rule_options`）。
 
 ## 約束を確かめるしくみ
@@ -104,6 +110,7 @@ chaff.yaml の `rules` `options` `by_path` `allow` と、stet のコメント、
 | `config.json`: chaff.yaml のキー | `test/test_stability_config.ts` |
 | `stet.json`: stet のコメント | `test/test_stability_config.ts` |
 | `rule-ids.json`: 安定したルールの id | `test/test_stability_rule_ids.ts` |
+| `genre-ids.json`: ジャンルの id | `test/test_stability_genre_ids.ts` |
 | `output.json`: 出力ごとの欄の道筋 | `test/test_stability_output.ts` |
 
 足しただけではテストは落ちません。新しく約束するものは、同じ PR で一覧に足します。
