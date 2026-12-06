@@ -1,0 +1,9 @@
+# 会議や組織が決めたことを言う語（〜協議会決定、〜審議会決議）。max-kanji-continuous は、漢字の連なりの尻にこの語があり、
+# その前が組織の語（organisation-unit）で閉じていれば、この語を名前の外として数えない（出典の「令和4年3月25日〜協議会決定」）。
+id: decision-suffix
+language: ja
+entries:
+  - pattern: 決定
+  - pattern: 決議
+  - pattern: 了解
+  - pattern: 了承

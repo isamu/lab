@@ -2,6 +2,7 @@ import type { Detector, DetectorOptions, DocumentProfile, Finding, ProseDocument
 import { compacted } from "./gram-place.ts";
 import { leadingCounter, trailingOrdinals, trailingPrefix, trailingQuantity } from "./counter-edge.ts";
 import { trailingAddressee, type AddresseeSuffix } from "./addressee-edge.ts";
+import { trailingDecision } from "./decision-edge.ts";
 import { leadingPrefix, trailingTitle, type AddresseeWords } from "./addressee-title-edge.ts";
 import {
   followsForm,
@@ -159,6 +160,8 @@ type NameWords = {
   readonly noticeEndings: readonly string[];
   /** 漢数字の後ろで街区を言う単位（丁目）。漢数字と合わせた番地は、連なりの中でも切れ目を見せる。 */
   readonly blockUnits: readonly string[];
+  /** 会議や組織が決めたことを言う語（決定、決議）。組織の語で閉じる名前の尻にあれば、名前の後ろに付いた語。 */
+  readonly decisions: readonly string[];
 };
 
 /** 1 つの文書で連なりを読むのに要るもの。titled は、文書の中で題として置かれた名前（titledNames）。 */
@@ -225,7 +228,8 @@ const tailOf = (tokens: readonly Token[], run: KanjiRun, span: Span, words: Name
         trailingQuantity(tokens, span, run.text) ??
         trailingConjunction(tokens, span.start, span.end, run.text) ??
         trailingAddressee(tokens, span.end, run.text, words.addressee) ??
-        trailingAddressee(tokens, span.end, run.text, words.listSuffixes))
+        trailingAddressee(tokens, span.end, run.text, words.listSuffixes) ??
+        trailingDecision(tokens, span.end, run.text, words.decisions, words.organisation.units))
       : { surface: prefix.surface, start: prefix.span.start };
   const title = isNamedEntry(run, words) ? trailingTitle(run.text.slice(0, run.text.length - (suffix?.surface.length ?? 0)), words.addressees) : undefined;
   if (title === undefined) return suffix;
@@ -370,6 +374,7 @@ const nameWordsOf = (doc: ProseDocument): NameWords => {
     knownWords: new Set(patterns("kanji-known-word")),
     designations: patterns("designation-phrase"),
     noticeEndings: patterns("notice-title-ending"),
+    decisions: patterns("decision-suffix"),
   };
 };
 
