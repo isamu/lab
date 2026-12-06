@@ -2,6 +2,59 @@
 
 Newest first.
 
+## 0.56.0 — 2026-12-06
+
+The package is smaller: it ships only what runs, and the AI SDKs that `chaff test` uses are no longer installed with it.
+Most other changes narrow a rule where a judged document in isamu/chaff-corpus showed a false positive. The language
+packages move to @chaffjs/lang-en 0.53.0 and @chaffjs/lang-ja 0.55.0.
+
+### Package
+
+- The npm packages ship only `dist`: no TypeScript sources and no source maps. Types come from the generated `.d.ts`
+  files, which a plain TypeScript consumer can check without `skipLibCheck` (#3090).
+- `openai` and `@anthropic-ai/sdk` become optional peer dependencies. A plain lint loads neither; `chaff test` loads only
+  the SDK of the chosen backend and, when it is missing, says which package to add, in the document's language (#3091).
+  Users of `chaff test` add their backend's SDK themselves (`npm i openai`, `npm i @anthropic-ai/sdk`).
+
+### Findings
+
+- total-mismatch adds up English counts listed right before a total in a sentence ("30 new features, 12 revisions and 8
+  notes, for a total of 48 items") (#3092).
+
+### Fewer false positives
+
+- clause-chain does not count as a join:
+  - によると, と比較して or も含めて (#3062);
+  - a helper verb the tokenizer misses (待っておられる, 増えつつある) (#3063);
+  - the から of a sentence closed by からです (#3064);
+  - the て of a provision citation (読み替えて適用する) (#3065);
+  - a clause that という takes after a comma, or および after a noun (#3066);
+  - the て of しても好い or しても宜しい (#3068);
+  - にしても after a noun and before a comma (#3093);
+  - the と of と同時に (#3094), or それだのに opening a sentence (#3095).
+- undefined-acronym:
+  - does not count the capitals of a respelled pronunciation (pronounced ACK-kis) (#3080);
+  - does not count the label before a post office box number (POB 533) (#3081);
+  - reads a paragraph about an abbreviation that writes it out over small words (SME) (#3083);
+  - reads a two-letter name joined by a small word as written out (Member of the Senedd, MS) (#3084).
+- undefined-term reads the titles an inline bullet opens as names (#3061), and trusts, stock exchanges, Spanish
+  national bodies and official manuals as names (#3067).
+- defined-term-form reads a plural after a bare "other" as the rest of a kind (#3069), a gerund inside the noun phrase
+  as narrowing a defined term's lower-case form (#3070), and a quoted term after naming words in a bracket as a
+  definition (#3071).
+- orthographic-variant:
+  - compares a verb in a list of verbs apart from the noun (#3073);
+  - compares かく in kana idioms apart from 書く (#3074);
+  - reads 吐ぶつ (#3075), 細物 and 董事 (#3079) as one word;
+  - skips an acronym's letters picked out across its expansion (#3077) or inside a word (cOAlition) (#3082);
+  - reads a company's katakana name as the company's also without its form (#3085).
+- total-mismatch does not read 合わせて used as a verb (力を合わせて) as a total word (#3096).
+
+### Corpus and CI
+
+- The lab corpus documents are stored again with the current HTML converter from their pinned URLs (#3089).
+- The CI test parts are rebalanced from a fresh times table (#3060).
+
 ## 0.55.0 — 2026-12-05
 
 This release comes from judging findings in isamu/chaff-corpus: most changes narrow a rule where a judged document
