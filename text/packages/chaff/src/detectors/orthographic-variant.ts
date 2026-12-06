@@ -387,6 +387,8 @@ export const orthographicVariant: Detector = (doc, options): Finding[] => {
     judging: new Set(patternsOf(doc, JUDGING, options.genre)),
     senses: new Set(patternsOf(doc, SENSE, options.genre)),
     means: new Set(patternsOf(doc, MEANS, options.genre)),
+    // Words no hand holds (こと): a MEANS verb after を on one is 以て (採用することをもって).
+    unheld: new Set(patternsOf(doc, "orthographic-variant-means-unheld", options.genre)),
     lightVerbs: new Set(patternsOf(doc, LIGHT_VERB, options.genre)),
     comparative: new Set(patternsOf(doc, COMPARATIVE, options.genre)),
     comparativePerson: new Set(patternsOf(doc, COMPARATIVE_PERSON, options.genre)),
