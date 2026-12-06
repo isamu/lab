@@ -159,15 +159,16 @@ const surfaces = (tokens: readonly Token[], from: number, to: number): string =>
 
 /**
  * The ways a phrase particle ending at `at` can be listed: the particle and the verb's dictionary form (に基づく), with the noun
- * a する verb is written on (と比較する), or as written through the clause end, and through the word after it (によると).
+ * a する verb is written on (と比較する), or as written through the clause end, through the word after it (によると), and
+ * through the two words after it (にしても、). None when the particle follows a predicate: 行くにしても is a clause of its own.
  */
 const phraseKeys = (tokens: readonly Token[], at: number): readonly string[] => {
   const verb = verbBefore(tokens, at);
   const written = tokens[verb - 1]?.pos === "NOUN" && tokens[verb]?.lemma === "する" ? verb - 1 : verb;
   const particle = tokens[written - 1];
-  if (tokens[verb]?.pos !== "VERB" || particle?.pos !== "ADP") return [];
+  if (tokens[verb]?.pos !== "VERB" || particle?.pos !== "ADP" || PREDICATE.has(tokens[written - 2]?.pos ?? "")) return [];
   const lemma = `${surfaces(tokens, written - 1, verb - 1)}${tokens[verb]?.lemma ?? ""}`;
-  return [lemma, surfaces(tokens, written - 1, at), surfaces(tokens, written - 1, at + 1)];
+  return [lemma, surfaces(tokens, written - 1, at), surfaces(tokens, written - 1, at + 1), surfaces(tokens, written - 1, at + 2)];
 };
 
 /**
@@ -228,6 +229,17 @@ const isClosedByCopula = (tokens: readonly Token[], at: number, copulas: Readonl
 const isLinkedVerb = (tokens: readonly Token[], at: number, linked: ReadonlySet<string>): boolean =>
   tokens[at]?.pos === "SCONJ" && linked.has(surfaces(tokens, verbBefore(tokens, at), at + 1));
 
+/** Where the stretch holding `at` starts: after the last punctuation before it, or at the start of the sentence. */
+const stretchStart = (tokens: readonly Token[], at: number): number => tokens.slice(0, at).findLastIndex((token) => token.pos === "PUNCT") + 1;
+
+/**
+ * Whether the conjunctive particle at `at` is listed as one phrase with the word after it (送ると同時に: it says when, not if),
+ * or with the words from the start of its sentence or comma (それだのに: it takes up what was said before, with no clause of
+ * its own).
+ */
+const isConjunctivePhrase = (tokens: readonly Token[], at: number, phrases: ReadonlySet<string>): boolean =>
+  tokens[at]?.pos === "SCONJ" && (phrases.has(surfaces(tokens, at, at + 1)) || phrases.has(surfaces(tokens, stretchStart(tokens, at), at)));
+
 const OPENING_PAREN = new Set(["(", "（"]);
 const CLOSING_PAREN = new Set([")", "）"]);
 const ITEM_NUMBER = /^[0-9０-９]+$/u;
@@ -255,8 +267,8 @@ const joinsNouns = (tokens: readonly Token[], at: number): boolean => tokens[at]
 
 /**
  * The listed words that end no clause: particles written with a verb (に基づく), prohibition predicates (だめ), permission
- * predicates (よい), helper verbs after a particle (ておる), copulas that close a particle (からです) and pairs of verbs that
- * name one act (読み替えて適用).
+ * predicates (よい), helper verbs after a particle (ておる), copulas that close a particle (からです), pairs of verbs that
+ * name one act (読み替えて適用) and conjunctive particles written with the words around them (と同時に, それだのに).
  */
 export type ClauseWords = {
   readonly phraseParticles?: readonly string[];
@@ -265,6 +277,7 @@ export type ClauseWords = {
   readonly helpers?: readonly string[];
   readonly copulas?: readonly string[];
   readonly linkedVerbs?: readonly string[];
+  readonly conjunctivePhrases?: readonly string[];
 };
 
 /**
@@ -272,8 +285,8 @@ export type ClauseWords = {
  * one, and a sentence that ends on a particle (返信して。) has not chained another clause by it. A word in a list of names, a
  * verb repeated clause after clause, a particle written with a verb (に基づく), the て of a prohibition (してはならない) or a
  * permission (してもよい), a particle before a listed helper verb (ておる) and a particle closed by a copula (からです) the て of a
- * listed pair of verbs (読み替えて適用), a clause that という or a numbered item takes after a comma, and a particle after a noun
- * end none.
+ * listed pair of verbs (読み替えて適用), a listed conjunctive phrase (と同時に, それだのに), a clause that という or a numbered item takes after
+ * a comma, and a particle after a noun end none.
  */
 export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): number => {
   const last = tokens.findLastIndex((token) => !TRAILING.has(token.pos));
@@ -284,12 +297,14 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
   const helpers = new Set(words.helpers);
   const copulas = new Set(words.copulas);
   const linked = new Set(words.linkedVerbs);
+  const conjunctives = new Set(words.conjunctivePhrases);
   const isNoJoin = (at: number): boolean =>
     isProhibition(tokens, at, prohibitions) ||
     isPermission(tokens, at, permissions) ||
     isListedHelper(tokens, at, helpers) ||
     isClosedByCopula(tokens, at, copulas) ||
     isLinkedVerb(tokens, at, linked) ||
+    isConjunctivePhrase(tokens, at, conjunctives) ||
     closesContent(tokens, at) ||
     joinsNouns(tokens, at);
   const isEnd = (token: Token, at: number): boolean =>
