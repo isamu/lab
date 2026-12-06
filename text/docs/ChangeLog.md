@@ -2,11 +2,25 @@
 
 Newest first.
 
-## 0.56.0 — 2026-12-06
+## 1.0.0 — 2026-12-07
 
-The package is smaller: it ships only what runs, and the AI SDKs that `chaff test` uses are no longer installed with it.
-Most other changes narrow a rule where a judged document in isamu/chaff-corpus showed a false positive. The language
-packages move to @chaffjs/lang-en 0.53.0 and @chaffjs/lang-ja 0.55.0.
+chaff 1.0.0 promises what stays the same until 2.0.0: the commands and flags, the exit status, the chaff.yaml keys, the
+stet comments, the ids of stable rules and of the genres, and the field names of the machine-readable outputs. What is
+promised, and what is not, is in [docs/stability.md](./stability.md). A renamed rule's old id keeps working, with a
+warning naming the new one.
+
+0.56.0 was prepared but never published; its changes are part of this release. The package is smaller: it ships only
+what runs, and the AI SDKs that `chaff test` uses are no longer installed with it. Most other changes narrow a rule
+where a judged document in isamu/chaff-corpus showed a false positive. The language packages move to
+@chaffjs/lang-en 0.53.0 and @chaffjs/lang-ja 0.55.0.
+
+### Stability
+
+- docs/stability.md and docs/stability.ja.md say what is promised until 2.0.0, and a census test for each promised list
+  under `test/fixtures/stability/` fails if a promised item disappears (#3106). The genre ids are promised too (#3108).
+- A rule's YAML may list old ids under `renamed_from`. The old id is still read in chaff.yaml (`rules`, `options`,
+  `by_path`, `allow`), stet comments, `explain`, `relax`, `strict`, `off` and `enable`, with a warning naming the new
+  id; `relax` and the others write the new id (#3107).
 
 ### Package
 
@@ -49,6 +63,15 @@ packages move to @chaffjs/lang-en 0.53.0 and @chaffjs/lang-ja 0.55.0.
   - skips an acronym's letters picked out across its expansion (#3077) or inside a word (cOAlition) (#3082);
   - reads a company's katakana name as the company's also without its form (#3085).
 - total-mismatch does not read 合わせて used as a verb (力を合わせて) as a total word (#3096).
+- undefined-term skips a run cut by a page number or reaching a field label (#3103).
+- orthographic-variant reads 〜ことをもって as 以て, not 持つ (#3104).
+- max-kanji-continuous does not count a decision word after a body's name (〜協議会決定) as part of the name (#3105).
+
+### Documentation
+
+- The READMEs and the site's landing page lead with what chaff catches (#3100), and the site has an accuracy page
+  measured on the judged chaff-corpus (#3102).
+- The Claude Code plugin's version follows the package's (#3101).
 
 ### Corpus and CI
 
