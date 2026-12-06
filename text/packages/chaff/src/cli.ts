@@ -2,8 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { packageFor } from "./adapter-load.ts";
 import { checkSource, crossChecked, silencedOf, type SourceCheck } from "./check-source.ts";
-import { CONFIG_FILE, type Config } from "./config/load.ts";
-import { applyLevel } from "./config/write.ts";
+import type { Config } from "./config/load.ts";
 import { collectFiles, collectTargets, readDocumentFile } from "./files.ts";
 import { BASELINE_FILE, fingerprints, readBaseline, splitByBaseline, writeBaseline } from "./baseline.ts";
 import type { PerFile } from "./render/suppressions.ts";
@@ -43,7 +42,7 @@ import { settingSourcesOf } from "./config/option-problems.ts";
 import { renderExcluded, renderSummary, type FileOutcome } from "./render/summary.ts";
 import { aiScoreLineOf } from "./ai-score/lint-line.ts";
 
-import type { Finding, Level, RuleDefinition } from "./plugin.ts";
+import type { Finding, RuleDefinition } from "./plugin.ts";
 import { CLI_TEXT, type CliText, type GenreSource } from "./cli-text.ts";
 import { hostLanguage, sharedLanguage, uiLanguageOf, type UiLanguage } from "./ui.ts";
 import { notRunAmong } from "./not-run.ts";
@@ -54,6 +53,8 @@ import { genreStop, levelFor } from "./run.ts";
 import { REASONS } from "./reasons.ts";
 import { DEFAULT_GENRE } from "./init-choice.ts";
 import { stoppingOnYamlFileError } from "./config/yaml-file.ts";
+import { changeSetting, findRule, withRenamedRuleIds } from "./commands/rule-setting.ts";
+import { renamedInStets } from "./rule-renamed-text.ts";
 
 /** Text for output that is not about one document. */
 const hostText = (config: Config): CliText => CLI_TEXT[hostLanguage(config.language, process.env)];
@@ -65,20 +66,6 @@ const genreFrom =
   (argv: readonly string[]) =>
   (path: string, source: string, config: Config): { genre: string; from: GenreSource } =>
     resolveGenre(path, source, config, flag(argv, "--genre"));
-
-const findRule = (rules: readonly RuleDefinition[], id: string | undefined): RuleDefinition | undefined => rules.find((rule) => rule.id === id);
-
-const changeSetting = (config: Config, command: Level, ruleId: string | undefined, why: string | undefined): number => {
-  const language = config.language ?? hostLanguage(undefined, process.env);
-  const rule = findRule(rulesOf(language, config), ruleId);
-  if (rule === undefined) {
-    console.error(hostText(config).unknownRule(ruleId ?? hostText(config).unnamed));
-    return 1;
-  }
-  const outcome = applyLevel(join(process.cwd(), CONFIG_FILE), rule, command, why, language, process.env["USER"] ?? "unknown");
-  console.log(outcome.message);
-  return outcome.ok ? 0 : 1;
-};
 
 const flag = (argv: readonly string[], name: string): string | undefined => {
   const at = argv.indexOf(name);
@@ -108,6 +95,7 @@ const present = (check: SourceCheck, argv: readonly string[]): Inspected => {
   const { path, source } = check.doc;
   const { genre, from, unread } = resolved;
   if (unread !== undefined) console.error(`chaff: ${CLI_TEXT[uiLanguageOf(language)].unreadFrontMatterGenre(path, unread, GENRES)}`);
+  renamedInStets(path, applied.problems, uiLanguageOf(language)).forEach((warning) => console.error(`chaff: ${warning}`));
   const baseline = argv.includes("--show-baseline") ? undefined : readBaseline(join(process.cwd(), BASELINE_FILE));
   const split = splitByBaseline(path, applied.kept, baseline, process.cwd());
   const result = { ...raw, findings: split.fresh };
@@ -237,7 +225,7 @@ const explain = (config: Config, ruleId: string | undefined, genreFlag: string |
   const language = config.language ?? hostLanguage(undefined, process.env);
   const text = CLI_TEXT[uiLanguageOf(language)];
   const rules = rulesOf(language, config);
-  const rule = findRule(rules, ruleId);
+  const rule = findRule(rules, ruleId, "explain", hostLanguage(config.language, process.env));
   if (rule === undefined) {
     const list = rules.map((entry) => `  ${entry.id}`).join("\n");
     console.error(text.unknownRuleWithList(ruleId ?? text.unnamed, list));
@@ -341,7 +329,7 @@ const dispatch = async (argv: readonly string[]): Promise<number> => {
   }
   if ((first === "lint" || HANDLERS[first] !== undefined) && asksForHelp(argv)) return printCommandHelp(hostText(readConfig()), first);
   // 知らないジャンルではどの rule も当たらず、知らない文書の種類では種類の知識が外れる。どちらも素通りに見えるので、何かする前に止める。
-  const config = withIncludes(await withExtensions(readConfig()), argv);
+  const config = withRenamedRuleIds(withIncludes(await withExtensions(readConfig()), argv));
   const problems = settingProblems(first, flag(argv, "--genre"), config, hostText(config), hostLanguage(config.language, process.env));
   problems.forEach((problem) => console.error(problem));
   // grade は設定の誤りを 2 で返す。CI の門で「出力が悪い」（1）と取り違えないため。

@@ -105,12 +105,19 @@ const numberFor = (raw: unknown, language: string): number | undefined => {
 
 const stringList = (value: unknown): string[] | undefined => (Array.isArray(value) ? value.map((entry) => String(entry)) : undefined);
 
-/** What only some rules declare: options beyond the level, token features the adapter computes on request, opt_in and team_list. */
-const extrasOf = (raw: Record<string, unknown>, file: string): Pick<RuleDefinition, "options" | "token_features" | "opt_in" | "team_list"> => ({
+/** renamed_from: one old id, or a list of them. */
+const renamedFromOf = (value: unknown): string[] => (typeof value === "string" ? [value] : (stringList(value) ?? []));
+
+/** What only some rules declare: options beyond the level, token features the adapter computes on request, opt_in, team_list and the ids it had before a rename. */
+const extrasOf = (
+  raw: Record<string, unknown>,
+  file: string,
+): Pick<RuleDefinition, "options" | "token_features" | "opt_in" | "team_list" | "renamed_from"> => ({
   ...(raw["options"] === undefined ? {} : { options: optionsOf(raw["options"], file) }),
   ...(raw["token_features"] === undefined ? {} : { token_features: stringList(raw["token_features"]) ?? [] }),
   ...(raw["opt_in"] === true ? { opt_in: true } : {}),
   ...(typeof raw["team_list"] === "string" ? { team_list: raw["team_list"] } : {}),
+  ...(raw["renamed_from"] === undefined ? {} : { renamed_from: renamedFromOf(raw["renamed_from"]) }),
 });
 
 /** The table flattenLevels reads, before its severities become numbers. */

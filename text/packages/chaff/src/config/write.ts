@@ -70,7 +70,8 @@ export const applyLevel = (path: string, rule: RuleDefinition, level: Level, why
   // 人が読んで書き足すファイルなので、必ず block style にする。flow style（{ a: b }）は読めない。
   map.flow = false;
   if (!isMap(rules)) doc.set("rules", map);
-  const existing = map.items.find((pair) => String(pair.key) === rule.id);
+  // An old id of a renamed rule is the same setting: it is rewritten under the new id, in its place, with its comments.
+  const existing = map.items.find((pair) => String(pair.key) === rule.id) ?? map.items.find((pair) => rule.renamed_from?.includes(String(pair.key)) === true);
   const previous = reasonOf(existing?.value);
   // 古い理由が新しい値に付いたまま残ると、履歴が嘘になる。
   if (previous !== undefined && why === undefined) {
@@ -85,6 +86,7 @@ export const applyLevel = (path: string, rule: RuleDefinition, level: Level, why
     const added = map.items.at(-1);
     if (added !== undefined && isScalar(added.key)) added.key.commentBefore = ruleComment(rule, language);
   } else {
+    if (isScalar(existing.key)) existing.key.value = rule.id;
     existing.value = value;
   }
   writeFileSync(path, String(doc), "utf8");

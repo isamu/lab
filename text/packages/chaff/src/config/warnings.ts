@@ -9,9 +9,11 @@ import { byPathProblems, byPathRuleProblems } from "./by-path-problems.ts";
 import { allowRuleWarnings } from "./allow-problems.ts";
 import { configOptionProblems } from "./option-problems.ts";
 import { configGuideProblems } from "../genre-guide/of-config.ts";
+import { renamedRuleWarning } from "../rule-renamed-text.ts";
 
-/** Everything in chaff.yaml that has no effect: unknown rules or levels, unreadable names, terms, consistent groups or by_path entries, rules under allow that chaff does not have, options that do not apply, guides that cannot be read. Said before the results. */
+/** Old rule ids, which still work under their new names; then everything in chaff.yaml that has no effect: unknown rules or levels, unreadable names, terms, consistent groups or by_path entries, rules under allow that chaff does not have, options that do not apply, guides that cannot be read. Said before the results. */
 export const settingWarnings = (config: Config, rules: readonly RuleDefinition[], ui: UiLanguage): string[] => [
+  ...(config.renamedRules ?? []).map((use) => renamedRuleWarning(use, ui)),
   ...ruleProblems(config, rules, ui),
   ...nameProblems(config, ui),
   ...termProblems(config, ui),

@@ -11,6 +11,7 @@ import type { StyleLimits } from "../style-parse.ts";
 import type { GuideLayer } from "../genre-guide/layer.ts";
 import { foldTerm } from "../term-form.ts";
 import type { OptionLayer } from "../rule-options.ts";
+import type { RenamedUse } from "../rule-renames.ts";
 
 export const CONFIG_FILE = "chaff.yaml";
 
@@ -84,6 +85,8 @@ export type Config = {
   readonly allow?: unknown;
   /** plugins as written: package names and paths. extension/plugin-load.ts reads and checks them. */
   readonly plugins?: unknown;
+  /** Old rule ids chaff.yaml wrote, once moved to the rules' ids today (renamed-rules.ts): where each was, for a warning. */
+  readonly renamedRules?: readonly RenamedUse[];
   /** The code chaff.yaml names, once loaded (extension/load.ts). Reading chaff.yaml does not load it. */
   readonly extensions?: Extensions;
 };

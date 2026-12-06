@@ -553,6 +553,8 @@ export type RuleDefinition = {
   readonly opt_in?: true;
   /** The chaff.yaml key that fills the rule's word_list (terms, consistent). With nothing listed there, the rule does not run and says why. */
   readonly team_list?: string;
+  /** The ids this rule had before it was renamed. Each is still read wherever an id is, with a warning naming this id. */
+  readonly renamed_from?: readonly string[];
   readonly severity: Severity;
   /** Options beyond the level (the direction and length for katakana-long-vowel). Most rules have none. */
   readonly options?: Readonly<Record<string, RuleOption>>;
