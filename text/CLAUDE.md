@@ -54,7 +54,8 @@ The direction is tracked in isamu/lab#130.
   change). `yarn rules:measure --apply` places a new or changed rule, over the documents pinned in
   `corpus/rules-measure-documents.json`. `yarn rules:precision --corpus <chaff-corpus clone> --apply` turns a rule off
   for a genre where its judged precision is low (recorded in `corpus/rules-precision.json`); a rule file's `precision_hold`
-  keeps a group on while a narrowing fix is due. `yarn screens:update`
+  keeps a group on while a narrowing fix is due. `yarn accuracy --corpus <chaff-corpus clone>` rewrites the
+  site's accuracy page numbers (`site/src/data/accuracy.json`) from a run of the judged corpus. `yarn screens:update`
   regenerates the guide's screens, and `yarn samples:update` the screens of the per-rule samples
   (`docs/samples/<ja|en>/<rule-id>.md`, checked by `test/test_rule_samples.ts`).
 - A change to a user-visible behaviour (a new rule, a new command, a new mechanism) updates the READMEs (en and ja),

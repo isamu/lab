@@ -1,0 +1,185 @@
+---
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import Base from "../../layouts/Base.astro";
+import Inline from "../../components/Inline.astro";
+import { LANGS, href, isLang } from "../../lib/i18n";
+import { isAccuracy, judgedOf, percentOf, precisionOf, type AccuracyCounts } from "../../lib/accuracy";
+import { ACCURACY_TEXT } from "../../lib/accuracyText";
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
+
+const { lang } = Astro.params;
+if (!isLang(lang)) throw new Error(`unknown language ${String(lang)}`);
+const text = ACCURACY_TEXT[lang];
+
+// astro build runs in text/site; scripts/accuracy.ts writes this file from a run of isamu/chaff-corpus.
+const DATA_FILE = resolve(process.cwd(), "src", "data", "accuracy.json");
+const parsed: unknown = JSON.parse(readFileSync(DATA_FILE, "utf8"));
+if (!isAccuracy(parsed)) throw new Error(`${DATA_FILE}: not the output of scripts/accuracy.ts; run yarn accuracy`);
+const accuracy = parsed;
+
+const CORPUS = "https://github.com/isamu/chaff-corpus";
+const LAB_COMMIT = `https://github.com/isamu/lab/tree/${accuracy.labCommit}`;
+const CORPUS_COMMIT = `${CORPUS}/tree/${accuracy.corpusCommit}`;
+const shortCommit = (commit: string): string => commit.slice(0, "0123456789".length);
+const originName = (key: string): string => text.originNames[key] ?? key;
+
+const columns: readonly { readonly title: string; readonly value: (counts: AccuracyCounts) => string }[] = [
+  { title: text.judged, value: (counts) => String(judgedOf(counts)) },
+  { title: text.correct, value: (counts) => String(counts.correct) },
+  { title: text.falsePositive, value: (counts) => String(counts.falsePositive) },
+  { title: text.precision, value: (counts) => percentOf(precisionOf(counts)) },
+  { title: text.missed, value: (counts) => String(counts.missed) },
+  { title: text.toJudge, value: (counts) => String(counts.toJudge) },
+];
+
+const link = "text-blue-700 underline dark:text-blue-400";
+const h2 = "mt-12 text-2xl font-semibold";
+const muted = "text-zinc-600 dark:text-zinc-400";
+const tableClass = "mt-4 w-full border-collapse text-sm";
+const th = "border-b border-zinc-300 px-2 py-1 text-left font-semibold dark:border-zinc-700";
+const thNumber = `${th} text-right`;
+const td = "border-b border-zinc-200 px-2 py-1 dark:border-zinc-800";
+const tdNumber = `${td} text-right font-mono tabular-nums`;
+---
+
+<Base lang={lang} title={text.title} path="accuracy" description={text.description}>
+  <h1 class="text-3xl font-bold">{text.title}</h1>
+  {text.intro.map((paragraph) => (
+    <p class="mt-3 leading-relaxed">{paragraph}</p>
+  ))}
+
+  <h2 class={h2}>{text.overallHeading}</h2>
+  <p class="mt-4 text-4xl font-semibold">
+    {percentOf(precisionOf(accuracy.all))} <span class:list={["text-base font-normal", muted]}>{text.precision}</span>
+  </p>
+  <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
+    <div>
+      <dt class:list={["text-sm", muted]}>{text.documents}</dt>
+      <dd class="font-mono text-xl">{accuracy.documents}</dd>
+    </div>
+    <div>
+      <dt class:list={["text-sm", muted]}>{text.judged}</dt>
+      <dd class="font-mono text-xl">{judgedOf(accuracy.all)}</dd>
+    </div>
+    <div>
+      <dt class:list={["text-sm", muted]}>{text.missed}</dt>
+      <dd class="font-mono text-xl">{accuracy.all.missed}</dd>
+    </div>
+    <div>
+      <dt class:list={["text-sm", muted]}>{text.toJudge}</dt>
+      <dd class="font-mono text-xl">{accuracy.all.toJudge}</dd>
+    </div>
+  </dl>
+
+  <h2 class={h2}>{text.byGenreHeading}</h2>
+  <p class:list={["mt-3", muted]}>{text.byGenreNote}</p>
+  <div class="overflow-x-auto">
+    <table class={tableClass}>
+      <thead>
+        <tr>
+          <th class={th}>{text.genre}</th>
+          {columns.map((column) => (
+            <th class={thNumber}>{column.title}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {accuracy.genres.map((counts) => (
+          <tr>
+            <td class:list={[td, "font-mono"]}>{counts.key}</td>
+            {columns.map((column) => (
+              <td class={tdNumber}>{column.value(counts)}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  {accuracy.origins.length > 0 && (
+    <>
+      <h2 class={h2}>{text.byOriginHeading}</h2>
+      <p class:list={["mt-3", muted]}>{text.byOriginNote}</p>
+      <div class="overflow-x-auto">
+        <table class={tableClass}>
+          <thead>
+            <tr>
+              <th class={th}>{text.origin}</th>
+              {columns.map((column) => (
+                <th class={thNumber}>{column.title}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {accuracy.origins.map((counts) => (
+              <tr>
+                <td class={td}>{originName(counts.key)}</td>
+                {columns.map((column) => (
+                  <td class={tdNumber}>{column.value(counts)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+
+  <h2 class={h2}>{text.meaningHeading}</h2>
+  {text.meaning.map((paragraph) => (
+    <p class="mt-3 leading-relaxed">{paragraph}</p>
+  ))}
+
+  <h2 class={h2}>{text.notCoveredHeading}</h2>
+  <dl class="mt-4 space-y-4">
+    {text.notCovered.map((point) => (
+      <div>
+        <dt class="font-semibold">{point.title}</dt>
+        <dd class="mt-1">
+          <Inline text={point.body} />
+        </dd>
+      </div>
+    ))}
+  </dl>
+
+  <h2 class={h2}>{text.sourceHeading}</h2>
+  <dl class="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
+    <dt class={muted}>{text.chaffjsVersion}</dt>
+    <dd class="font-mono">{accuracy.chaffjs}</dd>
+    <dt class={muted}>{text.labCommit}</dt>
+    <dd class="font-mono">
+      <a href={LAB_COMMIT} class={link}>
+        {shortCommit(accuracy.labCommit)}
+      </a>
+    </dd>
+    <dt class={muted}>{text.corpusCommit}</dt>
+    <dd class="font-mono">
+      <a href={CORPUS_COMMIT} class={link}>
+        {shortCommit(accuracy.corpusCommit)}
+      </a>
+    </dd>
+    <dt class={muted}>{text.measuredOn}</dt>
+    <dd class="font-mono">{accuracy.measured}</dd>
+    <dt class={muted}>{text.runCommand}</dt>
+    <dd class="font-mono break-words">{accuracy.command}</dd>
+    <dt class={muted}>{text.notRunNote}</dt>
+    <dd class="font-mono">{accuracy.notRun}</dd>
+  </dl>
+  <p class="mt-4">
+    <Inline text={text.regenerate} />
+  </p>
+  <ul class="mt-4 list-disc pl-5">
+    <li>
+      <a href={CORPUS} class={link}>
+        {text.corpusLink}
+      </a>
+    </li>
+    <li>
+      <a href={`${href(`${lang}/guide/commands`)}#${text.reportAnchor}`} class={link}>
+        {text.reportLink}
+      </a>
+    </li>
+  </ul>
+</Base>
