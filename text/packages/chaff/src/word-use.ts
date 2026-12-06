@@ -111,18 +111,26 @@ const isJudgingUse = ({ token, previous, before, following }: InContext, judging
 const MEANS_PARTICLE = "で";
 const VERB_LIKE = new Set(["VERB", "AUX"]);
 
+/** The object particle: 以て after a word no hand holds (〜することをもって). */
+const OBJECT_PARTICLE = "を";
+
+/** A listed verb after で, its て-form with no verb after it (電子でもって申請する): 持つ is never after で (手で持って運ぶ goes on). */
+const isAfterMeansParticle = ({ previous, following }: InContext): boolean =>
+  previous?.surface === MEANS_PARTICLE && TE.has(following?.[0]?.surface ?? "") && following?.[1] !== undefined && !VERB_LIKE.has(following[1].pos);
+
+/** A listed verb after を on a word no hand holds (採用することをもって): 持つ is never done to a こと. */
+const isAfterUnheldObject = ({ previous, before }: InContext, unheld: ReadonlySet<string>): boolean =>
+  previous?.surface === OBJECT_PARTICLE && unheld.has(before?.surface ?? "");
+
 /**
- * A listed verb's て-form after で with no verb after it (電子でもって申請する): 以て, "by means of", which 持つ never is after
- * で (手で持って運ぶ has its verb after it). After を the two read alike (決意をもって, 信念を持って), and are compared as one word.
+ * A listed verb read as 以て, "by means of": after で (電子でもって申請する), or after を on a listed word no hand holds
+ * (することをもって). After を on another word the two read alike (決意をもって, 信念を持って), and are compared as one word.
  */
-const isMeansUse = ({ token, previous, following }: InContext, means: ReadonlySet<string>): boolean =>
-  token.pos === "VERB" &&
-  means.has(token.lemma ?? "") &&
-  previous?.pos === "ADP" &&
-  previous.surface === MEANS_PARTICLE &&
-  TE.has(following?.[0]?.surface ?? "") &&
-  following?.[1] !== undefined &&
-  !VERB_LIKE.has(following[1].pos);
+const isMeansUse = (word: InContext, means: ReadonlySet<string>, unheld: ReadonlySet<string>): boolean =>
+  word.token.pos === "VERB" &&
+  means.has(word.token.lemma ?? "") &&
+  word.previous?.pos === "ADP" &&
+  (isAfterMeansParticle(word) || isAfterUnheldObject(word, unheld));
 
 /**
  * A listed light verb after the quotative と (議題といたします): the humble する, as it is written onto a noun (開会いたします),
@@ -141,6 +149,7 @@ export type Uses = {
   readonly judging: ReadonlySet<string>;
   readonly senses: ReadonlySet<string>;
   readonly means: ReadonlySet<string>;
+  readonly unheld: ReadonlySet<string>;
   readonly lightVerbs: ReadonlySet<string>;
 };
 
@@ -196,9 +205,9 @@ const helperUseOf = (word: InContext, lightVerbs: ReadonlySet<string>): string =
  * a seventh, the head of a compound verb (出来上る) an eighth, its tail (貼り付ける) a ninth, 以て (〜でもって) a tenth and a verb's stem in a list of verbs (撤回し、取り消し、) an eleventh. A light verb
  * after と (議題といたします) is a helper.
  */
-export const useOf = (word: InContext, { idioms, conjunctions, judging, senses, means, lightVerbs }: Uses): string => {
+export const useOf = (word: InContext, { idioms, conjunctions, judging, senses, means, unheld, lightVerbs }: Uses): string => {
   if (isIdiomVerb(word, idioms)) return "idiom";
-  if (isMeansUse(word, means)) return "means";
+  if (isMeansUse(word, means, unheld)) return "means";
   if (isConjunctionUse(word, conjunctions)) return "conjunction";
   if (isJudgingUse(word, judging)) return "judging";
   if (senses.has(word.token.surface)) return "sense";

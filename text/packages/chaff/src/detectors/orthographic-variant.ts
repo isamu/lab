@@ -101,6 +101,8 @@ const PHRASE_SUFFIX = "orthographic-variant-phrase-suffix";
 const TWO_READINGS = "orthographic-variant-two-readings";
 /** Lexicon: verbs whose て-form after を or で, with no verb after it, is 以て (決意をもって). Compared apart from the verb. */
 const MEANS = "orthographic-variant-means";
+/** Lexicon: words no hand holds (こと): a MEANS verb after を on one is 以て (採用することをもって). */
+const UNHELD = "orthographic-variant-means-unheld";
 /** Lexicon: the humble する (いたす), a helper after と (議題といたします) as it is written onto a noun. */
 const LIGHT_VERB = "orthographic-variant-light-verb";
 /** Lexicon shared with other rules: the small words inside a capitalised name (of, and). */
@@ -387,6 +389,7 @@ export const orthographicVariant: Detector = (doc, options): Finding[] => {
     judging: new Set(patternsOf(doc, JUDGING, options.genre)),
     senses: new Set(patternsOf(doc, SENSE, options.genre)),
     means: new Set(patternsOf(doc, MEANS, options.genre)),
+    unheld: new Set(patternsOf(doc, UNHELD, options.genre)),
     lightVerbs: new Set(patternsOf(doc, LIGHT_VERB, options.genre)),
     comparative: new Set(patternsOf(doc, COMPARATIVE, options.genre)),
     comparativePerson: new Set(patternsOf(doc, COMPARATIVE_PERSON, options.genre)),

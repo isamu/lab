@@ -1,0 +1,8 @@
+# 手に持つことのできない語。この語に「を」を付けた後の「もって」（採用することをもって条件とする）は「以て」（〜によって、〜で）で、
+# 物を持つ動詞（鍵を持つ）ではない。orthographic-variant は、この使い方を動詞と別に比べる。
+# 辞書は多くの「をもって」を一語の助詞に読むが、後ろが鉤括弧などのとき「を」と動詞の「もつ」に切る。
+id: orthographic-variant-means-unheld
+language: ja
+entries:
+  - pattern: こと
+  - pattern: 事
