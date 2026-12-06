@@ -61,6 +61,7 @@ export type HomeText = {
   readonly measured: readonly string[];
   readonly plantedLink: string;
   readonly corpusLink: string;
+  readonly accuracyLink: string;
   readonly reportHeading: string;
   readonly report: string;
   readonly sourceHeading: string;
@@ -254,6 +255,7 @@ const en: HomeText = {
   ],
   plantedLink: "The planted sets and their recorded results",
   corpusLink: "The corpus and its expected results",
+  accuracyLink: "How accurate chaff is: precision on real documents with every finding judged",
   reportHeading: "When a finding is wrong",
   report:
     "`npx chaffjs feedback <file> --rule <rule>` drafts a report with only the lines around the finding, and prints the command to open a GitHub issue with it. It sends nothing itself. Each report becomes a test and a fix.",
@@ -443,6 +445,7 @@ const ja: HomeText = {
   ],
   plantedLink: "誤りを仕込んだ文書の組と、記録した結果",
   corpusLink: "corpus と、その期待値",
+  accuracyLink: "chaff の精度: 指摘を一つずつ判定した実在の文書で測った数字",
   reportHeading: "指摘が間違っていたら",
   report:
     "`npx chaffjs feedback <ファイル> --rule <ルール>` が、指摘の前後の行だけを入れた報告の下書きを作り、GitHub の issue にするコマンドを出します。自分では何も送りません。報告の一つ一つが、試験と修正になります。",

@@ -1,0 +1,229 @@
+{
+  "command": "node scripts/run.ts --chaff <lab>/text --jobs 3",
+  "labCommit": "0d96ea0e54d645aa2d105fa03fe6425f3fb751b4",
+  "corpusCommit": "a7a5681049c2714bf8abed4ecc1e8abc121276fc",
+  "measured": "2026-12-06",
+  "chaffjs": "0.55.0",
+  "documents": 896,
+  "notRun": 2,
+  "all": {
+    "key": "all",
+    "correct": 6047,
+    "correctLost": 0,
+    "falsePositive": 118,
+    "missed": 133,
+    "toJudge": 6370
+  },
+  "genres": [
+    {
+      "key": "academic/paper",
+      "correct": 129,
+      "correctLost": 0,
+      "falsePositive": 2,
+      "missed": 0,
+      "toJudge": 366
+    },
+    {
+      "key": "blog/essay",
+      "correct": 170,
+      "correctLost": 0,
+      "falsePositive": 9,
+      "missed": 17,
+      "toJudge": 80
+    },
+    {
+      "key": "blog/owned-media",
+      "correct": 188,
+      "correctLost": 0,
+      "falsePositive": 3,
+      "missed": 11,
+      "toJudge": 1
+    },
+    {
+      "key": "blog/tech",
+      "correct": 291,
+      "correctLost": 0,
+      "falsePositive": 4,
+      "missed": 5,
+      "toJudge": 0
+    },
+    {
+      "key": "business/email",
+      "correct": 432,
+      "correctLost": 0,
+      "falsePositive": 2,
+      "missed": 16,
+      "toJudge": 524
+    },
+    {
+      "key": "business/meeting-notes",
+      "correct": 402,
+      "correctLost": 0,
+      "falsePositive": 5,
+      "missed": 10,
+      "toJudge": 916
+    },
+    {
+      "key": "business/press-release",
+      "correct": 141,
+      "correctLost": 0,
+      "falsePositive": 5,
+      "missed": 14,
+      "toJudge": 39
+    },
+    {
+      "key": "business/proposal",
+      "correct": 399,
+      "correctLost": 0,
+      "falsePositive": 1,
+      "missed": 17,
+      "toJudge": 303
+    },
+    {
+      "key": "business/report",
+      "correct": 811,
+      "correctLost": 0,
+      "falsePositive": 39,
+      "missed": 23,
+      "toJudge": 1179
+    },
+    {
+      "key": "docs/faq",
+      "correct": 218,
+      "correctLost": 0,
+      "falsePositive": 7,
+      "missed": 7,
+      "toJudge": 502
+    },
+    {
+      "key": "docs/glossary",
+      "correct": 126,
+      "correctLost": 0,
+      "falsePositive": 1,
+      "missed": 0,
+      "toJudge": 187
+    },
+    {
+      "key": "docs/manual",
+      "correct": 432,
+      "correctLost": 0,
+      "falsePositive": 2,
+      "missed": 7,
+      "toJudge": 168
+    },
+    {
+      "key": "legal/contract",
+      "correct": 447,
+      "correctLost": 0,
+      "falsePositive": 7,
+      "missed": 1,
+      "toJudge": 418
+    },
+    {
+      "key": "legal/judgment",
+      "correct": 166,
+      "correctLost": 0,
+      "falsePositive": 0,
+      "missed": 0,
+      "toJudge": 75
+    },
+    {
+      "key": "legal/patent",
+      "correct": 39,
+      "correctLost": 0,
+      "falsePositive": 1,
+      "missed": 0,
+      "toJudge": 56
+    },
+    {
+      "key": "legal/statute",
+      "correct": 494,
+      "correctLost": 0,
+      "falsePositive": 0,
+      "missed": 0,
+      "toJudge": 386
+    },
+    {
+      "key": "literature/essay",
+      "correct": 2,
+      "correctLost": 0,
+      "falsePositive": 0,
+      "missed": 0,
+      "toJudge": 3
+    },
+    {
+      "key": "literature/fiction",
+      "correct": 3,
+      "correctLost": 0,
+      "falsePositive": 0,
+      "missed": 0,
+      "toJudge": 0
+    },
+    {
+      "key": "literature/play",
+      "correct": 9,
+      "correctLost": 0,
+      "falsePositive": 0,
+      "missed": 0,
+      "toJudge": 2
+    },
+    {
+      "key": "literature/poetry",
+      "correct": 14,
+      "correctLost": 0,
+      "falsePositive": 0,
+      "missed": 0,
+      "toJudge": 1
+    },
+    {
+      "key": "speech/address",
+      "correct": 520,
+      "correctLost": 0,
+      "falsePositive": 16,
+      "missed": 0,
+      "toJudge": 242
+    },
+    {
+      "key": "speech/transcript",
+      "correct": 149,
+      "correctLost": 0,
+      "falsePositive": 5,
+      "missed": 0,
+      "toJudge": 214
+    },
+    {
+      "key": "technical/readme",
+      "correct": 232,
+      "correctLost": 0,
+      "falsePositive": 4,
+      "missed": 5,
+      "toJudge": 193
+    },
+    {
+      "key": "technical/spec",
+      "correct": 233,
+      "correctLost": 0,
+      "falsePositive": 5,
+      "missed": 0,
+      "toJudge": 515
+    }
+  ],
+  "origins": [
+    {
+      "key": "ai",
+      "correct": 404,
+      "correctLost": 0,
+      "falsePositive": 6,
+      "missed": 126,
+      "toJudge": 1
+    },
+    {
+      "key": "human",
+      "correct": 5643,
+      "correctLost": 0,
+      "falsePositive": 112,
+      "missed": 7,
+      "toJudge": 6369
+    }
+  ]
+}
