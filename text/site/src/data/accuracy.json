@@ -1,16 +1,16 @@
 {
   "command": "node scripts/run.ts --chaff <lab>/text --jobs 3",
-  "labCommit": "0d96ea0e54d645aa2d105fa03fe6425f3fb751b4",
+  "labCommit": "0f7127812c8ed81c91c1d0fb899ec920c7494473",
   "corpusCommit": "a7a5681049c2714bf8abed4ecc1e8abc121276fc",
   "measured": "2026-12-06",
-  "chaffjs": "0.55.0",
+  "chaffjs": "1.0.0",
   "documents": 896,
   "notRun": 2,
   "all": {
     "key": "all",
     "correct": 6047,
     "correctLost": 0,
-    "falsePositive": 118,
+    "falsePositive": 114,
     "missed": 133,
     "toJudge": 6370
   },
@@ -19,7 +19,7 @@
       "key": "academic/paper",
       "correct": 129,
       "correctLost": 0,
-      "falsePositive": 2,
+      "falsePositive": 1,
       "missed": 0,
       "toJudge": 366
     },
@@ -83,7 +83,7 @@
       "key": "business/report",
       "correct": 811,
       "correctLost": 0,
-      "falsePositive": 39,
+      "falsePositive": 38,
       "missed": 23,
       "toJudge": 1179
     },
@@ -115,7 +115,7 @@
       "key": "legal/contract",
       "correct": 447,
       "correctLost": 0,
-      "falsePositive": 7,
+      "falsePositive": 5,
       "missed": 1,
       "toJudge": 418
     },
@@ -221,7 +221,7 @@
       "key": "human",
       "correct": 5643,
       "correctLost": 0,
-      "falsePositive": 112,
+      "falsePositive": 108,
       "missed": 7,
       "toJudge": 6369
     }
