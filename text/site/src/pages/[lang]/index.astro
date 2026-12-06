@@ -4,7 +4,6 @@ import { resolve } from "node:path";
 import Base from "../../layouts/Base.astro";
 import { LANGS, href, isLang, t } from "../../lib/i18n";
 import { rules } from "../../lib/rules";
-import { guidePages } from "../../lib/guide";
 import { HOME_ARGS, isHomeScreens, type HomeExample } from "../../lib/homeExamples";
 import { HOME_TEXT } from "../../lib/homeText";
 import Inline from "../../components/Inline.astro";
@@ -13,7 +12,6 @@ export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 
 const { lang } = Astro.params;
 if (!isLang(lang)) throw new Error(`unknown language ${String(lang)}`);
-const firstGuidePage = (await guidePages(lang))[0];
 const text = HOME_TEXT[lang];
 
 // astro build runs in text/site; `yarn examples` writes this file first (scripts/home-screens.ts).
@@ -25,6 +23,10 @@ const screens = parsedScreens[lang];
 const documentOf = (example: HomeExample): string => screens[example].files[HOME_ARGS[lang][example].at(-1) ?? ""] ?? "";
 const screenOf = (example: HomeExample): string => `$ ${screens[example].command}\n\n${screens[example].output}`;
 const teamConfig = screens.team.files["chaff.yaml"] ?? "";
+const entryHref = (path: string): string => {
+  const [page = "", anchor] = path.split("#");
+  return anchor === undefined ? href(`${lang}/${page}`) : `${href(`${lang}/${page}`)}#${anchor}`;
+};
 
 const SOURCE = "https://github.com/isamu/lab/tree/main/text";
 const PLANTED = "https://github.com/isamu/lab/tree/main/text/test/fixtures/planted";
@@ -42,27 +44,38 @@ const summary = "mt-3 cursor-pointer text-sm text-zinc-600 dark:text-zinc-400";
 
 <Base lang={lang} title={t(lang, "siteTitle")} documentTitle={text.documentTitle} description={text.description} path="">
   <h1 class="font-mono text-4xl font-bold">{t(lang, "siteTitle")}</h1>
-  <p class="mt-3 text-lg">{text.lede}</p>
+  <p class="mt-3 text-2xl font-semibold">{text.lede}</p>
+  <p class="mt-3 text-lg">{text.honest}</p>
   <p class:list={["mt-3", muted]}>{text.audience}</p>
-  <pre class={pre}>{`npx chaffjs article.md
-npx chaffjs --genre legal/contract ${lang === "ja" ? "契約書.md" : "contract.md"}`}</pre>
-  <p class:list={["mt-2 text-sm", muted]}>{text.needs}</p>
-  <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-    {firstGuidePage && (
-      <a
-        href={href(`${lang}/guide/${firstGuidePage.slug}`)}
-        class="rounded bg-zinc-900 px-3 py-2 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-      >
-        {t(lang, "startGuide")}
-      </a>
-    )}
-    <a href={href(`${lang}/playground`)} class={link}>
-      {t(lang, "tryInBrowser")}
-    </a>
+
+  <h2 class={h2}>{text.quoteHeading}</h2>
+  <p class="mt-3">{text.quoteIntro}</p>
+  <pre class={pre}>{documentOf("quote")}</pre>
+  <pre class={pre}>{screenOf("quote")}</pre>
+  <p class="mt-3">{text.quoteAfter}</p>
+
+  <h2 class={h2}>{text.startHeading}</h2>
+  <ol class="mt-4 space-y-6">
+    {text.start.map((entry, index) => (
+      <li>
+        <h3 class="text-lg font-semibold">{`${index + 1}. ${entry.title}`}</h3>
+        <p class="mt-1">
+          <Inline text={entry.body} />
+        </p>
+        {entry.code !== "" && <pre class={pre}>{entry.code}</pre>}
+        <p class="mt-2">
+          <a href={entryHref(entry.path)} class={link}>
+            {entry.linkText}
+          </a>
+        </p>
+      </li>
+    ))}
+  </ol>
+  <p class="mt-6">
     <a href={SOURCE} class={link}>
       {text.sourceLink}
     </a>
-  </div>
+  </p>
   <p class="mt-4">
     <a href={href(`${lang}/genres`)} class={link}>
       {t(lang, "pickGenre")}

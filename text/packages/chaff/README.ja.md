@@ -2,20 +2,59 @@
 
 # chaff
 
-chaff は、プログラミングでよく使われている二つの仕組みを、ふつうの文章のために作り直した道具です。
+**AI が書いた文章の間違いを、機械が毎回同じように見つけます。**
 
-- **linter（リンター）**: プログラムが決まり（ルール）に沿って書かれているかを、機械で確かめる仕組み。
-- **unit test（ユニットテスト）**: プログラムを変えるたびに、想定どおりに動くかを確かめる仕組み。
+chaff は確かめるだけで、文章を書き換えません。直すのは書いた人か、その人が頼んだ AI です。
 
-chaff は、契約書、ブログ、技術文書などを、この二つのやり方で確かめます。
-ルールに沿っているか（一文が長すぎないか、同じ語を二通りに書いていないか、書いてあることが食い違っていないか）は lint で見ます。
-書き直しても大事なことが崩れていないか（数字や日付が落ちていないか、引用が原文にあるか、チームの決まりを守っているか）は、
-`chaff compare`、`chaff cite`、`chaff test` で確かめます。どれも終了コードを返すので、CI に入れればプログラムと同じく変更のたびに回せます。
+## 読み返しても気づきにくい間違い
 
-日本語と英語の文書をそのまま読み、同じ文章なら何度かけても同じ結果を出します。文章は書き換えません。直すのは書いた人（または、その人が頼んだ AI）です。
+この README のために書いた短い見積書です。先に読んでみてください。合計も、納品日の曜日も、担当者の名前も、それらしく見えます。
 
-**ブラウザで試す:** [プレイグラウンド（日本語）](https://isamu.github.io/lab/ja/playground/) ·
-[Playground (English)](https://isamu.github.io/lab/en/playground/)。インストールせずに、貼った文章にその場でかけられます。
+```markdown
+# お見積り
+
+担当は山田太郎です。ご不明な点は山田までお問い合わせください。
+
+| 項目 | 金額 |
+| --- | --- |
+| 設計 | 300,000円 |
+| 開発 | 450,000円 |
+| 合計 | 780,000円 |
+
+納品は2026年3月10日（水）です。請求書は納品の翌週に山田太朗からお送りします。
+```
+
+```text
+$ npx chaffjs --compact 見積書.md
+
+見積書.md   blog/tech · 日本語   ジャンルは既定から
+
+  9:8     error   合計「780,000円」が、内訳の和（750,000円）と合いません
+                  total-mismatch
+  11:4    error   「2026年3月10日」は火曜日です（水曜日と書いてあります）
+                  date-weekday-mismatch
+  11:30   info    「山田太朗」は、ほかの所では同じ読みの「山田太郎」と書いています
+                  name-variant
+```
+
+どの指摘も、計算か暦か文書自身で決まります。だから、何度かけても、どのマシンでかけても同じ答えになります。
+chaff は日本語と英語の文書を読みます。見積書、契約書、報告書、マニュアル、ブログ記事などです。
+
+## 始め方は 3 つ
+
+1. **ブラウザで試す。** [プレイグラウンド（日本語）](https://isamu.github.io/lab/ja/playground/) に下書きを貼ると、その場で結果が出ます。
+   入れるものはなく、文章はページの外へ出ません（[English](https://isamu.github.io/lab/en/playground/)）。
+2. **Claude Code で: AI に書かせて、chaff で確かめさせる。** プラグインを入れます。
+
+   ```text
+   /plugin marketplace add isamu/lab
+   /plugin install chaff@lab
+   ```
+
+   あとは AI に「この文書を chaff で確かめて」と頼みます。AI が文書の種類を選んで chaff をかけ、指摘を一つずつ一緒に見ていきます。
+   直すのは AI で、chaff は確かめるだけです。プラグインを使わないなら、`npx chaffjs skill` で同じ skill をこのプロジェクトの
+   `.claude/skills/chaff/` に入れられます（`--global` でホームの `~/.claude/` に）。ほかのコーディングエージェントには `npx skills add isamu/lab --skill chaff` で入ります。
+3. **コマンドと CI で。** 下の「[使ってみる](#使ってみる)」と「[ほかにできること](#ほかにできること)」にあります。
 
 ## 使ってみる
 
@@ -77,6 +116,17 @@ npx chaffjs article.md --watch    保存のたびに、変わったところだ�
 npx chaffjs init                  chaff.yaml を作る（端末ならジャンルを一覧から選ぶ）
 npx chaffjs --help                コマンドとオプションの一覧
 ```
+
+## プログラムの道具を文章に
+
+chaff は、プログラミングでよく使われている二つの仕組みを、ふつうの文章のために作り直した道具です。
+
+- **linter（リンター）**: プログラムが決まり（ルール）に沿って書かれているかを、機械で確かめる仕組み。
+- **unit test（ユニットテスト）**: プログラムを変えるたびに、想定どおりに動くかを確かめる仕組み。
+
+ルールに沿っているか（一文が長すぎないか、同じ語を二通りに書いていないか、書いてあることが食い違っていないか）は lint で見ます。
+書き直しても大事なことが崩れていないか（数字や日付が落ちていないか、引用が原文にあるか、チームの決まりを守っているか）は、
+`chaff compare`、`chaff cite`、`chaff test` で確かめます。どれも終了コードを返すので、CI に入れればプログラムと同じく変更のたびに回せます。
 
 ## 文書の種類を選ぶ
 
@@ -328,15 +378,19 @@ npx chaffjs feedback a.md --rule <ルール> --line 42    誤った指摘の報�
 
 ## In English
 
+**Catches mistakes in what AI wrote, the same way every time.** chaff checks a document and never rewrites it; the
+writer, or the writer's AI, makes the fix. It finds what arithmetic, the calendar or the document itself decides: a
+total that is not the sum of its items, a weekday that does not match its date, a name written two ways. Same text,
+same result, in Japanese and English.
+
 chaff brings two habits from programming to ordinary writing. A linter checks that code follows rules; a unit test
-checks that a change did not break what must hold. chaff lints contracts, blog posts and technical documents for
-readability, consistency and contradictions. Its `compare`, `cite` and `test` commands check that a rewrite kept the
-facts, the quotations and the team's requirements.
+checks that a change did not break what must hold. Its `compare`, `cite` and `test` commands check that a rewrite kept
+the facts, the quotations and the team's requirements. Every command returns an exit code, so it runs in CI on every
+change.
 
-Every command returns an exit code, so it runs in CI on every change. It reads Japanese and English, gives the same
-result for the same text every time, and never rewrites it.
-
-**Try chaff in your browser:** [the playground](https://isamu.github.io/lab/en/playground/).
+**Three ways to start.** Try it in your browser in [the playground](https://isamu.github.io/lab/en/playground/).
+In Claude Code, `/plugin marketplace add isamu/lab` and `/plugin install chaff@lab` let the AI check what it wrote with
+chaff (without the plugin, `npx chaffjs skill`). On the command line and in CI, see below.
 
 **First run.** With Node.js 24 or later, `npx chaffjs article.md` checks a file with no install, no config and no API
 key; on an English document the screen is in English. `npx chaffjs .` checks every Markdown file here, and

@@ -26,6 +26,7 @@ const screenOf = async (language: Language, example: HomeExample): Promise<HomeS
 
 // One at a time, in order: the command line runs in the example's folder, and the working directory is the process's.
 const screensOf = async (language: Language): Promise<Record<HomeExample, HomeScreen>> => ({
+  quote: await screenOf(language, "quote"),
   contract: await screenOf(language, "contract"),
   draft: await screenOf(language, "draft"),
   rewrite: await screenOf(language, "rewrite"),

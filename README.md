@@ -5,16 +5,67 @@
 [![scoria · text](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/isamu/lab/badges/scoria-text.json)](https://github.com/isamu/lab/actions/workflows/quality.yml)
 [![scoria · coding](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/isamu/lab/badges/scoria-coding.json)](https://github.com/isamu/lab/actions/workflows/quality.yml)
 
-chaff checks writing the way a linter checks code. It reports what will slow a reader down, what
-the document contradicts about itself and what a rewrite quietly changed. It reads English and
-Japanese, returns the same findings for the same text every time, and never rewrites what you
-wrote.
+**Catches mistakes in what AI wrote, the same way every time.**
 
-**Try it with nothing installed:** [playground (English)](https://isamu.github.io/lab/en/playground/) ·
-[playground (日本語)](https://isamu.github.io/lab/ja/playground/)
+chaff checks a document and never rewrites it. The writer, or the writer's AI, makes the fix.
+It reports what a document contradicts about itself, what will slow a reader down and what a
+rewrite quietly changed, in English and Japanese.
 
 *This repository is named `lab`. Alongside chaff it holds [scoria](#scoria), a code quality assay
 for TypeScript and JavaScript. 日本語の案内は [isamu.github.io/lab/ja](https://isamu.github.io/lab/ja/) にあります。*
+
+## A mistake a read-through misses
+
+A short quote, written for this README. Read it first: the total, the delivery day and the client's
+name each look right.
+
+```markdown
+# Quote
+
+This quote is for BlueRiver. Please send any questions about it to your BlueRiver contact.
+
+| Item | Amount |
+| --- | --- |
+| Design | $3,000 |
+| Development | $4,500 |
+| Total | $7,800 |
+
+We deliver on Wednesday, 10 March 2026, and send the invoice to Blueriver the week after.
+```
+
+```text
+$ npx chaffjs --compact quote.md
+
+quote.md   blog/tech · English   genre from the default
+
+  9:12    error   The total $7,800 is not the sum of its items ($7,500)
+                  total-mismatch
+  11:26   error   10 March 2026 is a Tuesday, not a Wednesday
+                  date-weekday-mismatch
+  11:65   info    "Blueriver" is written "BlueRiver" elsewhere in the document (case, width or punctuation)
+                  name-variant
+```
+
+Each finding is decided by arithmetic, the calendar or the document itself, so the answer is the
+same on every run and on every machine.
+
+## Three ways to start
+
+1. **In your browser.** Paste a draft into the playground ([English](https://isamu.github.io/lab/en/playground/) ·
+   [日本語](https://isamu.github.io/lab/ja/playground/)) and see what comes back. Nothing to install,
+   and the text stays in the page.
+2. **In Claude Code: let the AI write, then let it check with chaff.** Add the plugin:
+
+   ```text
+   /plugin marketplace add isamu/lab
+   /plugin install chaff@lab
+   ```
+
+   Then ask the AI to check a document with chaff. The skill picks the kind of document, runs chaff
+   and goes through each finding with you: the AI fixes the text, chaff only checks it. Without the
+   plugin, `npx skills add isamu/lab --skill chaff` installs the same skill; Codex and Cursor load the
+   same [`SKILL.md`](text/packages/chaff/skills/chaff/SKILL.md) directly.
+3. **On the command line and in CI.** See [First run](#first-run) and [In CI](#in-ci) below.
 
 ## First run
 
@@ -130,23 +181,6 @@ is why reading it again does not catch this.
 
 A fact rewritten into another form, "14 days" into "two weeks", reads as one fact dropped and
 another added. Headings are matched through a rephrasing; numbers are not.
-
-## Use it from Claude Code, Codex or Cursor
-
-```text
-/plugin marketplace add isamu/lab
-/plugin install chaff@lab
-```
-
-Or, without the plugin:
-
-```bash
-npx skills add isamu/lab --skill chaff
-```
-
-Then ask it to check a document. The skill picks the genre for the kind of document, runs chaff
-and reads each finding back to you. It changes nothing on its own. Codex and Cursor load the same
-[`SKILL.md`](text/packages/chaff/skills/chaff/SKILL.md) directly.
 
 ## What it checks
 
