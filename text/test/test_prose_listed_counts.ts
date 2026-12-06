@@ -12,13 +12,18 @@ const WORDS: ListedCountWords = {
   counterUnits: ["item"],
 };
 
+const unitOf = (whole: string, suffix: string | undefined): string => {
+  if (whole.startsWith("$")) return "$";
+  return suffix === " items" ? "item" : "hour";
+};
+
 /** source の中の、単位の付いた量（テスト用: "N items" と "$N" と "N hours"）。 */
 const amountsIn = (source: string): Amount[] =>
   [...source.matchAll(/\$?(\d+)( items| hours)?/gu)]
     .filter((match) => match[0].startsWith("$") || match[2] !== undefined)
     .map((match) => {
       const offset = match.index + (match[0].startsWith("$") ? 1 : 0);
-      const unit = match[0].startsWith("$") ? "$" : match[2] === " items" ? "item" : "hour";
+      const unit = unitOf(match[0], match[2]);
       return { offset, end: match.index + match[0].length, value: Number(match[1]), unit };
     });
 
