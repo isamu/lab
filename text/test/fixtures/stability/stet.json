@@ -1,0 +1,17 @@
+{
+  "forms": [
+    { "comment": "<!-- stet: rule-a — reason -->", "scope": "next", "rules": ["rule-a"], "reason": "reason" },
+    { "comment": "<!-- stet: rule-a, rule-b — reason -->", "scope": "next", "rules": ["rule-a", "rule-b"], "reason": "reason" },
+    {
+      "comment": "<!-- stet: rule-a[\"matched text\"] — reason -->",
+      "scope": "next",
+      "rules": ["rule-a"],
+      "reason": "reason",
+      "matching": { "rule-a": ["matched text"] }
+    },
+    { "comment": "<!-- stet: rule-a -->", "scope": "next", "rules": ["rule-a"] },
+    { "comment": "<!-- stet-section: rule-a — reason -->", "scope": "section", "rules": ["rule-a"], "reason": "reason" },
+    { "comment": "<!-- stet-file: rule-a — reason -->", "scope": "file", "rules": ["rule-a"], "reason": "reason" },
+    { "comment": "<!-- stet-begin: rule-a — reason -->\ntext\n<!-- stet-end -->", "scope": "range", "rules": ["rule-a"], "reason": "reason" }
+  ]
+}

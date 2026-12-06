@@ -87,3 +87,10 @@ A shelved finding is recognised by its content, not its line number,
 so adding paragraphs before or after it does not bring it back.
 To see the shelved ones too, add `--show-baseline`.
 There is an example in [Commands](./commands).
+
+## Upgrading chaff without breaking CI
+
+A CI step depends on chaff's commands, flags, exit status, `chaff.yaml` keys and SARIF fields.
+From 1.0.0, none of these is removed or renamed before 2.0.0.
+What a rule finds is not part of that promise: a minor release can add a finding, so pin the version in CI and upgrade on purpose.
+The full list is in [What stays the same between versions](https://github.com/isamu/lab/blob/main/text/docs/stability.md).

@@ -307,6 +307,7 @@ example of every command on one page.
 - [Using chaff for AI evals](https://isamu.github.io/lab/en/guide/ai-evals/)
 - [CI](https://isamu.github.io/lab/en/guide/ci/)
 - [Every rule](https://isamu.github.io/lab/en/rules/)
+- [What stays the same between versions](https://github.com/isamu/lab/blob/main/text/docs/stability.md): the commands, exit status, chaff.yaml keys and output fields 1.0 promises
 - [Samples of what chaff fixes](https://github.com/isamu/lab/tree/main/text/docs/samples/en): per rule, the original text, what chaff says, the corrected text and the settings
 
 The source is in [isamu/lab, under text/](https://github.com/isamu/lab/tree/main/text).

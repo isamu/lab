@@ -1,0 +1,48 @@
+{
+  "commands": {
+    "test": ["--checks"],
+    "init": ["--genre", "--plugin"],
+    "plugin-test": [],
+    "eval": ["--rule"],
+    "explain": [],
+    "genres": [],
+    "tree": ["--format"],
+    "cite": ["--format", "--scaffold", "--url"],
+    "compare": ["--allow-added", "--allow-dropped", "--compact", "--distinct", "--json"],
+    "facts": ["--compact", "--json"],
+    "outline": ["--compact", "--json"],
+    "ai-score": ["--compact", "--format", "--json"],
+    "grade": ["--allow-stamp-mismatch", "--baseline", "--compact", "--format", "--json", "--out", "--rubric", "--variant-key"],
+    "fix-plan": ["--all-ai-signs", "--before", "--depth", "--json"],
+    "rules": ["--json"],
+    "baseline": [],
+    "suppressions": [],
+    "relax": ["--why"],
+    "strict": ["--why"],
+    "off": ["--why"],
+    "enable": ["--why"],
+    "skill": ["--force", "--global"],
+    "feedback": ["--line", "--missed", "--rule", "--with-config"]
+  },
+  "values": {
+    "tree --format": ["sexp", "json"],
+    "cite --format": ["text", "json"],
+    "ai-score --format": ["text", "json"],
+    "grade --format": ["text", "json", "markdown"],
+    "fix-plan --depth": ["light", "structure", "register"]
+  },
+  "flags": [
+    "--version",
+    "--compact",
+    "--no-guide",
+    "--experimental",
+    "--genre",
+    "--show-baseline",
+    "--watch",
+    "--dry-run",
+    "--sarif",
+    "--include",
+    "--language"
+  ],
+  "levels": ["strict", "normal", "relaxed", "off"]
+}
