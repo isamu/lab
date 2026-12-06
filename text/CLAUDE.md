@@ -66,6 +66,7 @@ The direction is tracked in isamu/lab#130.
 - `docs/stability.md` lists what stays the same until 2.0 (commands and flags, exit status, chaff.yaml keys, stet, stable
   rule ids, JSON/SARIF fields). `test/test_stability_*.ts` fail when a listed item disappears; adding is free, and a new
   item is promised by adding it to its list in `test/fixtures/stability/`.
+  A stable rule is renamed only with its old id under `renamed_from` in the rule's YAML (`src/rule-renames.ts`).
 - Releases: `docs/ChangeLog.md` is written at release from the merged PRs' titles; a PR does not edit it.
   `npm publish` is run by the maintainer.
 

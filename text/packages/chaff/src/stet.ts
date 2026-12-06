@@ -3,6 +3,7 @@ import { stetBlockEnd } from "./stet-block.ts";
 import { readStetBody } from "./stet-body.ts";
 import { lineStarts, placeOf } from "./position.ts";
 import { parse } from "./markdown-read.ts";
+import { currentRuleId, NO_RENAMES, withCurrentKeys, type RuleRenames } from "./rule-renames.ts";
 
 export type Suppression = {
   readonly rules: readonly string[];
@@ -20,10 +21,12 @@ export type Suppression = {
 
 /** A stet that cannot do what it says, listed by `chaff suppressions` with the stets that give no reason. */
 export type StetProblem = {
-  readonly kind: "unclosed" | "stray-end" | "no-rules" | "unknown-rule" | "no-matched-text";
+  readonly kind: "unclosed" | "stray-end" | "no-rules" | "unknown-rule" | "no-matched-text" | "renamed-rule";
   readonly line: number;
-  /** The rule entry as written, for unknown-rule and no-matched-text. */
+  /** The rule entry as written, for unknown-rule, no-matched-text and renamed-rule. */
   readonly rule?: string;
+  /** For renamed-rule: the id the rule has now. The stet still works under the old one. */
+  readonly to?: string;
 };
 
 /**
@@ -102,20 +105,27 @@ const showsMatched = (rule: Pick<RuleDefinition, "message" | "messages">): boole
 export const knownRulesOf = (rules: readonly Pick<RuleDefinition, "id" | "message" | "messages">[]): KnownRules =>
   new Map(rules.map((rule) => [rule.id, { showsMatched: showsMatched(rule) }]));
 
-const ruleProblems = (read: Read, known: KnownRules | undefined): StetProblem[] => {
+const ruleProblems = (read: Read, known: KnownRules | undefined, renames: RuleRenames): StetProblem[] => {
   const malformed = read.malformed.map((rule): StetProblem => ({ kind: "unknown-rule", line: read.line, rule }));
   const none: StetProblem[] = read.rules.length === 0 && read.malformed.length === 0 ? [{ kind: "no-rules", line: read.line }] : [];
-  if (known === undefined) return [...none, ...malformed];
-  const unknown = read.rules.filter((rule) => !known.has(rule)).map((rule): StetProblem => ({ kind: "unknown-rule", line: read.line, rule }));
+  const renamed = read.rules.flatMap((rule): StetProblem[] => {
+    const to = renames.get(rule);
+    return to === undefined ? [] : [{ kind: "renamed-rule", line: read.line, rule, to }];
+  });
+  if (known === undefined) return [...none, ...malformed, ...renamed];
+  const unknown = read.rules
+    .filter((rule) => !known.has(rule) && !renames.has(rule))
+    .map((rule): StetProblem => ({ kind: "unknown-rule", line: read.line, rule }));
   const blind = Object.keys(read.matching)
-    .filter((rule) => known.get(rule)?.showsMatched === false)
+    .filter((rule) => known.get(currentRuleId(rule, renames))?.showsMatched === false)
     .map((rule): StetProblem => ({ kind: "no-matched-text", line: read.line, rule }));
-  return [...none, ...malformed, ...unknown, ...blind];
+  return [...none, ...malformed, ...renamed, ...unknown, ...blind];
 };
 
-const toSuppression = (read: Read, blockEnd: number): Suppression => ({
-  rules: read.rules,
-  matching: read.matching,
+/** A stet as it silences: an old rule id it names silences the rule under its new id. */
+const toSuppression = (read: Read, blockEnd: number, renames: RuleRenames): Suppression => ({
+  rules: [...new Set(read.rules.map((rule) => currentRuleId(rule, renames)))],
+  matching: withCurrentKeys(read.matching, renames),
   reason: read.reason,
   line: read.line,
   blockEnd,
@@ -125,16 +135,16 @@ const toSuppression = (read: Read, blockEnd: number): Suppression => ({
 export type Parsed = { readonly suppressions: readonly Suppression[]; readonly problems: readonly StetProblem[] };
 
 /** Every stet in the text, and what is wrong with any of them. A stet-begin with no stet-end silences nothing. */
-export const readSuppressions = (source: string, known?: KnownRules): Parsed => {
+export const readSuppressions = (source: string, known?: KnownRules, renames: RuleRenames = NO_RENAMES): Parsed => {
   const lineAt = lineFinder(source);
   const reads = readAll(source, lineAt);
   const paired = pairRanges(reads, source, lineAt);
   const usable = reads.flatMap((read) => {
-    if (read.scope !== "range") return [toSuppression(read, read.blockEnd)];
+    if (read.scope !== "range") return [toSuppression(read, read.blockEnd, renames)];
     const end = paired.closed.get(read);
-    return end === undefined ? [] : [toSuppression(read, end)];
+    return end === undefined ? [] : [toSuppression(read, end, renames)];
   });
-  const problems = [...paired.problems, ...reads.flatMap((read) => ruleProblems(read, known))].toSorted((left, right) => left.line - right.line);
+  const problems = [...paired.problems, ...reads.flatMap((read) => ruleProblems(read, known, renames))].toSorted((left, right) => left.line - right.line);
   return { suppressions: usable, problems };
 };
 
@@ -169,8 +179,14 @@ export type Applied = {
   readonly problems: readonly StetProblem[];
 };
 
-export const applySuppressions = (source: string, findings: readonly Finding[], sections: readonly Span[], known?: KnownRules): Applied => {
-  const { suppressions, problems } = readSuppressions(source, known);
+export const applySuppressions = (
+  source: string,
+  findings: readonly Finding[],
+  sections: readonly Span[],
+  known?: KnownRules,
+  renames: RuleRenames = NO_RENAMES,
+): Applied => {
+  const { suppressions, problems } = readSuppressions(source, known, renames);
   const lineAt = lineFinder(source);
   const sectionEnds = sections.map((span) => lineAt(span.end));
   const lastLine = source.split("\n").length;

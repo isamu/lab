@@ -18,7 +18,7 @@ const TEXT: Texts<{
   readonly ranges: string;
   readonly noReason: string;
   readonly problems: (n: number) => string;
-  readonly problem: Readonly<Record<StetProblem["kind"], (rule: string) => string>>;
+  readonly problem: Readonly<Record<StetProblem["kind"], (rule: string, to: string) => string>>;
   readonly allowTotal: (n: number) => string;
   readonly allowReason: (reason: string) => string;
   readonly allowRules: (rules: string) => string;
@@ -43,6 +43,7 @@ const TEXT: Texts<{
       "no-rules": () => "ルール名がありません。黙らせるルールを書いてください（全ルールをまとめて黙らせる書き方はありません）",
       "unknown-rule": (rule) => `「${rule}」というルールはありません`,
       "no-matched-text": (rule) => `${rule} の指摘は見つけた語句を持たないので、rule["語句"] では黙りません`,
+      "renamed-rule": (rule, to) => `${rule} は ${to} に名前が変わりました。${to} と書いてください（${rule} も 2.0.0 までは効きます）`,
     },
     allowTotal: (n) => `chaff.yaml の allow で抑制されている指摘: ${n} 件`,
     allowReason: (reason) => `理由: ${reason}`,
@@ -68,6 +69,7 @@ const TEXT: Texts<{
       "no-rules": () => "names no rule; write the rules to silence (there is no all-rules form)",
       "unknown-rule": (rule) => `there is no rule named "${rule}"`,
       "no-matched-text": (rule) => `${rule} findings carry no matched text, so rule["text"] silences none of them`,
+      "renamed-rule": (rule, to) => `${rule} is now named ${to}; write ${to} (${rule} still works until 2.0.0)`,
     },
     allowTotal: (n) => `Silenced by allow in chaff.yaml: ${n}`,
     allowReason: (reason) => `reason: ${reason}`,
@@ -148,7 +150,7 @@ const rangeLines = (files: readonly PerFile[], ui: UiLanguage): string[] => {
 const problemLines = (files: readonly PerFile[], ui: UiLanguage): string[] => {
   const text = TEXT[ui];
   const rows = files.flatMap((file) =>
-    file.problems.map((problem) => `      ${file.path}:${problem.line}   ${text.problem[problem.kind](problem.rule ?? "")}`),
+    file.problems.map((problem) => `      ${file.path}:${problem.line}   ${text.problem[problem.kind](problem.rule ?? "", problem.to ?? "")}`),
   );
   return rows.length === 0 ? [] : ["", `  ${text.problems(rows.length)}`, ...rows];
 };

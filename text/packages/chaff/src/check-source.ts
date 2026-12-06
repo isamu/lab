@@ -16,6 +16,8 @@ import { CROSS_DETECTORS } from "./detectors/index.ts";
 import { applySuppressions, knownRulesOf, type Applied } from "./stet.ts";
 import type { PerFile } from "./render/suppressions.ts";
 import { allowFor, allowOf, applyAllow, type AllowEntry, type Allowed } from "./allow.ts";
+import { withCurrentRuleIds } from "./config/renamed-rules.ts";
+import { ruleRenamesOf, type RuleRenames } from "./rule-renames.ts";
 
 /** A document's language when nothing names one for this run: its by_path entry, chaff.yaml's language, then a guess from the text. */
 export const documentLanguage = (path: string, source: string, config: Config): string =>
@@ -60,12 +62,20 @@ export const adapterNeedsOf = (
 ): AdapterNeeds => neededBy(rules, config.rules, experimental, genre, language);
 
 /** Lints one text as `chaff <file>` does. The file need not exist: `chaff grade` checks a model's output from memory. */
+/** The settings for one file with every old rule id read as the new one. Settings that name none are left as they are. */
+const currentConfigFor = (written: Config, forPath: Config, renames: RuleRenames, path: string): Config => {
+  const current = withCurrentRuleIds(written, renames);
+  return current === written ? forPath : configForPath(current, path);
+};
+
 export const checkSource = async (path: string, source: string, written: Config, choice: CheckChoice): Promise<SourceCheck> => {
-  const config = configForPath(written, path);
-  const language = choice.language ?? documentLanguage(path, source, config);
+  const forPath = configForPath(written, path);
+  const language = choice.language ?? documentLanguage(path, source, forPath);
   const adapter = await loadAdapter(language);
-  const genre = resolveGenre(path, source, config, choice.genre);
-  const rules = rulesOf(language, config);
+  const genre = resolveGenre(path, source, forPath, choice.genre);
+  const rules = rulesOf(language, forPath);
+  const renames = ruleRenamesOf(rules);
+  const config = currentConfigFor(written, forPath, renames, path);
   await adapter.prepare?.(adapterNeedsOf(rules, config, choice.experimental, genre.genre, language));
   const doc = buildDocument(path, source, adapter, teamRules(config, language), profileFor(config, path, source, language, genre.genre));
   const context: RunContext = {
@@ -89,6 +99,7 @@ const suppressedIn = (text: string, doc: ProseDocument, raw: RunResult, rules: r
     raw.findings,
     doc.sections.map((section) => section.span),
     knownRulesOf(rules),
+    ruleRenamesOf(rules),
   );
   const allowed = applyAllow(text, stetted.kept, allow);
   return { ...stetted, kept: allowed.kept, allowed: allowed.allowed };
