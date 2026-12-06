@@ -269,6 +269,12 @@ const formAfterPattern = (forms: readonly string[]): RegExp | undefined => {
 /** A number right after the run makes it a numbered name (Proposition 65, Vaccines 2Go) or a contents line's page. */
 const numberedName = (last: Token, after: Token | undefined): boolean => after !== undefined && adjacent(last, after) && DIGIT_START.test(after.surface);
 
+/** Spaces, a bare number and the line's end right after a run: a page's number that cut the run off from the rest of its name. */
+const PAGE_NUMBER_AFTER = /^[ \t]{2,}\d{1,4}[ \t]*(?:\n|$)/u;
+
+/** A colon right after the run and a number or an email address after it (Telephone: (555) …, Email: a@b): the run ends at a field's label. */
+const FIELD_VALUE_AFTER = /^:[ \t]*(?:[(+]?\d|[^\s@]+@)/u;
+
 /** The words as written and with their first letter capitalised (the, The), as one alternation. */
 const alternativesOf = (words: readonly string[]): string =>
   words
@@ -362,6 +368,8 @@ const nameCues = (input: CapitalisedInput, joiners: ReadonlySet<string>): NameCu
     const after = input.source.slice(last.span.end, last.span.end + DEFINITION_AFTER_CHARS);
     return (
       numberedName(last, tokens[end]) ||
+      PAGE_NUMBER_AFTER.test(after) ||
+      FIELD_VALUE_AFTER.test(after) ||
       startsLongerName(tokens, end, ends, joiners) ||
       formAfter?.test(after) === true ||
       definitionAfter.test(after) ||

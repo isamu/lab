@@ -229,6 +229,21 @@ describe("undefined-term in English", () => {
     assert.deepEqual(termsIn(en, en_(...names)), []);
     assert.deepEqual(termsIn(en, en_("1.2 The Supplier adjusts each Stock Award Exchange Ratio.")), ["Stock Award Exchange Ratio"]);
   });
+
+  it("does not report a run cut by a page number at the end of its line (a Harbour Filing Report   41)", () => {
+    const cut = "1.2 Each party shall file a Harbour Filing Report    41\n\n\n\nForm with the regulator within ten days.";
+    assert.deepEqual(termsIn(en, en_(cut)), []);
+    assert.deepEqual(termsIn(en, en_("1.2 Each party shall file a Harbour Filing Report    41 days after signing.")), ["Harbour Filing Report"]);
+  });
+
+  it("does not report a run that reaches the label of a field before its value (… and Ann Smith Telephone: (555) …)", () => {
+    const notices = [
+      "1.2 Notices go to Harbour Works Ltd, Attention: Jane R. Roe, Jr. and Ann Smith Telephone: (555) 010-0000 Facsimile: (555) 010-0001.",
+      "1.3 A copy goes to the Supplier, Attention: Joe Bloggs and Mary Major Email: mary.major@example.com.",
+    ];
+    assert.deepEqual(termsIn(en, en_(...notices)), []);
+    assert.deepEqual(termsIn(en, en_("1.2 The Supplier shall keep the Proprietary Data: the logs and the keys.")), ["Proprietary Data"]);
+  });
 });
 
 describe("capitalisedTerms", () => {
@@ -297,6 +312,8 @@ describe("capitalisedTerms", () => {
     assert.deepEqual(terms("to the Master Plan , Harbour Inc ."), ["Master Plan"]);
     assert.deepEqual(terms("for the Proprietary Data , Drug and Cosmetic Act ."), ["Proprietary Data"]);
     assert.deepEqual(terms("under the Proposition\n\n65 ."), ["Proposition"]);
+    assert.deepEqual(terms("files a Filing Report    41\n\nForm today ."), []);
+    assert.deepEqual(terms("files a Filing Report    41 copies today ."), ["Filing Report"]);
     assert.deepEqual(terms("by Harbour Bank , N.A. today ."), []);
     assert.deepEqual(terms("by Harbour Bank , N.A today ."), []);
     assert.deepEqual(terms("by Barrow Hale & Co. LLC ."), []);
