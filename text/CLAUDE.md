@@ -81,6 +81,9 @@ The direction is tracked in isamu/lab#130.
 - **Small PRs, landed as soon as CI is green.** Parallel agents split by rule and file, never two in one file.
 - **Light local checks:** `yarn typecheck`, the changed test files (`node --test test/test_<name>.ts`), and
   `yarn corpus` + `yarn planted` for a rule change. CI runs lint and the full sharded suite.
+- **The judged-corpus comparison is not run per PR.** `chaff-corpus-check.yml` runs daily (main against main a day
+  earlier, an issue when judged-correct findings are lost) and by hand: `gh workflow run chaff-corpus-check.yml --ref
+  <branch>` compares a branch with its fork point from main, in the run's job summary.
 - **Read every new corpus finding before accepting it.** Narrow a rule rather than accept a false positive.
 - **Behaviour-preserving changes:** run old and new side by side over generated and corpus inputs.
 - **After a release:** install the published package in a fresh folder and run it on a real sentence; that caught
