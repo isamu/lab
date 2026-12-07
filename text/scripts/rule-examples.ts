@@ -3,6 +3,7 @@
 //   node scripts/rule-examples.ts <out.json>                        every example
 //   node scripts/rule-examples.ts <out.json> --part 2/3             the second of three pieces (CI runs them side by side)
 //   node scripts/rule-examples.ts --merge <out.json> <piece.json>...  the pieces as one whole run writes them
+//   --assert (with <out.json>)  also fails when an example's before is not reported by its rule or its after is (CI's site jobs)
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { stringify } from "yaml";
@@ -11,6 +12,7 @@ import type { RuleDefinition } from "../packages/chaff/src/plugin.ts";
 import type { ExampleFinding, ExampleOutcome, RuleExample } from "../packages/chaff/src/rule-guide.ts";
 import { runCli } from "../test/cli-run.ts";
 import { mapInChildren } from "./in-children.ts";
+import { wrongOutcomes } from "./rule-example-checks.ts";
 import { jobsOfPiece, mergedOutcomes, type ExampleJob } from "./rule-examples-pieces.ts";
 import { parsePart } from "./test-parts.ts";
 import { measuredOffOn } from "./rules-measure-files.ts";
@@ -187,13 +189,23 @@ const writeOutcomes = (out: string, outcomes: readonly ExampleOutcome[]): void =
   writeFileSync(resolve(out), `${JSON.stringify(outcomes, null, 2)}\n`, "utf8");
 };
 
-const USAGE = "usage: node scripts/rule-examples.ts <out.json> [--part <i>/<n>] | --merge <out.json> <piece.json> ...";
+const USAGE = "usage: node scripts/rule-examples.ts <out.json> [--part <i>/<n>] [--assert] | --merge <out.json> <piece.json> ...";
+const ASSERT = "--assert";
+
+/** Writes the outcomes, then, with --assert, stops on every example chaff does not report as its page says. */
+const writeChecked = (out: string, outcomes: readonly ExampleOutcome[], rules: readonly RuleDefinition[], check: boolean): void => {
+  writeOutcomes(out, outcomes);
+  const wrong = check ? wrongOutcomes(outcomes, rules) : [];
+  if (wrong.length > 0) throw new Error(`rule-examples: chaff does not say what the reference says it says:\n${wrong.join("\n")}`);
+};
 
 if (import.meta.main) {
-  const { part, parts, rest } = parsePart(process.argv.slice(2));
-  const jobs = exampleJobsOf(loadRules("en"));
+  const args = process.argv.slice(2);
+  const { part, parts, rest } = parsePart(args.filter((arg) => arg !== ASSERT));
+  const rules = loadRules("en");
+  const jobs = exampleJobsOf(rules);
   const [first, out, ...pieces] = rest;
   if (first === "--merge" && out !== undefined) writeOutcomes(out, mergedOutcomes(jobs, pieces.map(readOutcomes)));
-  else if (first !== undefined && first !== "--merge") writeOutcomes(first, await runExamples(jobsOfPiece(jobs, part, parts)));
+  else if (first !== undefined && first !== "--merge") writeChecked(first, await runExamples(jobsOfPiece(jobs, part, parts)), rules, args.includes(ASSERT));
   else throw new Error(USAGE);
 }

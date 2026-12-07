@@ -1,5 +1,7 @@
 // The guide's screens, run in pieces. Running every screen is one of the slowest things the suite does, so each
 // test/test_guide_screen_output_<n>.ts runs the screens of one piece of the pages, and CI's test parts put the pieces on different runners.
+// On an ubuntu pull-request run these files are left out (scripts/test-skips.json): chaff-site.yml's screens job makes the
+// same comparison (scripts/guide-screens.ts --assert) in the run that makes the site's fills.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { checkedScreens, differingInChildren, guidePages, type GuidePage } from "../scripts/guide-screens.ts";
