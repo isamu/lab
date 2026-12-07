@@ -1,5 +1,6 @@
 import type { Texts, UiLanguage } from "./ui.ts";
 import type { RenamedUse } from "./rule-renames.ts";
+import type { OldIdTaken } from "./rule-id-resolution.ts";
 import type { StetProblem } from "./stet.ts";
 
 /** Said wherever an old rule id is read: the rule has a new name, the old one still works, and which to write. */
@@ -17,3 +18,12 @@ export const renamedInStets = (path: string, problems: readonly StetProblem[], u
       ? [renamedRuleWarning({ where: `${path}:${problem.line} (stet)`, from: problem.rule, to: problem.to }, ui)]
       : [],
   );
+
+/** Said when a team's rule has a renamed rule's old id: the id names the team's rule, and the renamed rule goes by its new id. */
+const TAKEN: Texts<(where: string, id: string, to: string) => string> = {
+  ja: (where, id, to) =>
+    `${where}: ${id} はチームのルールとして読みます。以前 ${id} と呼んでいた chaff のルールは ${to} です。そちらを指すときは ${to} と書いてください`,
+  en: (where, id, to) => `${where}: ${id} is your team's rule here; the rule chaff used to call ${id} is now ${to}, so write ${to} to name that one`,
+};
+
+export const oldIdTakenWarning = (where: string, taken: OldIdTaken, ui: UiLanguage): string => TAKEN[ui](where, taken.id, taken.renamedTo);
