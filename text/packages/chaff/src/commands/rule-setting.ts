@@ -5,7 +5,7 @@ import { withCurrentRuleIds } from "../config/renamed-rules.ts";
 import { rulesOf } from "../custom/load.ts";
 import { CLI_TEXT } from "../cli-text.ts";
 import type { Level, RuleDefinition } from "../plugin.ts";
-import { lookUpRule } from "../rule-lookup.ts";
+import { lookUpRule, type RuleLookup } from "../rule-lookup.ts";
 import { renamedRuleWarning } from "../rule-renamed-text.ts";
 import { ruleRenamesOf } from "../rule-renames.ts";
 import { hostLanguage, type UiLanguage } from "../ui.ts";
@@ -20,12 +20,20 @@ export const withRenamedRuleIds = (config: Config): Config => withCurrentRuleIds
 
 const LEVEL_COMMAND: Readonly<Record<Level, string>> = { relaxed: "relax", strict: "strict", off: "off", normal: "enable" };
 
-/** The rule an id on the command line names; an old id names its rule's new id, with a warning on stderr. */
-export const findRule = (rules: readonly RuleDefinition[], id: string | undefined, command: string, ui: UiLanguage): RuleDefinition | undefined => {
-  const found = lookUpRule(rules, id, `chaff ${command}`);
+/** The rule an id names where `where` read it, with a warning on stderr when it is an old id. */
+const lookUpWarned = (rules: readonly RuleDefinition[], id: string | undefined, where: string, ui: UiLanguage): RuleLookup => {
+  const found = lookUpRule(rules, id, where);
   if (found.renamed !== undefined) console.error(`chaff: ${renamedRuleWarning(found.renamed, ui)}`);
-  return found.rule;
+  return found;
 };
+
+/** The rule an id on the command line names; an old id names its rule's new id, with a warning on stderr. */
+export const findRule = (rules: readonly RuleDefinition[], id: string | undefined, command: string, ui: UiLanguage): RuleDefinition | undefined =>
+  lookUpWarned(rules, id, `chaff ${command}`, ui).rule;
+
+/** A --rule flag's id as the rule has it now (eval, feedback): an old id gives the new one, with a warning on stderr. */
+export const currentFlagRule = (rules: readonly RuleDefinition[], id: string | undefined, command: string, ui: UiLanguage): string | undefined =>
+  lookUpWarned(rules, id, `chaff ${command} --rule`, ui).renamed?.to ?? id;
 
 /** relax, strict, off and enable: the rule's level written to chaff.yaml, under the rule's id today. */
 export const changeSetting = (config: Config, command: Level, ruleId: string | undefined, why: string | undefined): number => {

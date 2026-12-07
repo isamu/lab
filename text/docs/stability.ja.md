@@ -57,7 +57,7 @@
 YAML に `status: stable` と書いたルールは、id を変えません（`chaff rules --json` で各ルールの status が分かります）。
 どうしても名前を変えるときは、ルールの YAML の `renamed_from` に古い id を書きます。
 古い id は、id を読むどの場所でもそのまま効きます。
-chaff.yaml の `rules` `options` `by_path` `allow` と、stet のコメント、`explain` `relax` `strict` `off` `enable` のコマンドです。
+chaff.yaml の `rules` `options` `by_path` `allow`、chaff.yaml か `--rubric` のファイルに書いた `grade` の rules、スタイルの `rules` `options` `limits`、stet のコメント、`explain` `relax` `strict` `off` `enable` のコマンド、`eval` と `feedback` の `--rule` です。
 そのときは新しい id を名指しする警告を出し、次のメジャー版まで古い id を受け付けます。
 `relax` などは、古い id の場所に新しい id を書きます。
 

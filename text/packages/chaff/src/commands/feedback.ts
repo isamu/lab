@@ -10,6 +10,7 @@ import { feedbackDraft, type FeedbackDraft, type FeedbackKind, type ReportedFind
 import { notRunAmong } from "../not-run.ts";
 import type { Skipped } from "../run.ts";
 import type { GenreSource } from "../cli-text.ts";
+import { currentFlagRule } from "./rule-setting.ts";
 
 export const FEEDBACK_FILE = ".chaff-feedback.md";
 const NEW_ISSUE = "https://github.com/isamu/lab/issues/new";
@@ -221,7 +222,8 @@ export const runFeedback = async (targets: readonly string[], argv: readonly str
   }
   const source = await readDocumentFile(request.path);
   const checked = await context.check(request.path);
-  const picked = pick(request, checked, source.split("\n").length, context.ui);
+  const rule = currentFlagRule(checked.rules, request.rule, "feedback", context.ui);
+  const picked = pick({ ...request, rule }, checked, source.split("\n").length, context.ui);
   if ("error" in picked) {
     console.error(picked.error);
     return 1;

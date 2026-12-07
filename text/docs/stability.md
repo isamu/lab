@@ -55,8 +55,10 @@ A comment may name several rules (`rule-a, rule-b`) and limit one to a matched t
 
 A rule whose YAML says `status: stable` keeps its id (`chaff rules --json` shows each rule's status).
 If a rule has to be renamed, its YAML lists the old id under `renamed_from`.
-The old id keeps working wherever an id is read (chaff.yaml's `rules`, `options`, `by_path` and `allow`, stet comments,
-`explain`, `relax`, `strict`, `off` and `enable`), with a warning that names the new id, until the next major version.
+The old id keeps working wherever an id is read (chaff.yaml's `rules`, `options`, `by_path` and `allow`, the rules of a
+`grade` rubric in chaff.yaml or a `--rubric` file, a style's `rules`, `options` and `limits`, stet comments, `explain`,
+`relax`, `strict`, `off` and `enable`, and `--rule` in `eval` and `feedback`), with a warning that names the new id,
+until the next major version.
 `relax` and the others write the new id in place of the old one.
 
 ### The genre ids
