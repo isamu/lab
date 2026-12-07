@@ -15,6 +15,7 @@ import {
   colonQuotationParts,
   figureCellParts,
   flattenedTableParts,
+  definitionLineParts,
   isGrammarBlock,
   labelLineParts,
   parentheticalSentenceParts,
@@ -102,9 +103,10 @@ const startsLine = (sentence: Sentence, source: string): boolean => sentence.spa
 const titleParts = (sentence: Sentence, text: string, unit: LengthUnit, source: string): readonly string[] | undefined =>
   unit === "char" && startsLine(sentence, source) ? runInTitleParts(text) : undefined;
 
-/** The parts measured one by one when the splitter ran several things into one sentence (label lines, table cells, a quotation, a title). */
+/** The parts measured one by one when the splitter ran several things into one sentence (label lines, a legend, table cells, a quotation, a title). */
 const partsOf = (sentence: Sentence, text: string, unit: LengthUnit, words: SentenceWords): readonly string[] | undefined =>
   labelLineParts(sentence.text) ??
+  definitionLineParts(sentence.text) ??
   flattenedTableParts(text, words.eras) ??
   figureCellParts(text) ??
   unitHeaderParts(text) ??
