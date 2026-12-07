@@ -36,5 +36,14 @@
     "test/test_closing_balance_mismatch.ts": "in-memory rule test: builds documents from strings and runs the rules; no files, paths or processes",
     "test/test_ngram_shapes.ts": "in-memory rule test: builds documents from strings and runs the rules; no files, paths or processes",
     "test/test_capacity_runtime.ts": "in-memory rule test: builds documents from strings and runs the rules; no files, paths or processes"
+  },
+  "linux": {
+    "test/test_rule_reference_examples_1.ts": "runs the CLI over a piece of the rule examples; on ubuntu, chaff-site.yml's example jobs run every example on every PR that changes text/ and fail on the same check (scripts/rule-examples.ts --assert), so a pull-request run here would run them a second time",
+    "test/test_rule_reference_examples_2.ts": "runs the CLI over a piece of the rule examples; on ubuntu, chaff-site.yml's example jobs run every example on every PR that changes text/ and fail on the same check (scripts/rule-examples.ts --assert), so a pull-request run here would run them a second time",
+    "test/test_rule_reference_examples_3.ts": "runs the CLI over a piece of the rule examples; on ubuntu, chaff-site.yml's example jobs run every example on every PR that changes text/ and fail on the same check (scripts/rule-examples.ts --assert), so a pull-request run here would run them a second time",
+    "test/test_rule_reference_examples_4.ts": "runs the CLI over a piece of the rule examples; on ubuntu, chaff-site.yml's example jobs run every example on every PR that changes text/ and fail on the same check (scripts/rule-examples.ts --assert), so a pull-request run here would run them a second time",
+    "test/test_guide_screen_output_1.ts": "runs the CLI over a piece of the guide screens; on ubuntu, chaff-site.yml's screens job runs every checked screen on every PR that changes text/ and fails on the same comparison (scripts/guide-screens.ts --assert), so a pull-request run here would run them a second time",
+    "test/test_guide_screen_output_2.ts": "runs the CLI over a piece of the guide screens; on ubuntu, chaff-site.yml's screens job runs every checked screen on every PR that changes text/ and fails on the same comparison (scripts/guide-screens.ts --assert), so a pull-request run here would run them a second time",
+    "test/test_guide_screen_output_3.ts": "runs the CLI over a piece of the guide screens; on ubuntu, chaff-site.yml's screens job runs every checked screen on every PR that changes text/ and fails on the same comparison (scripts/guide-screens.ts --assert), so a pull-request run here would run them a second time"
   }
 }

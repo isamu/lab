@@ -1,12 +1,20 @@
 # chaff のドキュメントサイト（text/site）。ルールの一覧は packages/chaff/rules から、例の出力は chaff を動かして作るので、chaff が変わっても走らせる。
+# 例と画面の job は、テストの test_rule_reference_examples_<n>.ts と test_guide_screen_output_<n>.ts と同じ確かめも --assert でする。
+# ubuntu の PR のテストはそのファイルを除く（scripts/test-skips.json）ので、chaff-ci.yml が走るどの PR（text/ と chaff-ci.yml）でもここを走らせる。
 name: chaff site
 
 on:
   pull_request:
-    paths: ["text/site/**", "text/packages/**", "text/scripts/rule-examples.ts", "text/scripts/rule-examples-pieces.ts", "text/scripts/test-parts.ts", "text/scripts/home-screens.ts", "text/scripts/guide-screens.ts", "text/scripts/guide-screens-parse.ts", "text/scripts/in-children.ts", "text/scripts/child-worker.ts", "text/scripts/deal.ts", "text/test/cli-run.ts", "text/scripts/docs-links.ts", "text/scripts/site-links.ts", "text/scripts/browser-files.ts", "text/README.md", ".github/workflows/chaff-site.yml"]
+    paths:
+      - "text/**"
+      - ".github/workflows/chaff-site.yml"
+      - ".github/workflows/chaff-ci.yml"
   push:
     branches: [main]
-    paths: ["text/site/**", "text/packages/**", "text/scripts/rule-examples.ts", "text/scripts/rule-examples-pieces.ts", "text/scripts/test-parts.ts", "text/scripts/home-screens.ts", "text/scripts/guide-screens.ts", "text/scripts/guide-screens-parse.ts", "text/scripts/in-children.ts", "text/scripts/child-worker.ts", "text/scripts/deal.ts", "text/test/cli-run.ts", "text/scripts/docs-links.ts", "text/scripts/site-links.ts", "text/scripts/browser-files.ts", "text/README.md", ".github/workflows/chaff-site.yml"]
+    paths:
+      - "text/**"
+      - ".github/workflows/chaff-site.yml"
+      - ".github/workflows/chaff-ci.yml"
 
 permissions:
   contents: read
@@ -30,10 +38,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { piece: rules-1, command: "node ../scripts/rule-examples.ts src/generated/pieces/rule-examples-1.json --part 1/3" }
-          - { piece: rules-2, command: "node ../scripts/rule-examples.ts src/generated/pieces/rule-examples-2.json --part 2/3" }
-          - { piece: rules-3, command: "node ../scripts/rule-examples.ts src/generated/pieces/rule-examples-3.json --part 3/3" }
-          - { piece: screens, command: "node ../scripts/guide-screens.ts src/generated/guide-screens.json" }
+          - { piece: rules-1, command: "node ../scripts/rule-examples.ts src/generated/pieces/rule-examples-1.json --part 1/3 --assert" }
+          - { piece: rules-2, command: "node ../scripts/rule-examples.ts src/generated/pieces/rule-examples-2.json --part 2/3 --assert" }
+          - { piece: rules-3, command: "node ../scripts/rule-examples.ts src/generated/pieces/rule-examples-3.json --part 3/3 --assert" }
+          - { piece: screens, command: "node ../scripts/guide-screens.ts src/generated/guide-screens.json --assert" }
     name: examples (${{ matrix.piece }})
     steps:
       - uses: actions/checkout@v7

@@ -3,6 +3,7 @@
 // (site/src/lib/screenFills.ts), so a new rule changes no guide page. test/test_guide_screen_output_<n>.ts run every screen
 // and compare it with the page. Where a screen's documents come from is in scripts/guide-screens-parse.ts.
 //   node scripts/guide-screens.ts <out.json>
+//   node scripts/guide-screens.ts <out.json> --assert   the same, and fails on every checked screen that differs from chaff (CI's site job)
 //   node scripts/guide-screens.ts --check en/commands.md ...   print each screen of these pages that differs from chaff
 //   node scripts/guide-screens.ts --update en/commands.md ...  rewrite those screens to what chaff prints (yarn screens:update)
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -120,8 +121,12 @@ const BACKSLASH = /\\/gu;
 // On Windows chaff prints paths with \; the pages write them with /.
 const asPosix = (output: string): string => (process.platform === "win32" ? output.replace(BACKSLASH, "/") : output);
 
-export const checkScreen = async (page: GuidePage, documents: Readonly<Record<string, string>>, screen: Screen): Promise<ScreenCheck> => {
-  const actual = asPosix(await runScreen(page, documents, screen));
+export const checkScreen = async (page: GuidePage, documents: Readonly<Record<string, string>>, screen: Screen): Promise<ScreenCheck> =>
+  comparedScreen(page, screen, await runScreen(page, documents, screen));
+
+/** A screen compared with what chaff printed for it (runScreen's output). */
+const comparedScreen = (page: GuidePage, screen: Screen, output: string): ScreenCheck => {
+  const actual = asPosix(output);
   const fills = fillsFor(screen.shown, actual);
   if (missingFills(screen.shown, fills).length > 0) return { shown: screen.shown, actual, matches: false };
   const shown = withScreenFills(screen.shown, fills, `${pageName(page)}: "${screen.command}"`);
@@ -223,12 +228,70 @@ const isPageFills = (value: unknown): value is PageFills =>
       typeof entry === "object" && entry !== null && "command" in entry && typeof entry.command === "string" && "fills" in entry && isScreenFills(entry.fills),
   );
 
+/** The fills of each page, keyed by page, as the site reads them: pages with no marked screen are left out. */
+const fillsByPage = (pages: readonly GuidePage[], fills: readonly PageFills[]): Record<string, PageFills> =>
+  Object.fromEntries(pages.map((page, index): [string, PageFills] => [pageName(page), fills[index] ?? []]).filter(([, made]) => made.length > 0));
+
 /** The lines to fill in for every guide page's marked screens, one command-line run per screen, the pages run in several processes at once. */
 const guideScreenFills = async (): Promise<Record<string, PageFills>> => {
   const pages = guidePages();
   const fills = await mapInChildren(import.meta.url, "fillsOfPages", pages);
   if (!fills.every(isPageFills)) throw new Error("guide-screens: a worker returned something other than a page's fills");
-  return Object.fromEntries(pages.map((page, index): [string, PageFills] => [pageName(page), fills[index] ?? []]).filter(([, made]) => made.length > 0));
+  return fillsByPage(pages, fills);
+};
+
+/** A page's fills and the commands of its checked screens that differ from chaff, from one run of each screen. */
+type PageCheck = { readonly fills: PageFills; readonly differing: readonly string[] };
+
+const checkedPage = async (page: GuidePage): Promise<PageCheck> => {
+  const { documents, screens } = readGuidePage(page);
+  const unchecked = uncheckedHere(page);
+  return screens.reduce<Promise<PageCheck>>(
+    async (done, screen) => {
+      const made = await done;
+      const checked = unchecked[screen.command] === undefined;
+      if (!checked && !hasFill(screen.shown)) return made;
+      const output = await runScreen(page, documents, screen);
+      const differs = checked && !comparedScreen(page, screen, output).matches;
+      const fills = hasFill(screen.shown) && !differs ? [{ command: screen.command, fills: madeFills(page, screen, output) }] : [];
+      return { fills: [...made.fills, ...fills], differing: differs ? [...made.differing, screen.command] : made.differing };
+    },
+    Promise.resolve({ fills: [], differing: [] }),
+  );
+};
+
+/** For each page, its fills and its differing screens, run in this process one page at a time. */
+export const checkedPages = async (pages: unknown): Promise<PageCheck[]> => {
+  if (!Array.isArray(pages) || !pages.every(isGuidePage)) throw new Error("guide-screens: checkedPages takes a list of { language, file }");
+  return pages.reduce<Promise<PageCheck[]>>(async (done, page) => [...(await done), await checkedPage(page)], Promise.resolve([]));
+};
+
+const isPageCheck = (value: unknown): value is PageCheck =>
+  typeof value === "object" && value !== null && "fills" in value && isPageFills(value.fills) && "differing" in value && isStringList(value.differing);
+
+/**
+ * The fills, as guideScreenFills makes them, from a run that also compares every checked screen with the page, as
+ * test/test_guide_screen_output_<n>.ts do; a screen that differs stops here after the fills are written.
+ */
+const assertedScreenFills = async (out: string): Promise<void> => {
+  const pages = guidePages();
+  const checks = await mapInChildren(import.meta.url, "checkedPages", pages);
+  if (!checks.every(isPageCheck)) throw new Error("guide-screens: a worker returned something other than a page's check");
+  writeFills(
+    out,
+    fillsByPage(
+      pages,
+      checks.map((check) => check.fills),
+    ),
+  );
+  const differing = pages.flatMap((page, index) => (checks[index]?.differing ?? []).map((command) => `${pageName(page)}: ${command}`));
+  if (differing.length > 0)
+    throw new Error(`guide-screens: these screens differ from chaff (yarn screens:update rewrites them; read the diff):\n${differing.join("\n")}`);
+};
+
+const writeFills = (out: string, fills: Record<string, PageFills>): void => {
+  mkdirSync(dirname(resolve(out)), { recursive: true });
+  writeFileSync(resolve(out), `${JSON.stringify(fills, null, 2)}\n`, "utf8");
 };
 
 /** The guide pages named ("en/commands.md"), or every page when none is named; a name that is no page stops here. */
@@ -278,12 +341,9 @@ const printDiffering = async (names: readonly string[]): Promise<void> => {
 
 if (import.meta.main) {
   const [first, ...rest] = process.argv.slice(2);
-  if (first === undefined) throw new Error("usage: node scripts/guide-screens.ts <out.json> | --check|--update [<lang>/<page>.md ...]");
+  if (first === undefined) throw new Error("usage: node scripts/guide-screens.ts <out.json> [--assert] | --check|--update [<lang>/<page>.md ...]");
   if (first === "--check") await printDiffering(rest);
   else if (first === "--update") await updatePages(rest);
-  else {
-    const fills = await guideScreenFills();
-    mkdirSync(dirname(resolve(first)), { recursive: true });
-    writeFileSync(resolve(first), `${JSON.stringify(fills, null, 2)}\n`, "utf8");
-  }
+  else if (rest.includes("--assert")) await assertedScreenFills(first);
+  else writeFills(first, await guideScreenFills());
 }

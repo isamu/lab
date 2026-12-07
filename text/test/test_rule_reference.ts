@@ -5,7 +5,8 @@ import { loadRules } from "../packages/chaff/src/rule-load.ts";
 import { rulesByGroup } from "../packages/chaff/src/rule-guide.ts";
 import type { RuleDefinition } from "../packages/chaff/src/plugin.ts";
 import { pieceNumbers } from "../scripts/pieces.ts";
-import { RULE_EXAMPLE_PIECES, rulesOfPiece, runnableRules } from "./rule-example-pieces.ts";
+import { runnableRules } from "../scripts/rule-example-checks.ts";
+import { RULE_EXAMPLE_PIECES, rulesOfPiece } from "./rule-example-pieces.ts";
 
 // The guide's reference (site/src/content/guide/*/reference.md) is built from these fields of every rule file.
 // A rule without them would drop off the page, or show a reader an example chaff says nothing about.

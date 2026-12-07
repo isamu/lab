@@ -5,12 +5,22 @@ import { join } from "node:path";
 import { OWN_JOB_FILES } from "../scripts/test-parts.ts";
 import { parseRun, parseSkipTable, runFiles, skippedFiles, type SkipTable, type TestRun } from "../scripts/test-skips.ts";
 import { parseTimesTable } from "../scripts/test-times.ts";
+import { parse } from "yaml";
+import { GUIDE_SCREEN_PIECES } from "./guide-screen-pieces.ts";
+import { RULE_EXAMPLE_PIECES } from "./rule-example-pieces.ts";
 
 const TEXT = join(import.meta.dirname, "..");
 const TABLE = parseSkipTable(readFileSync(join(TEXT, "scripts", "test-skips.json"), "utf8"));
 const TIMES = parseTimesTable(readFileSync(join(TEXT, "scripts", "test-times.json"), "utf8"));
 const WINDOWS_LISTED = Object.keys(TABLE.win32 ?? {});
+const LINUX_LISTED = Object.keys(TABLE.linux ?? {});
 const OTHER_PLATFORMS = ["linux", "darwin"];
+// ubuntu leaves out exactly the example and screen pieces, which chaff-site.yml's example jobs run and assert on instead.
+const SITE_CHECKED = [
+  ...Array.from({ length: RULE_EXAMPLE_PIECES }, (_, index) => `test/test_rule_reference_examples_${index + 1}.ts`),
+  ...Array.from({ length: GUIDE_SCREEN_PIECES }, (_, index) => `test/test_guide_screen_output_${index + 1}.ts`),
+];
+const SITE_WORKFLOW_TEXT = readFileSync(join(TEXT, "..", ".github", "workflows", "chaff-site.yml"), "utf8");
 const PART_COUNTS = [1, 2, 4, 5];
 const SEEDS = Array.from({ length: 100 }, (_, index) => index + 1);
 const GENERATED_FILES_MAX = 80;
@@ -19,6 +29,34 @@ const LISTED_SHARE = 0.3;
 const MEASURED_SHARE = 0.8;
 const RUNS: readonly TestRun[] = ["pr", "full"];
 const SETTINGS = ["win32", "linux"].flatMap((platform) => RUNS.flatMap((run) => PART_COUNTS.map((parts) => ({ platform, run, parts }))));
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+const SITE_WORKFLOW: unknown = parse(SITE_WORKFLOW_TEXT);
+
+/** The value at a path of keys in chaff-site.yml, or undefined where the path is missing. */
+const siteAt = (...keys: readonly string[]): unknown => keys.reduce<unknown>((value, key) => (isRecord(value) ? value[key] : undefined), SITE_WORKFLOW);
+
+const stringsAt = (...keys: readonly string[]): string[] => {
+  const value = siteAt(...keys);
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+};
+
+/** The commands of chaff-site.yml's examples matrix, one per job. */
+const siteExampleCommands = (): string[] => {
+  const include = siteAt("jobs", "examples", "strategy", "matrix", "include");
+  return Array.isArray(include) ? include.flatMap((entry: unknown) => (isRecord(entry) && typeof entry["command"] === "string" ? [entry["command"]] : [])) : [];
+};
+
+const PART = /--part (\d+)\/(\d+)/u;
+
+/** The "<i>/<n>" of each rule-examples command, and whether they are every part from 1 to n exactly once. */
+const examplePartsCoverAll = (commands: readonly string[]): boolean => {
+  const parts = commands.map((command) => PART.exec(command)).map((match) => [Number(match?.[1]), Number(match?.[2])]);
+  const total = parts[0]?.[1] ?? 0;
+  const numbers = parts.map(([part]) => part).toSorted((left = 0, right = 0) => left - right);
+  return total > 0 && parts.every(([, of]) => of === total) && numbers.join(",") === Array.from({ length: total }, (_, index) => index + 1).join(",");
+};
 
 /** A small deterministic generator, so a failing case can be rerun from its seed. */
 const randomFrom = (seed: number): (() => number) => {
@@ -48,10 +86,23 @@ const expectedRun = (files: readonly string[], parts: number, skipped: readonly 
   files.filter((file) => !skipped.includes(file) && (parts === 1 || !OWN_JOB_FILES.includes(file)));
 
 describe("skippedFiles", () => {
-  it("pull-request の実行では、Windows は表に挙げたファイルをちょうど除き、ほかの OS は何も除かない", () => {
+  it("pull-request の実行では、Windows と ubuntu は表に挙げたファイルをちょうど除き、macOS は何も除かない", () => {
     assert.ok(WINDOWS_LISTED.length > 0);
     assert.deepEqual(skippedFiles(TABLE, "win32", "pr"), WINDOWS_LISTED);
-    OTHER_PLATFORMS.forEach((platform) => assert.deepEqual(skippedFiles(TABLE, platform, "pr"), [], platform));
+    assert.deepEqual(skippedFiles(TABLE, "linux", "pr"), LINUX_LISTED);
+    assert.deepEqual(skippedFiles(TABLE, "darwin", "pr"), []);
+  });
+
+  it("ubuntu が除くのは rule の例と手引きの画面の組のファイルだけで、chaff-site.yml がそれを text/ を変えるどの PR でも --assert で確かめる", () => {
+    assert.deepEqual(new Set(LINUX_LISTED), new Set(SITE_CHECKED));
+    assert.ok(stringsAt("on", "pull_request", "paths").includes("text/**"));
+    assert.ok(stringsAt("on", "push", "paths").includes("text/**"));
+    const commands = siteExampleCommands();
+    const examples = commands.filter((command) => command.includes("scripts/rule-examples.ts "));
+    const screens = commands.filter((command) => command.includes("scripts/guide-screens.ts "));
+    assert.ok(examplePartsCoverAll(examples), examples.join("\n"));
+    assert.equal(screens.length, 1, screens.join("\n"));
+    [...examples, ...screens].forEach((command) => assert.match(command, / --assert$/u, command));
   });
 
   it("毎日の full の実行では、どの OS でも何も除かない", () => {
@@ -59,7 +110,7 @@ describe("skippedFiles", () => {
   });
 
   it("表に挙げたファイルはどれも実在する（消えたファイルが残ると、除いたつもりで何も除かない）", () => {
-    WINDOWS_LISTED.forEach((file) => assert.ok(existsSync(join(TEXT, file)), file));
+    [...WINDOWS_LISTED, ...LINUX_LISTED].forEach((file) => assert.ok(existsSync(join(TEXT, file)), file));
   });
 });
 
