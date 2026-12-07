@@ -6,87 +6,34 @@
 // test/fixtures/bench/expected/ (scripts/bench-expected.ts), and --update rewrites it. A rule that test/fixtures/bench/plants/ says is
 // planted, but that this run planted in no sample of one of its languages, fails the run even with --update.
 import { join } from "node:path";
-import { allFindings, type CorpusFinding } from "./corpus-findings.ts";
-import { measuredOffOn } from "./rules-measure-files.ts";
 import { MUTATIONS } from "./bench-mutations.ts";
-import type { Mutation } from "./bench-text.ts";
-import { cleanLine, falseAlarms, formatTable, outcomeLine, outcomeOf, ruleTable, summaryChanges, type Outcome } from "./bench-score.ts";
-import { BENCH, contextOf, runsOn, samplesOf, teamOf, type Sample } from "./bench-samples.ts";
+import { cleanLine, falseAlarms, formatTable, outcomeLine, ruleTable, summaryChanges } from "./bench-score.ts";
+import { BENCH } from "./bench-samples.ts";
+import { benchJobs, benchUnits, isBenchJobResult, LANGUAGES, runBenchJobsHere } from "./bench-measure.ts";
+import { mapInChildren } from "./in-children.ts";
 import { planProblems, unplanted } from "./bench-coverage.ts";
 import { loadPlan } from "./bench-plants.ts";
 import { joinBenchSummary, splitBenchSummary } from "./bench-expected.ts";
 import { readExpectedDir, writeExpectedDir } from "./expected-dir.ts";
 import { loadRules } from "../packages/chaff/src/rule-load.ts";
-import { siteFindings, siteOf, type Site } from "./bench-sites.ts";
 
 const EXPECTED = join(BENCH, "expected");
 const PLAN = loadPlan();
-const LANGUAGES: readonly string[] = ["ja", "en"];
 const verbose = process.argv.includes("--verbose");
 const update = process.argv.includes("--update");
 
-const findingsOf = async (sample: Sample, source: string): Promise<CorpusFinding[]> =>
-  allFindings(sample.path, source, sample.language, sample.genre, teamOf(sample), measuredOffOn(sample.genre));
-
-const plantedOutcome = async (sample: Sample, mutation: Mutation): Promise<Outcome | undefined> => {
-  const plant = mutation.plant(sample.source, contextOf(sample));
-  if (plant === undefined) return undefined;
-  const findings = await findingsOf(sample, plant.source);
-  if (verbose)
-    findings.filter((finding) => finding.rule === mutation.rule).forEach((finding) => console.log(`    ${String(finding.line)}  ${finding.message}`));
-  return outcomeOf(sample.name, mutation.id, { rule: mutation.rule, line: mutation.reportsOn ?? plant.line }, findings);
-};
-
-const outcomesOf = async (sample: Sample): Promise<Outcome[]> =>
-  MUTATIONS.filter((mutation) => mutation.languages.includes(sample.language) && runsOn(sample, mutation.rule)).reduce<Promise<Outcome[]>>(
-    async (previous, mutation) => {
-      const outcomes = await previous;
-      const outcome = await plantedOutcome(sample, mutation);
-      if (outcome !== undefined && verbose) console.log(outcomeLine(outcome));
-      return outcome === undefined ? outcomes : [...outcomes, outcome];
-    },
-    Promise.resolve([]),
-  );
-
-type Measured = { readonly outcomes: readonly Outcome[]; readonly clean: readonly CorpusFinding[]; readonly cleanLine: string };
-
 const measured: ReadonlySet<string> = new Set(MUTATIONS.map((mutation) => mutation.rule));
 
-const measure = async (sample: Sample): Promise<Measured> => {
-  const clean = await findingsOf(sample, sample.source);
-  return { outcomes: await outcomesOf(sample), clean, cleanLine: cleanLine(sample.name, clean, measured) };
-};
+/** The jobs spread over the cores; with --verbose they run here instead, so what they print reaches the terminal. */
+const jobs = benchJobs();
+const jobResults = verbose ? await runBenchJobsHere(jobs) : await mapInChildren(import.meta.resolve("./bench-measure.ts"), "runBenchJobsHere", jobs);
+if (!jobResults.every(isBenchJobResult)) throw new Error("bench: a worker returned something other than bench results");
 
-/** One mistake planted in one file of a site, found when its rule reports it in that file. */
-const sitePlantedOutcome = async (site: Site, mutation: Mutation): Promise<Outcome | undefined> => {
-  const plant = mutation.site?.(site.files);
-  if (plant === undefined) return undefined;
-  const findings = (await siteFindings(site, plant.files)).get(plant.path) ?? [];
-  if (verbose)
-    findings
-      .filter((finding) => finding.rule === mutation.rule)
-      .forEach((finding) => console.log(`    ${plant.path}:${String(finding.line)}  ${finding.message}`));
-  return outcomeOf(site.name, mutation.id, { rule: mutation.rule, line: plant.line }, findings);
-};
-
-const measureSite = async (site: Site): Promise<Measured> => {
-  const clean = [...(await siteFindings(site)).values()].flat();
-  const outcomes = await MUTATIONS.filter((mutation) => mutation.languages.includes(site.language) && runsOn(site, mutation.rule)).reduce<Promise<Outcome[]>>(
-    async (previous, mutation) => {
-      const outcome = await sitePlantedOutcome(site, mutation);
-      return outcome === undefined ? previous : [...(await previous), outcome];
-    },
-    Promise.resolve([]),
-  );
-  return { outcomes, clean, cleanLine: cleanLine(site.name, clean, measured) };
-};
-
-const samples = LANGUAGES.flatMap(samplesOf);
-const sites = LANGUAGES.flatMap((language) => siteOf(language) ?? []);
-const results = [
-  ...(await samples.reduce<Promise<Measured[]>>(async (previous, sample) => [...(await previous), await measure(sample)], Promise.resolve([]))),
-  ...(await sites.reduce<Promise<Measured[]>>(async (previous, site) => [...(await previous), await measureSite(site)], Promise.resolve([]))),
-];
+const results = benchUnits().map((unit) => {
+  const own = jobResults.filter((_, index) => jobs[index]?.unit.name === unit.name);
+  const clean = own.flatMap((result) => result.clean);
+  return { outcomes: own.flatMap((result) => result.outcomes), clean, cleanLine: cleanLine(unit.name, clean, measured) };
+});
 const outcomes = results.flatMap((result) => result.outcomes);
 const alarms = falseAlarms(
   results.flatMap((result) => result.clean),
