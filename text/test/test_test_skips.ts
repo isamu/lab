@@ -32,13 +32,30 @@ const SETTINGS = ["win32", "linux"].flatMap((platform) => RUNS.flatMap((run) => 
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** The paths chaff-site.yml runs on for a pull request. */
-const sitePullRequestPaths = (): unknown[] => {
-  const workflow: unknown = parse(SITE_WORKFLOW_TEXT);
-  const on = isRecord(workflow) ? workflow["on"] : undefined;
-  const pullRequest = isRecord(on) ? on["pull_request"] : undefined;
-  const paths = isRecord(pullRequest) ? pullRequest["paths"] : undefined;
-  return Array.isArray(paths) ? paths : [];
+const SITE_WORKFLOW: unknown = parse(SITE_WORKFLOW_TEXT);
+
+/** The value at a path of keys in chaff-site.yml, or undefined where the path is missing. */
+const siteAt = (...keys: readonly string[]): unknown => keys.reduce<unknown>((value, key) => (isRecord(value) ? value[key] : undefined), SITE_WORKFLOW);
+
+const stringsAt = (...keys: readonly string[]): string[] => {
+  const value = siteAt(...keys);
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+};
+
+/** The commands of chaff-site.yml's examples matrix, one per job. */
+const siteExampleCommands = (): string[] => {
+  const include = siteAt("jobs", "examples", "strategy", "matrix", "include");
+  return Array.isArray(include) ? include.flatMap((entry: unknown) => (isRecord(entry) && typeof entry["command"] === "string" ? [entry["command"]] : [])) : [];
+};
+
+const PART = /--part (\d+)\/(\d+)/u;
+
+/** The "<i>/<n>" of each rule-examples command, and whether they are every part from 1 to n exactly once. */
+const examplePartsCoverAll = (commands: readonly string[]): boolean => {
+  const parts = commands.map((command) => PART.exec(command)).map((match) => [Number(match?.[1]), Number(match?.[2])]);
+  const total = parts[0]?.[1] ?? 0;
+  const numbers = parts.map(([part]) => part).toSorted((left = 0, right = 0) => left - right);
+  return total > 0 && parts.every(([, of]) => of === total) && numbers.join(",") === Array.from({ length: total }, (_, index) => index + 1).join(",");
 };
 
 /** A small deterministic generator, so a failing case can be rerun from its seed. */
@@ -78,10 +95,14 @@ describe("skippedFiles", () => {
 
   it("ubuntu が除くのは rule の例と手引きの画面の組のファイルだけで、chaff-site.yml がそれを text/ を変えるどの PR でも --assert で確かめる", () => {
     assert.deepEqual(new Set(LINUX_LISTED), new Set(SITE_CHECKED));
-    assert.ok(sitePullRequestPaths().includes("text/**"));
-    const runs = SITE_WORKFLOW_TEXT.split("\n").filter((line) => /(rule-examples|guide-screens)\.ts src\//u.test(line));
-    assert.ok(runs.length > 0);
-    runs.forEach((line) => assert.match(line, / --assert"/u, line));
+    assert.ok(stringsAt("on", "pull_request", "paths").includes("text/**"));
+    assert.ok(stringsAt("on", "push", "paths").includes("text/**"));
+    const commands = siteExampleCommands();
+    const examples = commands.filter((command) => command.includes("scripts/rule-examples.ts "));
+    const screens = commands.filter((command) => command.includes("scripts/guide-screens.ts "));
+    assert.ok(examplePartsCoverAll(examples), examples.join("\n"));
+    assert.equal(screens.length, 1, screens.join("\n"));
+    [...examples, ...screens].forEach((command) => assert.match(command, / --assert$/u, command));
   });
 
   it("毎日の full の実行では、どの OS でも何も除かない", () => {
