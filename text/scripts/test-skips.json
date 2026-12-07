@@ -1,7 +1,12 @@
 {
   "win32": {
-    "test/test_rule_reference.ts": "runs the CLI over every rule example to check the rendered reference; ubuntu and macOS check the same output, and the CLI on Windows is covered by the CLI tests that stay",
-    "test/test_guide_screen_output.ts": "runs the CLI over every guide screen to check the rendered text; ubuntu and macOS check the same output, and Windows paths in screens are already left unchecked on Windows",
+    "test/test_rule_reference_examples_1.ts": "runs the CLI over a piece of the rule examples to check the rendered reference; ubuntu and macOS check the same output, and the CLI on Windows is covered by the CLI tests that stay",
+    "test/test_rule_reference_examples_2.ts": "runs the CLI over a piece of the rule examples to check the rendered reference; ubuntu and macOS check the same output, and the CLI on Windows is covered by the CLI tests that stay",
+    "test/test_rule_reference_examples_3.ts": "runs the CLI over a piece of the rule examples to check the rendered reference; ubuntu and macOS check the same output, and the CLI on Windows is covered by the CLI tests that stay",
+    "test/test_rule_reference_examples_4.ts": "runs the CLI over a piece of the rule examples to check the rendered reference; ubuntu and macOS check the same output, and the CLI on Windows is covered by the CLI tests that stay",
+    "test/test_guide_screen_output_1.ts": "runs the CLI over a piece of the guide screens to check the rendered text; ubuntu and macOS check the same output, and Windows paths in screens are already left unchecked on Windows",
+    "test/test_guide_screen_output_2.ts": "runs the CLI over a piece of the guide screens to check the rendered text; ubuntu and macOS check the same output, and Windows paths in screens are already left unchecked on Windows",
+    "test/test_guide_screen_output_3.ts": "runs the CLI over a piece of the guide screens to check the rendered text; ubuntu and macOS check the same output, and Windows paths in screens are already left unchecked on Windows",
     "test/test_reference_number_variant.ts": "in-memory rule test: builds documents from strings and runs the rules; no files, paths or processes",
     "test/test_fact_consistency.ts": "in-memory rule test: builds documents from strings and runs the rules; no files, paths or processes",
     "test/test_derived_numbers.ts": "in-memory rule test: builds documents from strings and runs the rules; no files, paths or processes",

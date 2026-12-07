@@ -2,10 +2,13 @@
 // The parts are balanced by each file's measured time (scripts/test-times.json, rewritten by yarn test:times from a CI run).
 
 /**
- * The files that each run chaff over every rule example or every guide screen, spread over all the cores. They stay
- * together in part 1, and part 1 takes other files only when they leave room.
+ * The pieces of the rule reference's examples and the guide's screens (test/test_rule_reference_examples_<n>.ts,
+ * test/test_guide_screen_output_<n>.ts). Each spreads chaff runs over all the cores, so each is dealt as if it took
+ * HEAVY_FILE_WIDTH times its time, and with enough parts no two land in one part.
  */
-export const HEAVY_FILES: readonly string[] = ["test/test_rule_reference.ts", "test/test_guide_screen_output.ts"];
+export const HEAVY_FILE = /^test\/test_(?:rule_reference_examples|guide_screen_output)_\d+\.ts$/u;
+
+export const isHeavyFile = (file: string): boolean => HEAVY_FILE.test(file);
 
 /**
  * Files that a split run leaves out because CI runs them in a job of their own, on one OS: the rule samples run chaff
@@ -14,10 +17,9 @@ export const HEAVY_FILES: readonly string[] = ["test/test_rule_reference.ts", "t
 export const OWN_JOB_FILES: readonly string[] = ["test/test_rule_samples.ts"];
 
 /**
- * How many milliseconds of other files one millisecond of the longest heavy file counts for: the heavy files hold every
- * core, while the other files run fewer at a time than there are cores. Set above the typical ratio of part 1's wall time
- * to the other parts', because the heavy files' time swings more between runners than the rest; at the typical ratio part 1
- * was the slowest part on the runs where they were slow. Re-measure with yarn test:times and the job times when it drifts.
+ * How many milliseconds of other files one millisecond of a heavy file counts for: a heavy file holds every core, while
+ * the other files run fewer at a time than there are cores. Set above the typical ratio, because the heavy files' time
+ * swings more between runners than the rest. Re-measure with yarn test:times and the job times when it drifts.
  */
 export const HEAVY_FILE_WIDTH = 3.5;
 
@@ -53,15 +55,17 @@ const deal = (files: readonly string[], loads: number[], members: string[][], ti
   });
 };
 
-/** Every part's files, for a split run: the heavy files in part 1, then the rest dealt by time; each part keeps the files' order. */
+/** Every part's files, for a split run: the files dealt by time, a heavy file weighted by HEAVY_FILE_WIDTH; each part keeps the files' order. */
 export const balancedParts = (files: readonly string[], parts: number, times: TestTimes): string[][] => {
   const split = files.filter((file) => !OWN_JOB_FILES.includes(file));
-  const heavy = split.filter((file) => HEAVY_FILES.includes(file));
-  const rest = split.filter((file) => !HEAVY_FILES.includes(file));
-  const time = timeOf(times, rest);
-  const loads = Array.from({ length: parts }, (_, index) => (index === 0 && heavy.length > 0 ? Math.max(...heavy.map(time)) * HEAVY_FILE_WIDTH : 0));
-  const members = Array.from({ length: parts }, (_, index) => (index === 0 ? [...heavy] : []));
-  deal(rest, loads, members, time);
+  const plainTime = timeOf(
+    times,
+    split.filter((file) => !isHeavyFile(file)),
+  );
+  const time = (file: string): number => plainTime(file) * (isHeavyFile(file) ? HEAVY_FILE_WIDTH : 1);
+  const loads = Array.from({ length: parts }, () => 0);
+  const members = Array.from({ length: parts }, (): string[] => []);
+  deal(split, loads, members, time);
   const order = new Map(files.map((file, index) => [file, index]));
   return members.map((part) => part.toSorted((left, right) => (order.get(left) ?? 0) - (order.get(right) ?? 0)));
 };
