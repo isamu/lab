@@ -1,0 +1,7 @@
+# 解析器が格助詞と読むが、述語のあとで読点に続くときは節を閉じて次の節を足す語（整備を図るとともに、）。clause-chain は、これを
+# 節のつなぎ目に数える。名詞のあと（課長とともに）と、読点の続かない形（減るとともに税収も減る）は数えない。
+id: clause-joining-particle
+language: ja
+entries:
+  - pattern: とともに
+  - pattern: と共に

@@ -250,6 +250,13 @@ const stretchStart = (tokens: readonly Token[], at: number): number => tokens.sl
 const isConjunctivePhrase = (tokens: readonly Token[], at: number, phrases: ReadonlySet<string>): boolean =>
   tokens[at]?.pos === "SCONJ" && (phrases.has(surfaces(tokens, at, at + 1)) || phrases.has(surfaces(tokens, stretchStart(tokens, at), at)));
 
+/**
+ * Whether the particle at `at` is listed as one that joins clauses (とともに) and stands after a predicate and before a comma
+ * (整備を図るとともに、): the tokenizer reads it as a case particle, but it closes the clause as 図り、 would.
+ */
+const isJoiningParticle = (tokens: readonly Token[], at: number, joiners: ReadonlySet<string>): boolean =>
+  tokens[at]?.pos === "ADP" && joiners.has(tokens[at]?.surface ?? "") && PREDICATE.has(tokens[at - 1]?.pos ?? "") && COMMA.has(tokens[at + 1]?.surface ?? "");
+
 const OPENING_PAREN = new Set(["(", "（"]);
 const CLOSING_PAREN = new Set([")", "）"]);
 const ITEM_NUMBER = /^[0-9０-９]+$/u;
@@ -288,6 +295,7 @@ export type ClauseWords = {
   readonly copulas?: readonly string[];
   readonly linkedVerbs?: readonly string[];
   readonly conjunctivePhrases?: readonly string[];
+  readonly joiningParticles?: readonly string[];
 };
 
 /**
@@ -308,6 +316,7 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
   const copulas = new Set(words.copulas);
   const linked = new Set(words.linkedVerbs);
   const conjunctives = new Set(words.conjunctivePhrases);
+  const joiners = new Set(words.joiningParticles);
   const isNoJoin = (at: number): boolean =>
     isProhibition(tokens, at, prohibitions) ||
     isPermission(tokens, at, permissions) ||
@@ -318,7 +327,11 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
     closesContent(tokens, at) ||
     joinsNouns(tokens, at);
   const isEnd = (token: Token, at: number): boolean =>
-    at < last && !listed.has(token) && endsClause(token, tokens[at + 1]) && !isPhraseParticle(tokens, at, phrases) && !isNoJoin(at);
+    at < last &&
+    !listed.has(token) &&
+    (endsClause(token, tokens[at + 1]) || isJoiningParticle(tokens, at, joiners)) &&
+    !isPhraseParticle(tokens, at, phrases) &&
+    !isNoJoin(at);
   const ends = tokens.flatMap((token, at) => (isEnd(token, at) ? [at] : []));
   return 1 + ends.filter((at, index) => !repeatsVerb(tokens, at, ends[index - 1])).length;
 };
