@@ -6,6 +6,7 @@ import { optionsOf } from "./rule-options.ts";
 import { ruleGuideOf } from "./rule-guide.ts";
 import { fieldProblemSentence, fieldProblems } from "./rule-fields.ts";
 import { genresBeside } from "./known-genres.ts";
+import { onceByText } from "./once-by-text.ts";
 import { PACKAGE_DIR, readDir, readText } from "./package-files.ts";
 
 const RULES_DIR = join(PACKAGE_DIR, "rules");
@@ -193,13 +194,17 @@ const ruleOf = (raw: Record<string, unknown>, levels: LevelTable, levelSets: Lev
   guide: ruleGuideOf(raw),
 });
 
+/** loadRules は一つの実行で何度も呼ばれ、全部の rule の YAML を毎回解析すると実行の大半がそこに消える。同じ本文は一度だけ解析する。 */
+const parsedText = onceByText(parse);
+
 /**
  * 読めない rule ファイルは、どれが何で読めないかを言う。
  * yaml の例外をそのまま投げると、スタックトレースだけが出てファイル名が出ない。
  */
 const parseRule = (dir: string, file: string): unknown => {
   try {
-    return parse(readText(join(dir, file)));
+    // 呼び手が書き換えても次の呼び出しに漏れないよう、写しを返す。
+    return structuredClone(parsedText(readText(join(dir, file))));
   } catch (error) {
     throw new Error(`${file} を読めません: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`, { cause: error });
   }
