@@ -104,6 +104,8 @@ jobs:
         run: node --test test/test_rule_samples.ts
 
   # テストファイルを scripts/test-parts.ts の部分に分け、部分ごとに別の job で走らせる。ubuntu は全部のファイルを走らせる。
+  # ファイルは測った時間（scripts/test-times.json）で部分の時間が揃うように分ける。全部の rule の例と手引きの画面を回す重いファイルは
+  # 組に分けてあり（test_rule_reference_examples_<n>.ts、test_guide_screen_output_<n>.ts）、組は別々の部分に入る。
   # PR では Windows はテストだけを走らせ、--run pr で、メモリの中だけで走るファイルと OS に依らない遅いファイル（scripts/test-skips.ts、
   # scripts/test-skips.json、理由つき）を除く。macOS は PR では走らせない（chaff に macOS だけの分かれ道は無い）。
   # 除いた分と macOS は、毎日の chaff-windows-daily.yml が何も除かずに回し、落ちたら issue を立てる。
@@ -114,8 +116,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        part: [1, 2, 3, 4]
-        parts: [4]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        parts: [12]
         include:
           - { os: windows-latest, part: 1, parts: 6 }
           - { os: windows-latest, part: 2, parts: 6 }
@@ -207,7 +209,7 @@ jobs:
   # URL だけの文書は取得先で中身が変わりうるので、手元で yarn corpus:fetch してから比べる。
   # 変化が意図どおりなら、yarn corpus --update / yarn bench --update で expected を書き換えて PR に含める。
   # 出力は文書と rule だけで決まり OS に依らないので、ubuntu だけで走らせる。
-  # checks に入れると checks が一番長い job になるので、別の job にして並べる。bench:ai も短いのでここで続けて走らせる。
+  # checks に入れると checks が一番長い job になるので、別の job にして並べる。bench:ai も短いのでここで並べて走らせる。
   documents:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -252,12 +254,10 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: corpus (committed documents)
-        run: yarn corpus
-
-      # AI っぽさの rule が、生成文の見本に当たり、人の書きぶりの見本と corpus/docs に当たらないかの表。
-      - name: bench (AI-shape rules)
-        run: yarn bench:ai
+      # corpus（committed documents）と、AI っぽさの rule が生成文の見本に当たり、人の書きぶりの見本と corpus/docs に当たらないかの表（bench:ai）。
+      # どちらも一つの process で走るので、並べて走らせて runner のほかのコアも使う。出力はそれぞれの見出しの下に出る。
+      - name: corpus and bench:ai, side by side
+        run: node scripts/side-by-side.ts "yarn --silent corpus" "yarn --silent bench:ai"
 
   bench:
     runs-on: ubuntu-latest
@@ -285,10 +285,7 @@ jobs:
       - name: build
         run: yarn build
 
-      - name: bench
-        run: yarn bench
-
-      # 文書に植えた誤りを、種類ごとにどれだけ拾うか。組ごとの記録（test/fixtures/planted/<組>/expected.json）より悪くなったら落とし、良くなったら出すだけにする。
-      - name: planted
-        if: ${{ !cancelled() }}
-        run: yarn planted
+      # bench と、文書に植えた誤りを種類ごとにどれだけ拾うか（planted: 組ごとの記録 test/fixtures/planted/<組>/expected.json より悪くなったら落とし、
+      # 良くなったら出すだけ）。どちらも一つの process で走るので並べて走らせ、片方が落ちてももう片方は最後まで走る。
+      - name: bench and planted, side by side
+        run: node scripts/side-by-side.ts "yarn --silent bench" "yarn --silent planted"

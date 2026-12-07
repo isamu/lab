@@ -1,9 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { loadRules } from "../packages/chaff/src/rule-load.ts";
 import { rulesByGroup } from "../packages/chaff/src/rule-guide.ts";
 import type { RuleDefinition } from "../packages/chaff/src/plugin.ts";
-import { runAllExamples } from "../scripts/rule-examples.ts";
+import { pieceNumbers } from "../scripts/pieces.ts";
+import { RULE_EXAMPLE_PIECES, rulesOfPiece, runnableRules } from "./rule-example-pieces.ts";
 
 // The guide's reference (site/src/content/guide/*/reference.md) is built from these fields of every rule file.
 // A rule without them would drop off the page, or show a reader an example chaff says nothing about.
@@ -67,13 +69,20 @@ describe("rule reference — the plain-language fields of every rule file", () =
   });
 });
 
-describe("rule reference — chaff says what the page says it says", () => {
-  it("each example's before is reported by its rule, and its after is not (chaff test's rules are read by an AI, not run here)", async () => {
-    const outcomes = await runAllExamples(rules.filter((rule) => rule.layer !== "L4"));
-    const wrong = outcomes.flatMap((outcome) => [
-      ...(outcome.before.length === 0 ? [`${outcome.rule} ${outcome.language}: before is not reported`] : []),
-      ...outcome.after.map((finding) => `${outcome.rule} ${outcome.language}: after is still reported: ${finding.message}`),
-    ]);
-    assert.deepEqual(wrong, []);
+describe("rule reference — the examples' pieces", () => {
+  it("the pieces together hold every rule whose examples are run, each once", () => {
+    const pieces = Array.from({ length: RULE_EXAMPLE_PIECES }, (_, index) => rulesOfPiece(rules, index + 1).map((rule) => rule.id));
+    const byName = (left: string, right: string): number => left.localeCompare(right, "en");
+    assert.deepEqual(
+      pieces.flat().toSorted(byName),
+      runnableRules(rules)
+        .map((rule) => rule.id)
+        .toSorted(byName),
+    );
+  });
+
+  it("there is one test file per piece (test_rule_reference_examples_<n>.ts)", () => {
+    const pieces = Array.from({ length: RULE_EXAMPLE_PIECES }, (_, index) => index + 1);
+    assert.deepEqual(pieceNumbers(readdirSync(import.meta.dirname), "test_rule_reference_examples"), pieces);
   });
 });
