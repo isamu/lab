@@ -74,7 +74,7 @@ describe("notAcronymSpans: 通貨", () => {
 
   [
     ["prices in USD only", []],
-    ["the XYZ 250 fee", []],
+    ["the QPV 250 fee", []],
     ["RFC 9457 applies", []],
     ["v1.5 USD", []],
     ["item 1, USD applies", []],

@@ -30,6 +30,8 @@ describe("placeholderSpans", () => {
     ["全角のスラッシュ", "YYYY／MM／DD", ["YYYY", "MM", "DD"]],
     ["一つの文に 2 度置いた短い空欄", "ただし OO で OO な方は登録できます", ["OO", "OO"]],
     ["一つの文に 3 度置いた X の空欄", "XX が XX に XX を送る", ["XX", "XX", "XX"]],
+    ["アルファベットの終わりの連なり（理由の代わり）", "due to XYZ business reason", ["XYZ"]],
+    ["Z で終わる 4 文字の連なり", "Company WXYZ signs", ["WXYZ"]],
   ].forEach(([form, text, words]) => {
     it(`valid: ${String(form)}`, () => assert.deepEqual(covered(String(text)), words));
   });
@@ -46,6 +48,10 @@ describe("placeholderSpans", () => {
     ["一つだけの短い繰り返し", "I am OOO today, ask the OO team"],
     ["違う形の短い繰り返し", "OO and OOO, XX and XXX"],
     ["O と X 以外の短い繰り返し", "AA and AA, the BB and BB"],
+    ["Z で終わらない連なり（ABC は略語にもある）", "the ABC report and the MNO network"],
+    ["2 文字の連なり", "the YZ model"],
+    ["順の崩れた並び", "XZY and YXZ"],
+    ["連なりが長い語の一部", "AXYZ, XYZA and XYZ2"],
   ].forEach(([form, text]) => {
     it(`invalid: ${String(form)}`, () => assert.deepEqual(covered(String(text)), []));
   });
@@ -81,6 +87,14 @@ describe("undefined-acronym と日付・時刻の書式", () => {
 
   it("en: 一つだけの OOO は数える", () => {
     assert.deepEqual(reportedAcronyms(en, "# Notes\n\nThe lead is OOO this week.\n"), ["OOO"]);
+  });
+
+  it("en: 理由の代わりに置いた XYZ は数えず、SRE は数える", () => {
+    assert.deepEqual(reportedAcronyms(en, "# Notes\n\nA promotion may rest on more scope or on XYZ business reason. The SRE joins.\n"), ["SRE"]);
+  });
+
+  it("en: Z で終わらない ABC は数える", () => {
+    assert.deepEqual(reportedAcronyms(en, "# Notes\n\nThe ABC report is due.\n"), ["ABC"]);
   });
 
   it("ja: 単位の前でも、同じ文字の繰り返しでない略語は数える", () => {

@@ -395,7 +395,7 @@ describe("undefined-acronym: 略語でない大文字を数えない（コーパ
     });
 
     it("invalid: 金額の隣でない通貨コードと、一覧に無い通貨コードは数える", () => {
-      assert.deepEqual(acronymsIn("# Offer\n\nPrices are in USD. The fee is XYZ 250."), ["USD", "XYZ"]);
+      assert.deepEqual(acronymsIn("# Offer\n\nPrices are in USD. The fee is QPV 250."), ["USD", "QPV"]);
     });
 
     it("valid: 米国の住所の州略号", () => {

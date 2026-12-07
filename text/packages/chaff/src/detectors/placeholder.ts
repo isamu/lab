@@ -8,6 +8,7 @@ import { escapeRegExp } from "../orthography.ts";
  * 単位の前には空白 1 つを挟んでもよい（XX 月 XX 日）。ひな形が名前の代わりに書く O か X を 4 つ以上並べた語（OOOO、XXXX）も、
  * 単位が無くても略語ではない。3 つまで（AAA、XXX）は略語にもあり、ほかの文字の繰り返し（IIII、MMMMM）は崩れたローマ数字にもある。
  * 3 つまでの O か X の繰り返しも、同じ文に同じ形で 2 度以上置けば（OO で OO な方）、語の代わりに空けた欄で略語ではない。
+ * アルファベットの終わりを順に並べた語（XYZ、WXYZ）も、名前や理由の代わりに置く語で略語ではない。頭からの並び（ABC）は略語にもあるので数える。
  */
 
 type Span = { readonly start: number; readonly end: number };
@@ -19,6 +20,7 @@ const JOINED = new RegExp(String.raw`(?<![A-Za-z0-9_&])${PART}(?:${SEPARATOR}${P
 const CAPITALS = /[A-Z]+/gu;
 const LONG_REPEAT = /(?<![A-Za-z0-9_&])(?<letter>[OX])\k<letter>{3,}(?![A-Za-z0-9_&])/gu;
 const SHORT_REPEAT = /(?<![A-Za-z0-9_&])(?<letter>[OX])\k<letter>{1,2}(?![A-Za-z0-9_&])/gu;
+const ALPHABET_TAIL = /(?<![A-Za-z0-9_&])(?:V?W)?XYZ(?![A-Za-z0-9_&])/gu;
 /** 一つの文に置いた空欄の数がこれ以上なら、短い繰り返しも空欄と読む。一つだけの OO や XXX は略語（out of office の OOO）にもある。 */
 const REPEATED_BLANKS = 2;
 
@@ -52,4 +54,5 @@ export const placeholderSpans = (text: string, units: readonly string[]): Span[]
   ...beforeUnitSpans(text, units),
   ...[...text.matchAll(LONG_REPEAT)].map(spanOf),
   ...repeatedBlankSpans(text),
+  ...[...text.matchAll(ALPHABET_TAIL)].map(spanOf),
 ];
