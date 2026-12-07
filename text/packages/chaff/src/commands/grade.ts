@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { packageFor } from "../adapter-load.ts";
-import type { Config } from "../config/load.ts";
+import { CONFIG_FILE, type Config } from "../config/load.ts";
 import { readDocumentFile } from "../files.ts";
 import { GENRES } from "../genre.ts";
 import { gradeItem, type GradeSetup } from "../grade/grade-item.ts";
@@ -18,6 +18,9 @@ import { parseRubric, type Rubric } from "../grade/rubric.ts";
 import { parseRubricFile, type RubricFileProblem } from "../grade/rubric-file.ts";
 import { rubricRuleEntries, taskNamesOf, taskRuleIds } from "../grade/task-rubric.ts";
 import { rulesOf } from "../custom/load.ts";
+import { rubricWithCurrentIds } from "../grade/rubric-renames.ts";
+import { renamedRuleWarning } from "../rule-renamed-text.ts";
+import { ruleRenamesOf } from "../rule-renames.ts";
 import { summaryOf } from "../grade/summary.ts";
 import { GRADE_TEXT, type GradeText } from "../grade/text.ts";
 import { sharedLanguage, type UiLanguage } from "../ui.ts";
@@ -102,8 +105,18 @@ const readRubricFile = (path: string, text: GradeText): RubricRead | undefined =
   return undefined;
 };
 
-const readRubric = (rubricPath: string | undefined, config: Config, text: GradeText): RubricRead | undefined =>
-  rubricPath === undefined ? readConfigRubric(config, text) : readRubricFile(rubricPath, text);
+/** The rubric with each old rule id under its rules read as the new one, warned about on stderr. */
+const withCurrentIds = (read: RubricRead, config: Config, ui: UiLanguage): RubricRead => {
+  const place = read.file === undefined ? { file: config.path ?? CONFIG_FILE, base: "grade." } : { file: read.file.path, base: "" };
+  const moved = rubricWithCurrentIds(read.rubric, ruleRenamesOf(rulesOf("en", config)), place);
+  moved.renamed.forEach((use) => console.error(`chaff: ${renamedRuleWarning(use, ui)}`));
+  return { ...read, rubric: moved.rubric };
+};
+
+const readRubric = (rubricPath: string | undefined, config: Config, text: GradeText, ui: UiLanguage): RubricRead | undefined => {
+  const read = rubricPath === undefined ? readConfigRubric(config, text) : readRubricFile(rubricPath, text);
+  return read === undefined ? undefined : withCurrentIds(read, config, ui);
+};
 
 /** A rule id under the rubric's rules that chaff does not know. Said once here; each result also lists it as not run. */
 const warnUnknownRules = (rubric: RubricRead, config: Config, text: GradeText): void => {
@@ -222,7 +235,7 @@ export const runGrade = async (argv: readonly string[], context: GradeContext): 
   const options = runOptionsOf(argv, context);
   if (options === undefined) return GRADE_EXIT.unreadable;
   const { path } = options;
-  const rubric = readRubric(options.rubric, context.config, host);
+  const rubric = readRubric(options.rubric, context.config, host, context.ui);
   const read = rubric === undefined ? undefined : await readItems(path, options.variantField, taskNamesOf(rubric.rubric), host);
   const setup = read === undefined || rubric === undefined ? undefined : await setupFor(read.items, rubric, argv, context, host);
   if (setup === undefined || read === undefined || rubric === undefined || !(await expectReadable(path, read, setup, host))) return GRADE_EXIT.unreadable;

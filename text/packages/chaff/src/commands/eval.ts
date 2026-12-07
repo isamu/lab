@@ -13,6 +13,7 @@ import { limitsFor } from "../config/style.ts";
 import type { Config } from "../config/load.ts";
 import { profileFor } from "../profile/for-file.ts";
 import { CLI_TEXT } from "../cli-text.ts";
+import { currentFlagRule } from "./rule-setting.ts";
 import { uiLanguageOf, type Texts, type UiLanguage } from "../ui.ts";
 
 const TEXT: Texts<{
@@ -59,7 +60,7 @@ export const runEval = async (targets: readonly string[], argv: readonly string[
     return 1;
   }
   const { config, resolveGenre, flag, ui } = context;
-  const only = flag(argv, "--rule");
+  const only = currentFlagRule(rulesOf("en", config), flag(argv, "--rule"), "eval", ui);
   const docs = await Promise.all(
     paths.map(async (path) => {
       const source = await readDocumentFile(path);

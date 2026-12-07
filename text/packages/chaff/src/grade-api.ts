@@ -5,7 +5,7 @@ import { statSync } from "node:fs";
 import { resolve } from "node:path";
 import { packageFor } from "./adapter-load.ts";
 import { CLI_TEXT } from "./cli-text.ts";
-import { EMPTY, type Config } from "./config/load.ts";
+import { CONFIG_FILE, EMPTY, type Config } from "./config/load.ts";
 import { loadConfig } from "./config/read.ts";
 import { withStyle } from "./config/style.ts";
 import { withExtensions } from "./extension/load.ts";
@@ -16,11 +16,14 @@ import type { GradeExpect } from "./grade/expect.ts";
 import { readItem, type GradeItem } from "./grade/item.ts";
 import type { GradeResult } from "./grade/result.ts";
 import { parseRubric, type Rubric } from "./grade/rubric.ts";
+import { rubricWithCurrentIds } from "./grade/rubric-renames.ts";
 import { gradeSetup } from "./grade/setup.ts";
 import { taskNamesOf } from "./grade/task-rubric.ts";
 import { GRADE_TEXT } from "./grade/text.ts";
 import { compareVariantGroups, type VariantComparison } from "./grade/variants.ts";
 import { variantGroupsOf, type VariantInput } from "./grade/variants-input.ts";
+import { rulesOf } from "./custom/load.ts";
+import { ruleRenamesOf } from "./rule-renames.ts";
 import { settingProblems } from "./setting-problems.ts";
 import { loadStyles } from "./style-load.ts";
 
@@ -124,7 +127,8 @@ const configOf = async (given: string | Config | undefined): Promise<Config> => 
 const rubricOf = (config: Config): Rubric | undefined => {
   const parsed = parseRubric(config.grade);
   if ("problems" in parsed) throw new GradeInputError(parsed.problems.map((problem) => TEXT.rubricProblem(problem)));
-  return parsed.rubric;
+  // grade() has no channel for warnings, so an old rule id is read as the new one without one.
+  return rubricWithCurrentIds(parsed.rubric, ruleRenamesOf(rulesOf("en", config)), { file: config.path ?? CONFIG_FILE, base: "grade." }).rubric;
 };
 
 /**
