@@ -2,6 +2,7 @@
 // A stable rule id is promised until 2.0 (docs/stability.md), so an old id keeps working, with a warning naming the new one.
 
 import type { RuleDefinition } from "./plugin.ts";
+import { renamedIdPairs } from "./rule-id-resolution.ts";
 
 /** Old id → the id the rule has now. */
 export type RuleRenames = ReadonlyMap<string, string>;
@@ -11,11 +12,8 @@ export type RenamedUse = { readonly where: string; readonly from: string; readon
 
 export const NO_RENAMES: RuleRenames = new Map();
 
-/** Each rule's renamed_from. An old id that is some rule's id today stays that rule's: a rename never takes a live id. */
-export const ruleRenamesOf = (rules: readonly Pick<RuleDefinition, "id" | "renamed_from">[]): RuleRenames => {
-  const live = new Set(rules.map((rule) => rule.id));
-  return new Map(rules.flatMap((rule) => (rule.renamed_from ?? []).filter((old) => !live.has(old)).map((old): [string, string] => [old, rule.id])));
-};
+/** Each rule's renamed_from. An old id that is some rule's id today (a team's rule) stays that rule's (rule-id-resolution.ts). */
+export const ruleRenamesOf = (rules: readonly Pick<RuleDefinition, "id" | "renamed_from">[]): RuleRenames => new Map(renamedIdPairs(rules));
 
 /** The id a rule has now, for an id as written: an old id gives the new one, anything else comes back as it is. */
 export const currentRuleId = (id: string, renames: RuleRenames): string => renames.get(id) ?? id;
