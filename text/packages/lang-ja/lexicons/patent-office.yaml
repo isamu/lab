@@ -1,0 +1,16 @@
+# 特許の番号の前に置く特許庁の符号（EP 63,879、WO 90/01234）。符号は番号を出した庁を言うだけで、実務で展開しない。
+# 日本語の文書も外国の特許を符号と番号で引くので、英語と同じ語を置く。字面どおりに照らし、5 桁以上の番号のすぐ前でだけ外す。EP だけなら略語のまま。
+id: patent-office
+language: ja
+entries:
+  - pattern: EP
+  - pattern: WO
+  - pattern: GB
+  - pattern: DE
+  - pattern: FR
+  - pattern: JP
+  - pattern: CH
+  - pattern: CA
+  - pattern: AU
+  - pattern: CN
+  - pattern: KR

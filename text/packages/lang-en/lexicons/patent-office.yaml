@@ -1,0 +1,17 @@
+# Codes of patent offices written before a patent's number (as described in EP 63,879; WO 90/01234). The code names the office
+# that published the number and is not spelled out in practice. Matched as written, and only straight before a number of five
+# digits or more: EP or GB alone stays an acronym.
+id: patent-office
+language: en
+entries:
+  - pattern: EP
+  - pattern: WO
+  - pattern: GB
+  - pattern: DE
+  - pattern: FR
+  - pattern: JP
+  - pattern: CH
+  - pattern: CA
+  - pattern: AU
+  - pattern: CN
+  - pattern: KR
