@@ -6,6 +6,7 @@ import { optionsOf } from "./rule-options.ts";
 import { ruleGuideOf } from "./rule-guide.ts";
 import { fieldProblemSentence, fieldProblems } from "./rule-fields.ts";
 import { genresBeside } from "./known-genres.ts";
+import { onceByText } from "./once-by-text.ts";
 import { PACKAGE_DIR, readDir, readText } from "./package-files.ts";
 
 const RULES_DIR = join(PACKAGE_DIR, "rules");
@@ -194,12 +195,7 @@ const ruleOf = (raw: Record<string, unknown>, levels: LevelTable, levelSets: Lev
 });
 
 /** loadRules は一つの実行で何度も呼ばれ、全部の rule の YAML を毎回解析すると実行の大半がそこに消える。同じ本文は一度だけ解析する。 */
-const parsedRules = new Map<string, unknown>();
-
-const parsedText = (text: string): unknown => {
-  if (!parsedRules.has(text)) parsedRules.set(text, parse(text));
-  return parsedRules.get(text);
-};
+const parsedText = onceByText(parse);
 
 /**
  * 読めない rule ファイルは、どれが何で読めないかを言う。
