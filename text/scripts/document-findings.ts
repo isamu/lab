@@ -1,8 +1,10 @@
 // Whole-document chaff runs for yarn corpus, yarn bench:ai and yarn planted, one job per document, so scripts/in-children.ts can spread
 // them over the cores. The results come back in the jobs' order, so the reports read as one process would print them.
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { allFindings, genreFindings, structureFindings, type CorpusFinding } from "./corpus-findings.ts";
 import { mapInChildren } from "./in-children.ts";
+import { weightedPieces } from "./pieces.ts";
+import { testWidth } from "./test-width.ts";
 
 /**
  * One document: `file` on disk, read by chaff as `readAs` (its name picks Markdown or text). "structure" runs the
@@ -53,9 +55,43 @@ export const documentFindingsHere = async (runs: unknown): Promise<CorpusFinding
 const isFindingList = (value: unknown): value is CorpusFinding[] =>
   Array.isArray(value) && value.every((finding) => isRecord(finding) && typeof finding["rule"] === "string" && typeof finding["line"] === "number");
 
-/** Every run's findings, side by side in several processes, in the runs' order. */
-export const documentFindings = async (runs: readonly DocumentRun[]): Promise<CorpusFinding[][]> => {
-  const found = await mapInChildren(import.meta.url, "documentFindingsHere", runs);
+/** A document's size on disk, standing in for how long chaff takes over it; an unreadable file is left for the worker to name. */
+const sizeOf = (run: DocumentRun): number => {
+  try {
+    return statSync(run.file).size;
+  } catch {
+    return 0;
+  }
+};
+
+type IndexedRun = { readonly at: number; readonly run: DocumentRun };
+
+type IndexedFindings = { readonly at: number; readonly findings: CorpusFinding[] };
+
+/** One process over a hand of runs, one after another. */
+const handFindings = async (hand: readonly IndexedRun[]): Promise<IndexedFindings[]> => {
+  const found = await mapInChildren(
+    import.meta.url,
+    "documentFindingsHere",
+    hand.map(({ run }) => run),
+    1,
+  );
   if (!found.every(isFindingList)) throw new Error("document findings: a worker returned something other than findings");
-  return found;
+  return found.map((findings, inHand) => ({ at: hand[inHand]?.at ?? -1, findings }));
+};
+
+/**
+ * Every run's findings, side by side in several processes, in the runs' order. The runs are split by size rather than
+ * dealt in turn, so the few large documents do not land in one process.
+ */
+export const documentFindings = async (runs: readonly DocumentRun[]): Promise<CorpusFinding[][]> => {
+  if (runs.length === 0) return [];
+  const hands = weightedPieces(
+    runs.map((run, at) => ({ at, run })),
+    ({ run }) => sizeOf(run),
+    Math.min(testWidth(), runs.length),
+  );
+  const found = (await Promise.all(hands.map(handFindings))).flat().toSorted((left, right) => left.at - right.at);
+  if (found.length !== runs.length || found.some(({ at }, index) => at !== index)) throw new Error("document findings: a run's findings went missing");
+  return found.map(({ findings }) => findings);
 };
