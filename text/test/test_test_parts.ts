@@ -1,16 +1,17 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-  HEAVY_FILES,
   HEAVY_FILE_WIDTH,
   OWN_JOB_FILES,
   UNMEASURED_FILE_MS,
   balancedParts,
+  isHeavyFile,
   parsePart,
   partFiles,
   type TestTimes,
 } from "../scripts/test-parts.ts";
 
+const HEAVY_FILES = ["test/test_guide_screen_output_1.ts", "test/test_rule_reference_examples_1.ts", "test/test_rule_reference_examples_2.ts"];
 const FILES = ["test/test_a.ts", ...HEAVY_FILES, "test/test_b.ts", "test/test_c.ts", ...OWN_JOB_FILES, "test/test_d.ts", "examples/x/test/test_e.mjs"];
 const SPLIT_FILES = FILES.filter((file) => !OWN_JOB_FILES.includes(file));
 const PART_COUNTS = [1, 2, 3, 4, 5, 8];
@@ -51,20 +52,16 @@ const assertEveryFileOnce = (seed: number, parts: number): void => {
   assert.deepEqual(new Set(all), new Set(expected), `seed ${seed}, ${parts} parts`);
 };
 
-/** Each part's time as the split counts it, and the gap between the longest and the shortest part (part 1 left out when it holds only the heavy files). */
+/** Each part's time as the split counts it (a heavy file weighted), and the gap between the longest and the shortest part. */
 const loadSpread = (seed: number): { spread: number; longestFile: number; loads: number[] } => {
   const { files, times } = generatedCase(seed);
-  const rest = files.filter((file) => !HEAVY_FILES.includes(file) && !OWN_JOB_FILES.includes(file));
-  const known = rest.map((file) => times[file]).filter((ms) => ms !== undefined);
+  const plain = files.filter((file) => !HEAVY_FILES.includes(file) && !OWN_JOB_FILES.includes(file));
+  const known = plain.map((file) => times[file]).filter((ms) => ms !== undefined);
   const middle = known.toSorted((left, right) => left - right)[Math.floor(known.length / 2)] ?? UNMEASURED_FILE_MS;
-  const time = (file: string): number => times[file] ?? middle;
-  const heavyLoad = Math.max(...HEAVY_FILES.map(time)) * HEAVY_FILE_WIDTH;
-  const parts = balancedParts(files, 4, times);
-  const plainTime = (part: readonly string[]): number => part.filter((file) => !HEAVY_FILES.includes(file)).reduce((sum, file) => sum + time(file), 0);
-  const loads = parts.map((part, index) => plainTime(part) + (index === 0 ? heavyLoad : 0));
-  const onlyHeavyInPartOne = parts[0]?.every((file) => HEAVY_FILES.includes(file)) === true;
-  const spread = Math.max(...loads.slice(onlyHeavyInPartOne ? 1 : 0)) - Math.min(...loads);
-  return { spread, longestFile: Math.max(0, ...rest.map(time)), loads };
+  const time = (file: string): number => (times[file] ?? middle) * (HEAVY_FILES.includes(file) ? HEAVY_FILE_WIDTH : 1);
+  const loads = balancedParts(files, 4, times).map((part) => part.reduce((sum, file) => sum + time(file), 0));
+  const spread = Math.max(...loads) - Math.min(...loads);
+  return { spread, longestFile: Math.max(0, ...files.filter((file) => !OWN_JOB_FILES.includes(file)).map(time)), loads };
 };
 
 describe("partFiles", () => {
@@ -81,10 +78,10 @@ describe("partFiles", () => {
     SEEDS.forEach((seed) => PART_COUNTS.filter((parts) => parts > 1).forEach((parts) => assertEveryFileOnce(seed, parts)));
   });
 
-  it("重いファイルは部分 1 に入り、どの部分もファイルの順を保つ", () => {
+  it("重いファイルは部分の数だけあれば別々の部分に入り、どの部分もファイルの順を保つ", () => {
     const { files, times } = generatedCase(7);
     const parts = allParts(files, 4, times);
-    HEAVY_FILES.forEach((file) => assert.ok(parts[0]?.includes(file), file));
+    parts.forEach((part) => assert.ok(part.filter((file) => HEAVY_FILES.includes(file)).length <= 1, part.join(", ")));
     parts.forEach((part) =>
       assert.deepEqual(
         part,
@@ -93,7 +90,7 @@ describe("partFiles", () => {
     );
   });
 
-  it("部分の時間は揃う: 最も長い部分と最も短い部分の差は、一番長いファイル一つ分を超えない（部分 1 が重いファイルだけで一番長いときを除く）", () => {
+  it("部分の時間は揃う: 最も長い部分と最も短い部分の差は、一番長いファイル一つ分（重いファイルは重みを掛けた時間）を超えない", () => {
     SEEDS.forEach((seed) => {
       const { spread, longestFile, loads } = loadSpread(seed);
       assert.ok(spread <= longestFile, `seed ${seed}: loads ${loads.join(", ")}, longest file ${longestFile}`);
@@ -116,7 +113,7 @@ describe("partFiles", () => {
     ]);
   });
 
-  it("重いファイルの時間が長ければ、部分 1 にはほかのファイルを入れない", () => {
+  it("重いファイルの時間が長ければ、その部分にはほかのファイルを入れない", () => {
     const times = {
       [HEAVY_FILES[0] ?? ""]: 1_000_000,
       "test/test_a.ts": 10,
@@ -125,7 +122,22 @@ describe("partFiles", () => {
       "test/test_d.ts": 10,
       "examples/x/test/test_e.mjs": 10,
     };
-    assert.deepEqual(partFiles(FILES, 1, 3, times), HEAVY_FILES);
+    assert.deepEqual(
+      allParts(FILES, 3, times).find((part) => part.includes(HEAVY_FILES[0] ?? "")),
+      [HEAVY_FILES[0]],
+    );
+  });
+
+  it("重いファイルは、手引きの画面と rule の例を分けた組のファイルだけ", () => {
+    HEAVY_FILES.forEach((file) => assert.ok(isHeavyFile(file), file));
+    [
+      "test/test_rule_reference.ts",
+      "test/test_guide_screen_output.ts",
+      "test/test_rule_reference_examples_.ts",
+      "test/test_guide_screen_output_1.mjs",
+      "test/test_a.ts",
+      "x/test/test_rule_reference_examples_1.ts",
+    ].forEach((file) => assert.ok(!isHeavyFile(file), file));
   });
 
   it("表の壊れた値（負、NaN、無限）は測っていないものとして扱い、同じ入力からはいつも同じ分け方になる", () => {
