@@ -1,7 +1,7 @@
 // Runs chaff's command line for the guide pages' screens. With an output path, it runs every screen that keeps a
 // "{not-run}" or "{counts}" line and writes what chaff printed there, for the site to fill in at build
-// (site/src/lib/screenFills.ts), so a new rule changes no guide page. test/test_guide_screen_output.ts runs every screen
-// and compares it with the page. Where a screen's documents come from is in scripts/guide-screens-parse.ts.
+// (site/src/lib/screenFills.ts), so a new rule changes no guide page. test/test_guide_screen_output_<n>.ts run every screen
+// and compare it with the page. Where a screen's documents come from is in scripts/guide-screens-parse.ts.
 //   node scripts/guide-screens.ts <out.json>
 //   node scripts/guide-screens.ts --check en/commands.md ...   print each screen of these pages that differs from chaff
 //   node scripts/guide-screens.ts --update en/commands.md ...  rewrite those screens to what chaff prints (yarn screens:update)
