@@ -4,7 +4,16 @@ status: stable
 how_to_find: clause-chain
 requires: [pos]
 extra_word_lists:
-  [verb-phrase-particle, te-prohibition-predicate, te-permission-predicate, te-helper-verb, clause-closing-copula, te-linked-verb, conjunctive-phrase]
+  [
+    verb-phrase-particle,
+    te-prohibition-predicate,
+    te-permission-predicate,
+    te-helper-verb,
+    clause-closing-copula,
+    te-linked-verb,
+    conjunctive-phrase,
+    clause-joining-particle,
+  ]
 languages: [ja]
 severity: info
 
@@ -13,8 +22,8 @@ name:
   en: Too many clauses chained in one sentence
 
 why:
-  ja: 「調べて、まとめ、報告したが、返事がないので、もう一度送ったところ、」のように、「て」「が」「ので」や読点で節を次々につなぐと、読み手はどの節がどれに係るのかを覚えたまま最後まで読むことになります。文の長さが上限に収まっていても起きます。数えるのは、接続助詞（て・が・ので・から・ば・たら・ながら など）と、読点で止めた動詞・形容詞（まとめ、）です。「調べている」「読んでもらう」のような補助動詞へのつなぎは一つの述語なので数えません。鉤括弧で引いたものの中も数えません。
-  en: In Japanese, chaining clause after clause with て, が, ので or a comma after a verb makes the reader hold how each one attaches until the end of the sentence, even when the sentence is within the length limit. Conjunctive particles and verbs or adjectives stopped by a comma are counted; て joining a helper verb (調べている) is one predicate and is not. Anything in 「」 is not counted.
+  ja: 「調べて、まとめ、報告したが、返事がないので、もう一度送ったところ、」のように、「て」「が」「ので」や読点で節を次々につなぐと、読み手はどの節がどれに係るのかを覚えたまま最後まで読むことになります。文の長さが上限に収まっていても起きます。数えるのは、接続助詞（て・が・ので・から・ば・たら・ながら など）と、読点で止めた動詞・形容詞（まとめ、）と、述語のあとで読点に続く「とともに」（整備を図るとともに、）です。「調べている」「読んでもらう」のような補助動詞へのつなぎは一つの述語なので数えません。鉤括弧で引いたものの中も数えません。
+  en: In Japanese, chaining clause after clause with て, が, ので or a comma after a verb makes the reader hold how each one attaches until the end of the sentence, even when the sentence is within the length limit. Conjunctive particles, verbs or adjectives stopped by a comma, and とともに after a predicate and before a comma (整備を図るとともに、) are counted; て joining a helper verb (調べている) is one predicate and is not. Anything in 「」 is not counted.
 
 message:
   ja: 一文に節が {count} つつながっています（{limit} つまで）

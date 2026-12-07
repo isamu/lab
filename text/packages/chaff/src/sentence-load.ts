@@ -157,18 +157,28 @@ const surfaces = (tokens: readonly Token[], from: number, to: number): string =>
     .map((token) => token.surface)
     .join("");
 
+/** The words from `from` up to the verb, and the verb in its dictionary form (に基づく). */
+const dictionaryForm = (tokens: readonly Token[], from: number, verb: number): string => `${surfaces(tokens, from, verb - 1)}${tokens[verb]?.lemma ?? ""}`;
+
 /**
  * The ways a phrase particle ending at `at` can be listed: the particle and the verb's dictionary form (に基づく), with the noun
  * a する verb is written on (と比較する), or as written through the clause end, through the word after it (によると), and
  * through the two words after it (にしても、). None when the particle follows a predicate: 行くにしても is a clause of its own.
+ * After a na-adjective (its に read as PART) only the form with that word is a key (必要に応じる): 柔軟に応じて is a clause.
  */
 const phraseKeys = (tokens: readonly Token[], at: number): readonly string[] => {
   const verb = verbBefore(tokens, at);
   const written = tokens[verb - 1]?.pos === "NOUN" && tokens[verb]?.lemma === "する" ? verb - 1 : verb;
-  const particle = tokens[written - 1];
-  if (tokens[verb]?.pos !== "VERB" || particle?.pos !== "ADP" || PREDICATE.has(tokens[written - 2]?.pos ?? "")) return [];
-  const lemma = `${surfaces(tokens, written - 1, verb - 1)}${tokens[verb]?.lemma ?? ""}`;
-  return [lemma, surfaces(tokens, written - 1, at), surfaces(tokens, written - 1, at + 1), surfaces(tokens, written - 1, at + 2)];
+  const particle = tokens[written - 1]?.pos;
+  if (tokens[verb]?.pos !== "VERB") return [];
+  if (particle === "PART") return tokens[written - 2]?.pos === "NOUN" ? [dictionaryForm(tokens, written - 2, verb)] : [];
+  if (particle !== "ADP" || PREDICATE.has(tokens[written - 2]?.pos ?? "")) return [];
+  return [
+    dictionaryForm(tokens, written - 1, verb),
+    surfaces(tokens, written - 1, at),
+    surfaces(tokens, written - 1, at + 1),
+    surfaces(tokens, written - 1, at + 2),
+  ];
 };
 
 /**
@@ -240,6 +250,13 @@ const stretchStart = (tokens: readonly Token[], at: number): number => tokens.sl
 const isConjunctivePhrase = (tokens: readonly Token[], at: number, phrases: ReadonlySet<string>): boolean =>
   tokens[at]?.pos === "SCONJ" && (phrases.has(surfaces(tokens, at, at + 1)) || phrases.has(surfaces(tokens, stretchStart(tokens, at), at)));
 
+/**
+ * Whether the particle at `at` is listed as one that joins clauses (とともに) and stands after a predicate and before a comma
+ * (整備を図るとともに、): the tokenizer reads it as a case particle, but it closes the clause as 図り、 would.
+ */
+const isJoiningParticle = (tokens: readonly Token[], at: number, joiners: ReadonlySet<string>): boolean =>
+  tokens[at]?.pos === "ADP" && joiners.has(tokens[at]?.surface ?? "") && PREDICATE.has(tokens[at - 1]?.pos ?? "") && COMMA.has(tokens[at + 1]?.surface ?? "");
+
 const OPENING_PAREN = new Set(["(", "（"]);
 const CLOSING_PAREN = new Set([")", "）"]);
 const ITEM_NUMBER = /^[0-9０-９]+$/u;
@@ -278,6 +295,7 @@ export type ClauseWords = {
   readonly copulas?: readonly string[];
   readonly linkedVerbs?: readonly string[];
   readonly conjunctivePhrases?: readonly string[];
+  readonly joiningParticles?: readonly string[];
 };
 
 /**
@@ -298,6 +316,7 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
   const copulas = new Set(words.copulas);
   const linked = new Set(words.linkedVerbs);
   const conjunctives = new Set(words.conjunctivePhrases);
+  const joiners = new Set(words.joiningParticles);
   const isNoJoin = (at: number): boolean =>
     isProhibition(tokens, at, prohibitions) ||
     isPermission(tokens, at, permissions) ||
@@ -308,7 +327,11 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
     closesContent(tokens, at) ||
     joinsNouns(tokens, at);
   const isEnd = (token: Token, at: number): boolean =>
-    at < last && !listed.has(token) && endsClause(token, tokens[at + 1]) && !isPhraseParticle(tokens, at, phrases) && !isNoJoin(at);
+    at < last &&
+    !listed.has(token) &&
+    (endsClause(token, tokens[at + 1]) || isJoiningParticle(tokens, at, joiners)) &&
+    !isPhraseParticle(tokens, at, phrases) &&
+    !isNoJoin(at);
   const ends = tokens.flatMap((token, at) => (isEnd(token, at) ? [at] : []));
   return 1 + ends.filter((at, index) => !repeatsVerb(tokens, at, ends[index - 1])).length;
 };
