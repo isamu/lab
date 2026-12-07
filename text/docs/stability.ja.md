@@ -60,6 +60,8 @@ YAML に `status: stable` と書いたルールは、id を変えません（`ch
 chaff.yaml の `rules` `options` `by_path` `allow`、chaff.yaml か `--rubric` のファイルに書いた `grade` の rules、スタイルの `rules` `options` `limits`、stet のコメント、`explain` `relax` `strict` `off` `enable` のコマンド、`eval` と `feedback` の `--rule` です。
 そのときは新しい id を名指しする警告を出し、次のメジャー版まで古い id を受け付けます。
 `relax` などは、古い id の場所に新しい id を書きます。
+チームの `custom_rules` のルールが古い id を自分の id にしていても、そのまま受け付けます。
+その id はどこで読んでもチームのルールを指し、名前が変わったルールは新しい id で指すよう、一度だけ警告します。
 
 ### ジャンルの id
 
