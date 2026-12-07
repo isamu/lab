@@ -1,0 +1,6 @@
+# 目的を言う助動詞の形（間に合わせるべく、）。「間に合わせるため、」と同じく何のためかを言い、節をつながない。
+# clause-chain は、読点の前のこの形を節のつなぎ目に数えない。書いたとおりの形を載せる。
+id: clause-purpose-form
+language: ja
+entries:
+  - pattern: べく
