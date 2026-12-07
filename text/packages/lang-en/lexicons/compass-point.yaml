@@ -1,0 +1,17 @@
+# Compass points written short (NE, SSW). Before a place (NE Pacific Basin) they are a direction, not an acronym, and
+# undefined-acronym does not count them. Matched as written.
+id: compass-point
+language: en
+entries:
+  - pattern: "NE"
+  - pattern: "NW"
+  - pattern: "SE"
+  - pattern: "SW"
+  - pattern: "NNE"
+  - pattern: "ENE"
+  - pattern: "ESE"
+  - pattern: "SSE"
+  - pattern: "SSW"
+  - pattern: "WSW"
+  - pattern: "WNW"
+  - pattern: "NNW"

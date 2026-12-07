@@ -48,6 +48,7 @@ extra_word_lists:
     abbreviation-noun,
     heading-phrase-joiner,
     pronunciation-marker,
+    compass-point,
     post-box-label,
     patent-office,
   ]
