@@ -21,7 +21,61 @@ defaults:
     working-directory: text/site
 
 jobs:
+  # 例と画面の出力は、chaff を全部の rule の例と手引きの画面にかけて作る。一つの job で続けて作ると時間の上限に近づくので、
+  # rule の例と手引きの画面を別の job で並べて作り、artifact で build に渡す。どちらも chaff の依存だけで動き、site の依存は要らない。
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { piece: rules, script: rule-examples.ts, out: rule-examples.json }
+          - { piece: screens, script: guide-screens.ts, out: guide-screens.json }
+    name: examples (${{ matrix.piece }})
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        id: setup-node
+        with:
+          node-version: "24"
+
+      # build の job と同じ key。保存は build がする。
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            text/node_modules
+            text/packages/*/node_modules
+            text/site/node_modules
+          key: chaff-site-node-modules-${{ runner.os }}-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('text/yarn.lock', 'text/site/yarn.lock') }}
+          restore-keys: chaff-site-node-modules-${{ runner.os }}-${{ steps.setup-node.outputs.node-version }}-
+
+      - name: install chaff
+        working-directory: text
+        run: yarn install --frozen-lockfile
+
+      - name: build chaff
+        working-directory: text
+        run: yarn build
+
+      - name: ${{ matrix.piece }}
+        env:
+          SCRIPT: ${{ matrix.script }}
+          OUT: ${{ matrix.out }}
+        run: node "../scripts/$SCRIPT" "src/generated/$OUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-examples-${{ matrix.piece }}
+          path: text/site/src/generated/${{ matrix.out }}
+          if-no-files-found: error
+          retention-days: 1
+
   build:
+    needs: examples
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -49,7 +103,7 @@ jobs:
         working-directory: text
         run: yarn install --frozen-lockfile
 
-      # The reference's examples are run through chaff's command line (yarn examples), which loads the built language packages.
+      # The home page's screens and the playground's files are made with chaff's command line, which loads the built language packages.
       - name: build chaff
         working-directory: text
         run: yarn build
@@ -59,9 +113,15 @@ jobs:
       - name: format:check
         run: yarn format:check
 
-      # yarn typecheck と yarn build はどちらも先に yarn examples を走らせる。chaff を全部の例と画面にかけるので、ここで一度だけ作る。
-      - name: examples
-        run: yarn examples
+      # yarn examples の残り。rule の例と手引きの画面は examples の job が作ったものを受け取る。
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: site-examples-*
+          path: text/site/src/generated
+          merge-multiple: true
+
+      - name: examples (playground files, home screens)
+        run: node ../scripts/browser-files.ts public/playground && node ../scripts/home-screens.ts src/generated/home-screens.json
 
       - name: typecheck
         run: yarn astro check
