@@ -1,6 +1,8 @@
 // Runs chaff's command line on every rule's example, before and after, and keeps what it said about that rule.
 // The site shows these messages beside the examples, so a page never shows a message chaff no longer prints.
-//   node scripts/rule-examples.ts <out.json>
+//   node scripts/rule-examples.ts <out.json>                        every example
+//   node scripts/rule-examples.ts <out.json> --part 2/3             the second of three pieces (CI runs them side by side)
+//   node scripts/rule-examples.ts --merge <out.json> <piece.json>...  the pieces as one whole run writes them
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { stringify } from "yaml";
@@ -9,6 +11,8 @@ import type { RuleDefinition } from "../packages/chaff/src/plugin.ts";
 import type { ExampleFinding, ExampleOutcome, RuleExample } from "../packages/chaff/src/rule-guide.ts";
 import { runCli } from "../test/cli-run.ts";
 import { mapInChildren } from "./in-children.ts";
+import { jobsOfPiece, mergedOutcomes, type ExampleJob } from "./rule-examples-pieces.ts";
+import { parsePart } from "./test-parts.ts";
 import { measuredOffOn } from "./rules-measure-files.ts";
 
 const BEFORE = "before.md";
@@ -127,9 +131,6 @@ const runExample = async (rule: string, language: string, example: RuleExample):
 
 const examplesOf = (rule: RuleDefinition): [string, RuleExample][] => Object.entries(rule.guide?.examples ?? {});
 
-/** One example to run: a rule of loadRules("en") and the language of its example. */
-type ExampleJob = { readonly rule: string; readonly language: string };
-
 const isExampleJob = (value: unknown): value is ExampleJob =>
   typeof value === "object" && value !== null && "rule" in value && typeof value.rule === "string" && "language" in value && typeof value.language === "string";
 
@@ -161,18 +162,38 @@ const isOutcome = (value: unknown): value is ExampleOutcome =>
   Array.isArray(value.after) &&
   value.after.every(isFinding);
 
-/** Every example of every rule (rules of loadRules("en")), one command-line run per rule and language, several processes at once. */
-export const runAllExamples = async (rules: readonly RuleDefinition[]): Promise<ExampleOutcome[]> => {
-  const jobs: ExampleJob[] = rules.flatMap((rule) => examplesOf(rule).map(([language]) => ({ rule: rule.id, language })));
+/** Every example of the given rules (rules of loadRules("en")), in the order a whole run writes them. */
+export const exampleJobsOf = (rules: readonly RuleDefinition[]): ExampleJob[] =>
+  rules.flatMap((rule) => examplesOf(rule).map(([language]) => ({ rule: rule.id, language })));
+
+/** The given examples, one command-line run per rule and language, several processes at once. */
+const runExamples = async (jobs: readonly ExampleJob[]): Promise<ExampleOutcome[]> => {
   const outcomes = await mapInChildren(import.meta.url, "runExampleJobs", jobs);
   if (!outcomes.every(isOutcome)) throw new Error("rule-examples: a worker returned something other than an example's outcome");
   return outcomes;
 };
 
-if (import.meta.main) {
-  const out = process.argv[2];
-  if (out === undefined) throw new Error("usage: node scripts/rule-examples.ts <out.json>");
-  const outcomes = await runAllExamples(loadRules("en"));
+/** Every example of every rule (rules of loadRules("en")), one command-line run per rule and language, several processes at once. */
+export const runAllExamples = async (rules: readonly RuleDefinition[]): Promise<ExampleOutcome[]> => runExamples(exampleJobsOf(rules));
+
+const readOutcomes = (path: string): ExampleOutcome[] => {
+  const parsed: unknown = JSON.parse(readFileSync(resolve(path), "utf8"));
+  if (!Array.isArray(parsed) || !parsed.every(isOutcome)) throw new Error(`rule-examples: ${path} is not the output of scripts/rule-examples.ts`);
+  return parsed;
+};
+
+const writeOutcomes = (out: string, outcomes: readonly ExampleOutcome[]): void => {
   mkdirSync(dirname(resolve(out)), { recursive: true });
   writeFileSync(resolve(out), `${JSON.stringify(outcomes, null, 2)}\n`, "utf8");
+};
+
+const USAGE = "usage: node scripts/rule-examples.ts <out.json> [--part <i>/<n>] | --merge <out.json> <piece.json> ...";
+
+if (import.meta.main) {
+  const { part, parts, rest } = parsePart(process.argv.slice(2));
+  const jobs = exampleJobsOf(loadRules("en"));
+  const [first, out, ...pieces] = rest;
+  if (first === "--merge" && out !== undefined) writeOutcomes(out, mergedOutcomes(jobs, pieces.map(readOutcomes)));
+  else if (first !== undefined && first !== "--merge") writeOutcomes(first, await runExamples(jobsOfPiece(jobs, part, parts)));
+  else throw new Error(USAGE);
 }
