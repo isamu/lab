@@ -1,0 +1,11 @@
+# The word between a quoted code and the name it stands for, in a list that defines codes ("QN" for North Quay, "QS" for
+# South Quay). undefined-acronym does not ask to spell out the codes of such a list.
+id: code-name-joiner
+language: en
+entries:
+  - pattern: for
+  - pattern: for the
+  - pattern: is used for
+  - pattern: is used for the
+  - pattern: stands for
+  - pattern: stands for the

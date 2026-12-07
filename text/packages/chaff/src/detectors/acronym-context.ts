@@ -19,6 +19,7 @@ import { quotedLabelSpans } from "./quoted-label.ts";
 import { eventTitleSpans } from "./event-title-item.ts";
 import { priceListSpans } from "./price-list.ts";
 import { codePrefixSpans } from "./code-prefix.ts";
+import { quotedCodeListSpans } from "./quoted-code-list.ts";
 import { spacedNameSpans } from "./spaced-name.ts";
 import { pronunciationSpans } from "./pronunciation.ts";
 
@@ -322,4 +323,5 @@ export const unreportedAcronymSpans = (
   ...quotedLabelSpans(source, wordsOf("control-noun")),
   ...eventTitleSpans(source, wordsOf("talk-kind")),
   ...codePrefixSpans(source, wordsOf("code-prefix-phrase")),
+  ...quotedCodeListSpans(source, wordsOf("code-name-joiner")),
 ];
