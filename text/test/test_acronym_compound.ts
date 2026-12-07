@@ -68,7 +68,7 @@ describe("undefined-acronym: - で繋いだ略語は 1 語", () => {
   });
 
   it("invalid: 部品の 1 つだけが通じても、繋いだ語は指摘する", () => {
-    assert.deepEqual(reportedAcronyms(en, "# Trade\n\nThe US-XYZ talks resume."), ["US-XYZ"]);
+    assert.deepEqual(reportedAcronyms(en, "# Trade\n\nThe US-QPV talks resume."), ["US-QPV"]);
   });
 
   it("invalid: 小文字の語と繋いだ略語は、略語だけを数える", () => {
@@ -76,15 +76,15 @@ describe("undefined-acronym: - で繋いだ略語は 1 語", () => {
   });
 
   it("invalid: 後ろに 1 文字の大文字を繋いだ略語は、略語だけを数える", () => {
-    assert.deepEqual(reportedAcronyms(en, "# Data\n\nThe XYZ-B plan ships."), ["XYZ"]);
+    assert.deepEqual(reportedAcronyms(en, "# Data\n\nThe QPV-B plan ships."), ["QPV"]);
   });
 
-  it("valid: 前に 1 文字を繋いだ語（T-XYZ）は一つの名前で、略語を数えない", () => {
-    assert.deepEqual(reportedAcronyms(en, "# Data\n\nWe write T-XYZ queries."), []);
+  it("valid: 前に 1 文字を繋いだ語（T-QPV）は一つの名前で、略語を数えない", () => {
+    assert.deepEqual(reportedAcronyms(en, "# Data\n\nWe write T-QPV queries."), []);
   });
 
   it("invalid: 長すぎる大文字の語と繋いだ略語は、略語だけを数える", () => {
-    assert.deepEqual(reportedAcronyms(en, "# Data\n\nThe XYZ-ABCDEFGH module ships."), ["XYZ"]);
+    assert.deepEqual(reportedAcronyms(en, "# Data\n\nThe QPV-ABCDEFGH module ships."), ["QPV"]);
   });
 
   it("valid: 数字を含むものは識別子（COVID-19、SARS-CoV-2）", () => {
@@ -124,7 +124,7 @@ describe("undefined-acronym: 2 語の強調", () => {
 
   it("invalid: 2 語の強調の続きでも、区切りの後ろの略語は数える", () => {
     assert.deepEqual(reportedAcronyms(en, "# Notice\n\nNEW GUIDELINES: SRE team owns this."), ["SRE"]);
-    assert.deepEqual(reportedAcronyms(en, "# Notice\n\nSee BILLING CODE, XYZ first."), ["XYZ"]);
+    assert.deepEqual(reportedAcronyms(en, "# Notice\n\nSee BILLING CODE, QPV first."), ["QPV"]);
   });
 
   it("invalid: 長い大文字の語と小文字の語を挟んだ略語は数える", () => {

@@ -33,14 +33,14 @@ describe("codeWords", () => {
 
 describe("citedVenues", () => {
   it("capitals followed by a year in a link's text", () => {
-    const source = "As said ([Jane Roe, FOSDEM 2024, 18:10](https://fosdem.org/2024/talk/)) by the XYZ team.";
+    const source = "As said ([Jane Roe, FOSDEM 2024, 18:10](https://fosdem.org/2024/talk/)) by the QPV team.";
     assert.deepEqual([...citedVenues(source, linkSpans(source))], ["FOSDEM"]);
     const reference = "It was said at [Jane Roe, FOSDEM 2024][talk].\n\n[talk]: https://fosdem.org/2024/talk/\n";
     assert.deepEqual([...citedVenues(reference, linkSpans(reference))], ["FOSDEM"]);
   });
 
   it("not capitals with no year, a year outside the link, a number that is no year, or no link", () => {
-    const noYear = "See [the XYZ team](https://xyz.org/) and [the SRE notes](https://example.org/sre).";
+    const noYear = "See [the QPV team](https://qpv.org/) and [the SRE notes](https://example.org/sre).";
     assert.deepEqual([...citedVenues(noYear, linkSpans(noYear))], []);
     const outside = "At FOSDEM 2024 ([Jane Roe](https://example.org/talk/)).";
     assert.deepEqual([...citedVenues(outside, linkSpans(outside))], []);
@@ -68,9 +68,9 @@ describe("undefined-acronym and words the document makes known", () => {
 
   it("invalid: the same words without code, in a title, outside a cited link, or a site a link leads to, are still reported", () => {
     assert.deepEqual(reportedAcronyms(ja, "# 手引き\n\n単一の表への QRYX でも別名を付ける。\n"), ["QRYX"]);
-    assert.deepEqual(reportedAcronyms(en, "# Notes\n\nAsk the XYZ desk (`XYZ`).\n"), ["XYZ"]);
+    assert.deepEqual(reportedAcronyms(en, "# Notes\n\nAsk the QPV desk (`QPV`).\n"), ["QPV"]);
     assert.deepEqual(reportedAcronyms(en, "# The ACME naming guide\n\nName every ACME resource.\n"), ["ACME"]);
     assert.deepEqual(reportedAcronyms(en, "# Notes\n\nIt was said at FOSDEM 2024 ([Jane Roe](https://example.org/talk/)).\n"), ["FOSDEM"]);
-    assert.deepEqual(reportedAcronyms(en, "# Notes\n\nAsk [the XYZ team](https://xyz.org/).\n"), ["XYZ"]);
+    assert.deepEqual(reportedAcronyms(en, "# Notes\n\nAsk [the QPV team](https://qpv.org/).\n"), ["QPV"]);
   });
 });

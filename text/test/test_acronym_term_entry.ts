@@ -157,7 +157,7 @@ describe("略語の用語集：用語集では、見出し語の後ろの段落�
   });
 
   it("invalid: 空白で並べた大文字の語（見出しや略語の並び）は見出し語ではない", () => {
-    assert.deepEqual(reportedAcronyms(en, glossaryWith("XYZ QRS\n\nThese tools are used together.", "Teams run XYZ daily.")), ["XYZ", "QRS"]);
+    assert.deepEqual(reportedAcronyms(en, glossaryWith("QPV QRS\n\nThese tools are used together.", "Teams run QPV daily.")), ["QPV", "QRS"]);
   });
 
   [
@@ -190,7 +190,7 @@ describe("略語の用語集：見出し語の書き方ごとに、用語集か�
   });
 
   it("invalid: 箇条書きの用語集でも、略語だけの行の後ろの段落は定義と読まない", () => {
-    assert.deepEqual(reportedAcronyms(en, listWith("XYZ\n\nThese tools are used together.", "Teams run XYZ daily.")), ["XYZ"]);
+    assert.deepEqual(reportedAcronyms(en, listWith("QPV\n\nThese tools are used together.", "Teams run QPV daily.")), ["QPV"]);
   });
 
   it("invalid: 名前を添えた見出し語が足りなければ、箇条書きの後ろの定義は名前を求める", () => {

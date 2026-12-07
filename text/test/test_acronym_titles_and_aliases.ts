@@ -15,12 +15,12 @@ import { adapter as en } from "../packages/lang-en/src/index.ts";
 //   the title of a linked page ([Writing for the ABC Web](https://…)), which still counts towards the limit,
 //   "Special Interest Groups, or SIGs", and a name defined in a later heading (Community Review Board (“Community CRB”)).
 
-const PENDING = { en: "The SRE, XYZ and QRS are pending.", ja: "SRE、XYZ、QRSは保留。" };
+const PENDING = { en: "The SRE, QPV and QRS are pending.", ja: "SRE、QPV、QRSは保留。" };
 
 describe("undefined-acronym: words a reader knows (lexicon)", () => {
   it("README, MIT and, in Japanese, NPO and NGO are not reported; SRE still is", () => {
-    assert.deepEqual(reportedAcronyms(en, `# T\n\nRead the README first. The code is under the MIT License. ${PENDING.en}\n`), ["SRE", "XYZ", "QRS"]);
-    assert.deepEqual(reportedAcronyms(ja, `# T\n\nREADMEを読む。MIT Licenseで公開する。NPOやNGOと組む。${PENDING.ja}\n`), ["SRE", "XYZ", "QRS"]);
+    assert.deepEqual(reportedAcronyms(en, `# T\n\nRead the README first. The code is under the MIT License. ${PENDING.en}\n`), ["SRE", "QPV", "QRS"]);
+    assert.deepEqual(reportedAcronyms(ja, `# T\n\nREADMEを読む。MIT Licenseで公開する。NPOやNGOと組む。${PENDING.ja}\n`), ["SRE", "QPV", "QRS"]);
   });
 });
 
@@ -56,8 +56,8 @@ describe("undefined-acronym: the title of a linked page", () => {
   });
 
   it("a link in a sentence, a link inside the document, and running text are still counted", () => {
-    const source = `# T\n\nSee [ABC Web](https://example.com/a), the [QRS notes](./notes.md) and the XYZ team.\n`;
-    assert.deepEqual(reportedAcronyms(en, source), ["ABC", "QRS", "XYZ"]);
+    const source = `# T\n\nSee [ABC Web](https://example.com/a), the [QRS notes](./notes.md) and the QPV team.\n`;
+    assert.deepEqual(reportedAcronyms(en, source), ["ABC", "QRS", "QPV"]);
   });
 
   it("a title's acronyms count towards the limit, so the writer's own acronym is still reported", () => {
