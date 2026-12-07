@@ -103,11 +103,12 @@ jobs:
           CHAFF_SAMPLE_PART: ${{ matrix.part }}/3
         run: node --test test/test_rule_samples.ts
 
-  # 公開しているパッケージなので 3 OS で回す。テストファイルを scripts/test-parts.ts の部分に分け、部分ごとに別の job で走らせる。
+  # テストファイルを scripts/test-parts.ts の部分に分け、部分ごとに別の job で走らせる。ubuntu は全部のファイルを走らせる。
   # ファイルは測った時間（scripts/test-times.json）で部分の時間が揃うように分ける。全部の rule の例と手引きの画面を回す重いファイルは
   # 組に分けてあり（test_rule_reference_examples_<n>.ts、test_guide_screen_output_<n>.ts）、組は別々の部分に入る。
-  # ubuntu は部分を多くして job を短くする。macOS と Windows は数の少ない runner を取り合うので部分を少なくする。
-  # --run pr: Windows は遅く時間の上限に当たるので、OS に依らない遅いファイル（scripts/test-skips.json、理由つき）を除く。除いた分は毎日の chaff-windows-daily.yml が回す。
+  # PR では Windows はテストだけを走らせ、--run pr で、メモリの中だけで走るファイルと OS に依らない遅いファイル（scripts/test-skips.ts、
+  # scripts/test-skips.json、理由つき）を除く。macOS は PR では走らせない（chaff に macOS だけの分かれ道は無い）。
+  # 除いた分と macOS は、毎日の chaff-windows-daily.yml が何も除かずに回し、落ちたら issue を立てる。
   test:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -118,14 +119,12 @@ jobs:
         part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
         parts: [12]
         include:
-          - { os: macos-latest, part: 1, parts: 4 }
-          - { os: macos-latest, part: 2, parts: 4 }
-          - { os: macos-latest, part: 3, parts: 4 }
-          - { os: macos-latest, part: 4, parts: 4 }
-          - { os: windows-latest, part: 1, parts: 4 }
-          - { os: windows-latest, part: 2, parts: 4 }
-          - { os: windows-latest, part: 3, parts: 4 }
-          - { os: windows-latest, part: 4, parts: 4 }
+          - { os: windows-latest, part: 1, parts: 6 }
+          - { os: windows-latest, part: 2, parts: 6 }
+          - { os: windows-latest, part: 3, parts: 6 }
+          - { os: windows-latest, part: 4, parts: 6 }
+          - { os: windows-latest, part: 5, parts: 6 }
+          - { os: windows-latest, part: 6, parts: 6 }
     name: test (${{ matrix.os }}, part ${{ matrix.part }}/${{ matrix.parts }})
     steps:
       - uses: actions/checkout@v7
@@ -133,7 +132,7 @@ jobs:
           persist-credentials: false
 
       # 文書（docs/・plans/・text 直下の *.md）だけを変える PR では、ubuntu 以外のテストを飛ばす。
-      # テストは手引きのページ（site/ の *.md）も読むので、そこを変える PR は 3 OS とも走らせる。ubuntu はいつも全部走らせる。
+      # テストは手引きのページ（site/ の *.md）も読むので、そこを変える PR は Windows でも走らせる。ubuntu はいつも全部走らせる。
       # PR 以外のとき、変えたファイルを取れなかったときは、全部走らせる。
       - name: scope
         id: scope
