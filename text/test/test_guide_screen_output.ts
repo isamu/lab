@@ -1,10 +1,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { UNCHECKED, UNCHECKED_ON_WINDOWS, differingInChildren, guidePages, readGuidePage } from "../scripts/guide-screens.ts";
+import { readdirSync } from "node:fs";
+import { UNCHECKED, UNCHECKED_ON_WINDOWS, guidePages, pageName, readGuidePage } from "../scripts/guide-screens.ts";
+import { pieceNumbers } from "../scripts/pieces.ts";
+import { GUIDE_SCREEN_PIECES, pagesOfPiece } from "./guide-screen-pieces.ts";
 
 // 手引きの画面は、その画面の文書に chaff を実際にかけた出力と同じでなければならない。古い画面は、読み手に今の chaff と
 // 違うものを見せる。画面の文書は、ページの file= の塊と site/src/screens/<言語>/<ページ>/ に置く。
 // かけられない画面は、理由を付けて scripts/guide-screens.ts の UNCHECKED に挙げる。
+// 画面をかけて比べるのは test_guide_screen_output_<n>.ts（ページを分けた一つずつ）。
 
 /** The commands listed for a page that the page does not show. */
 const notOnPage = (page: string, commands: readonly string[]): string[] => {
@@ -14,13 +18,16 @@ const notOnPage = (page: string, commands: readonly string[]): string[] => {
 };
 
 describe("手引きの画面", () => {
-  it("どの画面も、その文書に chaff をかけた出力と同じ（「…」の行は何行でも、印の行はその実行から埋める）", async () => {
-    const differing = await differingInChildren(guidePages());
-    assert.deepEqual(
-      differing,
-      [],
-      "these screens differ from chaff; yarn screens:update rewrites them to what chaff prints (read the diff), and node scripts/guide-screens.ts --check <lang>/<page>.md shows how they differ",
-    );
+  it("分けた組を合わせると、どのページもちょうど一度入る", () => {
+    const pages = guidePages();
+    const pieces = Array.from({ length: GUIDE_SCREEN_PIECES }, (_, index) => pagesOfPiece(pages, index + 1).map(pageName));
+    const byName = (left: string, right: string): number => left.localeCompare(right, "en");
+    assert.deepEqual(pieces.flat().toSorted(byName), pages.map(pageName).toSorted(byName));
+  });
+
+  it("組ごとに試験のファイルが一つある（test_guide_screen_output_<n>.ts）", () => {
+    const pieces = Array.from({ length: GUIDE_SCREEN_PIECES }, (_, index) => index + 1);
+    assert.deepEqual(pieceNumbers(readdirSync(import.meta.dirname), "test_guide_screen_output"), pieces);
   });
 
   it("かけない画面の一覧は、どれもページにある", () => {

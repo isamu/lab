@@ -59,6 +59,8 @@ export type NotationWords = {
   readonly pronunciationMarkers?: readonly string[];
   /** 私書箱の番号の前に置く札（POB 533）。番号のすぐ前でだけ外す。 */
   readonly postBoxLabels?: readonly string[];
+  /** 特許の番号の前に置く特許庁の符号（EP 63,879）。5 桁以上の番号のすぐ前でだけ外す。 */
+  readonly patentOffices?: readonly string[];
 };
 
 const MINUTES = String.raw`:[0-5]\d`;
@@ -171,6 +173,23 @@ const postBoxSpans = (labels: readonly string[]): ((text: string) => Span[]) => 
   return (text) => [...text.matchAll(pattern)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
 };
 
+/**
+ * 特許の番号の書き方（63,879、90/01234、0 063 879、2011056072）。短い番号（EP 12、GB 1,234）の前の符号は略語のまま数える。
+ * 区切りの無い数字は 6 桁から。5 桁は郵便番号（Sacramento, CA 95814）と同じ形で、州の符号と重なる。
+ */
+const PATENT_NUMBER = String.raw`\d{1,3}(?:,\d{3})+|\d{2,4}/\d{4,}|\d(?: \d{3})+|\d{6,}`;
+const MIN_PATENT_DIGITS = 5;
+
+/** 特許庁の符号と番号（as described in EP 63,879、WO 90/01234）。番号の無い EP（the EP team）は略語のまま数える。 */
+const patentNumberSpans = (offices: readonly string[]): ((text: string) => Span[]) => {
+  if (offices.length === 0) return () => [];
+  const pattern = new RegExp(String.raw`(?<![\p{L}\p{N}_])${oneOf(offices)}[ \t-]?(?<number>${PATENT_NUMBER})${NUMBER_END}`, "gu");
+  return (text) =>
+    [...text.matchAll(pattern)]
+      .filter((match) => ((match.groups?.["number"] ?? "").match(/\d/gu) ?? []).length >= MIN_PATENT_DIGITS)
+      .map((match) => ({ start: match.index, end: match.index + match[0].length }));
+};
+
 // 強調の記号は空白に置き換えてある（**3:30** PM）ので、部品の間の空白は数を問わない。
 const patternsOf = (words: NotationWords): readonly RegExp[] => [
   new RegExp(String.raw`${CLOCK_12}\s*${oneOf(words.meridiem)}`, "gu"),
@@ -201,9 +220,11 @@ export const notAcronymSpansOf = (words: NotationWords): NotAcronymSpans => {
   const patterns = patternsOf(words);
   const numberLabels = labelledNumberSpans([...(words.phoneLabels ?? []), ...(words.registryLabels ?? [])]);
   const postBoxes = postBoxSpans(words.postBoxLabels ?? []);
+  const patentNumbers = patentNumberSpans(words.patentOffices ?? []);
   return (text) => [
     ...numberLabels(text),
     ...postBoxes(text),
+    ...patentNumbers(text),
     ...patterns.flatMap((pattern) => [...text.matchAll(pattern)].map((match) => ({ start: match.index, end: match.index + match[0].length }))),
     ...citationKeySpans(text),
     ...dottedNameSpans(text),
@@ -239,6 +260,7 @@ export const lexiconNotationOf = (wordsOf: (id: string) => string[]): NotAcronym
     registryLabels: wordsOf("registry-label"),
     pronunciationMarkers: wordsOf("pronunciation-marker"),
     postBoxLabels: wordsOf("post-box-label"),
+    patentOffices: wordsOf("patent-office"),
   });
   const names = nameSpansOf({
     legalForms: wordsOf("legal-form"),

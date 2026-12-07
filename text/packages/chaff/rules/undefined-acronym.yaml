@@ -49,6 +49,7 @@ extra_word_lists:
     heading-phrase-joiner,
     pronunciation-marker,
     post-box-label,
+    patent-office,
   ]
 uses: [pos]
 severity: info
