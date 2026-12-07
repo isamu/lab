@@ -1,8 +1,8 @@
-# chaff（text/）を Windows で広く回す。PR の chaff-ci.yml は Windows ではテストだけを部分に分け、OS に依らない遅いファイル
-# （scripts/test-skips.json）を除いて走らせるので、ここで lint・typecheck・build と、何も除かないテスト（rule の見本も含む）を毎日走らせる。
-# 部分の数は chaff-ci.yml と同じ。PR より時間の上限を長くとる。
+# chaff（text/）を Windows と macOS で広く回す。PR の chaff-ci.yml は Windows ではテストだけを部分に分け、メモリの中だけで走るファイルと
+# OS に依らない遅いファイル（scripts/test-skips.ts）を除いて走らせ、macOS では走らせないので、ここで Windows の lint・typecheck・build と、
+# 何も除かないテスト（rule の見本も含む）を、macOS の何も除かないテストを毎日走らせる。PR より時間の上限を長くとる。
 # 毎日の実行で落ちたら issue を立てる（既に開いていればコメントを足す）。落ちたまま誰も見ない job にしないため。
-name: chaff windows daily
+name: chaff windows and macos daily
 
 on:
   schedule:
@@ -82,6 +82,37 @@ jobs:
         env:
           NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
 
+  # PR では macOS を走らせないので、ここで何も除かずに回す。rule の見本は OS に依らないので ubuntu と Windows に任せる。
+  macos-test:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    name: macos test (part ${{ matrix.part }}/4)
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - run: yarn install --frozen-lockfile
+
+      - run: yarn build
+
+      - name: test
+        run: yarn test --run full --part ${{ matrix.part }}/${{ env.TEST_SHARD_COUNT }} --test-reporter=spec --test-reporter-destination=stdout
+        env:
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
+
+      - name: chaff on its own spec
+        if: matrix.part == 1
+        run: node packages/chaff/bin/chaff.js chaff-spec.md --show-baseline
+
   # 分けた実行は rule の見本（scripts/test-parts.ts の OWN_JOB_FILES）を除くので、chaff-ci.yml と同じく部分に分けて別に回す。
   samples:
     runs-on: windows-latest
@@ -112,7 +143,7 @@ jobs:
   # issue を書く権限は、リポジトリのコードを動かさないこの job にだけ渡す。
   # テストの乱数は固定の seed から作り、落ちた assert の文に seed が出るので、seed は run のログで読む。
   report:
-    needs: [checks, test, samples]
+    needs: [checks, test, macos-test, samples]
     if: failure()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -131,7 +162,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          title="chaff Windows daily: the full Windows run failed"
+          title="chaff daily: the full Windows or macOS run failed"
           body=$(printf 'Run: %s\nCommit: %s\nTrigger: %s\n\nA failing generated-input test prints its seed in the assertion message; search the failed job log for "seed".\n' "$RUN_URL" "$GITHUB_SHA" "$EVENT")
           existing=$(gh issue list --repo "$REPO" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
