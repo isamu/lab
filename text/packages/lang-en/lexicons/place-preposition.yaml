@@ -1,0 +1,8 @@
+# Words written before a place (landfall in TX). In a document that writes US states as postal codes after its places
+# (Springfield, IL), undefined-acronym does not count a state code right after one of these. Matched as written.
+id: place-preposition
+language: en
+entries:
+  - pattern: in
+  - pattern: near
+  - pattern: from

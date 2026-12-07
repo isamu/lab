@@ -50,6 +50,7 @@ extra_word_lists:
     pronunciation-marker,
     post-box-label,
     patent-office,
+    place-preposition,
   ]
 uses: [pos]
 severity: info
