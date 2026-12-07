@@ -46,6 +46,7 @@ extra_word_lists:
     code-name-phrase,
     cross-reference-lead,
     abbreviation-noun,
+    acronym-copula,
     heading-phrase-joiner,
     pronunciation-marker,
     post-box-label,
