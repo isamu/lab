@@ -3,10 +3,10 @@ name: chaff site
 
 on:
   pull_request:
-    paths: ["text/site/**", "text/packages/**", "text/scripts/rule-examples.ts", "text/scripts/home-screens.ts", "text/scripts/guide-screens.ts", "text/scripts/guide-screens-parse.ts", "text/scripts/in-children.ts", "text/scripts/child-worker.ts", "text/scripts/deal.ts", "text/test/cli-run.ts", "text/scripts/docs-links.ts", "text/scripts/site-links.ts", "text/scripts/browser-files.ts", "text/README.md", ".github/workflows/chaff-site.yml"]
+    paths: ["text/site/**", "text/packages/**", "text/scripts/rule-examples.ts", "text/scripts/rule-examples-pieces.ts", "text/scripts/test-parts.ts", "text/scripts/home-screens.ts", "text/scripts/guide-screens.ts", "text/scripts/guide-screens-parse.ts", "text/scripts/in-children.ts", "text/scripts/child-worker.ts", "text/scripts/deal.ts", "text/test/cli-run.ts", "text/scripts/docs-links.ts", "text/scripts/site-links.ts", "text/scripts/browser-files.ts", "text/README.md", ".github/workflows/chaff-site.yml"]
   push:
     branches: [main]
-    paths: ["text/site/**", "text/packages/**", "text/scripts/rule-examples.ts", "text/scripts/home-screens.ts", "text/scripts/guide-screens.ts", "text/scripts/guide-screens-parse.ts", "text/scripts/in-children.ts", "text/scripts/child-worker.ts", "text/scripts/deal.ts", "text/test/cli-run.ts", "text/scripts/docs-links.ts", "text/scripts/site-links.ts", "text/scripts/browser-files.ts", "text/README.md", ".github/workflows/chaff-site.yml"]
+    paths: ["text/site/**", "text/packages/**", "text/scripts/rule-examples.ts", "text/scripts/rule-examples-pieces.ts", "text/scripts/test-parts.ts", "text/scripts/home-screens.ts", "text/scripts/guide-screens.ts", "text/scripts/guide-screens-parse.ts", "text/scripts/in-children.ts", "text/scripts/child-worker.ts", "text/scripts/deal.ts", "text/test/cli-run.ts", "text/scripts/docs-links.ts", "text/scripts/site-links.ts", "text/scripts/browser-files.ts", "text/README.md", ".github/workflows/chaff-site.yml"]
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ defaults:
 
 jobs:
   # 例と画面の出力は、chaff を全部の rule の例と手引きの画面にかけて作る。一つの job で続けて作ると時間の上限に近づくので、
-  # rule の例と手引きの画面を別の job で並べて作り、artifact で build に渡す。どちらも chaff の依存だけで動き、site の依存は要らない。
+  # rule の例（3 つに分ける）と手引きの画面を別の job で並べて作り、artifact で build に渡す。どれも chaff の依存だけで動き、site の依存は要らない。
   examples:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -30,8 +30,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { piece: rules, script: rule-examples.ts, out: rule-examples.json }
-          - { piece: screens, script: guide-screens.ts, out: guide-screens.json }
+          - { piece: rules-1, command: "node ../scripts/rule-examples.ts src/generated/pieces/rule-examples-1.json --part 1/3" }
+          - { piece: rules-2, command: "node ../scripts/rule-examples.ts src/generated/pieces/rule-examples-2.json --part 2/3" }
+          - { piece: rules-3, command: "node ../scripts/rule-examples.ts src/generated/pieces/rule-examples-3.json --part 3/3" }
+          - { piece: screens, command: "node ../scripts/guide-screens.ts src/generated/guide-screens.json" }
     name: examples (${{ matrix.piece }})
     steps:
       - uses: actions/checkout@v7
@@ -62,15 +64,12 @@ jobs:
         run: yarn build
 
       - name: ${{ matrix.piece }}
-        env:
-          SCRIPT: ${{ matrix.script }}
-          OUT: ${{ matrix.out }}
-        run: node "../scripts/$SCRIPT" "src/generated/$OUT"
+        run: ${{ matrix.command }}
 
       - uses: actions/upload-artifact@v7
         with:
           name: site-examples-${{ matrix.piece }}
-          path: text/site/src/generated/${{ matrix.out }}
+          path: text/site/src/generated/
           if-no-files-found: error
           retention-days: 1
 
@@ -120,8 +119,12 @@ jobs:
           path: text/site/src/generated
           merge-multiple: true
 
-      - name: examples (playground files, home screens)
-        run: node ../scripts/browser-files.ts public/playground && node ../scripts/home-screens.ts src/generated/home-screens.json
+      - name: examples (rule examples merged, playground files, home screens)
+        run: |
+          node ../scripts/rule-examples.ts --merge src/generated/rule-examples.json src/generated/pieces/rule-examples-*.json
+          rm -r src/generated/pieces
+          node ../scripts/browser-files.ts public/playground
+          node ../scripts/home-screens.ts src/generated/home-screens.json
 
       - name: typecheck
         run: yarn astro check

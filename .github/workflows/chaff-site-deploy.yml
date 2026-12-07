@@ -12,6 +12,8 @@ on:
       - "text/packages/chaff/package.json"
       - "text/packages/lang-*/**"
       - "text/scripts/rule-examples.ts"
+      - "text/scripts/rule-examples-pieces.ts"
+      - "text/scripts/test-parts.ts"
       - "text/scripts/guide-screens.ts"
       - "text/scripts/guide-screens-parse.ts"
       - "text/scripts/browser-files.ts"
