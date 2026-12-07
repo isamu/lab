@@ -157,18 +157,28 @@ const surfaces = (tokens: readonly Token[], from: number, to: number): string =>
     .map((token) => token.surface)
     .join("");
 
+/** The words from `from` up to the verb, and the verb in its dictionary form (に基づく). */
+const dictionaryForm = (tokens: readonly Token[], from: number, verb: number): string => `${surfaces(tokens, from, verb - 1)}${tokens[verb]?.lemma ?? ""}`;
+
 /**
  * The ways a phrase particle ending at `at` can be listed: the particle and the verb's dictionary form (に基づく), with the noun
  * a する verb is written on (と比較する), or as written through the clause end, through the word after it (によると), and
  * through the two words after it (にしても、). None when the particle follows a predicate: 行くにしても is a clause of its own.
+ * After a na-adjective (its に read as PART) only the form with that word is a key (必要に応じる): 柔軟に応じて is a clause.
  */
 const phraseKeys = (tokens: readonly Token[], at: number): readonly string[] => {
   const verb = verbBefore(tokens, at);
   const written = tokens[verb - 1]?.pos === "NOUN" && tokens[verb]?.lemma === "する" ? verb - 1 : verb;
-  const particle = tokens[written - 1];
-  if (tokens[verb]?.pos !== "VERB" || particle?.pos !== "ADP" || PREDICATE.has(tokens[written - 2]?.pos ?? "")) return [];
-  const lemma = `${surfaces(tokens, written - 1, verb - 1)}${tokens[verb]?.lemma ?? ""}`;
-  return [lemma, surfaces(tokens, written - 1, at), surfaces(tokens, written - 1, at + 1), surfaces(tokens, written - 1, at + 2)];
+  const particle = tokens[written - 1]?.pos;
+  if (tokens[verb]?.pos !== "VERB") return [];
+  if (particle === "PART") return tokens[written - 2]?.pos === "NOUN" ? [dictionaryForm(tokens, written - 2, verb)] : [];
+  if (particle !== "ADP" || PREDICATE.has(tokens[written - 2]?.pos ?? "")) return [];
+  return [
+    dictionaryForm(tokens, written - 1, verb),
+    surfaces(tokens, written - 1, at),
+    surfaces(tokens, written - 1, at + 1),
+    surfaces(tokens, written - 1, at + 2),
+  ];
 };
 
 /**

@@ -33,6 +33,12 @@ describe("clause-chain: 動詞を含んだ助詞の形", () => {
     assert.deepEqual(findingsOf(`高いにしても、${CHAIN}もう一度送った。`), SIX);
   });
 
+  it("形容動詞のあとの「に」は、語ごと載せた言い回し（必要に応じて）だけを数えない。載せていない語（柔軟に応じて、静かに歩いて）は数える", () => {
+    assert.deepEqual(findingsOf(`${CHAIN}必要に応じてもう一度送った。`), []);
+    assert.deepEqual(findingsOf(`${CHAIN}柔軟に応じてもう一度送った。`), SIX);
+    assert.deepEqual(findingsOf(`${CHAIN}静かに歩いて書類を届けた。`), SIX);
+  });
+
   it("名詞に「する」が付いた言い回し（前回と比較して）も載せたものは数えない。助詞の違うもの（資料を比較して）は数える", () => {
     assert.deepEqual(findingsOf(`${CHAIN}前回と比較して早めに送った。`), []);
     assert.deepEqual(findingsOf(`${CHAIN}資料を比較して早めに送った。`), SIX);
