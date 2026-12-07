@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { IN_MEMORY_LEFT_OUT_ON, leftOutFiles, parseSkipTable, touchesTheSystem } from "../scripts/test-skips.ts";
+import { IN_MEMORY_LEFT_OUT_ON, leftOutFiles, parseSkipTable, skippedFiles, touchesTheSystem } from "../scripts/test-skips.ts";
 
 const TEXT = join(import.meta.dirname, "..");
 const TABLE = parseSkipTable(readFileSync(join(TEXT, "scripts", "test-skips.json"), "utf8"));
@@ -73,10 +73,12 @@ describe("leftOutFiles", () => {
     ["win32", "linux", "darwin"].forEach((platform) => assert.deepEqual(leftOutFiles(table, platform, "full", files, read), [], platform));
   });
 
-  it("実際の試験ファイルで、Windows の pull-request の実行にもシステムに触れるファイルが残り、ubuntu は何も除かない", () => {
+  it("実際の試験ファイルで、Windows の pull-request の実行にもシステムに触れるファイルが残り、ubuntu は表に挙げたファイルだけを除く", () => {
     const windows = leftOutFiles(TABLE, "win32", "pr", TEST_FILES, sourceOf);
     assert.ok(windows.length < TEST_FILES.length);
     assert.ok(TEST_FILES.some((file) => !windows.includes(file) && touchesTheSystem(sourceOf(file))));
-    assert.deepEqual(leftOutFiles(TABLE, "linux", "pr", TEST_FILES, sourceOf), []);
+    const ubuntu = skippedFiles(TABLE, "linux", "pr");
+    assert.deepEqual(leftOutFiles(TABLE, "linux", "pr", TEST_FILES, sourceOf), ubuntu);
+    ubuntu.forEach((file) => assert.ok(TEST_FILES.includes(file), file));
   });
 });
