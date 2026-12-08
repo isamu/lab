@@ -1,5 +1,5 @@
 // Text the sentence splitter hands over as one sentence although the writer did not write one: lines of labels and values
-// (When: Friday / Where: …), a grammar written in a plain-text specification (body = signed / unsigned), a table whose cells
+// (When: Friday / Where: …), a legend of definitions (Term = what it means), a grammar written in a plain-text specification (body = signed / unsigned), a table whose cells
 // a converter ran together (…設立1945年７月日染興業…, 39,0439,677…), and a quotation the writer introduces with a colon.
 // Each is measured part by part, or not at all. Pure: the text in, the parts out.
 
@@ -24,6 +24,16 @@ export const labelLineParts = (text: string): readonly string[] | undefined => {
   const lines = linesOf(text);
   if (lines.length < MIN_LINES) return undefined;
   return lines.every((line) => LABEL_LINE.test(line) && !LINE_ENDS_SENTENCE.test(line)) ? lines : undefined;
+};
+
+/** A term of up to four words, then = between spaces, then what it means (Late Orders = orders that have waited …). */
+const DEFINITION_LINE = /^[^\s=]+(?: [^\s=]+){0,3}\s+=\s+\S/u;
+
+/** Two or more lines of a legend, each a term and its meaning, none but the last closed by a stop: each line is measured as one. */
+export const definitionLineParts = (text: string): readonly string[] | undefined => {
+  const lines = linesOf(text);
+  if (lines.length < MIN_LINES || !lines.every((line) => DEFINITION_LINE.test(line))) return undefined;
+  return lines.slice(0, -1).some((line) => LINE_ENDS_SENTENCE.test(line)) ? undefined : lines;
 };
 
 /** A grammar rule (UTF8-char = UTF8-1 / UTF8-2): a name with no space in it, then = between spaces. */
