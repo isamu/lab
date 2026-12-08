@@ -14,6 +14,7 @@ import { linkTitleSpans } from "./acronym-link.ts";
 import { citationNoteSpans } from "./citation-note.ts";
 import { documentCitationSpans } from "./case-citation.ts";
 import { referenceEntrySpans } from "./reference-entry.ts";
+import { referenceLineSpans, catalogueNumberSpans } from "./reference-line.ts";
 import { chatLogSpans } from "./chat-log-line.ts";
 import { quotedLabelSpans } from "./quoted-label.ts";
 import { eventTitleSpans } from "./event-title-item.ts";
@@ -319,6 +320,8 @@ export const unreportedAcronymSpans = (
   ...citationNoteSpans(source, sentences, wordsOf("citation-author-joiner")),
   ...documentCitationSpans(sentences, source, wordsOf("case-party-joiner")),
   ...referenceEntrySpans(source),
+  ...referenceLineSpans(source, wordsOf("reference-list-heading")),
+  ...catalogueNumberSpans(source),
   ...chatLogSpans(source),
   ...quotedLabelSpans(source, wordsOf("control-noun")),
   ...eventTitleSpans(source, wordsOf("talk-kind")),
