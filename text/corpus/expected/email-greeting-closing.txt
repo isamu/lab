@@ -1,2 +1,2 @@
-etax-oshirase-mail-templates  1
+etax-oshirase-mail-templates  2
 wikisource-lincoln-letters-greeley  1
