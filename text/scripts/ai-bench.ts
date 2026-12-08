@@ -7,7 +7,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { allFindings } from "./corpus-findings.ts";
+import { documentFindings } from "./document-findings.ts";
 import { docEntries, docPath, parsedAs } from "./corpus-docs.ts";
 import { firedOn, formatRows, PILES, ruleRows, type BenchRun, type Pile } from "./ai-bench-score.ts";
 import { loadRules } from "../packages/chaff/src/rule-load.ts";
@@ -46,18 +46,15 @@ const corpusInputs = (language: string): Input[] =>
 
 const aiShapeRules = (language: string): string[] => aiShapeRuleIds(loadRules(language));
 
-const runOf = async (input: Input, language: string, rules: readonly string[]): Promise<BenchRun> => {
-  const findings = await allFindings(input.readAs, readFileSync(input.file, "utf8"), language, input.genre);
-  return { pile: input.pile, id: input.id, fired: new Set(findings.map((finding) => finding.rule).filter((rule) => rules.includes(rule))) };
-};
-
 const languageSection = async (language: string): Promise<string[]> => {
   const rules = aiShapeRules(language);
   const inputs = [...sampleInputs(language), ...corpusInputs(language)];
-  const runs = await inputs.reduce<Promise<BenchRun[]>>(
-    async (previous, input) => [...(await previous), await runOf(input, language, rules)],
-    Promise.resolve([]),
-  );
+  const found = await documentFindings(inputs.map((input) => ({ rules: "all", file: input.file, readAs: input.readAs, language, genre: input.genre })));
+  const runs: BenchRun[] = inputs.map((input, index) => ({
+    pile: input.pile,
+    id: input.id,
+    fired: new Set((found[index] ?? []).map((finding) => finding.rule).filter((rule) => rules.includes(rule))),
+  }));
   if (verbose) PILES.forEach((pile) => firedOn(runs, pile).forEach((line) => console.log(`  ${language} ${pile}  ${line}`)));
   return [`## ${language}`, ...formatRows(ruleRows(runs, rules)), ""];
 };

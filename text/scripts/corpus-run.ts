@@ -5,7 +5,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { allFindings, corpusLanguages, structureFindings, type CorpusFinding } from "./corpus-findings.ts";
+import { corpusLanguages, type CorpusFinding } from "./corpus-findings.ts";
+import { documentFindings, type DocumentRun } from "./document-findings.ts";
 import { docEntries, docPath, parsedAs, summaryChanges, summaryLine, updatedSummary } from "./corpus-docs.ts";
 import { joinSummary, splitSummary } from "./corpus-expected.ts";
 import { readExpectedDir, writeExpectedDir } from "./expected-dir.ts";
@@ -24,34 +25,42 @@ const printFindings = (findings: readonly CorpusFinding[]): void => {
 
 // 法令も、ほかの文書と同じく corpus/expected/ と比べる。施行中の法令に構造の指摘が出れば、それは chaff の後退。
 const files = readdirSync(LAWS).filter((file) => file.endsWith(".txt"));
-const lawLines = await files.reduce<Promise<string[]>>(async (previous, file) => {
-  const lines = await previous;
-  const findings = await structureFindings(file, readFileSync(join(LAWS, file), "utf8"), languages.get(file) ?? "ja");
-  const line = summaryLine(
-    file,
-    findings.map((finding) => finding.rule),
-  );
-  console.log(line);
-  printFindings(findings);
-  return [...lines, line];
-}, Promise.resolve([]));
+const fetched = docEntries(manifest).filter((doc) => existsSync(docPath(CORPUS, doc)));
+const lawRuns = files.map((file): DocumentRun => ({
+  rules: "structure",
+  file: join(LAWS, file),
+  readAs: file,
+  language: languages.get(file) ?? "ja",
+  genre: "",
+}));
+const docRuns = fetched.map((doc): DocumentRun => ({
+  rules: "all",
+  file: docPath(CORPUS, doc),
+  readAs: parsedAs(doc),
+  language: doc.language,
+  genre: doc.genre,
+}));
+const found = await documentFindings([...lawRuns, ...docRuns]);
 
-const docLines = await docEntries(manifest).reduce<Promise<string[]>>(async (previous, doc) => {
-  const lines = await previous;
-  const path = docPath(CORPUS, doc);
-  if (!existsSync(path)) {
-    console.log(`${doc.id}  not fetched (yarn corpus:fetch ${doc.id})`);
-    return lines;
-  }
-  const findings = await allFindings(parsedAs(doc), readFileSync(path, "utf8"), doc.language, doc.genre);
+const reported = (id: string, findings: readonly CorpusFinding[]): string => {
   const line = summaryLine(
-    doc.id,
+    id,
     findings.map((finding) => finding.rule),
   );
   console.log(line);
   printFindings(findings);
-  return [...lines, line];
-}, Promise.resolve([]));
+  return line;
+};
+
+const lawLines = files.map((file, index) => reported(file, found[index] ?? []));
+const docLines = docEntries(manifest).flatMap((doc) => {
+  const at = fetched.indexOf(doc);
+  if (at === -1) {
+    console.log(`${doc.id}  not fetched (yarn corpus:fetch ${doc.id})`);
+    return [];
+  }
+  return [reported(doc.id, found[files.length + at] ?? [])];
+});
 
 const actual = [...lawLines, ...docLines];
 const known = new Set([...files, ...docEntries(manifest).map((doc) => doc.id)]);

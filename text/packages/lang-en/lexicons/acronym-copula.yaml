@@ -1,0 +1,9 @@
+# The words between letters and the name they stand for, in a sentence that defines them (QPV is the Quay Port Village
+# scheme). undefined-acronym reads the letters as defined when the name's initials spell them.
+id: acronym-copula
+language: en
+entries:
+  - pattern: is
+  - pattern: is the
+  - pattern: is a
+  - pattern: is an

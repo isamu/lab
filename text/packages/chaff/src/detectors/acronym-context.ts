@@ -15,13 +15,16 @@ import { linkTitleSpans } from "./acronym-link.ts";
 import { citationNoteSpans } from "./citation-note.ts";
 import { documentCitationSpans } from "./case-citation.ts";
 import { referenceEntrySpans } from "./reference-entry.ts";
+import { referenceLineSpans, catalogueNumberSpans } from "./reference-line.ts";
 import { chatLogSpans } from "./chat-log-line.ts";
 import { quotedLabelSpans } from "./quoted-label.ts";
 import { eventTitleSpans } from "./event-title-item.ts";
 import { priceListSpans } from "./price-list.ts";
 import { codePrefixSpans } from "./code-prefix.ts";
+import { quotedCodeListSpans } from "./quoted-code-list.ts";
 import { spacedNameSpans } from "./spaced-name.ts";
 import { pronunciationSpans } from "./pronunciation.ts";
+import { compassPointSpans } from "./compass-point.ts";
 
 /**
  * 大文字の語が略語ではなく、決まった書き方の一部として読める所（3:30 PM、1pm ET、USD 1,000、Kansas City, MO 64108、Fort Lauderdale FL 33304）。
@@ -302,6 +305,7 @@ export const sourceNotAcronymSpans = (source: string, wordsOf: (id: string) => s
   ...priceListSpans(source),
   ...spacedNameSpans(source),
   ...codePrefixSpans(source, wordsOf("code-name-phrase"), CODE_NAME_LETTERS),
+  ...compassPointSpans(source, wordsOf("compass-point")),
 ];
 
 /**
@@ -320,8 +324,11 @@ export const unreportedAcronymSpans = (
   ...citationNoteSpans(source, sentences, wordsOf("citation-author-joiner")),
   ...documentCitationSpans(sentences, source, wordsOf("case-party-joiner")),
   ...referenceEntrySpans(source),
+  ...referenceLineSpans(source, wordsOf("reference-list-heading")),
+  ...catalogueNumberSpans(source),
   ...chatLogSpans(source),
   ...quotedLabelSpans(source, wordsOf("control-noun")),
   ...eventTitleSpans(source, wordsOf("talk-kind")),
   ...codePrefixSpans(source, wordsOf("code-prefix-phrase")),
+  ...quotedCodeListSpans(source, wordsOf("code-name-joiner")),
 ];

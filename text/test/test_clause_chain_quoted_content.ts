@@ -31,6 +31,19 @@ describe("clause-chain: 「という」で受ける中身", () => {
     assert.deepEqual(findingsOf(steps), SIX);
   });
 
+  it("言い切った節を読点のあと「そういう」「こうした」と名詞で受け直して文を結ぶもの（延ばす、そういう案です）は数えない", () => {
+    assert.deepEqual(findingsOf(`${CHAIN}期限を延ばす、そういう案です。`), []);
+    assert.deepEqual(findingsOf(`${CHAIN}期限が短い、こうした状況である。`), []);
+    assert.deepEqual(findingsOf(`${CHAIN}返事は届いていない、そういう状況でございます。`), []);
+    assert.deepEqual(findingsOf(`資料を調べて、内容をまとめ、課長に報告したが、返事は届いていない、そういう状況ですけれども、もう一度送った。`), []);
+  });
+
+  it("受け直した名詞から文が続くもの、連用の形や助詞で止めた節は数える", () => {
+    assert.deepEqual(findingsOf(`${CHAIN}期限を延ばす、そういう案を出した。`), SIX);
+    assert.deepEqual(findingsOf(`${CHAIN}期限を延ばし、そうした案です。`), SIX);
+    assert.deepEqual(findingsOf(`資料を調べて、内容をまとめ、課長に報告したが、返事がないので、期限が近いので、そういう状況です。`), SIX);
+  });
+
   it("読点のあとに節が続くもの（延ばし、案を出した）は数える", () => {
     assert.deepEqual(findingsOf(`${CHAIN}期限を延ばし、案を出した。`), SIX);
   });
