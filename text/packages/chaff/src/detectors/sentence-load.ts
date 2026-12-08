@@ -57,6 +57,8 @@ const COPULA_LEXICON = "clause-closing-copula";
 const LINKED_VERB_LEXICON = "te-linked-verb";
 const CONJUNCTIVE_PHRASE_LEXICON = "conjunctive-phrase";
 const JOINING_PARTICLE_LEXICON = "clause-joining-particle";
+const RESUMPTIVE_LEXICON = "resumptive-determiner";
+const PURPOSE_LEXICON = "clause-purpose-form";
 
 /** Clauses chained in one sentence (調べて、まとめ、報告したが、返事がないので、…). Needs the language's tokens. */
 export const clauseChain: Detector = (doc, options) => {
@@ -69,6 +71,8 @@ export const clauseChain: Detector = (doc, options) => {
     linkedVerbs: (doc.lexicons[LINKED_VERB_LEXICON] ?? []).map((entry) => entry.pattern),
     conjunctivePhrases: (doc.lexicons[CONJUNCTIVE_PHRASE_LEXICON] ?? []).map((entry) => entry.pattern),
     joiningParticles: (doc.lexicons[JOINING_PARTICLE_LEXICON] ?? []).map((entry) => entry.pattern),
+    resumptives: (doc.lexicons[RESUMPTIVE_LEXICON] ?? []).map((entry) => entry.pattern),
+    purposes: (doc.lexicons[PURPOSE_LEXICON] ?? []).map((entry) => entry.pattern),
   };
   return overLimit((sentence) => (sentence.tokens === undefined ? undefined : clauseCount(ownTokens(sentence), words)))(doc, options);
 };
