@@ -47,10 +47,13 @@ extra_word_lists:
     code-name-joiner,
     cross-reference-lead,
     abbreviation-noun,
+    acronym-copula,
     heading-phrase-joiner,
     pronunciation-marker,
+    compass-point,
     post-box-label,
     patent-office,
+    place-preposition,
   ]
 uses: [pos]
 severity: info

@@ -1,0 +1,8 @@
+# 地名の前に置く語（landfall in TX）。地名の後ろに米国の州を郵便の略号で書く文書（Springfield, IL）では、これらのすぐ後ろの
+# 州の略号を undefined-acronym は数えない。英文をそのまま載せた文書のために英語の形を置く。
+id: place-preposition
+language: ja
+entries:
+  - pattern: in
+  - pattern: near
+  - pattern: from
