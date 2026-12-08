@@ -53,6 +53,7 @@ extra_word_lists:
     compass-point,
     post-box-label,
     patent-office,
+    place-preposition,
   ]
 uses: [pos]
 severity: info
