@@ -2,7 +2,7 @@ da-ai-advisory-board-1  1
 da-minister-press-conference-2026-09-18  7
 jstage-jnlp-32-1-114-nmt  1
 kantei-221-shisei-hoshin  1
-kokkai-217-sangiin-shohisha-7  51
+kokkai-217-sangiin-shohisha-7  50
 mhlw-norovirus-qa  1
 mlit-press-planned-suspension  1
 saikosai-h26-09-02-nagano  2

@@ -2,7 +2,7 @@
 18f-handbook-projects-in-distress  3
 18f-handbook-travel  4
 18f-handbook-travel-faq  12
-aoml-hurricane-faq  52
+aoml-hurricane-faq  36
 asf-board-minutes-2025-01  89
 automattic-privacy-policy  8
 bls-glossary  4
