@@ -4,7 +4,15 @@ import { loadLexicons } from "./lexicons.ts";
 import { blankLongRuns } from "./long-runs.ts";
 import { capitalisedGuessedVerbsAsNames, isOrdinaryWord, lowercasedAt, properNounChecked, rereadAt, sentenceInitialCommonWord } from "./proper-noun.ts";
 import { isStativeParticiple, stativeVocabulary } from "./stative-participle.ts";
-import { isCapitalisedInterjection, isCapitalisedOrdinaryWord, isEmphasisedAdverb, isEmphasisedWord, isHyphenated, standsAlone } from "./emphasis.ts";
+import {
+  isCapitalisedAdjective,
+  isCapitalisedInterjection,
+  isCapitalisedOrdinaryWord,
+  isEmphasisedAdverb,
+  isEmphasisedWord,
+  isHyphenated,
+  standsAlone,
+} from "./emphasis.ts";
 import { gerundFeatures } from "./gerund.ts";
 import { degreeAdjectives } from "./degree-adjective.ts";
 import { namesReadAsVerbs, rereadAsNames, type NameReadings } from "./names-read-as-verbs.ts";
@@ -267,7 +275,9 @@ const withEmphasis = (token: Token, text: string, tagged: readonly Tagged[], at:
   if (isEmphasisedAdverb(token.surface, state.vocabulary)) return { ...token, pos: "ADV", lemma: token.surface.toLowerCase(), features: { Emph: "Yes" } };
   if (isCapitalisedInterjection(token.surface, state.vocabulary))
     return { ...token, pos: "INTJ", lemma: token.surface.toLowerCase(), features: { Emph: "Yes" } };
-  const ordinary = isCapitalisedOrdinaryWord(token.surface, state.vocabulary) && !isHyphenated(text, token.span);
+  const ordinary =
+    (isCapitalisedOrdinaryWord(token.surface, state.vocabulary) || isCapitalisedAdjective(token.surface, state.vocabulary, state.senses)) &&
+    !isHyphenated(text, token.span);
   const readAsWord = ordinary || (standsAlone(text, token.span) && isEmphasisedWord(tagged, at, state.vocabulary));
   if (!readAsWord) return token;
   return { ...token, lemma: (token.lemma ?? token.surface).toLowerCase(), features: { ...token.features, Emph: "Yes" } };
