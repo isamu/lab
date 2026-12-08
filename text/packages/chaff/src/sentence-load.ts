@@ -160,10 +160,15 @@ const surfaces = (tokens: readonly Token[], from: number, to: number): string =>
 /** The words from `from` up to the verb, and the verb in its dictionary form (に基づく). */
 const dictionaryForm = (tokens: readonly Token[], from: number, verb: number): string => `${surfaces(tokens, from, verb - 1)}${tokens[verb]?.lemma ?? ""}`;
 
+/** The dictionary form with the noun before the particle at `particle` (愛情を持つ), when a noun stands there. */
+const withNoun = (tokens: readonly Token[], particle: number, verb: number): readonly string[] =>
+  tokens[particle - 1]?.pos === "NOUN" ? [dictionaryForm(tokens, particle - 1, verb)] : [];
+
 /**
  * The ways a phrase particle ending at `at` can be listed: the particle and the verb's dictionary form (に基づく), with the noun
  * a する verb is written on (と比較する), or as written through the clause end, through the word after it (によると), and
- * through the two words after it (にしても、). None when the particle follows a predicate: 行くにしても is a clause of its own.
+ * through the two words after it (にしても、), and with the noun before it (愛情を持つ: 資料を持って is a clause). None when the particle
+ * follows a predicate: 行くにしても is a clause of its own.
  * After a na-adjective (its に read as PART) only the form with that word is a key (必要に応じる): 柔軟に応じて is a clause.
  */
 const phraseKeys = (tokens: readonly Token[], at: number): readonly string[] => {
@@ -174,6 +179,7 @@ const phraseKeys = (tokens: readonly Token[], at: number): readonly string[] => 
   if (particle === "PART") return tokens[written - 2]?.pos === "NOUN" ? [dictionaryForm(tokens, written - 2, verb)] : [];
   if (particle !== "ADP" || PREDICATE.has(tokens[written - 2]?.pos ?? "")) return [];
   return [
+    ...withNoun(tokens, written - 1, verb),
     dictionaryForm(tokens, written - 1, verb),
     surfaces(tokens, written - 1, at),
     surfaces(tokens, written - 1, at + 1),
@@ -279,13 +285,47 @@ const closesContent = (tokens: readonly Token[], at: number): boolean =>
 
 const NOMINAL = new Set(["NOUN", "PROPN", "PRON"]);
 
+/**
+ * Whether the clause end at `at` is a predicate said in its dictionary form, taken up after a comma by a listed determiner and a
+ * noun that close the sentence with a copula (確認していない、そういう状況です): the clause says what that noun is. A clause stopped
+ * in the conjunctive form (延ばし、そうした案), after a particle (ので、そういう), or before a noun the sentence goes on from
+ * (暮らせる、こうした社会を作る) still chains.
+ */
+const isResumed = (tokens: readonly Token[], at: number, resumptives: ReadonlySet<string>): boolean => {
+  const after = tokens[at + 2];
+  return (
+    isDictionaryPredicate(tokens[at]) &&
+    COMMA.has(tokens[at + 1]?.surface ?? "") &&
+    after?.pos === "DET" &&
+    resumptives.has(after.surface) &&
+    closesOnNoun(tokens, at + 3)
+  );
+};
+
+const isDictionaryPredicate = (token: Token | undefined): boolean => PREDICATE.has(token?.pos ?? "") && token?.surface === token?.lemma;
+
+/**
+ * Whether a noun stands at `at` as a predicate: only a copula follows it, up to the end of the sentence or a conjunctive particle
+ * (状況です。, 状況ですけれども、). 状況を見る goes on from the noun.
+ */
+const closesOnNoun = (tokens: readonly Token[], at: number): boolean => {
+  if (!NOMINAL.has(tokens[at]?.pos ?? "")) return false;
+  const next = tokens.findIndex((token, after) => after > at && token.pos !== "AUX");
+  return next === -1 || tokens[next]?.pos === "SCONJ" || tokens.slice(next).every((token) => TRAILING.has(token.pos));
+};
+
+/** Whether the clause end at `at` is a listed purpose form before a comma (間に合わせるべく、): it says what for, as 〜ため、 does. */
+const isPurposeForm = (tokens: readonly Token[], at: number, purposes: ReadonlySet<string>): boolean =>
+  tokens[at]?.pos === "AUX" && purposes.has(tokens[at]?.surface ?? "");
+
 /** Whether the conjunctive particle at `at` stands right after a noun (担当者および部長): it joins nouns, not clauses. */
 const joinsNouns = (tokens: readonly Token[], at: number): boolean => tokens[at]?.pos === "SCONJ" && NOMINAL.has(tokens[at - 1]?.pos ?? "");
 
 /**
  * The listed words that end no clause: particles written with a verb (に基づく), prohibition predicates (だめ), permission
  * predicates (よい), helper verbs after a particle (ておる), copulas that close a particle (からです), pairs of verbs that
- * name one act (読み替えて適用) and conjunctive particles written with the words around them (と同時に, それだのに).
+ * name one act (読み替えて適用), conjunctive particles written with the words around them (と同時に, それだのに), determiners that take
+ * up a clause after a comma (そういう) and purpose forms (べく).
  */
 export type ClauseWords = {
   readonly phraseParticles?: readonly string[];
@@ -296,6 +336,8 @@ export type ClauseWords = {
   readonly linkedVerbs?: readonly string[];
   readonly conjunctivePhrases?: readonly string[];
   readonly joiningParticles?: readonly string[];
+  readonly resumptives?: readonly string[];
+  readonly purposes?: readonly string[];
 };
 
 /**
@@ -304,7 +346,8 @@ export type ClauseWords = {
  * verb repeated clause after clause, a particle written with a verb (に基づく), the て of a prohibition (してはならない) or a
  * permission (してもよい), a particle before a listed helper verb (ておる) and a particle closed by a copula (からです) the て of a
  * listed pair of verbs (読み替えて適用), a listed conjunctive phrase (と同時に, それだのに), a clause that という or a numbered item takes after
- * a comma, and a particle after a noun end none.
+ * a comma, a clause a listed determiner takes up after a comma (延ばす、そういう案です), a listed purpose form (すべく), and a particle after
+ * a noun end none.
  */
 export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): number => {
   const last = tokens.findLastIndex((token) => !TRAILING.has(token.pos));
@@ -317,6 +360,8 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
   const linked = new Set(words.linkedVerbs);
   const conjunctives = new Set(words.conjunctivePhrases);
   const joiners = new Set(words.joiningParticles);
+  const resumptives = new Set(words.resumptives);
+  const purposes = new Set(words.purposes);
   const isNoJoin = (at: number): boolean =>
     isProhibition(tokens, at, prohibitions) ||
     isPermission(tokens, at, permissions) ||
@@ -325,6 +370,8 @@ export const clauseCount = (tokens: readonly Token[], words: ClauseWords = {}): 
     isLinkedVerb(tokens, at, linked) ||
     isConjunctivePhrase(tokens, at, conjunctives) ||
     closesContent(tokens, at) ||
+    isResumed(tokens, at, resumptives) ||
+    isPurposeForm(tokens, at, purposes) ||
     joinsNouns(tokens, at);
   const isEnd = (token: Token, at: number): boolean =>
     at < last &&
