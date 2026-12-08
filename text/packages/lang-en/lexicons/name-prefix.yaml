@@ -1,7 +1,14 @@
-# Words written before a capitalised word to make a name (HM Revenue & Customs, HM Treasury, HMS Victory). Matched as written.
+# Words written before a capitalised word to make a name (HM Revenue & Customs, HM Treasury, HMS Victory, USS Constitution). Matched as written.
 id: name-prefix
 language: en
 entries:
   - pattern: "HM"
   - pattern: "HMS"
+  - pattern: "HMAS"
+  - pattern: "HMCS"
+  - pattern: "HMNZS"
+  - pattern: "USS"
+  - pattern: "USNS"
+  - pattern: "USCGC"
+  - pattern: "NOAAS"
   - pattern: "HRH"

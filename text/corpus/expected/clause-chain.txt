@@ -5,6 +5,6 @@ kantei-221-shisei-hoshin  1
 kokkai-217-sangiin-shohisha-7  51
 mhlw-norovirus-qa  1
 mlit-press-planned-suspension  1
-saikosai-h26-09-02-nagano  3
+saikosai-h26-09-02-nagano  2
 wikipedia-ja-talk-oden  1
 zenn-kaityo256-happy-presentation  1

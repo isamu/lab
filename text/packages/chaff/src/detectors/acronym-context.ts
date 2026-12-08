@@ -7,6 +7,7 @@ import { placeholderSpans } from "./placeholder.ts";
 import { numeralWordSpans } from "./numeral-word.ts";
 import { seriesLabelSpans } from "./series-label.ts";
 import { nameSpansOf, oneOf, postalAddressSpans } from "./acronym-name.ts";
+import { placedStateSpans } from "./state-code-place.ts";
 import { grammarSpans } from "./abnf-grammar.ts";
 import { outlineLabelSpans } from "./outline-label.ts";
 import { referenceListSpans } from "../reference-lists.ts";
@@ -23,6 +24,7 @@ import { codePrefixSpans } from "./code-prefix.ts";
 import { quotedCodeListSpans } from "./quoted-code-list.ts";
 import { spacedNameSpans } from "./spaced-name.ts";
 import { pronunciationSpans } from "./pronunciation.ts";
+import { compassPointSpans } from "./compass-point.ts";
 
 /**
  * 大文字の語が略語ではなく、決まった書き方の一部として読める所（3:30 PM、1pm ET、USD 1,000、Kansas City, MO 64108、Fort Lauderdale FL 33304）。
@@ -295,6 +297,7 @@ const CODE_NAME_LETTERS = 6;
  * 文書が一語でも書く名前を空けて書いたときの頭の大文字（JSConf と書く文書の JS Conf）。 */
 export const sourceNotAcronymSpans = (source: string, wordsOf: (id: string) => string[]): Span[] => [
   ...postalAddressSpans(source, wordsOf("street-suffix"), wordsOf("us-state-code")),
+  ...placedStateSpans(source, wordsOf("us-state-code"), wordsOf("place-preposition")),
   ...referenceListSpans(source, wordsOf("reference-list-heading")),
   ...outlineLabelSpans(source, wordsOf("numbered-division")),
   ...grammarSpans(source),
@@ -302,6 +305,7 @@ export const sourceNotAcronymSpans = (source: string, wordsOf: (id: string) => s
   ...priceListSpans(source),
   ...spacedNameSpans(source),
   ...codePrefixSpans(source, wordsOf("code-name-phrase"), CODE_NAME_LETTERS),
+  ...compassPointSpans(source, wordsOf("compass-point")),
 ];
 
 /**

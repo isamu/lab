@@ -43,4 +43,21 @@ describe("clause-chain: 動詞を含んだ助詞の形", () => {
     assert.deepEqual(findingsOf(`${CHAIN}前回と比較して早めに送った。`), []);
     assert.deepEqual(findingsOf(`${CHAIN}資料を比較して早めに送った。`), SIX);
   });
+
+  it("「を踏まえつつ」は数えない。「を踏まえ」と、載せていない動詞の「つつ」（書類を読みつつ）は数える", () => {
+    assert.deepEqual(findingsOf(`現状を踏まえつつ、${CHAIN}もう一度送った。`), []);
+    assert.deepEqual(findingsOf(`現状を踏まえ、${CHAIN}もう一度送った。`), SIX);
+    assert.deepEqual(findingsOf(`書類を読みつつ、${CHAIN}もう一度送った。`), SIX);
+  });
+
+  it("比べる言い回しの「と異なり」は数えない。助詞の違うもの（意見が異なり）は数える", () => {
+    assert.deepEqual(findingsOf(`前回と異なり、${CHAIN}もう一度送った。`), []);
+    assert.deepEqual(findingsOf(`意見が異なり、${CHAIN}もう一度送った。`), SIX);
+  });
+
+  it("様子を言う「愛情を持って」「責任を持って」は数えない。物を持つ「資料を持って」は数える", () => {
+    assert.deepEqual(findingsOf(`${CHAIN}愛情を持って育てた。`), []);
+    assert.deepEqual(findingsOf(`${CHAIN}責任を持って対応した。`), []);
+    assert.deepEqual(findingsOf(`${CHAIN}資料を持って会議に出た。`), SIX);
+  });
 });
