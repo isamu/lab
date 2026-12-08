@@ -10,7 +10,8 @@
 // --update rewrites the expected.json of the sets it ran. `yarn contracts` is `yarn planted contracts`.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { genreFindings, type CorpusFinding } from "./corpus-findings.ts";
+import type { CorpusFinding } from "./corpus-findings.ts";
+import { documentFindings, type DocumentRun } from "./document-findings.ts";
 import {
   cleanFindingLines,
   compareToExpected,
@@ -50,16 +51,27 @@ const readJson = (set: string, file: string): unknown => {
   }
 };
 
-const findingsOf = async (set: string, document: PlantedDocument, file: string): Promise<CorpusFinding[]> =>
-  genreFindings(join(ROOT, set, file), readText(set, file), document.language, document.genre, document.style);
+const runKey = (set: string, document: PlantedDocument, file: string): string => [set, document.id, file].join("\0");
 
-const runAll = async (set: string, documents: readonly PlantedDocument[], pick: (document: PlantedDocument) => string): Promise<Map<string, CorpusFinding[]>> =>
-  new Map(
-    await documents.reduce<Promise<[string, CorpusFinding[]][]>>(
-      async (previous, document) => [...(await previous), [document.id, await findingsOf(set, document, pick(document))]],
-      Promise.resolve([]),
-    ),
+/** Every version of every document of these sets, run side by side in several processes. */
+const findingsOfSets = async (sets: readonly string[]): Promise<ReadonlyMap<string, CorpusFinding[]>> => {
+  const versions = sets.flatMap((set) =>
+    parseManifest(readJson(set, "manifest.json")).flatMap((document) => [document.planted, document.clean].map((file) => ({ set, document, file }))),
   );
+  const runs = versions.map(({ set, document, file }): DocumentRun => {
+    const path = join(ROOT, set, file);
+    return { rules: "genre", file: path, readAs: path, language: document.language, genre: document.genre, style: document.style };
+  });
+  const found = await documentFindings(runs);
+  return new Map(versions.map(({ set, document, file }, index) => [runKey(set, document, file), found[index] ?? []]));
+};
+
+const runAll = (
+  findings: ReadonlyMap<string, CorpusFinding[]>,
+  set: string,
+  documents: readonly PlantedDocument[],
+  pick: (document: PlantedDocument) => string,
+): Map<string, CorpusFinding[]> => new Map(documents.map((document) => [document.id, findings.get(runKey(set, document, pick(document))) ?? []]));
 
 const checkAlignment = (set: string, documents: readonly PlantedDocument[]): void => {
   const misaligned = documents.flatMap((document) =>
@@ -83,11 +95,17 @@ const printLines = (heading: string, lines: readonly string[]): void => {
 };
 
 /** Scores one set and prints it with how it compares to expected.json (nothing to compare after --update). */
-const runSet = async (set: string): Promise<ExpectationComparison> => {
+const runSet = (set: string, findings: ReadonlyMap<string, CorpusFinding[]>): ExpectationComparison => {
   const documents = parseManifest(readJson(set, "manifest.json"));
   checkAlignment(set, documents);
-  const recalls = recallByKind(documents, await runAll(set, documents, (document) => document.planted));
-  const cleanLines = cleanFindingLines(documents, await runAll(set, documents, (document) => document.clean));
+  const recalls = recallByKind(
+    documents,
+    runAll(findings, set, documents, (document) => document.planted),
+  );
+  const cleanLines = cleanFindingLines(
+    documents,
+    runAll(findings, set, documents, (document) => document.clean),
+  );
 
   console.log(`[${set}] Planted mistakes reported on their line, by kind (chaff --genre <genre>):`);
   formatRecall(recalls).forEach((line) => console.log(`  ${line}`));
@@ -107,11 +125,12 @@ const runSet = async (set: string): Promise<ExpectationComparison> => {
 };
 
 const orphans = requested.length === 0 && !update ? setsWithoutManifest(setsWith("expected.json"), setsWith("manifest.json")) : [];
-const results = await pickSets(setsWith("manifest.json"), requested).reduce<Promise<[string, ExpectationComparison][]>>(async (previous, set) => {
-  const done = await previous;
-  if (done.length > 0) console.log("");
-  return [...done, [set, await runSet(set)]];
-}, Promise.resolve([]));
+const picked = pickSets(setsWith("manifest.json"), requested);
+const findings = await findingsOfSets(picked);
+const results = picked.map((set, index): [string, ExpectationComparison] => {
+  if (index > 0) console.log("");
+  return [set, runSet(set, findings)];
+});
 
 const setsWhere = (has: (comparison: ExpectationComparison) => readonly string[]): string[] =>
   results.filter(([, comparison]) => has(comparison).length > 0).map(([set]) => set);

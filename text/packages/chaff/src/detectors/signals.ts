@@ -7,6 +7,7 @@ import { parentItemAcronyms } from "./acronym-parent-item.ts";
 import { nameHeadAcronyms } from "./acronym-name-head.ts";
 import { isExplained } from "./acronym-compound.ts";
 import { statedAcronyms } from "./acronym-definition.ts";
+import { statedAt } from "./acronym-statement.ts";
 import { isBracketed, isInHeading, isNamePart } from "./acronym-lone.ts";
 import { linkedListTerms } from "./acronym-link.ts";
 import { headingSeries } from "./acronym-series.ts";
@@ -225,6 +226,13 @@ const definitionWordsOf = (doc: ProseDocument): DefinitionWords => {
   return { markers: patternsOf(doc, "definition-marker"), verbs: [...verbs, ...conjugatedForms(doc.sentences, verbs)], alternatives };
 };
 
+/** 括弧で展開した略語と、文や記号で定義した略語（QPV is the Quay Port Village scheme、the harbour log (or HARLOG)、“QPV” = Quay Port Village）。 */
+const expandedAtOf = (doc: ProseDocument): ExpandedAt => {
+  const bracketed = expansionAt(definitionWordsOf(doc));
+  const stated = statedAt({ copulas: patternsOf(doc, "acronym-copula"), alternatives: patternsOf(doc, "definition-alternative") });
+  return (body, acronym, at) => bracketed(body, acronym, at) || stated(body, acronym, at);
+};
+
 /** 数える略語のすべての所。文書全体で読む書き方の範囲（所在地、文献一覧）と、編と区分で引く法令集（21 CFR subpart J）の中は外す。 */
 const countedHitsOf = (doc: ProseDocument): AcronymHit[] =>
   outsideSpans(acronymsOf(doc, notationOf(doc)), [
@@ -271,7 +279,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   // 並べた名前（JAXA）も、繋いだ略語（JAXA-ISAS）の片割れとして説明済みに数える。
   // 文書が自分で知らせた語（select を書いた文書の SELECT、リンクで引いた講演の場 [Jane Roe, FOSDEM 2024](…)、略語の一覧に挙げた CCTV）も同じ。
   const common = new Set([...(options.lexicon ?? []).map((entry) => entry.pattern), ...knownWordsOf(doc), ...(doc.names ?? []), ...citedSeriesOf(doc, body)]);
-  const expandedAt = expansionAt(definitionWordsOf(doc));
+  const expandedAt = expandedAtOf(doc);
   const stated = statedAcronyms(doc.source, { statements: patternsOf(doc, "definition-statement"), markers: patternsOf(doc, "definition-marker") });
   // 一覧の語のすぐ下でその語を名指すリンク（- GPL / [GNU General Public License …](…)）と、略語を話題にして書き出した段落
   // （the abbreviation DOB … date of birth、This abbreviation means small and medium-sized enterprises. Use SME …）も、略語の説明と読む。

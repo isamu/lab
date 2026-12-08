@@ -1,0 +1,9 @@
+# 略語とそれが表す名前をつなぐ語（QPV is the Quay Port Village scheme）。名前の頭文字が略語と揃うとき、undefined-acronym は
+# 説明済みと読む。英文をそのまま載せた文書のために英語の形を置く。
+id: acronym-copula
+language: ja
+entries:
+  - pattern: is
+  - pattern: is the
+  - pattern: is a
+  - pattern: is an

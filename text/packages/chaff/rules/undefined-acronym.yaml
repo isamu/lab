@@ -44,10 +44,13 @@ extra_word_lists:
     talk-kind,
     code-prefix-phrase,
     code-name-phrase,
+    code-name-joiner,
     cross-reference-lead,
     abbreviation-noun,
+    acronym-copula,
     heading-phrase-joiner,
     pronunciation-marker,
+    compass-point,
     post-box-label,
     patent-office,
   ]
