@@ -1,0 +1,17 @@
+# 略して書いた方角（NE、SSW）。地名の前（NE Pacific Basin）では方角で、略語ではないので、undefined-acronym は数えない。
+# 英文をそのまま載せた文書のために置く。書いたとおりに照らす。
+id: compass-point
+language: ja
+entries:
+  - pattern: "NE"
+  - pattern: "NW"
+  - pattern: "SE"
+  - pattern: "SW"
+  - pattern: "NNE"
+  - pattern: "ENE"
+  - pattern: "ESE"
+  - pattern: "SSE"
+  - pattern: "SSW"
+  - pattern: "WSW"
+  - pattern: "WNW"
+  - pattern: "NNW"

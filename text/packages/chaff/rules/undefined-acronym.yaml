@@ -50,6 +50,7 @@ extra_word_lists:
     acronym-copula,
     heading-phrase-joiner,
     pronunciation-marker,
+    compass-point,
     post-box-label,
     patent-office,
   ]
