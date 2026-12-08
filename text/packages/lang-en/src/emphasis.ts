@@ -65,6 +65,19 @@ export const isCapitalisedOrdinaryWord = (surface: string, tagsOf: TagsOf): bool
   return tags.some((tag) => OPEN_CLASS_TAG.test(tag)) && !tags.some((tag) => tag.startsWith("NNP"));
 };
 
+/** WordNet's lexicographer file of ordinary adjectives (adj.all). */
+const ADJECTIVE_SENSE = 0;
+
+/**
+ * The tagger's vocabulary lacks the word, but WordNet knows it as an adjective (oblong, ovate): a shape or colour written as a
+ * label's value in capitals. WordNet holds acronyms as organisations or substances (NASA, DNA), not as adjectives.
+ */
+export const isCapitalisedAdjective = (surface: string, tagsOf: TagsOf, sensesOf: (word: string) => readonly number[]): boolean => {
+  if (!CAPITALS.test(surface) || [...surface].length < ORDINARY_WORD_MIN_LENGTH) return false;
+  const word = surface.toLowerCase();
+  return tagsOf(word) === undefined && sensesOf(word).includes(ADJECTIVE_SENSE);
+};
+
 const BE_FORMS: ReadonlySet<string> = new Set(["am", "is", "are", "was", "were", "be", "been"]);
 
 /** Prepositions and particles (OUT, OFF, OVER) that can close a sentence after a form of be. */

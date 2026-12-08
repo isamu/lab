@@ -112,9 +112,11 @@ const WORD_PAIR_MIN = 5;
 const WORD_PAIR_PART = String.raw`[A-Z]{${WORD_PAIR_MIN},}`;
 const CAPS_GAP = String.raw`[\s"“”'‘’]+`;
 const SHOUTED_RUN = new RegExp(String.raw`${EDGE_BEFORE}${CAPS_WORD}(?:${CAPS_GAP}${CAPS_WORD}){2,}${EDGE_AFTER}`, "u");
+/** ハイフンで繋いだ大文字（LOW-MELT PARAFFINS の LOW-MELT）は、2 語の強調の 1 語。 */
+const CAPS_COMPOUND = String.raw`${CAPS_WORD}(?:-${CAPS_WORD})*`;
 /** 2 語の強調は、その 2 語だけを外す。続きまで外すと、区切りの後ろの略語（NEW GUIDELINES: SRE）まで消える。 */
 const SHOUTED_PAIR = new RegExp(
-  String.raw`${EDGE_BEFORE}(?:${LONG_CAPS_WORD}${CAPS_GAP}${CAPS_WORD}|${CAPS_WORD}${CAPS_GAP}${LONG_CAPS_WORD}|${WORD_PAIR_PART}${CAPS_GAP}${WORD_PAIR_PART})${EDGE_AFTER}`,
+  String.raw`${EDGE_BEFORE}(?:${LONG_CAPS_WORD}${CAPS_GAP}${CAPS_COMPOUND}|${CAPS_COMPOUND}${CAPS_GAP}${LONG_CAPS_WORD}|${WORD_PAIR_PART}${CAPS_GAP}${WORD_PAIR_PART})${EDGE_AFTER}`,
   "gu",
 );
 const UNCASED_STRETCH = /(?:[A-Z]|\P{L})+/gu;
