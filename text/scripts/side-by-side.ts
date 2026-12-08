@@ -1,6 +1,6 @@
 // node scripts/side-by-side.ts "<command>" "<command>" ...: runs the commands at once, each through the shell, then prints
-// each one's output in the order given and fails when any of them failed. CI uses it for the single-process checks
-// (yarn corpus, yarn bench and the like), which would otherwise leave the runner's other cores idle one after another.
+// each one's output in the order given and fails when any of them failed. CI uses it for the document checks (yarn corpus,
+// yarn bench and the like), so each runs to the end and reports even when the other fails.
 import { spawn } from "node:child_process";
 
 /** What one command printed (stdout and stderr in the order written) and how it ended. */

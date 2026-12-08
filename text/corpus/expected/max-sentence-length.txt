@@ -1,5 +1,4 @@
 18f-blog-oracle-databases  3
-18f-handbook-one-on-ones  1
 18f-handbook-travel  4
 18f-handbook-travel-faq  16
 acas-letter-disciplinary-hearing-warning  2
@@ -11,7 +10,7 @@ bls-glossary  30
 caa-mokebanashi-chuikanki  1
 chrome-blog-pwa-origin-migration-ja  1
 cisa-scuba-teams  2
-cloudgov-security-ir-guide  3
+cloudgov-security-ir-guide  2
 crs-r47235-budget-timeline  11
 crs-r47585-subcontracting  18
 crs-rl32781-salt  14

@@ -1,0 +1,11 @@
+# 引用符で囲んだ記号と、その記号の表す名前をつなぐ語（"QN" for North Quay, "QS" for South Quay）。こうした一覧の記号は
+# undefined-acronym が展開を求めない。英文をそのまま載せた文書のために英語の形を置く。
+id: code-name-joiner
+language: ja
+entries:
+  - pattern: for
+  - pattern: for the
+  - pattern: is used for
+  - pattern: is used for the
+  - pattern: stands for
+  - pattern: stands for the
