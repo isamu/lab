@@ -14,6 +14,23 @@ describe("withoutSiteChrome, through htmlToMarkdown", () => {
     assert.equal(htmlToMarkdown(page(banner)), BODY);
   });
 
+  it("drops a site-wide announcement banner named by its class, also inside the article", () => {
+    const banner = `<div class="site-banner site-banner-announcement" data-nosnippet><div><p>Our new guide is out! <a href="/guide">Read the announcement.</a></p></div></div>`;
+    assert.equal(
+      htmlToMarkdown(`<html><body><article>${banner}<h1>Notice</h1><p>The office opens at nine.</p><p>Bring the form with you.</p></article></body></html>`),
+      BODY,
+    );
+    assert.equal(htmlToMarkdown(page(`<div class="announcement-banner"><p>We moved to a new address.</p></div>`)), BODY);
+    assert.equal(htmlToMarkdown(page(`<div class="announcement_bar">Sale ends Friday.</div>`)), BODY);
+  });
+
+  it("keeps a block whose name only mentions announcements or banners", () => {
+    const announcements = `<div class="announcements"><h2>Announcements</h2><p>The board meets on Monday.</p></div>`;
+    assert.equal(htmlToMarkdown(page("", announcements)), `${BODY}\n## Announcements\n\nThe board meets on Monday.\n`);
+    const translated = `<div class="site-banner site-banner-translated"><p>This page was translated by a machine.</p></div>`;
+    assert.equal(htmlToMarkdown(page(translated)), `This page was translated by a machine.\n\n${BODY}`);
+  });
+
   it("drops a breadcrumb trail named by a CMS convention, also after the content", () => {
     const trail = `<div id="foot_pankuzu"><ul><li><a href="/">トップページ</a></li><li><a href="/soshiki/">組織から探す</a></li><li>Notice</li></ul></div>`;
     assert.equal(htmlToMarkdown(page("", trail)), BODY);
