@@ -3,6 +3,7 @@ import { closesSentence } from "./sentence-close.ts";
 import { sentenceSpans } from "./sentence-split.ts";
 import { isEnglishBoundary, isEnglishRun } from "./english-run.ts";
 import { unmarkUnclosedBrackets } from "./unclosed-bracket.ts";
+import { unmarkUnclosedJapaneseBrackets } from "./unclosed-japanese-bracket.ts";
 import { unmarkNumberStops } from "./number-stop.ts";
 import { pairMixedWidthBrackets } from "./mixed-width-bracket.ts";
 import { labelStops, unmarkLabelStops } from "./label-stop.ts";
@@ -118,12 +119,12 @@ const INITIAL_STOPS = initialStops(
 );
 
 /**
- * 英語のアダプタと同じ手当てを英文にも当てる。番号の前の略した名前（FIG. 1）の点で切らず、英文だけの段落では閉じないまま終わる開き括弧で文をつながず、
+ * 英語のアダプタと同じ手当てを英文にも当てる。番号の前の略した名前（FIG. 1）の点で切らず、閉じないまま終わる開き括弧で文をつながず（和文の段落では鍵括弧を除く）、
  * 英文の閉じ引用符の内側の句点で切り、文頭に取り残された閉じ引用符を前の文へ戻す。
  */
 const spansOf = (text: string): Span[] => {
   const unmarked = pairMixedWidthBrackets(unmarkInitialStops(unmarkNumberStops(unmarkLabelStops(text, LABEL_STOPS)), INITIAL_STOPS));
-  const spans = sentenceSpans(isEnglishRun(text) ? unmarkUnclosedBrackets(unmarked) : unmarked);
+  const spans = sentenceSpans(isEnglishRun(text) ? unmarkUnclosedBrackets(unmarked) : unmarkUnclosedJapaneseBrackets(unmarked));
   const quotedStops = spans.flatMap((span) => (isEnglishRun(text.slice(span.start, span.end)) ? splitAtQuotedStops(text, span) : [span]));
   return reattachClosingQuotes(text, quotedStops).flatMap((span) => splitAtQuotedLineEnds(text, span));
 };
