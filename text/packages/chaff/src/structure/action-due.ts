@@ -7,7 +7,8 @@ import { TABLE_RULE } from "./runs.ts";
 import { isTotalLabel } from "./total.ts";
 
 /**
- * An action item due before the meeting it was set in. Only minutes are read (a title with 議事録 or Minutes). The meeting
+ * An action item due before the meeting it was set in. Only minutes are read (a title with 議事録 or Minutes); the caller
+ * passes a record's words in the same shape (an incident report's title, its incident date, its follow-up section). The meeting
  * date is the first date on a line starting with a meeting-date word (日時, Date) near the top; the deadlines are those of the action sections (a heading with 宿題 or
  * Action items): the cell under a due column (期限, Due) of a table, or a date right after a due word in a list item
  * (（期限 11月2日）, (due Oct 3)). An item marked done, and a section on earlier items (前回の宿題), are not read. Pure.
@@ -71,9 +72,11 @@ const isMarkedDone = (text: string, words: readonly string[]): boolean => {
   return cellTexts(text).some((cell) => alone.has(cell)) || alone.has(lastWord(text)) || [...text.matchAll(BRACKETED)].some((match) => hasAny(match[0], words));
 };
 
+const titleHeading = (headings: readonly MarkupHeading[]): MarkupHeading | undefined => headings.find((heading) => heading.depth === 1);
+
 /** Whether the title (the first top-level heading, or else the first line with text) names minutes. */
 const isMinutes = (lines: readonly Line[], headings: readonly MarkupHeading[], words: readonly string[]): boolean =>
-  hasAny(headings.find((heading) => heading.depth === 1)?.text ?? lines.find((line) => line.text.trim() !== "")?.text ?? "", words);
+  hasAny(titleHeading(headings)?.text ?? lines.find((line) => line.text.trim() !== "")?.text ?? "", words);
 
 const datesIn = (dates: readonly DatedPoint[], start: number, end: number): DatedPoint[] => dates.filter((date) => date.offset >= start && date.offset <= end);
 
@@ -93,12 +96,13 @@ const sectionOf = (headings: readonly MarkupHeading[], index: number, end: numbe
   return { start: heading?.start ?? end, end: next?.start ?? end };
 };
 
-/** The action sections, without the parts under a heading on earlier items. */
+/** The action sections, without the parts under a heading on earlier items. The title (振り返り会 議事録) is no such heading. */
 const actionRanges = (headings: readonly MarkupHeading[], length: number, words: ActionWords): { take: Range[]; skip: Range[] } => {
+  const title = titleHeading(headings);
   const ranges = headings.map((heading, index) => ({ heading, range: sectionOf(headings, index, length) }));
   return {
     take: ranges.filter(({ heading }) => hasAny(heading.text, words.section)).map(({ range }) => range),
-    skip: ranges.filter(({ heading }) => hasAny(heading.text, words.earlier)).map(({ range }) => range),
+    skip: ranges.filter(({ heading }) => heading !== title && hasAny(heading.text, words.earlier)).map(({ range }) => range),
   };
 };
 
