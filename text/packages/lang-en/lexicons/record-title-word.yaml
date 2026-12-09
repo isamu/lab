@@ -1,0 +1,8 @@
+# Words in the title of a record that sets follow-up actions. A document whose title (first line) has one has the deadlines of its action sections compared with its head date (record-date-label), as minutes are (due-before-issue).
+id: record-title-word
+language: en
+entries:
+  - pattern: Incident report
+  - pattern: Postmortem
+  - pattern: Post-mortem
+  - pattern: Post-incident review

@@ -1,0 +1,8 @@
+# 対策を決める記録（record-title-word）の日付を示す語。頭の方で、行の頭にこの語と日付があれば、対策の期限と比べる日とする（due-before-issue）。
+id: record-date-label
+language: ja
+entries:
+  - pattern: 発生日
+  - pattern: 作成日
+  - pattern: 報告日
+  - pattern: 日付

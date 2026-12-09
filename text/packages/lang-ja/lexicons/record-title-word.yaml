@@ -1,0 +1,9 @@
+# 再発防止策などの対策を決める記録の題の語。題（最初の行）にこの語のある文書は、議事録と同じく、対策の節の期限を頭の日付（record-date-label）と比べる（due-before-issue）。
+id: record-title-word
+language: ja
+entries:
+  - pattern: 障害報告
+  - pattern: 事故報告
+  - pattern: インシデント報告
+  - pattern: 振り返り
+  - pattern: ポストモーテム

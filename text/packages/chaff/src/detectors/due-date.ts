@@ -1,6 +1,6 @@
 // due-before-issue: the reading half. The issue-date and due-date words come from the language's lexicons
 // (issue-date-label, due-date-label, deadline-passed-word), and so do the words of minutes (minutes-title-word, meeting-date-label,
-// action-section-heading, earlier-section-word, action-due-label, item-done-word) and the other pairs of dates that must come in
+// action-section-heading, earlier-section-word, action-due-label, item-done-word; a record's record-title-word and record-date-label) and the other pairs of dates that must come in
 // order (dated-pair-label, date-now-word, and dated-span-label for the words whose line states a period, read up to its end,
 // or from its start in the group a dated-span-label entry names;
 // a table whose header names both columns of a pair, from dated-pair-label and the header-only dated-column-label;
@@ -39,6 +39,13 @@ const actionWordsOf = (doc: ProseDocument): ActionWords => ({
   minutes: patternsOf(doc, "minutes-title-word"),
 });
 
+/** A record that sets follow-up actions (an incident report, a postmortem) is read as minutes are, against its own head date. */
+const recordWordsOf = (doc: ProseDocument): ActionWords => ({
+  ...actionWordsOf(doc),
+  meeting: patternsOf(doc, "record-date-label"),
+  minutes: patternsOf(doc, "record-title-word"),
+});
+
 const versionWordsOf = (doc: ProseDocument): VersionWords => {
   const entries = doc.lexicons["dated-pair-version-word"] ?? [];
   const at = (position: "before" | "after"): string[] => entries.filter((entry) => entry.position === position).map((entry) => entry.pattern);
@@ -65,6 +72,14 @@ const variantOf = (issue: PairedIssue): string => {
   return issue.period ? "period" : "order";
 };
 
+const actionFindings = (doc: ProseDocument, text: string, dates: readonly OrderDate[]): Finding[] => {
+  const headings = doc.markup?.headings ?? [];
+  const meeting = actionDueBeforeMeeting(text, dates, headings, actionWordsOf(doc));
+  const taken = new Set(meeting.map((issue) => issue.offset));
+  const record = actionDueBeforeMeeting(text, dates, headings, recordWordsOf(doc)).filter((issue) => !taken.has(issue.offset));
+  return [...meeting.map((issue) => findingOf(doc, issue, "meeting")), ...record.map((issue) => findingOf(doc, issue, "record"))];
+};
+
 export const dueDate: Detector = (doc): Finding[] => {
   if (doc.structure === undefined) return [];
   const text = proseAndTablesOf(doc);
@@ -83,6 +98,6 @@ export const dueDate: Detector = (doc): Finding[] => {
     ...columnDatesOutOfOrder(text, dates, [...pairs, ...(doc.lexicons["dated-column-label"] ?? [])], orderAsidesOf(doc)).map((issue) =>
       findingOf(doc, issue, "order"),
     ),
-    ...actionDueBeforeMeeting(text, dates, doc.markup?.headings ?? [], actionWordsOf(doc)).map((issue) => findingOf(doc, issue, "meeting")),
+    ...actionFindings(doc, text, dates),
   ];
 };
