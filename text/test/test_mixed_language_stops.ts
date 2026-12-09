@@ -11,6 +11,8 @@ import { splitAtQuotedStops as enSplitAtQuotedStops } from "../packages/lang-en/
 import { closingRunLength as jaClosingRunLength, reattachClosingQuotes as jaReattachClosingQuotes } from "../packages/lang-ja/src/closing-quote.ts";
 import { closingRunLength as enClosingRunLength, reattachClosingQuotes as enReattachClosingQuotes } from "../packages/lang-en/src/closing-quote.ts";
 import { isEnglishRun } from "../packages/lang-ja/src/english-run.ts";
+import { unmarkUnclosedBrackets as jaUnmarkUnclosedBrackets } from "../packages/lang-ja/src/unclosed-bracket.ts";
+import { unmarkUnclosedBrackets as enUnmarkUnclosedBrackets } from "../packages/lang-en/src/unclosed-bracket.ts";
 import { listItemHeads as jaListItemHeads, listLineBreaks as jaListLineBreaks } from "../packages/lang-ja/src/english-list-line.ts";
 import { listItemHeads as enListItemHeads, listLineBreaks as enListLineBreaks } from "../packages/lang-en/src/list-line.ts";
 import type { Span } from "../packages/chaff/src/plugin.ts";
@@ -188,6 +190,10 @@ describe("日本語のアダプタの写しは英語のアダプタの関数と�
       assert.deepEqual(jaListLineBreaks(sample), enListLineBreaks(sample), JSON.stringify(sample));
       assert.deepEqual(jaListItemHeads(sample), enListItemHeads(sample), JSON.stringify(sample));
     });
+  });
+
+  it("unmarkUnclosedBrackets", () => {
+    englishSamples().forEach((sample) => assert.equal(jaUnmarkUnclosedBrackets(sample), enUnmarkUnclosedBrackets(sample), JSON.stringify(sample)));
   });
 
   it("closingRunLength", () => {
