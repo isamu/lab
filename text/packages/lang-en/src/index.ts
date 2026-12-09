@@ -4,6 +4,7 @@ import { labelStops, unmarkLabelStops } from "./label-stop.ts";
 import { initialStops, unmarkInitialStops } from "./initial-stop.ts";
 import { leadInitials, unmarkLeadInitials } from "./lead-initial.ts";
 import { sentenceSpans } from "./sentence-split.ts";
+import { unmarkUnclosedBrackets } from "./unclosed-bracket.ts";
 import { splitAtQuotedStops } from "./quoted-stop.ts";
 import { splitParenthesisedSentences } from "./parenthesised-sentences.ts";
 import { reattachClosingQuotes } from "./closing-quote.ts";
@@ -53,7 +54,9 @@ const asListItem = (sentence: Sentence): Sentence => ({ ...sentence, listItem: t
 
 /** Spans of the splitter, cut again where a line break before a list item ends a sentence. */
 const sentencesOf = (text: string): Sentence[] => {
-  const unmarked = unmarkLeadInitials(unmarkInitialStops(unmarkNumberStops(unmarkLabelStops(text, LABEL_STOPS)), INITIAL_STOPS), LEAD_INITIALS);
+  const unmarked = unmarkUnclosedBrackets(
+    unmarkLeadInitials(unmarkInitialStops(unmarkNumberStops(unmarkLabelStops(text, LABEL_STOPS)), INITIAL_STOPS), LEAD_INITIALS),
+  );
   const quotedStops = sentenceSpans(unmarked)
     .flatMap((span) => splitParenthesisedSentences(text, unmarked, span))
     .flatMap((span) => splitAtQuotedStops(text, span));
@@ -67,7 +70,7 @@ const sentencesOf = (text: string): Sentence[] => {
 
 /**
  * 英語は sentence-splitter の既定にほぼ任せる。"Dr." "e.g." "U.S." "$3.50" を
- * いずれも文末と誤認しない。前処理は行の途中の番号を箇条書きと読ませることと、番号の前の略した名前（FIG. 1、Vol. XLIII）の点で切らないこと、後処理は文と文の間に立つ括弧の中の文を一つずつに切ることと、閉じ引用符の内側で閉じた文を切ることと、文頭に取り残された閉じ引用符を前の文へ戻すこと、1 行 1 項目の箇条書きを項目ごとの文に切ること。spec §7.2。
+ * いずれも文末と誤認しない。前処理は行の途中の番号を箇条書きと読ませることと、閉じないまま段落が終わる開き括弧で文をつながないことと、番号の前の略した名前（FIG. 1、Vol. XLIII）の点で切らないこと、後処理は文と文の間に立つ括弧の中の文を一つずつに切ることと、閉じ引用符の内側で閉じた文を切ることと、文頭に取り残された閉じ引用符を前の文へ戻すこと、1 行 1 項目の箇条書きを項目ごとの文に切ること。spec §7.2。
  */
 export const adapter: LanguageAdapter = {
   kind: "language",
