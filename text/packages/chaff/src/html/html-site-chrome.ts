@@ -2,8 +2,8 @@
 // any site's wording. A landmark role (banner, search, contentinfo), a <search> element, a <header> that belongs to the
 // page rather than to a section, and a block named by a convention CMSs share: a breadcrumb trail (breadcrumb, pankuzu,
 // topicpath), a search box, the header or footer block (id or class exactly "header" or "footer"), and the U.S.
-// government's ".gov" banner (usa-banner), and a help box the page shows on hover (with-hover, tooltip) when it is not
-// prose. A block holding the page's <h1> is never chrome, nor a header holding a
+// government's ".gov" banner (usa-banner), a site-wide announcement banner, and a help box the page shows on hover
+// (with-hover, tooltip) when it is not prose. A block holding the page's <h1> is never chrome, nor a header holding a
 // heading followed by prose, nor a search block holding prose (a results page). Pure; a regular-expression reading,
 // not a parser.
 import {
@@ -29,6 +29,10 @@ const SEARCH_NAME = /(?:^|[-_])search(?:[-_\d]|$)/iu;
 const REGION_NAME = /^(?:footer|usa-banner)$/iu;
 
 const HEADER_NAME = /^header$/iu;
+
+// A notice the site shows above every page (devsite-banner-announcement, announcement-bar), named by both words as
+// adjacent segments: "announcements" alone is a page's news list, and a site's other banners (a translation notice) stay.
+const ANNOUNCEMENT_NAME = /(?:^|[-_])(?:banner[-_]announcement|announcement[-_](?:banner|bar))(?:[-_]|$)/iu;
 
 // Whole tokens only: "has-tooltip" marks the word a tooltip explains, which is the document's own text.
 const HOVER_HELP_NAME = /^(?:with-hover|tooltip)$/iu;
@@ -76,7 +80,8 @@ const names = (openTag: string): string[] => [...tokens(attributeValue(openTag, 
 /** A role is a list of tokens and the first one counts, as for role="main". */
 const hasChromeRole = (openTag: string): boolean => CHROME_ROLES.has(firstRole(openTag));
 
-const hasChromeName = (openTag: string): boolean => names(openTag).some((name) => CHROME_NAME.test(name) || REGION_NAME.test(name));
+const hasChromeName = (openTag: string): boolean =>
+  names(openTag).some((name) => CHROME_NAME.test(name) || REGION_NAME.test(name) || ANNOUNCEMENT_NAME.test(name));
 
 /** The search landmark is chrome as marked; a name is only a hint, so the block must also look like a search box. */
 const isSearchBlock = (range: ElementRange): boolean =>
