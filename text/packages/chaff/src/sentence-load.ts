@@ -39,7 +39,8 @@ const singled = (text: string): string =>
 /**
  * The deepest the brackets of a text nest: 「計画（案）」 is one, 「（注（a）を参照）」 two, plain text none. A closer with no
  * opener (the 1) of a list) is ignored, an opener never closed counts as open until the end, a closer of the other width closes
- * its opener ((1） is one), a doubled parenthesis ((題)) is one, and formulas in $…$ are skipped.
+ * its opener ((1） is one), a 」 or 』 also closes what was left open inside its quotation, a doubled parenthesis ((題)) is
+ * one, and formulas in $…$ are skipped.
  */
 export const bracketDepth = (text: string): number => {
   // The closers still awaited, innermost last. Pushed and popped in place: copying it per character is quadratic on deep nesting.
@@ -49,9 +50,23 @@ export const bracketDepth = (text: string): number => {
   return chars.reduce((deepest, char, at) => {
     const innermost = awaited.at(-1);
     if (innermost !== undefined && (innermost === char || innermost === OTHER_WIDTH[char])) awaited.pop();
+    else if (closesOverQuoted(awaited, char, chars[at + 1])) awaited.length = awaited.lastIndexOf(char);
     else if (BRACKETS[char] !== undefined && !(heads[at] === true && isReopening(char, innermost))) awaited.push(BRACKETS[char]);
     return Math.max(deepest, awaited.length);
   }, 0);
+};
+
+/**
+ * A quotation closes over the openers quoted inside it: a 読み替え clause quotes half a phrase (「理事（」とあるのは「監事（」), and that
+ * （ is a character of the quoted text, not a bracket the sentence goes on inside.
+ */
+const QUOTATION_CLOSERS: ReadonlySet<string> = new Set(["」", "』"]);
+
+/** A closer right after the quotation that closes the opener left inside (「.（ピリオド」）) means the two closers were swapped. */
+const closesOverQuoted = (awaited: readonly string[], char: string, next: string | undefined): boolean => {
+  const innermost = awaited.at(-1);
+  const swapped = next !== undefined && (next === innermost || OTHER_WIDTH[next] === innermost);
+  return QUOTATION_CLOSERS.has(char) && awaited.includes(char) && !swapped;
 };
 
 /** Quoted verse reopens the quotation mark at the head of each line and closes it once at the end: the same quotation goes on. */
