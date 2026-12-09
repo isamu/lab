@@ -59,7 +59,7 @@ describe("an opening bracket that is never closed", () => {
     assert.equal(unmarkUnclosedBrackets("x ) ( y"), "x ) - y");
   });
 
-  it("cuts an English paragraph in a Japanese document the same way, and leaves a Japanese paragraph as it was", () => {
+  it("cuts an English paragraph in a Japanese document the same way, and a Japanese paragraph too", () => {
     const english = "It failed (twice, in fact. We tried again. It held.";
     assert.deepEqual(
       ja.segment(english).sentences.map((sentence) => sentence.text),
@@ -68,7 +68,7 @@ describe("an opening bracket that is never closed", () => {
     const japanese = "支払方法を変える場合(カードから現金へ。払い過ぎたときは連絡する。";
     assert.deepEqual(
       ja.segment(japanese).sentences.map((sentence) => sentence.text),
-      [japanese],
+      ["支払方法を変える場合(カードから現金へ。", "払い過ぎたときは連絡する。"],
     );
   });
 });
