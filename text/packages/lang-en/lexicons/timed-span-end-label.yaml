@@ -1,0 +1,8 @@
+# Words for the end time of a stretch whose length is written, read with timed-span-start-label (duration-mismatch).
+id: timed-span-end-label
+language: en
+entries:
+  - pattern: Resolved
+  - pattern: Recovered
+  - pattern: End time
+  - pattern: Incident end

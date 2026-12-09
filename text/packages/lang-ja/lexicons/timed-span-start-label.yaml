@@ -1,0 +1,7 @@
+# 長さを書いた時間の始まりの時刻の語。行の頭にこの語と時刻が一つあり、近くの終わりの語（timed-span-end-label）の時刻との差が、長さの語（timed-span-length-label）の行の長さと合わなければ指す（duration-mismatch）。
+id: timed-span-start-label
+language: ja
+entries:
+  - pattern: 発生時刻
+  - pattern: 障害発生時刻
+  - pattern: 開始時刻

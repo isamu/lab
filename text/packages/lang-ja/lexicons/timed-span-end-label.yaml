@@ -1,0 +1,7 @@
+# 長さを書いた時間の終わりの時刻の語（timed-span-start-label と組で読む。duration-mismatch）。
+id: timed-span-end-label
+language: ja
+entries:
+  - pattern: 復旧時刻
+  - pattern: 障害復旧時刻
+  - pattern: 終了時刻

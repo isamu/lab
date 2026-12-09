@@ -1,0 +1,7 @@
+# Words for the start time of a stretch whose length is written. A line starting with one and holding one time is compared with the nearby end time (timed-span-end-label) and the length on a timed-span-length-label line (duration-mismatch).
+id: timed-span-start-label
+language: en
+entries:
+  - pattern: Started
+  - pattern: Start time
+  - pattern: Incident start

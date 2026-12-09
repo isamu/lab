@@ -7,6 +7,9 @@ import { cellMinutes, showsOvernightWork } from "../structure/shift-times.ts";
 import { clockTimes } from "../compare/clock-time.ts";
 import { secondsOf, type TimeSpan } from "../structure/time-marks.ts";
 import { marksOf } from "./use-count-words.ts";
+import { labelledSpanLengthMismatches, type SpanLengthMismatch } from "../derived/labelled-span-length.ts";
+import { inDocumentOrder } from "../structure/issues.ts";
+import type { DateSpan } from "../structure/time-marks.ts";
 
 // duration-mismatch の勤務時間: 文の中の「9:00〜17:30、休憩1時間、実働8時間」と、勤務表の行（始業 | 終業 | 休憩 | 実働）。
 
@@ -92,9 +95,38 @@ const timesheetHoursOf = (doc: ProseDocument, text: string, finding: FindingOf):
   }).flatMap((mismatch) => timesheetFinding(doc, mismatch, finding));
 };
 
-/** 文の中の勤務時間と勤務表の行。同じ実働を両方から読んでも一度だけ言う。 */
+const datesOf = (doc: ProseDocument): DateSpan[] =>
+  doc.structure === undefined
+    ? []
+    : inDocumentOrder(doc.structure).flatMap((node) =>
+        node.kind === "date" ? [{ start: node.span.start, end: node.span.end, value: String(node.attrs["value"]) }] : [],
+      );
+
+const spanLengthFinding = (doc: ProseDocument, mismatch: SpanLengthMismatch, finding: FindingOf): Finding[] => {
+  const length = computedLength(mismatch.expected, mismatch.length.minutes);
+  if (length === undefined) return [];
+  const values = { start: written(doc, mismatch.start), end: written(doc, mismatch.end), total: written(doc, mismatch.length), ...length.values };
+  return [finding(doc, mismatch.length.start, values, `span-length${SHAPE_SUFFIX[length.shape]}`)];
+};
+
+/** 発生時刻・復旧時刻・影響時間のように、ラベルを付けた行の始まりと終わりの時刻の差が、書いた長さと合わない。 */
+const spanLengthOf = (doc: ProseDocument, text: string, finding: FindingOf): Finding[] => {
+  const words = {
+    start: patternsOf(doc, "timed-span-start-label"),
+    end: patternsOf(doc, "timed-span-end-label"),
+    length: patternsOf(doc, "timed-span-length-label"),
+    approximate: marksOf(doc, "approximate-marker"),
+  };
+  return labelledSpanLengthMismatches(text, timesIn(text), lengthsOf(doc, text), datesOf(doc), words).flatMap((mismatch) =>
+    spanLengthFinding(doc, mismatch, finding),
+  );
+};
+
+/** 文の中の勤務時間と勤務表の行と、ラベルを付けた時刻の長さ。同じ長さを二つから読んでも一度だけ言う。 */
 export const workingHoursFindings = (doc: ProseDocument, text: string, finding: FindingOf): Finding[] => {
   const inline = workingHoursOf(doc, text, finding);
   const said = new Set(inline.map((found) => found.values?.["offset"]));
-  return [...inline, ...timesheetHoursOf(doc, text, finding).filter((found) => !said.has(found.values?.["offset"]))];
+  const sheet = timesheetHoursOf(doc, text, finding).filter((found) => !said.has(found.values?.["offset"]));
+  sheet.forEach((found) => said.add(found.values?.["offset"]));
+  return [...inline, ...sheet, ...spanLengthOf(doc, text, finding).filter((found) => !said.has(found.values?.["offset"]))];
 };
