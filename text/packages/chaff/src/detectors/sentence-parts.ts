@@ -126,6 +126,32 @@ export const colonQuotationParts = (text: string): readonly string[] | undefined
   return nonEmpty([text.replace(COLON_QUOTATION, ":"), ...quotes]);
 };
 
+/** One listed word, quoted or not, with no space in it (typhoon, “taifun”, ty[f]oon). */
+const LISTED_WORD = /^["“‘']?\p{L}[\p{L}\p{M}[\]'’-]*["”’']?$/u;
+/** Fewer listed words than this are a short list a sentence names (red, blue, and green), not a catalogue of forms. */
+const MIN_LISTED_WORDS = 5;
+/** "and" or "or" between the last two listed words, after a comma or alone (…, tyfoon and typhoon). */
+const LAST_JOIN = /\s(?:and|or)\s/u;
+const LEADING_JOIN = /^(?:and|or)\s+/u;
+/** What may close the list: a stop or an ellipsis. */
+const LIST_CLOSE = /[.…]$/u;
+
+const listedItems = (list: string): string[] =>
+  list
+    .replace(LIST_CLOSE, "")
+    .split(",")
+    .flatMap((item) => item.trim().replace(LEADING_JOIN, "").split(LAST_JOIN))
+    .map((item) => item.trim());
+
+/** The words before the last colon and each word of a catalogue after it (the spellings of a name), measured apart: the list holds no clause. */
+export const colonWordListParts = (text: string): readonly string[] | undefined => {
+  const colon = Math.max(text.lastIndexOf(":"), text.lastIndexOf("："));
+  if (colon < 0) return undefined;
+  const items = listedItems(text.slice(colon + 1).trim());
+  if (items.length < MIN_LISTED_WORDS || !items.every((item) => LISTED_WORD.test(item))) return undefined;
+  return nonEmpty([text.slice(0, colon), ...items]);
+};
+
 /**
  * A sentence that opens the text inside parentheses and closes there ("(Don't bother … now.)"), then the next sentence: a
  * splitter that does not cut after ".)" runs them together. Only at the start, where the splitter already cut before "(".

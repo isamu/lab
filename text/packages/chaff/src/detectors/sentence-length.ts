@@ -13,6 +13,7 @@ import { isReproduced, reproducedSpans } from "./reproduced-text.ts";
 import { runInTitleParts } from "./run-in-title.ts";
 import {
   colonQuotationParts,
+  colonWordListParts,
   figureCellParts,
   flattenedTableParts,
   definitionLineParts,
@@ -110,6 +111,7 @@ const partsOf = (sentence: Sentence, text: string, unit: LengthUnit, words: Sent
   flattenedTableParts(text, words.eras) ??
   figureCellParts(text) ??
   unitHeaderParts(text) ??
+  colonWordListParts(text) ??
   colonQuotationParts(text) ??
   parentheticalSentenceParts(text) ??
   titleParts(sentence, text, unit, words.source);
