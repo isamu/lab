@@ -2,6 +2,61 @@
 
 Newest first.
 
+## 1.1.0 — 2026-12-10
+
+A renamed rule's old id is now read in more places, and a team rule may keep an old id for itself. Most other changes
+narrow a rule or a sentence split where a judged document in isamu/chaff-corpus showed a false positive. The language
+packages move to @chaffjs/lang-en 0.53.1 and @chaffjs/lang-ja 0.55.1.
+
+📦 [`chaffjs@1.1.0`](https://www.npmjs.com/package/chaffjs/v/1.1.0) ·
+[`@chaffjs/lang-ja@0.55.1`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.55.1) ·
+[`@chaffjs/lang-en@0.53.1`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.53.1)
+
+### Renamed rule ids
+
+- A renamed rule's old id is read as the new id, with a warning, in `eval --rule` and `feedback --rule`, in a `grade`
+  rubric's rules and in a style's levels, options and limits (#3121).
+- A team's `custom_rules` rule whose id is a renamed rule's old id is accepted and keeps the id, with a warning naming
+  the rule the old id was renamed to (#3124).
+
+### Sentences
+
+- An opening bracket that never closes no longer joins the sentences after it, in an English paragraph (#3142) and in a
+  Japanese one (#3144).
+- The sentences of an English aside that stands between sentences are cut one by one (#3132).
+- max-sentence-length measures a legend of definition lines line by line (#3133), and a colon's catalogue of single
+  words word by word (#3143).
+- The HTML converter drops a site-wide announcement banner (#3141).
+
+### Fewer false positives
+
+- undefined-acronym does not count:
+  - a patent office's code before the patent number (EP 63,879) (#3117);
+  - the alphabet-tail stand-in (XYZ business reason) (#3118);
+  - the capitals of a reference line or a report's catalogue number (#3129);
+  - codes a quoted list names ("QN" for North Quay) (#3130);
+  - a compass point heading a line before a place (NE Pacific Basin:) (#3135);
+  - a ship-name prefix (USS Harrow) (#3136);
+  - a state code after a preposition where the document writes states after its places (landfall in TX) (#3137);
+  - capitalised table values (LOW-MELT PARAFFINS, OBLONG) (#3140).
+- undefined-acronym reads three more definitions in place (QPV is the Quay Port Village scheme; (or HARLOG);
+  “QPV” = …) (#3134).
+- clause-chain does not count 必要に応じて, and counts とともに、 after a predicate (#3119); it does not count を踏まえつつ,
+  と異なり, a manner を持って, a resumed clause or すべく as a join (#3138).
+- bracket-nesting: a quotation closes over the openers left open inside it (#3145).
+
+### Corpus and CI
+
+- chaff's accuracy page is re-measured at 1.0.0 (#3111), and the cached-corpus drift from the weekly check is
+  accepted (#3139).
+- PR CI takes less time than at 1.0.0:
+  - each rule YAML is parsed once per process (#3125);
+  - the heaviest test files are split and the test parts rebalanced (#3112, #3113, #3127);
+  - the document checks, bench, planted, corpus, rule examples and guide screens run side by side or once per PR
+    (#3115, #3116, #3122, #3128);
+  - Windows PR tests run only on files that touch the system, and macOS runs daily (#3114, #3126);
+  - the judged-corpus check runs daily (#3120), and chaff runs on its own spec on ubuntu (#3131).
+
 ## 1.0.0 — 2026-12-07
 
 chaff 1.0.0 promises what stays the same until 2.0.0: the commands and flags, the exit status, the chaff.yaml keys, the
