@@ -1,0 +1,9 @@
+# 始まりと終わりの時刻の間の長さを書く行の頭の語（timed-span-start-label、timed-span-end-label と組で読む。duration-mismatch）。
+id: timed-span-length-label
+language: ja
+entries:
+  - pattern: 影響時間
+  - pattern: 障害時間
+  - pattern: 停止時間
+  - pattern: 継続時間
+  - pattern: 所要時間

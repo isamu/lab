@@ -1,0 +1,8 @@
+# Words at the head of a line stating the length between a labelled start time and end time (timed-span-start-label, timed-span-end-label; duration-mismatch).
+id: timed-span-length-label
+language: en
+entries:
+  - pattern: Duration
+  - pattern: Total duration
+  - pattern: Downtime
+  - pattern: Impact duration
