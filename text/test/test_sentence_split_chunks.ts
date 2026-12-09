@@ -9,6 +9,7 @@ import { unmarkNumberStops } from "../packages/lang-en/src/number-stop.ts";
 import { initialStops, unmarkInitialStops } from "../packages/lang-en/src/initial-stop.ts";
 import { labelStops, unmarkLabelStops } from "../packages/lang-en/src/label-stop.ts";
 import { leadInitials, unmarkLeadInitials } from "../packages/lang-en/src/lead-initial.ts";
+import { unmarkUnclosedBrackets } from "../packages/lang-en/src/unclosed-bracket.ts";
 import { splitAtQuotedStops } from "../packages/lang-en/src/quoted-stop.ts";
 import { reattachClosingQuotes } from "../packages/lang-en/src/closing-quote.ts";
 import { buildDocument } from "../packages/chaff/src/document.ts";
@@ -136,7 +137,8 @@ describe("文の分割は切れ目ごとに渡しても変わらない", () => {
   const stops = initialStops(starts, wordsOf("prepositive-abbreviation"), wordsOf("name-abbreviation"));
   const labels = labelStops(wordsOf("abbreviated-label"));
   const leads = leadInitials(wordsOf("initial-lead-word"), starts);
-  const unmarkedForSplitter = (text: string): string => unmarkLeadInitials(unmarkInitialStops(unmarkNumberStops(unmarkLabelStops(text, labels)), stops), leads);
+  const unmarkedForSplitter = (text: string): string =>
+    unmarkUnclosedBrackets(unmarkLeadInitials(unmarkInitialStops(unmarkNumberStops(unmarkLabelStops(text, labels)), stops), leads));
 
   it(`英語のアダプタの文は、点を替えた文字列を分割器に一度に渡し、閉じ引用符の後で切って、文頭の閉じ引用符を戻したときと同じ（seed ${String(SEED)}）`, () => {
     generated(SEED, CASES).forEach((text) => {
