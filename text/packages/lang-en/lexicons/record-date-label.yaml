@@ -1,0 +1,8 @@
+# Words that mark the date of a record that sets follow-up actions (record-title-word). Near the top, a line starting with one and a date gives the date its deadlines are compared with (due-before-issue).
+id: record-date-label
+language: en
+entries:
+  - pattern: Incident date
+  - pattern: Report date
+  - pattern: Written
+  - pattern: Date

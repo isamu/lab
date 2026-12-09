@@ -1,4 +1,4 @@
-# Words in the heading of an action-items section. The deadlines in its tables and lists are compared with the meeting date (due-before-issue).
+# Words in the heading of an action-items section. The deadlines in its tables and lists are compared with the meeting date (in a record such as an incident report, its head date) (due-before-issue).
 id: action-section-heading
 language: en
 entries:
@@ -7,3 +7,6 @@ entries:
   - pattern: Actions
   - pattern: Next steps
   - pattern: Follow-ups
+  - pattern: Follow-up actions
+  - pattern: Corrective actions
+  - pattern: What we will do

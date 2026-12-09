@@ -1,4 +1,4 @@
-# 宿題の節の見出しの語。この見出しの下の表と箇条書きの期限を、会議の日と比べる（due-before-issue）。
+# 宿題の節の見出しの語。この見出しの下の表と箇条書きの期限を、会議の日（障害報告書などの記録では頭の日付）と比べる（due-before-issue）。
 id: action-section-heading
 language: ja
 entries:
@@ -7,3 +7,6 @@ entries:
   - pattern: 対応事項
   - pattern: 今後の対応
   - pattern: 次回までの
+  - pattern: 再発防止策
+  - pattern: 今後の対策
+  - pattern: これからの対策
