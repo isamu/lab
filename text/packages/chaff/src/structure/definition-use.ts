@@ -4,6 +4,7 @@ import { inDocumentOrder } from "./issues.ts";
 import { isTitleWords } from "./contents-lines.ts";
 import { verbFormsOf } from "./gerund-phrase.ts";
 import { pointsAhead, type ForwardReference } from "./forward-reference.ts";
+import { citesSourceBefore, sourcedInBracket, type SourceReading } from "./term-source.ts";
 import {
   definingNameOf,
   echoesName,
@@ -385,15 +386,10 @@ const explainedInPlace = (
   return (namesItself(defining, prefixes) && followsSelfPrefix(sentence, at, prefixes)) || glossedWithName(sentence, at, term, defining.name);
 };
 
-/** 出どころの言葉の前に立つ、番地か名前の終わりの字（69条の3、同法）。「一般にいう」「特に」のような仮名の副詞は出どころではない。 */
-const SOURCE_END = /[\p{N}\p{Script=Han}]$/u;
-
-/** 語のすぐ前に、番地か名前に続けて語の意味の出どころを言う言葉（措置法69条の3所定の小規模宅地等）があるか。 */
-const citesSource = (texts: readonly BodyText[], markers: readonly string[], offset: number): boolean => {
+/** 語の意味の出どころを書いた所（措置法69条の3所定の小規模宅地等、臨時計算書類（第九条に規定する臨時計算書類をいう。））か。 */
+const citesSource = (texts: readonly BodyText[], markers: readonly string[], term: string, offset: number, read: SourceReading): boolean => {
   const sentence = sentenceAt(texts, offset);
-  if (sentence === undefined) return false;
-  const before = sentence.text.slice(0, offset - sentence.start);
-  return markers.some((marker) => before.endsWith(marker) && SOURCE_END.test(before.slice(0, -marker.length)));
+  return sentence !== undefined && read(sentence.text, offset - sentence.start, term, markers);
 };
 
 /** 語に、後ろで定義することを先に断る言葉（下記パブリック・ライセンス）が付いているか。 */
@@ -440,7 +436,9 @@ export const usesBeforeDefinition = (
       const defining = sentenceAt(texts, defined.span.start)?.start ?? defined.span.start;
       const uses = usesOf(defined.term, texts, spans, "exact", defined.bare === true ? mentioned : NEVER_MENTIONED).filter((offset) => offset < defining);
       const namedFirst = uses.find((offset) => endsNameAt(texts, defined.term, offset));
-      const announced = uses.find((offset) => pointsAheadAt(texts, forwardReferences, defined.term, offset));
+      const announced = uses.find(
+        (offset) => pointsAheadAt(texts, forwardReferences, defined.term, offset) || citesSource(texts, sourceMarkers, defined.term, offset, sourcedInBracket),
+      );
       const first = uses.find(
         (offset) =>
           !(namedFirst !== undefined && namedFirst < offset) &&
@@ -455,7 +453,7 @@ export const usesBeforeDefinition = (
           !insideDefiningName(texts, inline, defined, offset) &&
           !insideLongerName(defined.term, offset) &&
           !explainedInPlace(texts, defined.term, names.get(defined), selfPrefixes, offset) &&
-          !citesSource(texts, sourceMarkers, offset),
+          !citesSource(texts, sourceMarkers, defined.term, offset, citesSourceBefore),
       );
       return first === undefined ? [] : [{ term: defined, offset: first }];
     });
