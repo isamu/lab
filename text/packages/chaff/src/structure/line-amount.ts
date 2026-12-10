@@ -161,7 +161,7 @@ const quantityColumnsOf = (header: readonly Cell[], words: LineAmountWords): Omi
 const headingHolds = (cell: Cell, names: readonly string[]): boolean => names.some((name) => holds(plain(cell.text).toLowerCase(), name));
 
 /** A heading without its bracketed note: "1箱の価格（税込・10%）" and "Pack price (excl. tax)" are "1箱の価格" and "pack price". */
-const headingBase = (cell: Cell): string =>
+export const headingBase = (cell: Cell): string =>
   plain(cell.text)
     .replace(/\([^()]*\)/gu, "")
     .trim()

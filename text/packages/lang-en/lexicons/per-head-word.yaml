@@ -1,0 +1,14 @@
+# A cost per head and a sentence with a head count and a total (line-amount-mismatch). per: words after an amount that
+# make it a cost per head ($300 per student); total: words naming a total. The head count is counted with headcount-unit's
+# head words. A total that is not the count times the cost per head is reported.
+id: per-head-word
+language: en
+entries:
+  - { pattern: per student, group: per, position: after }
+  - { pattern: per person, group: per, position: after }
+  - { pattern: per head, group: per, position: after }
+  - { pattern: per participant, group: per, position: after }
+  - { pattern: per attendee, group: per, position: after }
+  - { pattern: per guest, group: per, position: after }
+  - { pattern: per child, group: per, position: after }
+  - { pattern: total, group: total }
