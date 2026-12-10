@@ -30,6 +30,7 @@ import { isDictionaryPair } from "../name-word-form.ts";
 import { spellerOf } from "./unknown-word.ts";
 import { notAnotherAuthorIn } from "./name-variant-reference-list.ts";
 import { titleFindingsOf, twoThingsIn } from "./name-variant-two-things.ts";
+import { properEndingFindingsOf } from "./name-variant-proper-ending.ts";
 import { isSetInCapitals } from "../name-variant-shapes.ts";
 import { wordUseOf } from "../name-word-use.ts";
 
@@ -380,8 +381,12 @@ export const nameVariant: Detector = (doc): Finding[] => {
   const titles = titleFindingsOf(prose, patternsOf(doc, "name-title-head")).filter((title) => !overlapsAny(withCodes, title.offset, title.name.length));
   const dictionary = doc.dictionary?.();
   const speller = dictionary === undefined ? undefined : spellerOf(doc, dictionary);
+  const withTitles = [...withCodes, ...titles];
+  const endings = properEndingFindingsOf(doc, proseWithCells(prose, cellsOf(doc)), speller, companies).filter(
+    (found) => !overlapsAny(withTitles, found.offset, found.name.length),
+  );
   const isTwoThings = twoThingsIn(doc, tokensOf(doc), speller, use.ordinary);
-  return [...withCodes, ...titles]
+  return [...withTitles, ...endings]
     .filter(({ name, usual }) => speller === undefined || !isDictionaryPair(name, usual, speller))
     .filter((found) => !isTwoThings(found) && !spellsAcronym(doc.source, found.offset, found.name))
     .filter(notAnotherAuthorIn(doc))
