@@ -27,7 +27,15 @@ export type CountWords = {
 export type CountMismatch = { readonly offset: number; readonly phrase: string; readonly announced: number; readonly listed: number };
 
 /** counted: 数える語が付いている（3点）。付いていない数（the following two:）は、先を指す語のすぐ後ろでだけ予告に読む。 */
-type Phrase = { readonly start: number; readonly numberEnd: number; readonly end: number; readonly announced: number; readonly counted: boolean };
+/** noun: the number counts a noun of its own (4地域, four regions), read only right after a word pointing ahead. */
+type Phrase = {
+  readonly start: number;
+  readonly numberEnd: number;
+  readonly end: number;
+  readonly announced: number;
+  readonly counted: boolean;
+  readonly noun: boolean;
+};
 
 /** 予告の文の外側。見出し、表、引用、コードの囲みの行は、すぐ下の箇条書きを予告する文ではない。 */
 const NOT_A_LEAD = /^[ \t]*(?:#|\||>|```|~~~)/u;
@@ -55,6 +63,15 @@ export const alternation = (words: readonly string[]): string =>
     .join("|");
 
 /**
+ * Any noun a number counts, read only right after a word pointing ahead (次の4地域, the following four regions): an English
+ * plural, or a run of kanji or katakana that are no numerals. Group 3; a span of time there (次の3日間, three days) is left to count-hedge.
+ */
+const nounPattern = (numberChars: string): string => {
+  const letter = numberChars === "" ? String.raw`[\p{sc=Han}\p{sc=Katakana}ー]` : String.raw`(?![${numberChars}])[\p{sc=Han}\p{sc=Katakana}ー]`;
+  return String.raw`([ \t]\p{Ll}{3,}s(?![A-Za-z])|(?:${letter})+)`;
+};
+
+/**
  * 数と、それが数えるもの。数の前が数字・英字・数の字なら数の途中（十三、23、eleven の中）。数字と点のすぐ後ろの数字は、
  * 条の番号や小数の続き（7.1、3.5）で、それだけでは数ではない。
  * 英語は数と数える語の間に語を二つまで置ける（three key steps）。数える語が無くても、文がコロンで終わる直前の数（the following two:）と、
@@ -65,7 +82,7 @@ const phrasePattern = (words: CountWords): RegExp => {
   const numbers = words.numbers.length === 0 ? "\\p{Nd}+" : `\\p{Nd}+|${alternation(words.numbers)}`;
   const counted = `[ \\t\\u00a0]?(?:\\p{Ll}[\\p{Ll}-]*[ \\t]){0,2}(${alternation([...words.frames, ...words.counters])})(?![A-Za-z])`;
   const uncounted = String.raw`(?:[ \t]\p{Ll}[\p{Ll}-]*)?(?=[ \t]?[:：][ \t]*$)`;
-  return new RegExp(`(?<![\\p{N}A-Za-z${numberChars}])(?<!\\p{Nd}[.．])(${numbers})(?:${counted}|${uncounted})`, "giu");
+  return new RegExp(`(?<![\\p{N}A-Za-z${numberChars}])(?<!\\p{Nd}[.．])(${numbers})(?:${counted}|${uncounted}|${nounPattern(numberChars)})`, "giu");
 };
 
 export const valueOf = (written: string, numbers: readonly string[]): number => {
@@ -84,7 +101,8 @@ const startsWithWord = (text: string, word: string): boolean => text.startsWith(
 
 const isHedged = (sentence: string, phrase: Phrase, words: CountWords): boolean => {
   const before = sentence.slice(0, phrase.start).trimEnd().toLowerCase();
-  const afters = [sentence.slice(phrase.numberEnd), sentence.slice(phrase.end)].map((text) => text.trimStart().toLowerCase());
+  const ends = phrase.noun ? [phrase.numberEnd] : [phrase.numberEnd, phrase.end];
+  const afters = ends.map((end) => sentence.slice(end).trimStart().toLowerCase());
   return (
     words.hedgesBefore.some((hedge) => endsWithWord(before, hedge.toLowerCase())) ||
     words.hedgesAfter.some((hedge) => afters.some((after) => startsWithWord(after, hedge.toLowerCase())))
@@ -161,6 +179,7 @@ const announcedIn = (sentence: string, words: CountWords, patterns: Patterns): P
       end: match.index + match[0].length,
       announced: valueOf(match[1] ?? "", words.numbers),
       counted: match[2] !== undefined,
+      noun: match[3] !== undefined,
     }))
     .filter((phrase) => phrase.counted || phrase.end === phrase.numberEnd || pointsAhead(sentence, phrase, words.anchors, patterns.number));
   const only = phrases.length === 1 ? phrases[0] : undefined;
