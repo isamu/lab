@@ -43,4 +43,9 @@ describe("bracket-width-consistency on access dates", () => {
     const crossReference = [...PROSE, "手順は別に定める。(「第5　公開」参照）", "様式は別に定める。(「第6　様式」参照）", ""].join("\n");
     assert.notDeepEqual(findingsOf(crossReference), []);
   });
+
+  it("still counts a cross-reference to a section's number ((1-1リンク参照), （14.2を参照）) with the prose", () => {
+    const sections = [...PROSE, "手順は別に定める(1-1リンク参照)。", "様式は別に定める(14.2を参照)。", ""].join("\n");
+    assert.notDeepEqual(findingsOf(sections), []);
+  });
 });

@@ -3,8 +3,8 @@
 /** A short aside on one line, either width. */
 const SHORT_ASIDE = /[（(]([^（）()\n]{1,40})[）)]/gu;
 
-/** A date in figures (2024-03-12, 2024/3/12, 2024年3月12日): a cross-reference ((「第5」参照)) names none. */
-const DATE = /\d{1,4}\s*[-/.年]\s*\d{1,2}/u;
+/** A date with its year (2024-03-12, 2024/3/12, 2024年3月12日), not a section's number in a cross-reference ((1-1リンク参照)). */
+const DATE = /\d{4}\s*[-/.年]\s*\d{1,2}/u;
 
 const isAccessDate = (inside: string, labels: readonly string[]): boolean => {
   const trimmed = inside.trim().toLowerCase();
