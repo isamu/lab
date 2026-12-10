@@ -35,6 +35,15 @@ describe("doubled-punctuation: 句読点が重なっている", () => {
     assert.deepEqual(findingsOf("成果が出せるメドが立たない...。\n\nそうですね、、、。\n"), []);
   });
 
+  it("読点やセミコロンのすぐ後ろの伸ばした点（,... ;...）は、消えた語の代わりの省略の印", () => {
+    assert.deepEqual(runsOf("(a) the fees payable under section 4,...\n(b) the costs of the hearing;...\nsections 3, 4,... 7 or 8"), []);
+    assert.deepEqual(findingsOf("The duties are set out in sections 3, 4,... 7 or 8.\n\n(a) the fees payable under section 4,...\n", en), []);
+  });
+
+  it("省略の点の前でも、点が二つまでか、前の印が二つ以上なら重なり（,.. ,,... .,...）", () => {
+    assert.deepEqual(runsOf("a,.. b,,... c.,... d"), [",..", ",,...", ".,..."]);
+  });
+
   it("伸ばした印の後ろでも、閉じる印が二つ以上か、伸ばしが二つまでなら重なり", () => {
     assert.deepEqual(runsOf("立たない...。。 ね、、。 a..。"), ["...。。", "、、。", "..。"]);
   });
