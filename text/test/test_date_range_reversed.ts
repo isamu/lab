@@ -168,6 +168,14 @@ describe("date-range-reversed", () => {
     assert.deepEqual(found(doc("Sales period: postponed from October 1, 2025 to February 28, 2025")), []);
   });
 
+  it("a label that says what holds over the span (Supported, Support, Valid) heads a period too", () => {
+    assert.deepEqual(found(doc("Supported: October 6, 2026 to October 5, 2025")), ["2026-10-06>2025-10-05"]);
+    assert.deepEqual(found(doc("Security support: October 6, 2026 to October 5, 2025")), ["2026-10-06>2025-10-05"]);
+    assert.deepEqual(found(doc("Valid: April 1, 2026 to March 31, 2026")), ["2026-04-01>2026-03-31"]);
+    assert.deepEqual(found(doc("Supported: October 6, 2026 to October 5, 2028")), []);
+    assert.deepEqual(found(doc("Supported: moved from October 6, 2026 to October 5, 2025")), []);
+  });
+
   it("a bare … to … is a period when both dates are full dates with weekdays", () => {
     const line = "Applications: Monday, October 5, 2026 to Wednesday, September 30, 2026";
     assert.deepEqual(found(doc(line)), ["2026-10-05>2026-09-30"]);
