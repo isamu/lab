@@ -23,6 +23,11 @@ const isDrawnOut = (run: string): boolean => run.length >= 3 && [...run].every((
 /** 伸ばした印（「...」「、、、」）は三点リーダーの代わりで、すぐ後ろの一つの印（「...。」「、、、。」）は文を閉じる印。 */
 const isDrawnOutThenClosed = (run: string): boolean => isDrawnOut(run.slice(0, -1));
 
+const CLAUSE_MARK = /^[,;]$/u;
+
+/** 読点やセミコロンのすぐ後ろの伸ばした点（「section 4,...」「Part I;...」）は、削られた語の跡を示す省略の印（英国の法令の本文）。 */
+const isClauseMarkThenEllipsis = (run: string): boolean => CLAUSE_MARK.test(run.charAt(0)) && run.charAt(1) === "." && isDrawnOut(run.slice(1));
+
 const isJoinedDots = (text: string, start: number, run: string): boolean =>
   run === ".." && (JOINED.test(text.charAt(start + run.length)) || text.charAt(start - 1) === "/");
 
@@ -106,6 +111,7 @@ const isSlip = (text: string, found: DoubledMarks, names: readonly Span[]): bool
     run.length - marksInNames(found, names) >= 2 &&
     !isDrawnOut(run) &&
     !isDrawnOutThenClosed(run) &&
+    !isClauseMarkThenEllipsis(run) &&
     !AFTER_ABBREVIATION.test(run) &&
     !isJoinedDots(text, start, run) &&
     !isCitationSeparator(text, found)

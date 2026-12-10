@@ -38,7 +38,7 @@ contract-email.md   business/email · English   genre from --genre
   ⚠  Doubled punctuation
 
      Punctuation is doubled: ",,"
-     Two punctuation marks side by side ("..", ",,", "i.e.,,") are left over from an edit or a paste. The reader stops there, and the document looks rushed. Three or more of the same mark ("...") are drawn out on purpose and are not counted, nor is the comma or semicolon after an abbreviation's period ("e.g.,", "etc.;"), the points and comma of a company form in a Japanese sentence ("INC.、", "CO.，LTD."), a period that starts the next word (".NET"), a range or path ("1..10", "../"), the dot leader before a page number in a contents line ("Command..     7") or in a table whose columns are lined up with dot leaders, such as a play's cast list ("NORA..  Emma Vernon"), code or a URL. "!!" and "??" are a matter of style and are not checked.
+     Two punctuation marks side by side ("..", ",,", "i.e.,,") are left over from an edit or a paste. The reader stops there, and the document looks rushed. Three or more of the same mark ("...") are drawn out on purpose and are not counted, nor is the comma or semicolon after an abbreviation's period ("e.g.,", "etc.;"), an ellipsis right after a comma or semicolon that marks words left out ("section 4,..."), the points and comma of a company form in a Japanese sentence ("INC.、", "CO.，LTD."), a period that starts the next word (".NET"), a range or path ("1..10", "../"), the dot leader before a page number in a contents line ("Command..     7") or in a table whose columns are lined up with dot leaders, such as a play's cast list ("NORA..  Emma Vernon"), code or a URL. "!!" and "??" are a matter of style and are not checked.
 
      → Delete the extra mark.
 
@@ -52,7 +52,7 @@ contract-email.md   business/email · English   genre from --genre
   ⚠  Doubled punctuation
 
      Punctuation is doubled: ".."
-     Two punctuation marks side by side ("..", ",,", "i.e.,,") are left over from an edit or a paste. The reader stops there, and the document looks rushed. Three or more of the same mark ("...") are drawn out on purpose and are not counted, nor is the comma or semicolon after an abbreviation's period ("e.g.,", "etc.;"), the points and comma of a company form in a Japanese sentence ("INC.、", "CO.，LTD."), a period that starts the next word (".NET"), a range or path ("1..10", "../"), the dot leader before a page number in a contents line ("Command..     7") or in a table whose columns are lined up with dot leaders, such as a play's cast list ("NORA..  Emma Vernon"), code or a URL. "!!" and "??" are a matter of style and are not checked.
+     Two punctuation marks side by side ("..", ",,", "i.e.,,") are left over from an edit or a paste. The reader stops there, and the document looks rushed. Three or more of the same mark ("...") are drawn out on purpose and are not counted, nor is the comma or semicolon after an abbreviation's period ("e.g.,", "etc.;"), an ellipsis right after a comma or semicolon that marks words left out ("section 4,..."), the points and comma of a company form in a Japanese sentence ("INC.、", "CO.，LTD."), a period that starts the next word (".NET"), a range or path ("1..10", "../"), the dot leader before a page number in a contents line ("Command..     7") or in a table whose columns are lined up with dot leaders, such as a play's cast list ("NORA..  Emma Vernon"), code or a URL. "!!" and "??" are a matter of style and are not checked.
 
      → Delete the extra mark.
 
@@ -110,7 +110,7 @@ $ npx chaffjs explain doubled-punctuation --genre business/email
 
   Doubled punctuation   (doubled-punctuation)
 
-  Two punctuation marks side by side ("..", ",,", "i.e.,,") are left over from an edit or a paste. The reader stops there, and the document looks rushed. Three or more of the same mark ("...") are drawn out on purpose and are not counted, nor is the comma or semicolon after an abbreviation's period ("e.g.,", "etc.;"), the points and comma of a company form in a Japanese sentence ("INC.、", "CO.，LTD."), a period that starts the next word (".NET"), a range or path ("1..10", "../"), the dot leader before a page number in a contents line ("Command..     7") or in a table whose columns are lined up with dot leaders, such as a play's cast list ("NORA..  Emma Vernon"), code or a URL. "!!" and "??" are a matter of style and are not checked.
+  Two punctuation marks side by side ("..", ",,", "i.e.,,") are left over from an edit or a paste. The reader stops there, and the document looks rushed. Three or more of the same mark ("...") are drawn out on purpose and are not counted, nor is the comma or semicolon after an abbreviation's period ("e.g.,", "etc.;"), an ellipsis right after a comma or semicolon that marks words left out ("section 4,..."), the points and comma of a company form in a Japanese sentence ("INC.、", "CO.，LTD."), a period that starts the next word (".NET"), a range or path ("1..10", "../"), the dot leader before a page number in a contents line ("Command..     7") or in a table whose columns are lined up with dot leaders, such as a play's cast list ("NORA..  Emma Vernon"), code or a URL. "!!" and "??" are a matter of style and are not checked.
 
   How to fix: Delete the extra mark.
 
