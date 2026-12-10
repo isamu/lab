@@ -11,7 +11,7 @@ Or paste a draft into the [playground](https://isamu.github.io/lab/en/playground
 
 日本語の見本: [../ja/README.md](../ja/README.md)
 
-Rules with a sample: 270 / 270
+Rules with a sample: 271 / 271
 
 ## Readability
 
@@ -143,6 +143,7 @@ Two ways of writing that are both right, mixed in one document. chaff does not p
 | [Screen label written two ways](ui-label-variant.md) (`ui-label-variant`) | A screen label written two ways that differ only in case, spacing or a particle |
 | [A term written like a defined term but defined nowhere](undefined-term.md) (`undefined-term`) | A term written like a defined one (its Affiliates) that is never defined |
 | [Units spaced two ways](unit-spacing-consistency.md) (`unit-spacing-consistency`) | A number and its unit spaced in some places and not others (5 GB, 5GB) |
+| [One version written two ways](version-notation-variant.md) (`version-notation-variant`) | One version written two ways (2.4.0 and v2.4.0, 3.0.0 and 3.0) |
 | [Restrictive "which" and "that" mixed](which-that-consistency.md) (`which-that-consistency`) | Restrictive clauses opened with "which" in some places and "that" in others |
 
 ## Structure

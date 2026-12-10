@@ -1,0 +1,87 @@
+id: version-notation-variant
+layer: L1
+status: stable
+how_to_find: version-notation-variant
+severity: info
+
+name:
+  ja: 同じ版の書き分け
+  en: One version written two ways
+
+why:
+  ja: 変更履歴やリリースノートで、同じ版を「2.4.0」と「v2.4.0」、「3.0.0」と「3.0」のように二通りに書くと、読み手は別の版かと迷い、検索でも片方を見落とします。見出しから写さずに本文で打ち直したときに起きます。点で三つに区切った版（2.4.0）を、頭に v を付けた形と付けない形のどちらで書くことが多いかを文書全体で数え、少ないほうの形で書いた版のうち、同じ版を近く（前後 50 行の中）で多いほうの形でも書いているものを指します。点で二つに区切った数（3.0）は、同じ文書に末尾を 0 にした三つの形（3.0.0）を二度以上書き、二つに区切った形がその一か所だけのときに、その版の略した書き方として指します。
+  en: 'A changelog or release notes that write one version as "2.4.0" and "v2.4.0", or "3.0.0" and "3.0", leave the reader wondering whether they are two releases, and a search for one misses the other. It happens when a version is typed again in the text instead of copied from the heading. chaff counts, over the whole document, whether versions in three dotted parts (2.4.0) are written with a leading v or without, and reports a version written in the less used form when the same version is also written in the usual one nearby (within 50 lines). A number in two dotted parts (3.0) is reported as a shortened version only when the document writes its three-part form ending in zero (3.0.0) at least twice and has no other such two-part form.'
+
+message:
+  ja: 「{version}」は、ほかの所では「{usual}」と書いています
+  en: '"{version}" is written "{usual}" elsewhere in the document'
+
+how_to_fix:
+  ja: 版の書き方を一つに揃えてください。
+  en: Write the version the same way throughout.
+
+placeholders:
+  version:
+    ja: 版
+    en: the version
+  usual:
+    ja: 別の書き方
+    en: the other form
+
+levels: { strict: warning, normal: info, relaxed: info }
+
+use_for: [technical, docs, blog, business, legal, academic, literature, speech]
+
+group: consistency
+summary:
+  ja: 同じ版を v の有無や末尾の .0 の有無で書き分けた所（2.4.0 と v2.4.0、3.0.0 と 3.0）
+  en: One version written two ways (2.4.0 and v2.4.0, 3.0.0 and 3.0)
+example:
+  ja:
+    config: { genre: technical/readme }
+    before: |
+      # 変更履歴
+
+      ## 2.4.0（2026年10月6日）
+
+      検索を速くしました。
+
+      ## 2.3.0（2026年7月7日）
+
+      2.2.0 以前の版をお使いの方は、v2.4.0 へ更新してください。
+    after: |
+      # 変更履歴
+
+      ## 2.4.0（2026年10月6日）
+
+      検索を速くしました。
+
+      ## 2.3.0（2026年7月7日）
+
+      2.2.0 以前の版をお使いの方は、2.4.0 へ更新してください。
+  en:
+    config: { genre: technical/readme }
+    before: |
+      # Changelog
+
+      ## 4.2.0 - 2026-10-06
+
+      Search is faster.
+
+      ## 4.1.0 - 2026-07-07
+
+      If you use 4.0.0 or earlier, update to v4.2.0.
+    after: |
+      # Changelog
+
+      ## 4.2.0 - 2026-10-06
+
+      Search is faster.
+
+      ## 4.1.0 - 2026-07-07
+
+      If you use 4.0.0 or earlier, update to 4.2.0.
+
+not_flagged:
+  ja: v を付けた形と付けない形が同じ数の文書、同じ版を一つの形でしか書いていない所、コードやコードブロックの中の版（git checkout v2.4.0 のようなタグの名前）、URL やパスの中の版、語に続けて書いた番号（dev2.4.0、2.4.0rc）、“ ” で囲んだ引用（文献の題）の中の版、多いほうの形が 50 行より離れた所にしか無い版（多くのプロジェクトの報告を集めた議事録では、同じ番号が別の版のことがあります）、四つ以上に区切った番号（192.168.0.1）は見ません。点で二つに区切った数は、同じ文書に末尾を 0 にした三つの形が無ければ、ただの小数として見ません。二つに区切った形を何度も使う文書（Go 1.23、OAS 3.1 のように版の系列を呼ぶ書き方）では、二つに区切った形を指しません。
+  en: "A document that writes as many versions with a v as without, a version written in one form only, versions in code or a code block (a tag in a command such as git checkout v2.4.0), versions in a URL or a path, numbers joined to a word (dev2.4.0, 2.4.0rc), versions inside a quotation in curly double quotes (a cited title), a version whose usual form is only more than 50 lines away (minutes that gather many projects' reports use one number for different releases) and numbers in four or more dotted parts (192.168.0.1) are not checked. A number in two dotted parts is read as a plain decimal unless the document also has its three-part form ending in zero, and a document that uses two-part forms more than once (Go 1.23, OAS 3.1: names of a release line) has none of them reported."
