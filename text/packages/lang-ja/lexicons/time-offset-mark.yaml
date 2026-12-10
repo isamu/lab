@@ -1,0 +1,8 @@
+# 長さと時刻をつなぎ、その時刻が何かの後であることを言う語（time-order の after）。before は長さと時刻の間（21分後の21:58）。
+# 「後と書いた時刻が、その節で先に書いた最初の時刻より早い」所を指す。前（15分前の）は入れない。
+id: time-offset-mark
+language: ja
+entries:
+  - { pattern: "後の", position: before }
+  - { pattern: "後、", position: before }
+  - { pattern: "後に", position: before }
