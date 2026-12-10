@@ -62,6 +62,17 @@ const movesNear = (source: string, sentence: Span, share: Amount, changes: reado
   return changes.some((word) => hasWord(near, word));
 };
 
+/** The rest named before its percentage: 「その他が 5%」, "and other 5%". */
+const restBefore = (before: string, word: string): boolean => {
+  const at = before.lastIndexOf(word.toLowerCase());
+  if (at < 0 || !REST_GAP.test(before.slice(at + word.length))) return false;
+  return !(LATIN_START.test(word) && LETTER_BEFORE.test(before.slice(0, at)));
+};
+
+/** The rest named right after its percentage, as English puts a share before what it is of: "and 15% other". */
+const restAfter = (after: string, word: string): boolean =>
+  after.startsWith(word.toLowerCase()) && !(LATIN_START.test(word) && LETTER.test(after.charAt(word.length)));
+
 /**
  * The last share is the rest of the whole (その他が 5%, other 5%): only the parts of one whole have a rest, and it is listed
  * last. Percentages next to a word for which way they moved (grew 45%, 8%増加) are changes, whose rest is no part of a whole.
@@ -70,11 +81,9 @@ const namesRest = (source: string, sentence: Span, shares: readonly Amount[], wo
   const last = shares.at(-1);
   if (last === undefined || shares.some((share) => movesNear(source, sentence, share, words.changes ?? []))) return false;
   const before = source.slice(Math.max(sentence.start, last.offset - REST_REACH), last.offset).toLowerCase();
-  return (words.rests ?? []).some((word) => {
-    const at = before.lastIndexOf(word.toLowerCase());
-    if (at < 0 || !REST_GAP.test(before.slice(at + word.length))) return false;
-    return !(LATIN_START.test(word) && LETTER_BEFORE.test(before.slice(0, at)));
-  });
+  const written = source.slice(last.end, sentence.end);
+  const after = (written.startsWith(last.unit) ? written.slice(last.unit.length) : written).trimStart().toLowerCase();
+  return (words.rests ?? []).some((word) => restBefore(before, word) || restAfter(after, word));
 };
 
 /** Whether only a joiner stands between two percentages ("from 51% to 53%", 「50%〜60%」): one share at two values. */
