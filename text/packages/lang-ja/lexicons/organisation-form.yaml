@@ -30,6 +30,10 @@ entries:
   - pattern: 合同会社
   - pattern: 合資会社
   - pattern: 合名会社
+  # 中国と台湾の会社の法人格。社名の後ろに立つ（上海〜有限公司、台湾〜股份有限公司）。
+  - pattern: 有限公司
+  - pattern: 股份有限公司
+  - pattern: 有限責任公司
   - { pattern: 国立, position: before }
   - { pattern: 公立, position: before }
   - { pattern: 私立, position: before }
