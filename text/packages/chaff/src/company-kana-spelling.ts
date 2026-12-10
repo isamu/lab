@@ -1,4 +1,5 @@
 import type { CompanyMention } from "./company-names.ts";
+import { baseStartOf } from "./company-name-reading.ts";
 import { toKatakana } from "./kana-spelling.ts";
 import { escapeRegExp } from "./orthography.ts";
 
@@ -38,9 +39,6 @@ export const kanjiReadingOf = (
   if (read.length <= head.length + tail.length || !read.startsWith(head) || !read.endsWith(tail)) return undefined;
   return { index: chars.slice(0, at).join("").length, kanji, reading: read.slice(head.length, read.length - tail.length) };
 };
-
-const baseStartOf = (mention: CompanyMention): number =>
-  mention.position === "after" ? mention.offset : mention.offset + mention.surface.length - mention.base.length;
 
 /** 濁る頭の音（カ行、サ行、タ行、ハ行）。 */
 const VOICEABLE = /^[カキクケコサシスセソタチツテトハヒフヘホ]/u;

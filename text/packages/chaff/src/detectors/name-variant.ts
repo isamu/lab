@@ -9,6 +9,8 @@ import { nameCueAt, type NameCues } from "../name-cue.ts";
 import { quoteAt } from "./structure-tree.ts";
 import { companyMentionsIn, companyVariants, type CompanyForm, type CompanyMention, type IsProper, type PredicateEnds } from "../company-names.ts";
 import { kanaSpelledCompanies, type ReadWord } from "../company-kana-spelling.ts";
+import type { SpanReading } from "../company-name-reading.ts";
+import { tokenSpanReading } from "../token-span-reading.ts";
 import { proseAndTablesOf } from "../table-text.ts";
 import { tableBodyCells } from "../facts/table-facts.ts";
 import { cellNamesIn, cellNameVariants, proseNamesOf } from "../table-names.ts";
@@ -105,16 +107,8 @@ const tokensOf = (doc: ProseDocument): Token[] =>
 /** 場所の名前の語の数の上限。名前の読みを探す範囲。 */
 const MAX_PLACE_TOKENS = 20;
 
-/** 範囲をちょうど覆う語の読みをつないだもの。記号の語は読まない。覆えないか、読めない語があれば無い。 */
-const readingIn = (tokens: readonly Token[], startAt: ReadonlyMap<number, number>, start: number, end: number): string | undefined => {
-  const first = startAt.get(start);
-  if (first === undefined) return undefined;
-  const window = tokens.slice(first, first + MAX_PLACE_TOKENS);
-  const covering = window.slice(0, window.findIndex((token) => token.span.end >= end) + 1);
-  if (covering.at(-1)?.span.end !== end) return undefined;
-  const readings = covering.filter((token) => token.pos !== "PUNCT").map((token) => token.reading);
-  return readings.every((reading) => reading !== undefined && reading !== "") ? readings.join("") : undefined;
-};
+/** 文書の上の範囲の読み。 */
+const spanReadingOf = (doc: ProseDocument): SpanReading => tokenSpanReading(tokensOf(doc), MAX_PLACE_TOKENS);
 
 const placeReaderOf = (doc: ProseDocument): PlaceReader => {
   const tokens = tokensOf(doc);
@@ -128,7 +122,7 @@ const placeReaderOf = (doc: ProseDocument): PlaceReader => {
     },
     joiners: new Set(patternsOf(doc, "place-name-joiner")),
     isFunctionWord: (start) => functionStarts.has(start),
-    readingOf: (start, end) => readingIn(tokens, startAt, start, end),
+    readingOf: tokenSpanReading(tokens, MAX_PLACE_TOKENS),
   };
 };
 
@@ -161,7 +155,7 @@ const companyMentionsOf = (doc: ProseDocument, prose: string): CompanyMention[] 
  * ものは除く。
  */
 const companyFindings = (doc: ProseDocument, prose: string, mentions: readonly CompanyMention[], reported: readonly Reported[]): Reported[] => {
-  const variants = companyVariants(mentions).map(({ mention, usual, kind }) => ({
+  const variants = companyVariants(mentions, spanReadingOf(doc)).map(({ mention, usual, kind }) => ({
     offset: mention.offset,
     name: mention.surface,
     usual,
