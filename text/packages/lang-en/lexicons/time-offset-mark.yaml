@@ -1,0 +1,10 @@
+# Words joining a length to a time that say the time is after something (time-order, after). before: between the length
+# and the time ("two hours later, at 7:55 PM"); after: right after the length that follows the time ("at 9:58 PM,
+# 21 minutes after sending stopped"). Such a time earlier than the first time its section wrote is pointed out. "Before" is left out.
+id: time-offset-mark
+language: en
+entries:
+  - { pattern: "later, at", position: before }
+  - { pattern: "later at", position: before }
+  - { pattern: "after", position: after }
+  - { pattern: "later", position: after }

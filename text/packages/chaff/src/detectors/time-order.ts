@@ -10,6 +10,7 @@ import { timeLengths } from "../derived/time-lengths.ts";
 import { reversedTimeRanges } from "../structure/time-range.ts";
 import { cellMinutes, reversedShiftRows, showsOvernightWork } from "../structure/shift-times.ts";
 import { pairedTimesOutOfOrder } from "../structure/labelled-time-order.ts";
+import { offsetTimesOutOfOrder } from "../structure/offset-time-order.ts";
 import { quoteAt, rangeWordsOf } from "./structure-tree.ts";
 import { withoutCodeBlocks } from "./code-fences.ts";
 
@@ -63,16 +64,6 @@ const detectorOf =
     });
   };
 
-const timeOrderInList: Detector = detectorOf("time-order", timeOrderBreaks);
-/** 語の決まった二つの時刻（開場と開演）。語は語彙表 timed-pair-label から取る。 */
-const timeOrderInPair: Detector = detectorOf(
-  "time-order",
-  (source, times, dates, words, doc) => pairedTimesOutOfOrder({ source, times, dates, words }, doc.lexicons["timed-pair-label"] ?? []),
-  "pair",
-);
-
-export const timeOrder: Detector = (doc, options) => [...timeOrderInList(doc, options), ...timeOrderInPair(doc, options)];
-export const arrivalBeforeDeparture: Detector = detectorOf("arrival-before-departure", arrivalsBeforeDeparture);
 const SECONDS_PER_HOUR = 3600;
 const SECONDS_PER_MINUTE = 60;
 
@@ -88,6 +79,28 @@ const lengthsIn = (doc: ProseDocument, text: string): TravelLength[] =>
     numberWords: patternsOf(doc, "count-number"),
   });
 
+const timeOrderInList: Detector = detectorOf("time-order", timeOrderBreaks);
+/** 語の決まった二つの時刻（開場と開演）。語は語彙表 timed-pair-label から取る。 */
+const timeOrderInPair: Detector = detectorOf(
+  "time-order",
+  (source, times, dates, words, doc) => pairedTimesOutOfOrder({ source, times, dates, words }, doc.lexicons["timed-pair-label"] ?? []),
+  "pair",
+);
+
+/** 「21分後の21:58」のように、何かの後と書いた時刻。つなぎの語は語彙表 time-offset-mark から取る。 */
+const timeOrderAfterOffset: Detector = detectorOf(
+  "time-order",
+  (source, times, dates, words, doc) =>
+    offsetTimesOutOfOrder({ source, times, dates, words, lengths: lengthsIn(doc, source), marks: marksOf(doc, "time-offset-mark") }),
+  "after",
+);
+
+export const timeOrder: Detector = (doc, options) => [
+  ...timeOrderInList(doc, options),
+  ...timeOrderInPair(doc, options),
+  ...timeOrderAfterOffset(doc, options),
+];
+export const arrivalBeforeDeparture: Detector = detectorOf("arrival-before-departure", arrivalsBeforeDeparture);
 /** 升に書いた長さを分で。単位付き（8.0時間、9時間30分、8 hours）、時と分（1:00）、単位の無い時間（8.00）。 */
 const cellLength = (doc: ProseDocument, text: string): number | undefined => cellMinutes(text, lengthsIn(doc, text), true);
 
