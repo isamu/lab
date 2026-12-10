@@ -1,0 +1,10 @@
+# 場所の名前の中で、同じ種類の別の語と取り違えやすい語（市 と 町、地区 と 地域）。group が同じ語どうしを同じ種類の語と見る（name-variant）。
+# さくら台市水道局 を二度以上書いた文書の さくら台町水道局 一度を、語の取り違えとして指す。名前の前後（さくら台 と 水道局）が同じものに限る。
+id: place-unit-word
+language: ja
+entries:
+  - { pattern: 市, group: municipality }
+  - { pattern: 町, group: municipality }
+  - { pattern: 村, group: municipality }
+  - { pattern: 地区, group: area }
+  - { pattern: 地域, group: area }
