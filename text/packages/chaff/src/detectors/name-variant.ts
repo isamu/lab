@@ -30,6 +30,7 @@ import { isDictionaryPair } from "../name-word-form.ts";
 import { spellerOf } from "./unknown-word.ts";
 import { notAnotherAuthorIn } from "./name-variant-reference-list.ts";
 import { titleFindingsOf, twoThingsIn } from "./name-variant-two-things.ts";
+import { placeUnitFindingsOf } from "./name-variant-place-unit.ts";
 import { isSetInCapitals } from "../name-variant-shapes.ts";
 import { wordUseOf } from "../name-word-use.ts";
 
@@ -372,7 +373,9 @@ export const nameVariant: Detector = (doc): Finding[] => {
   const names = [...variants, ...lookalikes.filter((found) => !overlapsAny(variants, found.offset, found.name.length))];
   const namesAndCompanies = [...names, ...companyFindings(doc, prose, companies, names)];
   const withTables = [...namesAndCompanies, ...tableFindings(doc, prose, mentions, namesAndCompanies).filter(notSpacingOnly)];
-  const withPlaces = [...withTables, ...placeFindings(doc, prose, withTables, chars)];
+  const withPlaceNames = [...withTables, ...placeFindings(doc, prose, withTables, chars)];
+  const units = placeUnitFindingsOf(doc, proseWithCells(prose, cellsOf(doc))).filter((found) => !overlapsAny(withPlaceNames, found.offset, found.name.length));
+  const withPlaces = [...withPlaceNames, ...units];
   const withProducts = [...withPlaces, ...productFindings(doc, prose, withPlaces)];
   const withOrder = [...withProducts, ...orderFindings(doc, prose, withProducts)];
   const codes = modelCodeFindings(doc, prose).filter((code) => !overlapsAny(withOrder, code.offset, code.name.length));

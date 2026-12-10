@@ -48,6 +48,9 @@ messages:
   place-word:
     ja: 「{name}」は、ほかの所では場所の語を別の形にして「{usual}」と書いています
     en: '"{name}" is written "{usual}", with the place word in another form, elsewhere in the document'
+  place-unit:
+    ja: 「{name}」は、ほかの所で何度も書いた「{usual}」と、市町村や地区を言う語だけが違います
+    en: '"{name}" differs from "{usual}", which the document uses more than once, only in the word for the kind of place (city, town, district)'
   company-form:
     ja: 「{name}」は、ほかの所では会社の種類の違う「{usual}」と書いています
     en: '"{name}" is written "{usual}", with another company form, elsewhere in the document'
