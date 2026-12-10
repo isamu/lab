@@ -11,6 +11,7 @@ import { companyMentionsIn, companyVariants, type CompanyForm, type CompanyMenti
 import { kanaSpelledCompanies, type ReadWord } from "../company-kana-spelling.ts";
 import type { SpanReading } from "../company-name-reading.ts";
 import { tokenSpanReading } from "../token-span-reading.ts";
+import { wordsCovering } from "../token-words-covering.ts";
 import { proseAndTablesOf } from "../table-text.ts";
 import { tableBodyCells } from "../facts/table-facts.ts";
 import { cellNamesIn, cellNameVariants, proseNamesOf } from "../table-names.ts";
@@ -31,6 +32,7 @@ import { spellerOf } from "./unknown-word.ts";
 import { notAnotherAuthorIn } from "./name-variant-reference-list.ts";
 import { titleFindingsOf, twoThingsIn } from "./name-variant-two-things.ts";
 import { placeUnitFindingsOf } from "./name-variant-place-unit.ts";
+import { properEndingFindingsOf } from "./name-variant-proper-ending.ts";
 import { isSetInCapitals } from "../name-variant-shapes.ts";
 import { wordUseOf } from "../name-word-use.ts";
 
@@ -239,17 +241,6 @@ const orderFindings = (doc: ProseDocument, prose: string, reported: readonly Rep
     .map(({ name, usual }) => ({ offset: name.offset, name: name.surface, usual, kind: "order" }));
 };
 
-const BLANK = /^\s*$/u;
-
-/** 範囲をちょうど覆う、空白でない語。範囲の端が語の途中なら無い。 */
-const wordsCovering = (tokens: readonly Token[], startAt: ReadonlyMap<number, number>, span: Span): Token[] | undefined => {
-  const first = startAt.get(span.start);
-  if (first === undefined) return undefined;
-  const window = tokens.slice(first, first + MAX_PLACE_TOKENS);
-  const covering = window.slice(0, window.findIndex((token) => token.span.end >= span.end) + 1);
-  return covering.at(-1)?.span.end === span.end ? covering.filter((token) => !BLANK.test(token.surface)) : undefined;
-};
-
 /**
  * 空白を挟んだ姓と名で、敬称か肩書きが付くか、人を書く欄にあるもの（高瀬 誠部長、氏名：森川 大輔）。語は解析器の切り方のまま、
  * 読みは語の読みをつなぐ。名を名の中での字の読みで読み直した読みも持つ（givenNameReading）。解析器の語の切れ目と姓・名の端が
@@ -261,8 +252,8 @@ const spacedNameMentionsOf = (doc: ProseDocument, prose: string, charReadings: C
   const startAt = new Map(tokens.map((token, index) => [token.span.start, index]));
   const givenChars = givenCharReadingsOf(doc, charReadings);
   return spacedPersonNamesIn(prose, cues).flatMap(({ surname, given }): NameMention[] => {
-    const surnameWords = wordsCovering(tokens, startAt, surname);
-    const givenWords = wordsCovering(tokens, startAt, given);
+    const surnameWords = wordsCovering(tokens, startAt, surname, MAX_PLACE_TOKENS);
+    const givenWords = wordsCovering(tokens, startAt, given, MAX_PLACE_TOKENS);
     if (surnameWords === undefined || givenWords === undefined) return [];
     const words = [...surnameWords, ...givenWords];
     const surface = `${prose.slice(surname.start, surname.end)} ${prose.slice(given.start, given.end)}`;
@@ -383,8 +374,12 @@ export const nameVariant: Detector = (doc): Finding[] => {
   const titles = titleFindingsOf(prose, patternsOf(doc, "name-title-head")).filter((title) => !overlapsAny(withCodes, title.offset, title.name.length));
   const dictionary = doc.dictionary?.();
   const speller = dictionary === undefined ? undefined : spellerOf(doc, dictionary);
+  const withTitles = [...withCodes, ...titles];
+  const endings = properEndingFindingsOf(doc, proseWithCells(prose, cellsOf(doc)), speller, companies, use.ordinary).filter(
+    (found) => !overlapsAny(withTitles, found.offset, found.name.length),
+  );
   const isTwoThings = twoThingsIn(doc, tokensOf(doc), speller, use.ordinary);
-  return [...withCodes, ...titles]
+  return [...withTitles, ...endings]
     .filter(({ name, usual }) => speller === undefined || !isDictionaryPair(name, usual, speller))
     .filter((found) => !isTwoThings(found) && !spellsAcronym(doc.source, found.offset, found.name))
     .filter(notAnotherAuthorIn(doc))

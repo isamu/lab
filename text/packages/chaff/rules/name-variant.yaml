@@ -66,6 +66,9 @@ messages:
   company-ending:
     ja: 「{name}」は、ほかの所で何度も書いた会社名「{usual}」と、語の終わりだけが違います
     en: '"{name}" differs only at the end of a word from the company name "{usual}", which the document uses more than once'
+  ending:
+    ja: 「{name}」は、ほかの所で何度も書いた「{usual}」と、一語の終わりだけが違います
+    en: '"{name}" differs only at the end of a word from "{usual}", which the document uses more than once'
   company-reading:
     ja: 「{name}」は、ほかの所で何度も書いた会社名「{usual}」と、同じ読みの漢字一字だけが違います
     en: '"{name}" differs from the company name "{usual}", which the document uses more than once, by one kanji read the same way'
