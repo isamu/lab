@@ -8,9 +8,14 @@ export type EndingSlip = { readonly offset: number; readonly surface: string; re
 
 /**
  * isCoined says whether a word (lower-cased) is one the dictionary does not know: a coined word that marks the run as a
- * name. places are the words a name of a place or a building ends in (Residences, Hall), as written.
+ * name. places are the words a name of a place or a building ends in (Residences, Hall), as written. ordinary are the
+ * words (lower-cased) the tagger reads in a name as ordinary words (Water, Rental), not as name words (Margaret, Fuller).
  */
-export type NameWords = { readonly isCoined: (word: string) => boolean; readonly places: ReadonlySet<string> };
+export type NameWords = {
+  readonly isCoined: (word: string) => boolean;
+  readonly places: ReadonlySet<string>;
+  readonly ordinary: ReadonlySet<string>;
+};
 
 /**
  * A plural or singular last word is read only in names of three words or more: in a two-word name (Salesforce Report,
@@ -51,17 +56,29 @@ const differingWord = (
 };
 
 /**
+ * Whether a name is a coined word, ordinary words and a dictionary word last (Elmbrook Water Utility, Oakfield Home
+ * Furnishings), the shape of a business's or a body's name. A person's name has a second name word (Margaret Fuller Slack),
+ * and its plural is the people like that person. The tagger tells the ordinary words; it may not know the last one.
+ */
+const isBusinessNameShape = (usual: readonly string[], { isCoined, ordinary }: NameWords): boolean => {
+  const [first, ...rest] = usual.map((word) => word.toLowerCase());
+  const last = rest.at(-1);
+  return first !== undefined && last !== undefined && isCoined(first) && !isCoined(last) && rest.slice(0, -1).every((word) => ordinary.has(word));
+};
+
+/**
  * Whether words is usual with one word's ending changed: the last word's plural or singular in a name of three words or
  * more, or a long coined word's last two letters or fewer (Hollybrook, Hollybrooke) in the name of a place. Two dictionary
  * words that differ in their ending (Industries, Industrial) are two words, and so is a plural elsewhere (the Miss
  * Havishams, a family). In a person's name the end of a given name tells two people apart (Christian, Christiane).
  */
-const isEndingSlipOf = (words: readonly string[], usual: readonly string[], { isCoined, places }: NameWords): boolean => {
+const isEndingSlipOf = (words: readonly string[], usual: readonly string[], nameWords: NameWords): boolean => {
+  const { isCoined, places } = nameWords;
   const differing = differingWord(words, usual);
   if (differing === undefined) return false;
   const [word, other] = differing.pair;
   const isPlural = isPluralOf(word, other) || isPluralOf(other, word);
-  if (isPlural) return differing.last && words.length >= MIN_PLURAL_NAME_WORDS;
+  if (isPlural) return differing.last && words.length >= MIN_PLURAL_NAME_WORDS && isBusinessNameShape(usual, nameWords);
   return places.has(usual.at(-1) ?? "") && (isCoined(word) || isCoined(other)) && isEndingApart(word, other);
 };
 

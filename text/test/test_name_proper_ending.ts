@@ -8,7 +8,11 @@ import { properEndingSlipsIn } from "../packages/chaff/src/name-proper-ending.ts
 // ending changed. Every text here is self-written.
 
 const COINED: ReadonlySet<string> = new Set(["wxyz", "hollybrooks", "elmbrook", "hollybrook", "hollybrooke", "northfield", "salesforce", "westmarch"]);
-const NAME_WORDS = { isCoined: (word: string): boolean => COINED.has(word), places: new Set(["Residences", "Hall"]) };
+const NAME_WORDS = {
+  isCoined: (word: string): boolean => COINED.has(word),
+  places: new Set(["Residences", "Hall"]),
+  ordinary: new Set(["water", "utility", "utilities", "car", "rental", "rentals", "home", "furnishing", "furnishings", "steel", "slack"]),
+};
 
 const slips = (text: string): string[] => properEndingSlipsIn(text, NAME_WORDS).map(({ surface, usual }) => `${surface} / ${usual}`);
 
@@ -54,6 +58,10 @@ describe("name-variant: one word's ending changed in a repeated name", () => {
     const source =
       "Elmbrook Water Utility Inc. sends this bill. Elmbrook Water Utility Inc. reads the meter.\n\nElmbrook Water Utilities Ltd. is another company.\n";
     assert.deepEqual(namedRuleRun("name-variant", source, en).findings, []);
+  });
+
+  it("leaves the plural of a person's name: two name words, and the plural is people like that person", () => {
+    assert.deepEqual(slips("Westmarch Fuller Slack wrote. Westmarch Fuller Slack wept. You Westmarch Fuller Slacks, listen."), []);
   });
 
   it("leaves a name with no coined word", () => {

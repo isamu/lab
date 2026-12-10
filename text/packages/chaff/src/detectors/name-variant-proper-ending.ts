@@ -13,10 +13,11 @@ export const properEndingFindingsOf = (
   text: string,
   speller: Speller | undefined,
   companies: readonly { readonly offset: number; readonly surface: string }[],
+  ordinary: ReadonlySet<string>,
 ): Found[] => {
   if (speller === undefined) return [];
   const places = new Set((doc.lexicons["place-word"] ?? []).map((entry) => entry.pattern));
-  return properEndingSlipsIn(text, { isCoined: (word) => !isKnownWord(word, speller), places })
+  return properEndingSlipsIn(text, { isCoined: (word) => !isKnownWord(word, speller), places, ordinary })
     .filter(({ offset, surface }) => !companies.some((company) => company.offset < offset + surface.length && offset < company.offset + company.surface.length))
     .map(({ offset, surface, usual }) => ({ offset, name: surface, usual, kind: "ending" }));
 };

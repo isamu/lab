@@ -382,7 +382,7 @@ export const nameVariant: Detector = (doc): Finding[] => {
   const dictionary = doc.dictionary?.();
   const speller = dictionary === undefined ? undefined : spellerOf(doc, dictionary);
   const withTitles = [...withCodes, ...titles];
-  const endings = properEndingFindingsOf(doc, proseWithCells(prose, cellsOf(doc)), speller, companies).filter(
+  const endings = properEndingFindingsOf(doc, proseWithCells(prose, cellsOf(doc)), speller, companies, use.ordinary).filter(
     (found) => !overlapsAny(withTitles, found.offset, found.name.length),
   );
   const isTwoThings = twoThingsIn(doc, tokensOf(doc), speller, use.ordinary);
