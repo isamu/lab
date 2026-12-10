@@ -149,11 +149,20 @@ const cjkBaseBefore = (source: string, end: number, stops: KanaStops, predicateE
   return match === null ? undefined : { start: withKanaHead(source, match.index, stops, predicateEnds), end: stop };
 };
 
+/**
+ * 形の語のすぐ後ろのひらがなの前に何があると読むか。助詞の字で始まるひらがな（株式会社や、株式会社ほか）は助詞だが、ひらがなが
+ * 助詞より長く、その字を品詞解析が固有名詞の語に入れれば（合同会社やまびこ工房 の や）、名前の頭。
+ */
+const leadAfterForm = (kana: string, from: number, stops: KanaStops, isProper: IsProper): KanaLead => {
+  const particle = longestPrefix(kana, stops.particles);
+  return particle !== undefined && particle.length < kana.length && isProper(from, from + particle.length) ? "boundary" : "form";
+};
+
 /** 形の語の後ろの名前。ひらがなで始まる名前（株式会社こもれび珈琲）は、ひらがなの後ろに名前に使う字が続くときだけ。 */
-const cjkBaseAfter = (source: string, start: number, stops: KanaStops, predicateEnds: PredicateEnds): Span | undefined => {
+const cjkBaseAfter = (source: string, start: number, stops: KanaStops, predicateEnds: PredicateEnds, isProper: IsProper): Span | undefined => {
   const from = SPACES.has(source.charAt(start)) ? start + 1 : start;
   const kana = KANA_AFTER.exec(source.slice(from))?.[0] ?? "";
-  const head = kana === "" ? "" : kanaHeadOf(kana, "form", stops);
+  const head = kana === "" ? "" : kanaHeadOf(kana, leadAfterForm(kana, from, stops, isProper), stops);
   if (head === undefined || isPredicateHead(head, from + head.length, predicateEnds)) return undefined;
   const match = CJK_AFTER.exec(source.slice(from + head.length));
   return match === null ? undefined : { start: from, end: from + head.length + match[0].length };
@@ -220,7 +229,7 @@ const mentionAt = (
   if (latin && CONTINUED.test(source.slice(formSpan.end))) return undefined;
   const before = form.position === "before" ? undefined : baseBefore(source, at, latin, isProper, stops, predicateEnds);
   if (before !== undefined && isNameBase(source, before, isProper)) return mentionOf(source, before, formSpan, form.group);
-  const after = form.position === "after" || latin ? undefined : cjkBaseAfter(source, formSpan.end, stops, predicateEnds);
+  const after = form.position === "after" || latin ? undefined : cjkBaseAfter(source, formSpan.end, stops, predicateEnds, isProper);
   return after !== undefined && isNameBase(source, after, isProper) ? mentionOf(source, after, formSpan, form.group) : undefined;
 };
 
