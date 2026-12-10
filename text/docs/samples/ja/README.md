@@ -11,7 +11,7 @@ chaff が見つけるまちがいを、ルールごとに一つずつ見本に�
 
 English samples: [../en/README.md](../en/README.md)
 
-見本のあるルール: 283 / 283
+見本のあるルール: 284 / 284
 
 ## 読みやすさ
 
@@ -160,6 +160,7 @@ English samples: [../en/README.md](../en/README.md)
 | [二通りに書いた画面の札](ui-label-variant.md)（`ui-label-variant`） | 太字や［］の画面の札で、大文字・小文字や空白、「を」「の」だけが違う二通りの書き方 |
 | [定義した語の形で書いたのに、どこにも定義が無い](undefined-term.md)（`undefined-term`） | 「本業務」のように定義した語と同じ形なのに、定義しないまま使っている語（本成果物） |
 | [数と単位の間の空白が混ざっている](unit-spacing-consistency.md)（`unit-spacing-consistency`） | 「5 GB」と「5GB」のように、一つの文書で数と単位記号の間を空けたり詰めたりしている所 |
+| [同じ版の書き分け](version-notation-variant.md)（`version-notation-variant`） | 同じ版を v の有無や末尾の .0 の有無で書き分けた所（2.4.0 と v2.4.0、3.0.0 と 3.0） |
 
 ## 構造
 
