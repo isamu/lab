@@ -97,18 +97,19 @@ export const datesIn = (text: string, words: DateWords): WrittenDate[] =>
 export type DateMinority = { readonly odd: readonly WrittenDate[]; readonly majority: WrittenDate; readonly count: number; readonly total: number };
 
 /**
- * 書き方の多いほうと、それ以外の日付。ほかの書き方の日付の割合が limit パーセント以下のときだけ。
- * それより多ければ、二つの書き方を使い分けている文書と読む（表は 2026-10-02、本文は 2026年10月2日）。いちばん多い書き方が同じ数で並べば言わない。
+ * いちばん多い書き方の例と、それより少ない書き方のうち、その書き方の日付の割合が limit パーセント以下のものの日付。
+ * 割合は書き方ごとに測る。一つの書き方が limit を超えれば使い分け（表は 2026-10-02、本文は 2026年10月2日）と読むが、
+ * 三つ目の書き方をその数に足すと、迷い込んだ一つの日付を見逃す。いちばん多い書き方が同じ数で並べば、例は先に出たほうの日付。
  */
 export const dateMinority = (dates: readonly WrittenDate[], limit: number): DateMinority | undefined => {
   const counts = new Map<string, number>();
   dates.forEach((date) => counts.set(date.style, (counts.get(date.style) ?? 0) + 1));
-  const [top, second] = [...counts].toSorted((left, right) => right[1] - left[1]);
-  if (top === undefined || second === undefined || top[1] === second[1]) return undefined;
-  const odd = dates.filter((date) => date.style !== top[0]);
-  const majority = dates.find((date) => date.style === top[0]);
-  if (majority === undefined || odd.length * PERCENT > dates.length * limit) return undefined;
-  return { odd, majority, count: top[1], total: dates.length };
+  const top = Math.max(0, ...counts.values());
+  const countOf = (date: WrittenDate): number => counts.get(date.style) ?? 0;
+  const odd = dates.filter((date) => countOf(date) < top && countOf(date) * PERCENT <= dates.length * limit);
+  const majority = dates.find((date) => countOf(date) === top);
+  if (majority === undefined || odd.length === 0) return undefined;
+  return { odd, majority, count: top, total: dates.length };
 };
 
 /** 行の頭から日付までが、箇条書きの印・表の区切り・強調の印と空白だけ。予定表の行の頭の日付（- 2026-10-16: …、| 2026-10-16 |）。 */
