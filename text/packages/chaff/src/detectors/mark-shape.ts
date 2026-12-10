@@ -16,6 +16,7 @@ import { joinsNameSuffix } from "./hyphen-name-suffix.ts";
 import { verseBlockSpans } from "./verse-block.ts";
 import { inlineItemLabelOffsets } from "./inline-item-label.ts";
 import { unclosedCodeQuoteOffsets } from "../unclosed-code-quote.ts";
+import { accessDateBracketOffsets } from "../access-date-brackets.ts";
 
 /** The letters a mark must touch to count as part of the document's text, by language. */
 const SCRIPT: Readonly<Record<string, RegExp>> = {
@@ -216,6 +217,12 @@ const withNoteAddressKind = (mark: Mark, addresses: ReadonlySet<number>): Mark =
 const withNoteKind = (mark: Mark, notes: ReadonlySet<number>): Mark =>
   notes.has(mark.offset) && !mark.form.kind.endsWith(ENUMERATOR_KIND) ? { ...mark, form: { ...mark.form, kind: `${mark.form.kind}${NOTE_KIND}` } } : mark;
 
+const ACCESS_DATE_KIND = "\u0000accessdate";
+
+/** An access date's bracket ((参照 2024-03-12)) is a kind of its own, compared only with the other access dates' brackets. */
+const withAccessDateKind = (mark: Mark, accessDates: ReadonlySet<number>): Mark =>
+  accessDates.has(mark.offset) ? { ...mark, form: { ...mark.form, kind: `${mark.form.kind}${ACCESS_DATE_KIND}` } } : mark;
+
 /** A closing bracket of the same width right after its opening one, with no bracket between (資料(案)): one slip, not two. */
 const closesPair = (source: string, opening: Mark, closing: Mark): boolean =>
   opening.sentence === closing.sentence &&
@@ -242,10 +249,15 @@ export const markConsistency: Detector = (doc, options): Finding[] => {
   const notes = noteMarkerOffsets(doc.source);
   const noteAddresses = noteAddressOffsets(doc.source);
   const codeQuotes = unclosedCodeQuoteOffsets(doc.source);
+  const accessDates = accessDateBracketOffsets(
+    doc.source,
+    (doc.lexicons["access-date-label"] ?? []).map((entry) => entry.pattern),
+  );
   const marks = ownSentences(doc).flatMap((sentence) =>
     marksIn(doc.source, sentence, forms, script)
       .filter((mark) => !codeQuotes.has(mark.offset))
-      .map((mark) => withNoteAddressKind(withNoteKind(withDoubledKind(withEnumeratorKind(mark, enumerators), doubled), notes), noteAddresses)),
+      .map((mark) => withNoteAddressKind(withNoteKind(withDoubledKind(withEnumeratorKind(mark, enumerators), doubled), notes), noteAddresses))
+      .map((mark) => withAccessDateKind(mark, accessDates)),
   );
   const kinds = [...new Set(marks.map((mark) => mark.form.kind))];
   return kinds.flatMap((kind) =>
