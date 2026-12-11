@@ -76,6 +76,12 @@ export default tseslint.config(
   },
 
   {
+    // yarn rules:measure --write が書く表。rule が一つ増えるごとに伸び、人が読んで追う関数ではない。
+    files: ["packages/chaff/src/ai-score/human-shares.ts"],
+    rules: { "max-lines": "off" },
+  },
+
+  {
     // arrange ブロックは性質として重複し、その長さは理解の問題ではない。
     files: ["test/**/*.ts", "examples/*/test/**/*.mjs"],
     rules: {

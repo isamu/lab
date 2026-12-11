@@ -1,0 +1,59 @@
+# 段落を閉じる評価の語。group は closing-share.ts の組み方（end：文がこの語で終わる）。
+# 語そのものは人の文書のほうが多く書く。段落の終わりに置かれ、段落のうち多くがこれで閉じるときだけ数える。
+id: paragraph-verdict-ending
+language: ja
+entries:
+  - pattern: 重要です
+    group: end
+  - pattern: 重要だ
+    group: end
+  - pattern: 重要である
+    group: end
+  - pattern: 重要なのです
+    group: end
+  - pattern: 重要となります
+    group: end
+  - pattern: 重要になります
+    group: end
+  - pattern: 重要になってきます
+    group: end
+  - pattern: 大切です
+    group: end
+  - pattern: 大切だ
+    group: end
+  - pattern: 大切である
+    group: end
+  - pattern: 大切なのです
+    group: end
+  - pattern: 大切になります
+    group: end
+  - pattern: 欠かせません
+    group: end
+  - pattern: 欠かせない
+    group: end
+  - pattern: 不可欠です
+    group: end
+  - pattern: 不可欠だ
+    group: end
+  - pattern: 不可欠である
+    group: end
+  - pattern: につながります
+    group: end
+  - pattern: につながる
+    group: end
+  - pattern: 理解が深まります
+    group: end
+  - pattern: 理解が深まる
+    group: end
+  - pattern: 鍵となります
+    group: end
+  - pattern: カギとなります
+    group: end
+  - pattern: 鍵になります
+    group: end
+  - pattern: カギになります
+    group: end
+  - pattern: 意識しましょう
+    group: end
+  - pattern: 心がけましょう
+    group: end

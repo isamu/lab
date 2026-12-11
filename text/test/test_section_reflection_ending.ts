@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { buildDocument } from "../packages/chaff/src/document.ts";
 import { loadRules } from "../packages/chaff/src/rule-load.ts";
 import { runRules } from "../packages/chaff/src/run.ts";
-import { reflectionIn, sectionClosers } from "../packages/chaff/src/detectors/section-reflection-ending.ts";
+import { sectionClosers } from "../packages/chaff/src/detectors/section-reflection-ending.ts";
+import { closingPhraseIn } from "../packages/chaff/src/detectors/closing-share.ts";
 import { tokenizedLexicons } from "../packages/chaff/src/lexicon-tokens.ts";
 import { adapter as en } from "../packages/lang-en/src/index.ts";
 import { adapter as ja } from "../packages/lang-ja/src/index.ts";
@@ -38,7 +39,7 @@ const sections = (closings: readonly string[]): string =>
 const sectionsEn = (closings: readonly string[]): string =>
   ["# Title", "", ...closings.flatMap((closing, index) => [`## Part ${String(index + 1)}`, "", `The walk takes ten minutes. ${closing}`, ""])].join("\n");
 
-describe("reflectionIn", () => {
+describe("closingPhraseIn", () => {
   const reflective: ReadonlyArray<readonly [LanguageAdapter, string]> = [
     [ja, "続けてよかったと思います。"],
     [ja, "その場で課題を伺えたことが大きかったと感じています。"],
@@ -50,7 +51,7 @@ describe("reflectionIn", () => {
     [en, "Personally, I would start earlier."],
   ];
   reflective.forEach(([adapter, text]) => {
-    it(`finds 「${text}」`, () => assert.notEqual(reflectionIn(sentenceOf(adapter, text), lexiconOf(adapter)), undefined));
+    it(`finds 「${text}」`, () => assert.notEqual(closingPhraseIn(sentenceOf(adapter, text), lexiconOf(adapter)), undefined));
   });
 
   const plain: ReadonlyArray<readonly [LanguageAdapter, string]> = [
@@ -65,11 +66,11 @@ describe("reflectionIn", () => {
   plain.forEach(([adapter, text]) => {
     it(`does not find 「${text}」`, () => {
       const sentence = buildDocument("t.md", text, adapter).sentences[0];
-      assert.equal(sentence === undefined ? undefined : reflectionIn(sentence, lexiconOf(adapter)), undefined);
+      assert.equal(sentence === undefined ? undefined : closingPhraseIn(sentence, lexiconOf(adapter)), undefined);
     });
   });
 
-  it("finds nothing with an empty lexicon", () => assert.equal(reflectionIn(sentenceOf(ja, "よかったと思います。"), []), undefined));
+  it("finds nothing with an empty lexicon", () => assert.equal(closingPhraseIn(sentenceOf(ja, "よかったと思います。"), []), undefined));
 });
 
 describe("sectionClosers", () => {
