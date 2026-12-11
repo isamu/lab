@@ -11,7 +11,7 @@ name:
   en: Chat-reply residue
 
 why:
-  ja: 「私の知識は」「お役に立てれば幸いです」は、チャットの返事を文書に貼ったときに残る言葉です。知識の期限や AI としての断り書きは 1 つで言い、人も書く礼の言葉は 2 つ重なったときだけ言います。
+  ja: 「私の知識は」「お役に立てれば幸いです」「もちろんです！以下に〜」「ご希望があれば〜しましょうか？」は、チャットの返事を文書に貼ったときに残る言葉です。知識の期限や AI としての断り書きは 1 つで言い、人も書く礼の言葉は 2 つ重なったときだけ言います。
   en: '"As of my last knowledge update" and "I hope this helps" are what a chat reply leaves behind when pasted into a document. A knowledge-cutoff or AI disclaimer counts on its own; a courtesy people also write counts only when two come together.'
 
 message:
@@ -48,8 +48,8 @@ example:
       The council's minutes of September 2026 say plans for a new wing are under discussion.
 
 not_flagged:
-  ja: 人も書く礼の言葉（「お役に立てれば幸いです」）が一つだけなら、何度書いてあっても指しません。同じ文の中の二つの言い回しは一つと数えます。
-  en: A single courtesy people also write ("I hope this helps"), however often it is repeated, is not reported. Two listed phrases in one sentence count as one.
+  ja: 人も書く礼の言葉（「お役に立てれば幸いです」）が一つだけなら、何度書いてあっても指しません。同じ文の中の二つの言い回しは一つと数えます。返事の頭の相づち（「もちろんです！」）は文書の最初の段落、終わりの申し出（「ご希望があれば〜しましょうか？」）は最後の段落でだけ数え、メールでは数えません。
+  en: A single courtesy people also write ("I hope this helps"), however often it is repeated, is not reported. Two listed phrases in one sentence count as one. A reply's opener (「もちろんです！」) counts only in the first paragraph and an offer to do more (「ご希望があれば〜しましょうか？」) only in the last, and neither in an email.
 level_meaning:
   ja: 重みの合計が {limit} 点で指摘
   en: reported from a score of {limit}
