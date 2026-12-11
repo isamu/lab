@@ -1,0 +1,35 @@
+{
+  "recall": {
+    "ja": {
+      "product-name": "0/1",
+      "release-before-announcement": "0/1",
+      "version-two-ways": "0/1",
+      "feature-count": "1/1",
+      "price-with-tax": "1/1",
+      "users-total": "1/1",
+      "date-weekday": "1/1",
+      "deadline-after-event": "0/1",
+      "spokesperson-title": "0/1",
+      "spokesperson-name": "1/1",
+      "company-name": "1/1",
+      "phone-number": "0/1",
+      "email-address": "1/1"
+    },
+    "en": {
+      "product-name": "0/1",
+      "release-before-announcement": "0/1",
+      "version-two-ways": "0/1",
+      "feature-count": "1/1",
+      "price-with-tax": "1/1",
+      "users-total": "1/1",
+      "date-weekday": "1/1",
+      "deadline-after-event": "0/1",
+      "spokesperson-title": "0/1",
+      "spokesperson-name": "1/1",
+      "company-name": "0/1",
+      "phone-number": "0/1",
+      "email-address": "1/1"
+    }
+  },
+  "clean": []
+}
