@@ -1,0 +1,21 @@
+# A bare evaluation closing a paragraph. Groups as closing-share.ts reads them: end, the sentence ends with the words.
+# The words alone are ordinary in human writing; only many paragraphs closing on them are counted.
+id: paragraph-verdict-ending
+language: en
+entries:
+  - pattern: is essential
+    group: end
+  - pattern: are essential
+    group: end
+  - pattern: is crucial
+    group: end
+  - pattern: are crucial
+    group: end
+  - pattern: is key
+    group: end
+  - pattern: are key
+    group: end
+  - pattern: is vital
+    group: end
+  - pattern: are vital
+    group: end
