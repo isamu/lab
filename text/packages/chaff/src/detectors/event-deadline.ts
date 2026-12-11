@@ -1,5 +1,5 @@
 // deadline-after-event: the reading half. The event-date, registration, deadline and follow-up words come from the language's
-// lexicons (event-date-label, event-registration-word, event-deadline-word, event-aside,
+// lexicons (event-date-label, event-day-label, event-registration-word, event-deadline-word, event-aside,
 // event-ticket-word, event-payment-word, event-bill-word, event-trip-word, event-start-label, event-payment-deadline-word, event-due-word); the dates are the structure tree's,
 // and the lines are read with code masked.
 import type { Detector, Finding, ProseDocument } from "../plugin.ts";
@@ -12,6 +12,7 @@ const patternsOf = (doc: ProseDocument, lexicon: string): string[] => (doc.lexic
 
 const wordsOf = (doc: ProseDocument): EventDeadlineWords => ({
   events: patternsOf(doc, "event-date-label"),
+  days: patternsOf(doc, "event-day-label"),
   registrations: patternsOf(doc, "event-registration-word"),
   deadlines: patternsOf(doc, "event-deadline-word"),
   asides: patternsOf(doc, "event-aside"),

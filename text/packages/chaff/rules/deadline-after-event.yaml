@@ -2,7 +2,7 @@ id: deadline-after-event
 layer: L3
 status: stable
 how_to_find: event-deadline
-# The event-date words come from the language's event-date-label lexicon, the registration and deadline words from
+# The event-date words come from the language's event-date-label and event-day-label lexicons, the registration and deadline words from
 # event-registration-word and event-deadline-word, and what may come after an event from event-aside.
 requires: [dates]
 languages: [ja, en]
@@ -13,8 +13,8 @@ name:
   en: A registration deadline after the event
 
 why:
-  ja: 案内状の「申込締切」や「出欠のご返信は…までに」が催しの当日より後だと、締め切りに間に合わせて申し込んでも、そのときには催しが終わっています。前の回の案内を使い回して、催しの日か締め切りの片方だけを直したときに起きます。「日時」「開催日」で始まり時刻のある行の日付を催しの日と読み、申込の語と締め切りの語のある文の日付がそれより後なら指します。修学旅行のような旅行の知らせでは、「出発日」「期間」の行の始まりの日を時刻が無くても出発の日と読み、それより後の代金の「納入期限」も指します。
-  en: When the registration deadline or the RSVP date of an invitation is after the event itself, a reader who signs up in time arrives after it is over. It happens when last year's invitation is reused and only one of the dates is changed. The date on a line starting with an event-date word (Date, When) and holding a time of day is read as the event's date, and a date in a sentence with a registration word and a deadline word (register by, Booking deadline) after it is pointed out. In a trip notice, the first day on a Departure or Dates line is read as the departure even without a time, and a payment deadline after it (Payment due, a Due by column) is pointed out too.
+  ja: 案内状の「申込締切」や「出欠のご返信は…までに」が催しの当日より後だと、締め切りに間に合わせて申し込んでも、そのときには催しが終わっています。前の回の案内を使い回して、催しの日か締め切りの片方だけを直したときに起きます。「日時」で始まり時刻のある行と、「開催日」「実施日」で始まる行の日付を催しの日と読み、申込の語と締め切りの語のある文の日付がそれより後なら指します。修学旅行のような旅行の知らせでは、「出発日」「期間」の行の始まりの日を時刻が無くても出発の日と読み、それより後の代金の「納入期限」も指します。
+  en: When the registration deadline or the RSVP date of an invitation is after the event itself, a reader who signs up in time arrives after it is over. It happens when last year's invitation is reused and only one of the dates is changed. The date on a line starting with an event-date word (Date, When) and holding a time of day, or on a line starting with Event date, is read as the event's date, and a date in a sentence with a registration word and a deadline word (register by, Booking deadline) after it is pointed out. In a trip notice, the first day on a Departure or Dates line is read as the departure even without a time, and a payment deadline after it (Payment due, a Due by column) is pointed out too.
 
 message:
   ja: 申込の締め切り（{deadline}）が、催しの日（{event}）より後です

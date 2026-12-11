@@ -35,7 +35,7 @@ open-day.md   business/press-release · English   genre from --genre
   ✖  A registration deadline after the event
 
      The registration deadline 20 June 2026 is after the event on 13 June 2026
-     When the registration deadline or the RSVP date of an invitation is after the event itself, a reader who signs up in time arrives after it is over. It happens when last year's invitation is reused and only one of the dates is changed. The date on a line starting with an event-date word (Date, When) and holding a time of day is read as the event's date, and a date in a sentence with a registration word and a deadline word (register by, Booking deadline) after it is pointed out. In a trip notice, the first day on a Departure or Dates line is read as the departure even without a time, and a payment deadline after it (Payment due, a Due by column) is pointed out too.
+     When the registration deadline or the RSVP date of an invitation is after the event itself, a reader who signs up in time arrives after it is over. It happens when last year's invitation is reused and only one of the dates is changed. The date on a line starting with an event-date word (Date, When) and holding a time of day, or on a line starting with Event date, is read as the event's date, and a date in a sentence with a registration word and a deadline word (register by, Booking deadline) after it is pointed out. In a trip notice, the first day on a Departure or Dates line is read as the departure even without a time, and a payment deadline after it (Payment due, a Due by column) is pointed out too.
 
      → Check which is right, the event date or the deadline, and correct the other.
 
@@ -91,7 +91,7 @@ $ npx chaffjs explain deadline-after-event --genre business/press-release
 
   A registration deadline after the event   (deadline-after-event)
 
-  When the registration deadline or the RSVP date of an invitation is after the event itself, a reader who signs up in time arrives after it is over. It happens when last year's invitation is reused and only one of the dates is changed. The date on a line starting with an event-date word (Date, When) and holding a time of day is read as the event's date, and a date in a sentence with a registration word and a deadline word (register by, Booking deadline) after it is pointed out. In a trip notice, the first day on a Departure or Dates line is read as the departure even without a time, and a payment deadline after it (Payment due, a Due by column) is pointed out too.
+  When the registration deadline or the RSVP date of an invitation is after the event itself, a reader who signs up in time arrives after it is over. It happens when last year's invitation is reused and only one of the dates is changed. The date on a line starting with an event-date word (Date, When) and holding a time of day, or on a line starting with Event date, is read as the event's date, and a date in a sentence with a registration word and a deadline word (register by, Booking deadline) after it is pointed out. In a trip notice, the first day on a Departure or Dates line is read as the departure even without a time, and a payment deadline after it (Payment due, a Due by column) is pointed out too.
 
   How to fix: Check which is right, the event date or the deadline, and correct the other.
 

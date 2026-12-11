@@ -8,7 +8,7 @@ import { cellsOf, tablesOf } from "../facts/table-facts.ts";
 /**
  * 催しの後の申込締切。催しの日の語で始まり時刻のある一行（日時：2026年11月20日（金）14:00〜）が催しの日を書き、
  * 申込の語（申込、RSVP）と締め切りの語（までに、by）のある文か行の、年のある日付がどの催しの日よりも後なら指す。催しの日と締め切りの両方に年が無ければ、催しの日が一つで、締め切りがその一月のうちに後なら指す。
- * 時刻を求めるのは、手紙の頭の「Date: …」を催しの日と読まないため。催しの後に来てよいもの（アンケート、支払）の語が同じ文にあれば比べない。
+ * 時刻を求めるのは、手紙の頭の「Date: …」を催しの日と読まないため。催しの日だけを言う語（開催日：、Event date:）の行は時刻が無くても読む。催しの後に来てよいもの（アンケート、支払）の語が同じ文にあれば比べない。
  * 文か行に日付が二つ以上あれば、どれが締め切りか分からないので比べない。
  * チケットの注文（題名にチケットの語があり、請求書の語が無い文書）では、支払の期限も締め切りと読む。請求書なら支払は催しの後でよい。
  * 旅行の知らせ（題名に旅行の語があり、請求書の語が無い文書）では、出発の語で始まる行（出発日：、期間：）の最初の日付を時刻が無くても催しの日と読み、
@@ -16,6 +16,8 @@ import { cellsOf, tablesOf } from "../facts/table-facts.ts";
  */
 export type EventDeadlineWords = {
   readonly events: readonly string[];
+  /** 催しの日だけを言う語（開催日、Event date）。この語で始まる行は、時刻が無くても催しの日を書いている。 */
+  readonly days: readonly string[];
   readonly registrations: readonly string[];
   readonly deadlines: readonly string[];
   readonly asides: readonly string[];
@@ -42,10 +44,13 @@ const endOf = (line: Line): number => line.start + line.text.length;
 const datesIn = (dates: readonly DatedPoint[], span: Span): DatedPoint[] => dates.filter((date) => date.offset >= span.start && date.offset < span.end);
 
 /** 催しの日の語で始まり、時刻のある行の日付。 */
-const eventLineDates = (line: Line, dates: readonly DatedPoint[], words: EventDeadlineWords): string[] =>
-  isTotalLabel(line.text, words.events) && CLOCK_TIME.test(line.text) ? datesIn(dates, { start: line.start, end: endOf(line) }).map((date) => date.value) : [];
+const isEventLine = (text: string, words: EventDeadlineWords): boolean =>
+  isTotalLabel(text, words.days) || (isTotalLabel(text, words.events) && CLOCK_TIME.test(text));
 
-/** 催しの日: 催しの日の語で始まり、時刻と年のある日付を書いた行の、いちばん後の日付。 */
+const eventLineDates = (line: Line, dates: readonly DatedPoint[], words: EventDeadlineWords): string[] =>
+  isEventLine(line.text, words) ? datesIn(dates, { start: line.start, end: endOf(line) }).map((date) => date.value) : [];
+
+/** 催しの日: 催しの日の語で始まり、時刻と年のある日付を書いた行（催しの日だけを言う語なら時刻は要らない）の、いちばん後の日付。 */
 const eventDayOf = (line: Line, dates: readonly DatedPoint[], words: EventDeadlineWords): string | undefined =>
   latestOf(eventLineDates(line, dates, words).filter((value) => FULL_DATE.test(value)));
 
