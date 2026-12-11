@@ -1,0 +1,153 @@
+{
+  "note": "Self-written requests for proposals, each in a clean version and a planted one that differs only on the lines below. Each mistake names its kind, the line it is on, the text the clean line has there (clean) and the planted line has instead (planted), and the rule expected to report it on that line. A rule that does not exist yet is named as the rule that should. yarn planted proposals scores them; expected.json is the committed score.",
+  "documents": [
+    {
+      "id": "ja/rfp",
+      "language": "ja",
+      "genre": "business/proposal",
+      "clean": "ja/rfp.clean.md",
+      "planted": "ja/rfp.planted.md",
+      "mistakes": [
+        {
+          "kind": "term-before-definition",
+          "rule": "use-before-definition",
+          "line": 9,
+          "clean": "新しいシステムでは",
+          "planted": "本システムでは"
+        },
+        {
+          "kind": "contract-period-reversed",
+          "rule": "date-range-reversed",
+          "line": 16,
+          "clean": "2027年11月30日",
+          "planted": "2026年11月30日"
+        },
+        {
+          "kind": "requirement-numbering",
+          "rule": "numbering-gap",
+          "line": 29,
+          "clean": "### 3.3",
+          "planted": "### 3.4"
+        },
+        {
+          "kind": "budget-subtotal",
+          "rule": "total-mismatch",
+          "line": 38,
+          "pairedLine": 40,
+          "clean": "9,000,000円",
+          "planted": "9,500,000円"
+        },
+        {
+          "kind": "budget-tax",
+          "rule": "tax-mismatch",
+          "line": 41,
+          "clean": "1,500,000円",
+          "planted": "1,650,000円"
+        },
+        {
+          "kind": "milestone-order",
+          "rule": "date-order",
+          "line": 49,
+          "clean": "2026年11月2日（月）",
+          "planted": "2026年10月2日（金）"
+        },
+        {
+          "kind": "date-weekday",
+          "rule": "date-weekday-mismatch",
+          "line": 50,
+          "clean": "（火）",
+          "planted": "（水）"
+        },
+        {
+          "kind": "deadline-before-issue",
+          "rule": "due-before-issue",
+          "line": 54,
+          "pairedLine": 3,
+          "clean": "2026年9月30日",
+          "planted": "2026年8月31日"
+        },
+        {
+          "kind": "item-count",
+          "rule": "announced-count-mismatch",
+          "line": 57,
+          "clean": "次の4点",
+          "planted": "次の5点"
+        }
+      ]
+    },
+    {
+      "id": "en/rfp",
+      "language": "en",
+      "genre": "business/proposal",
+      "clean": "en/rfp.clean.md",
+      "planted": "en/rfp.planted.md",
+      "mistakes": [
+        {
+          "kind": "term-before-definition",
+          "rule": "use-before-definition",
+          "line": 9,
+          "clean": "A new system will",
+          "planted": "The System will"
+        },
+        {
+          "kind": "contract-period-reversed",
+          "rule": "date-range-reversed",
+          "line": 16,
+          "clean": "November 30, 2027",
+          "planted": "November 30, 2026"
+        },
+        {
+          "kind": "requirement-numbering",
+          "rule": "numbering-gap",
+          "line": 29,
+          "clean": "### 3.3",
+          "planted": "### 3.4"
+        },
+        {
+          "kind": "budget-subtotal",
+          "rule": "total-mismatch",
+          "line": 38,
+          "pairedLine": 40,
+          "clean": "$90,000",
+          "planted": "$95,000"
+        },
+        {
+          "kind": "budget-tax",
+          "rule": "tax-mismatch",
+          "line": 41,
+          "clean": "$15,000",
+          "planted": "$16,500"
+        },
+        {
+          "kind": "milestone-order",
+          "rule": "date-order",
+          "line": 49,
+          "clean": "Monday, November 2, 2026",
+          "planted": "Friday, October 2, 2026"
+        },
+        {
+          "kind": "date-weekday",
+          "rule": "date-weekday-mismatch",
+          "line": 50,
+          "clean": "Tuesday, December 1",
+          "planted": "Wednesday, December 1"
+        },
+        {
+          "kind": "deadline-before-issue",
+          "rule": "due-before-issue",
+          "line": 54,
+          "pairedLine": 3,
+          "clean": "September 30, 2026",
+          "planted": "August 31, 2026"
+        },
+        {
+          "kind": "item-count",
+          "rule": "announced-count-mismatch",
+          "line": 57,
+          "clean": "following four items",
+          "planted": "following five items"
+        }
+      ]
+    }
+  ]
+}

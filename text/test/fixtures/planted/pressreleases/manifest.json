@@ -1,0 +1,211 @@
+{
+  "note": "Self-written press releases, each in a clean version and a planted one that differs only on the lines below. Each mistake names its kind, the line it is on, the text the clean line has there (clean) and the planted line has instead (planted), and the rule expected to report it on that line. A rule that does not exist yet is named as the rule that should. yarn planted pressreleases scores them; expected.json is the committed score.",
+  "documents": [
+    {
+      "id": "ja/launch",
+      "language": "ja",
+      "genre": "business/press-release",
+      "clean": "ja/launch.clean.md",
+      "planted": "ja/launch.planted.md",
+      "mistakes": [
+        {
+          "kind": "product-name",
+          "rule": "name-variant",
+          "line": 7,
+          "clean": "「つむぎ」",
+          "planted": "「つむぐ」"
+        },
+        {
+          "kind": "release-before-announcement",
+          "rule": "due-before-issue",
+          "line": 12,
+          "pairedLine": 11,
+          "clean": "2026年11月10日",
+          "planted": "2026年9月10日"
+        },
+        {
+          "kind": "version-two-ways",
+          "rule": "fact-conflict",
+          "line": 15,
+          "clean": "バージョン4.0の",
+          "planted": "バージョン4.1の"
+        },
+        {
+          "kind": "feature-count",
+          "rule": "announced-count-mismatch",
+          "line": 17,
+          "clean": "次の3つの機能",
+          "planted": "次の4つの機能"
+        },
+        {
+          "kind": "price-with-tax",
+          "rule": "tax-mismatch",
+          "line": 28,
+          "clean": "660円",
+          "planted": "650円"
+        },
+        {
+          "kind": "users-total",
+          "rule": "total-mismatch",
+          "line": 36,
+          "pairedLine": 38,
+          "clean": "820,000人",
+          "planted": "840,000人"
+        },
+        {
+          "kind": "date-weekday",
+          "rule": "date-weekday-mismatch",
+          "line": 42,
+          "clean": "（火）",
+          "planted": "（水）"
+        },
+        {
+          "kind": "deadline-after-event",
+          "rule": "deadline-after-event",
+          "line": 43,
+          "clean": "2026年10月16日",
+          "planted": "2026年10月23日"
+        },
+        {
+          "kind": "spokesperson-title",
+          "rule": "fact-conflict",
+          "line": 48,
+          "clean": "代表取締役社長の山本誠",
+          "planted": "代表取締役会長の山本誠"
+        },
+        {
+          "kind": "spokesperson-name",
+          "rule": "name-variant",
+          "line": 53,
+          "clean": "山本誠",
+          "planted": "山元誠"
+        },
+        {
+          "kind": "company-name",
+          "rule": "name-variant",
+          "line": 52,
+          "clean": "株式会社ひばり計算所",
+          "planted": "株式会社ひばり計算書"
+        },
+        {
+          "kind": "phone-number",
+          "rule": "phone-number-variant",
+          "line": 59,
+          "pairedLine": 62,
+          "clean": "03-1234-5678",
+          "planted": "03-1243-5678"
+        },
+        {
+          "kind": "email-address",
+          "rule": "contact-variant",
+          "line": 62,
+          "clean": "press@hibari-keisan.example",
+          "planted": "press@hibarikeisan.example"
+        }
+      ]
+    },
+    {
+      "id": "en/launch",
+      "language": "en",
+      "genre": "business/press-release",
+      "clean": "en/launch.clean.md",
+      "planted": "en/launch.planted.md",
+      "mistakes": [
+        {
+          "kind": "product-name",
+          "rule": "name-variant",
+          "line": 7,
+          "clean": "app Tsumugi on",
+          "planted": "app Tsumugu on"
+        },
+        {
+          "kind": "release-before-announcement",
+          "rule": "due-before-issue",
+          "line": 12,
+          "pairedLine": 11,
+          "clean": "November 10, 2026",
+          "planted": "September 10, 2026"
+        },
+        {
+          "kind": "version-two-ways",
+          "rule": "fact-conflict",
+          "line": 15,
+          "clean": "version 4.0",
+          "planted": "version 4.1"
+        },
+        {
+          "kind": "feature-count",
+          "rule": "announced-count-mismatch",
+          "line": 17,
+          "clean": "following three features",
+          "planted": "following four features"
+        },
+        {
+          "kind": "price-with-tax",
+          "rule": "tax-mismatch",
+          "line": 28,
+          "clean": "¥660",
+          "planted": "¥650"
+        },
+        {
+          "kind": "users-total",
+          "rule": "total-mismatch",
+          "line": 36,
+          "pairedLine": 38,
+          "clean": "820,000",
+          "planted": "840,000"
+        },
+        {
+          "kind": "date-weekday",
+          "rule": "date-weekday-mismatch",
+          "line": 42,
+          "clean": "Tuesday, October 20",
+          "planted": "Wednesday, October 20"
+        },
+        {
+          "kind": "deadline-after-event",
+          "rule": "deadline-after-event",
+          "line": 43,
+          "clean": "October 16, 2026",
+          "planted": "October 23, 2026"
+        },
+        {
+          "kind": "spokesperson-title",
+          "rule": "fact-conflict",
+          "line": 48,
+          "clean": "president and CEO of",
+          "planted": "chairman of"
+        },
+        {
+          "kind": "spokesperson-name",
+          "rule": "name-variant",
+          "line": 53,
+          "clean": "Makoto Yamamoto",
+          "planted": "Makoto Yamamato"
+        },
+        {
+          "kind": "company-name",
+          "rule": "name-variant",
+          "line": 52,
+          "clean": "Hibari Computing Inc.",
+          "planted": "Hibari Compute Inc."
+        },
+        {
+          "kind": "phone-number",
+          "rule": "phone-number-variant",
+          "line": 59,
+          "pairedLine": 62,
+          "clean": "03-1234-5678",
+          "planted": "03-1243-5678"
+        },
+        {
+          "kind": "email-address",
+          "rule": "contact-variant",
+          "line": 62,
+          "clean": "press@hibari-keisan.example",
+          "planted": "press@hibarikeisan.example"
+        }
+      ]
+    }
+  ]
+}
