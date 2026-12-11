@@ -1,6 +1,6 @@
 {
   "name": "chaffjs",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Prose validation harness. Finds what is hard to read, and never rewrites it for you.",
   "keywords": [
     "chaff",
@@ -93,8 +93,8 @@
     "prepack": "yarn build"
   },
   "dependencies": {
-    "@chaffjs/lang-en": "0.53.1",
-    "@chaffjs/lang-ja": "0.55.1",
+    "@chaffjs/lang-en": "0.53.2",
+    "@chaffjs/lang-ja": "0.55.2",
     "character-entities": "^2.0.2",
     "ignore": "^7.0.5",
     "mdast-util-from-markdown": "^2.0.3",

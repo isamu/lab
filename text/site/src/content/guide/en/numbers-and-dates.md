@@ -140,6 +140,7 @@ The rule's name links to its page, with more examples and what it leaves alone.
 | A rate of change in a sentence ([`change-rate-mismatch`](../../rules/change-rate-mismatch/)) | Revenue was $1.0 million in 2025 and $1.5 million in 2026, up 20%. | "20%" is written, but the two values give 50% |
 | Two dates that come in order ([`due-before-issue`](../../rules/due-before-issue/)) | Check-in: 12 November 2026 / Check-out: 10 November 2026 | "Check-out" 10 November 2026 is before "Check-in" 12 November 2026 |
 | One number written two ways ([`reference-number-variant`](../../rules/reference-number-variant/)) | Policy number: PL-48213, later policy number PL-48231 | The number PL-48231 is PL-48213 with two neighbouring characters swapped |
+| One version written two ways ([`version-notation-variant`](../../rules/version-notation-variant/)) | Version 2.4.0 is out. … Update to 2.4.0 today. … If you use 2.2.0 or earlier, update to v2.4.0. | "v2.4.0" is written "2.4.0" elsewhere in the document |
 | One item given two values ([`fact-conflict`](../../rules/fact-conflict/)) | Fee: $300, later "The fee is $350." | "The fee" is $350 here, but $300 earlier in the same section |
 
 The interest row shows why chaff cannot choose.

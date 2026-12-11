@@ -1,6 +1,6 @@
 {
   "name": "@chaffjs/lang-en",
-  "version": "0.53.1",
+  "version": "0.53.2",
   "description": "English language adapter for chaff",
   "license": "MIT",
   "author": "isamu",
