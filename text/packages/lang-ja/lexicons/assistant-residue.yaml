@@ -1,5 +1,9 @@
 # チャットの返事を文書に貼ったときに残る言葉。重み 1 は名残そのもの（AI としての断り、知識の期限）で、1 つで言う。
 # 重み 0.5 は人も書く礼の言葉で、2 つ重なったときだけ言う。
+# group: opening の語は文書の最初の段落、closing の語は最後の段落でだけ数える。返事の頭の相づち（もちろんです！）と、
+# 終わりの申し出（ご希望があれば〜しましょうか？）は、貼った返事の端にだけ残る。本文の途中なら普通の言葉。
+# 〜ましょうか？ も重み 0.5: 人のブログも「さあ、始めましょうか？」で締めるので、一つだけでは言わない。
+# 申し出はメール（business/email）では普通の結び（必要であればご連絡ください）なので、genres でメールを外す。
 id: assistant-residue
 language: ja
 entries:
@@ -34,4 +38,59 @@ entries:
   - pattern: 混乱を招いてしまい申し訳ありません
     weight: 0.5
   - pattern: お気軽にお尋ねください
+    weight: 0.5
+  - pattern: ましょうか？
+    weight: 0.5
+    group: closing
+    genres: [technical, blog, business/proposal, business/report, business/press-release, business/meeting-notes, legal, docs, academic, literature, speech]
+  - pattern: ましょうか?
+    weight: 0.5
+    group: closing
+    genres: [technical, blog, business/proposal, business/report, business/press-release, business/meeting-notes, legal, docs, academic, literature, speech]
+  - pattern: も作成できます
+    weight: 0.5
+    group: closing
+    genres: [technical, blog, business/proposal, business/report, business/press-release, business/meeting-notes, legal, docs, academic, literature, speech]
+  - pattern: も作れます
+    weight: 0.5
+    group: closing
+    genres: [technical, blog, business/proposal, business/report, business/press-release, business/meeting-notes, legal, docs, academic, literature, speech]
+  - pattern: 必要であれば
+    weight: 0.5
+    group: closing
+    genres: [technical, blog, business/proposal, business/report, business/press-release, business/meeting-notes, legal, docs, academic, literature, speech]
+  - pattern: ご希望があれば
+    weight: 0.5
+    group: closing
+    genres: [technical, blog, business/proposal, business/report, business/press-release, business/meeting-notes, legal, docs, academic, literature, speech]
+  - pattern: ご要望があれば
+    weight: 0.5
+    group: closing
+    genres: [technical, blog, business/proposal, business/report, business/press-release, business/meeting-notes, legal, docs, academic, literature, speech]
+  - pattern: もちろんです！
+    weight: 1
+    group: opening
+    genres: [technical, blog, business/proposal, business/report, business/press-release, business/meeting-notes, legal, docs, academic, literature, speech]
+  - pattern: もちろんです!
+    weight: 1
+    group: opening
+    genres: [technical, blog, business/proposal, business/report, business/press-release, business/meeting-notes, legal, docs, academic, literature, speech]
+  - pattern: 以下にまとめました
+    weight: 0.5
+    group: opening
+    genres: [technical, blog, business/proposal, business/report, business/press-release, business/meeting-notes, legal, docs, academic, literature, speech]
+  - pattern: 以下にまとめます
+    weight: 0.5
+    group: opening
+    genres: [technical, blog, business/proposal, business/report, business/press-release, business/meeting-notes, legal, docs, academic, literature, speech]
+  # 迎合の決まり文句。人も「ですね」で言うことがあるので、重み 0.5 で 2 つ重なったときだけ。
+  - pattern: 鋭い視点ですね
+    weight: 0.5
+  - pattern: 鋭いご指摘ですね
+    weight: 0.5
+  - pattern: 素晴らしい着眼点です
+    weight: 0.5
+  - pattern: 良い着眼点ですね
+    weight: 0.5
+  - pattern: 筋がいいと思います
     weight: 0.5
