@@ -54,6 +54,16 @@ describe("percent-sum-mismatch: a breakdown in one sentence", () => {
     assert.deepEqual(found(doc("Retail 50%, wholesale 30%, and others: 15%."), en), ["3 95%"]);
   });
 
+  it("reads the rest written after its percentage (15% other), as English puts a share before what it is of", () => {
+    const delayed = (rest: number): string =>
+      `By type, the delayed emails were 70% delivery estimates, 20% redelivery confirmations and ${String(rest)}% other.`;
+    assert.deepEqual(found(doc(delayed(15)), en), ["3 105%"]);
+    assert.deepEqual(found(doc(delayed(10)), en), []);
+    assert.deepEqual(found(doc("Of the replies, 60% were yes, 25% were no and 10% others."), en), ["3 95%"]);
+    assert.deepEqual(found(doc("Sales grew 45%, costs 30%, margins 20% and 8% other lines."), en), []);
+    assert.deepEqual(found(doc("We met 70% of targets, 20% of deadlines and 15% otherwise."), en), []);
+  });
+
   it("does not read the rest in another word, or with something between it and the percentage", () => {
     assert.deepEqual(found(doc("Retail grew 50%, wholesale 30%, and another 15%."), en), []);
     assert.deepEqual(found(doc("Retail grew 50%, wholesale 30%, and otherwise 15%."), en), []);
