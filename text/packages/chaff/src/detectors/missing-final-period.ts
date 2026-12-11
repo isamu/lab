@@ -1,5 +1,5 @@
 import { isLinkLabel } from "./link-label.ts";
-import type { Detector, Finding, LexiconEntry, Paragraph, ProseDocument, Token } from "../plugin.ts";
+import type { Detector, Finding, LexiconEntry, Paragraph, ProseDocument, Span, Token } from "../plugin.ts";
 import { formMinority } from "./form-minority.ts";
 import { captionParagraphs, slotParagraphs } from "./final-period-captions.ts";
 import { isHeaderField } from "./email-letter.ts";
@@ -127,6 +127,31 @@ const isLinkLine = (text: string, paragraph: Paragraph, endings: readonly string
   return !body.includes("\n") && isLinkLabel(body, endings);
 };
 
+/** A list item's marker (-, *, +, 1., 1)) with the spaces after it. */
+const ITEM_MARKER = /^\s*(?:[-*+]|\d+[.)])\s+/u;
+
+/** The last line of a list item's own text, before any list nested in it, without its marker. */
+const itemEnd = (text: string, item: Span): string => {
+  const [head = "", ...rest] = text.slice(item.start, item.end).split("\n");
+  const nested = rest.findIndex((line) => ITEM_MARKER.test(line));
+  const own = [head, ...(nested === -1 ? rest : rest.slice(0, nested))].filter((line) => line.trim() !== "");
+  return (own.at(-1) ?? "").replace(ITEM_MARKER, "").trim();
+};
+
+/**
+ * List items written as sentences and closed with the mark (- 有効期限は発行日から三十日です。). A writer who closes even list items
+ * closes sentences, so they count toward the closed paragraphs. An open item is no sign either way, since list items are often
+ * left without the mark, and an item is never reported.
+ */
+const closedItems = (text: string, lists: ProseDocument["lists"], marks: PeriodMarks): ParagraphEnd[] =>
+  lists.flatMap((list) =>
+    list.itemSpans.flatMap((item) => {
+      const last = itemEnd(text, item);
+      const counted = Array.from(last).length >= MIN_SENTENCE_CHARS && !isAside(last, marks) && isClosed(last, marks.ends);
+      return counted ? [{ offset: item.start, form: "closed", text: last }] : [];
+    }),
+  );
+
 export const missingFinalPeriod: Detector = (doc: ProseDocument, options): Finding[] => {
   const text = doc.prose ?? doc.source;
   const marks = marksOf(doc.lexicons["final-period"] ?? []);
@@ -142,7 +167,7 @@ export const missingFinalPeriod: Detector = (doc: ProseDocument, options): Findi
       ? []
       : (paragraphEnd(text, paragraph, marks, doc.paragraphs[index + 1], doc.paragraphs[index - 1]) ?? []),
   );
-  const minority = formMinority(ends, options.limit);
+  const minority = formMinority([...ends, ...closedItems(text, doc.lists, marks)], options.limit);
   if (minority === undefined || minority.usual.form !== "closed") return [];
   return minority.odd.map((end) => ({
     rule: "",
