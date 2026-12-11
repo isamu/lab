@@ -45,16 +45,16 @@ const lineEndAt = (source: string, offset: number): number => {
   return end === -1 ? source.length : end;
 };
 
-const lineTextAt = (source: string, offset: number): string => source.slice(source.lastIndexOf("\n", offset - 1) + 1, lineEndAt(source, offset));
+export const lineTextAt = (source: string, offset: number): string => source.slice(source.lastIndexOf("\n", offset - 1) + 1, lineEndAt(source, offset));
 
 /** The date in force on a time's line: the last date written before the line ends, or "" before any date. */
-const dayOf = (source: string, dates: readonly DateSpan[], offset: number): string => {
+export const dayOf = (source: string, dates: readonly DateSpan[], offset: number): string => {
   const end = lineEndAt(source, offset);
   return dates.findLast((date) => date.start < end)?.value ?? "";
 };
 
 /** The line's time-zone marks, or undefined when the line crosses zones (two zones, 現地時間). */
-const zoneOf = (text: string, words: TimeWords): string | undefined => {
+export const zoneOf = (text: string, words: TimeWords): string | undefined => {
   const zones = zonesIn(text, words);
   return crossesZones(zones) ? undefined : (zones[0]?.text ?? "");
 };

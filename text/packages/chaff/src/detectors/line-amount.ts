@@ -14,6 +14,9 @@ import { scaleWordsOf } from "./amount-scale.ts";
 import { quoteAt } from "./structure-tree.ts";
 import { pointsMismatches, type PointsRole, type PointsWords } from "../structure/line-amount-rate.ts";
 import { linesOf } from "../structure/lines.ts";
+import { statedPackMismatches, type StatedPackWords } from "../structure/line-amount-stated-pack.ts";
+import { perHeadTotalMismatches, type PerHeadWords } from "../structure/line-amount-per-head.ts";
+import { statedAmountsOf } from "./stated-amounts.ts";
 
 const patternsOf = (doc: ProseDocument, lexicon: string): string[] => (doc.lexicons[lexicon] ?? []).map((entry) => entry.pattern);
 
@@ -68,9 +71,31 @@ const headingStarts = (doc: ProseDocument): number[] =>
     .filter((line) => HEADING.test(line.text))
     .map((line) => line.start);
 
+/** Lexicons pack-count-column, pack-price-column, unit-price-column, piece-price-column ({unit}: the stated count's unit), tax-included-word. */
+const statedPackWordsOf = (doc: ProseDocument): StatedPackWords => ({
+  packCount: patternsOf(doc, "pack-count-column"),
+  packPrice: patternsOf(doc, "pack-price-column"),
+  unitPrice: patternsOf(doc, "unit-price-column"),
+  piecePrice: patternsOf(doc, "piece-price-column"),
+  taxIncluded: patternsOf(doc, "tax-included-word"),
+});
+
+const perWordsOf = (doc: ProseDocument, position: "before" | "after"): string[] =>
+  (doc.lexicons["per-head-word"] ?? []).filter((entry) => entry.group === "per" && entry.position === position).map((entry) => entry.pattern);
+
+/** Lexicons per-head-word (per, before or after the amount; total) and headcount-unit's head words. */
+const perHeadWordsOf = (doc: ProseDocument): PerHeadWords => ({
+  perBefore: perWordsOf(doc, "before"),
+  perAfter: perWordsOf(doc, "after"),
+  totals: groupOf(doc, "per-head-word", "total"),
+  heads: groupOf(doc, "headcount-unit", "head"),
+});
+
 const mismatchesOf = (doc: ProseDocument): StructureIssue[] => {
   const text = proseAndTablesOf(doc);
   return [
+    ...statedPackMismatches(text, statedPackWordsOf(doc)),
+    ...perHeadTotalMismatches({ text, amounts: statedAmountsOf(text, doc), headings: headingStarts(doc) }, perHeadWordsOf(doc)),
     ...lineAmountMismatches(text, wordsOf(doc)),
     ...labelProductMismatches(text, labelWordsOf(doc)),
     ...pointsMismatches(text, headingStarts(doc), pointsWordsOf(doc)),

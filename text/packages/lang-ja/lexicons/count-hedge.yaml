@@ -68,3 +68,26 @@ entries:
     position: after
   - pattern: 他
     position: after
+  # 時の長さや日付（次の3日間、次の10月1日、次の2026年度）。数のすぐ後ろの語を数えるものと読むときに、期間や日付を数に読まない。
+  - pattern: 年
+    position: after
+  - pattern: か月
+    position: after
+  - pattern: ヶ月
+    position: after
+  - pattern: カ月
+    position: after
+  - pattern: 箇月
+    position: after
+  - pattern: 月
+    position: after
+  - pattern: 週
+    position: after
+  - pattern: 日
+    position: after
+  - pattern: 時
+    position: after
+  - pattern: 分
+    position: after
+  - pattern: 秒
+    position: after
