@@ -492,8 +492,8 @@ Three signs make "medium" and five make "high". It does not say whether AI wrote
 <!-- chaff-screen: rewrite -->
 ```
 $ npx chaffjs ai-score before.md after.md --compact
-before.md: ai-score high 8/36 ai-tell announcing-opener bold-emphasis closing-cliche contrast-framing rule-of-three structure:bold-labels ai-generated-composite:strict
-after.md: ai-score low 1/35 structure:short-sections
+before.md: ai-score high 8/37 ai-tell announcing-opener bold-emphasis closing-cliche contrast-framing rule-of-three structure:bold-labels ai-generated-composite:strict
+after.md: ai-score low 1/36 structure:short-sections
 ```
 
 `before.md` and `after.md` are the articles the outline was measured on above. Each file gets one line: the level, the signs out of those compared, and the signs that counted.
