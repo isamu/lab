@@ -3,6 +3,7 @@ layer: L2
 status: stable
 how_to_find: inline-triad
 extra_word_lists: [inline-triad]
+uses: [pos]
 languages: [en, ja]
 severity: info
 
