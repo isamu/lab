@@ -13,7 +13,7 @@ name:
   en: An honesty marker
 
 why:
-  ja: 「正直、」「正直に言うと」と前置きすると、その文だけが本音に見え、ほかの文は本音ではなかったのかと読めます。人のブログや業務文書にはほとんど出ず、「自然に書いて」と頼んだ生成文が、人らしく見せるために 1 つ入れることの多い言い回しです。1 つでも言いますが、生成だとは言いません。
+  ja: 「正直、」「正直に言うと」「率直に言うと」と前置きすると、その文だけが本音に見え、ほかの文は本音ではなかったのかと読めます。人のブログや業務文書にはほとんど出ず、「自然に書いて」と頼んだ生成文が、人らしく見せるために 1 つ入れることの多い言い回しです。1 つでも言いますが、生成だとは言いません。
   en: '"Honestly,", "if I''m being honest" and "my honest take" flag one sentence as candid, which leaves the reader wondering about the rest. Human blog posts and business documents rarely use them; generated text asked to sound natural often adds one to sound human. One is reported, and that alone does not say the text was generated.'
 
 message:
@@ -36,7 +36,7 @@ off_for:
 
 group: ai-tells
 summary:
-  ja: 「正直、」「正直に言うと」のように、本音だと前置きする言い回し
+  ja: 「正直、」「正直に言うと」「率直に言うと」のように、本音だと前置きする言い回し
   en: A sentence flagged as candid ("honestly", "if I'm being honest")
 example:
   ja:
