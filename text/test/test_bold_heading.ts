@@ -71,6 +71,24 @@ describe("bold-heading through the rule", () => {
     assert.ok(!idsFor(source, ja).includes(RULE));
   });
 
+  it("leaves headings in capitals alone: a contract's schedules converted from print", () => {
+    const source = [
+      "# Services Agreement",
+      "",
+      "The parties agree as follows.",
+      "",
+      "## **ANNEX A**",
+      "",
+      "List of services.",
+      "",
+      "## **ANNEX B**",
+      "",
+      "List of fees.",
+      "",
+    ].join("\n");
+    assert.ok(!idsFor(source, en, "legal/contract").includes(RULE));
+  });
+
   it("leaves a bold line in a code block alone", () => {
     const source = ["# 記事", "", "```markdown", "## **はじめに**", "## **手順**", "## **まとめ**", "```", "", "倉庫の在庫を毎朝数えています。", ""].join("\n");
     assert.ok(!idsFor(source, ja).includes(RULE));

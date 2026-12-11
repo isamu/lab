@@ -77,8 +77,8 @@ example:
       Count shelf by shelf and write it in the sheet.
 
 not_flagged:
-  ja: 見出しの中の一部の語だけを太字にしたもの（「## **必ず**読む手順」）と、コードブロックの中の行は数えません。指摘に要る数に届かない見出しも言いません。
-  en: A heading with only some of its words in bold ("## Read **this** first") and lines inside a code block are not counted. Fewer such headings than the level needs are not reported.
+  ja: 見出しの中の一部の語だけを太字にしたもの（「## **必ず**読む手順」）、大文字だけで書いた見出し（契約書の「## **SCHEDULE A**」のように、印刷の体裁を変換で残したもの）と、コードブロックの中の行は数えません。指摘に要る数に届かない見出しも言いません。
+  en: A heading with only some of its words in bold ("## Read **this** first") a heading written in capitals (a contract's "## **SCHEDULE A**", print styling kept by a conversion) and lines inside a code block are not counted. Fewer such headings than the level needs are not reported.
 level_meaning:
   ja: 言葉がまるごと太字の見出しが {limit} 個あれば指摘
   en: reported once {limit} {limit|heading is|headings are} set wholly in bold

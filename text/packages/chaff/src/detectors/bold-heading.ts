@@ -32,11 +32,14 @@ export const boldWholeText = (line: string): boolean => {
   return match !== null && !/[*_]{2}/u.test(match[2] ?? "");
 };
 
+/** Words in capitals (SCHEDULE A): how a printed contract sets its schedules, kept in bold when converted. Words without case never are. */
+const inCapitals = (text: string): boolean => /\p{Lu}/u.test(text) && !/\p{Ll}/u.test(text);
+
 const firstLine = (doc: ProseDocument, heading: MarkupHeading): string => doc.source.slice(heading.start, heading.end).split("\n", 1)[0] ?? "";
 
 /** A count, not a density: a heading is bold already, so one in bold is a slip and a row of them is a template. */
 export const boldHeading: Detector = (doc, options): Finding[] => {
-  const marked = writtenHeadings(doc).filter((heading) => boldWholeText(firstLine(doc, heading)));
+  const marked = writtenHeadings(doc).filter((heading) => !inCapitals(heading.text) && boldWholeText(firstLine(doc, heading)));
   if (marked.length === 0 || marked.length < options.limit) return [];
   return marked.map((heading) => findingAt(doc, heading, { heading: heading.text, count: marked.length, limit: options.limit }));
 };
