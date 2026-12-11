@@ -1,4 +1,4 @@
-import type { Detector, Finding, Lexicon, LexiconEntry, ProseDocument, Sentence } from "../plugin.ts";
+import type { Detector, Finding, Lexicon, LexiconEntry, Paragraph, ProseDocument, Sentence } from "../plugin.ts";
 import { wordsOf } from "./structure.ts";
 import { MIN_DOCUMENT_LENGTH } from "./signals.ts";
 import { entryIn, entryOpens } from "./lexicon-match.ts";
@@ -6,6 +6,7 @@ import { contrastSentences, type ContrastWords } from "./contrast-frame.ts";
 import { placeholderSpans } from "./placeholder-text.ts";
 import { followsInlineCode } from "./code-before.ts";
 import { isSentenceTail } from "./opener-tail.ts";
+import { entriesForGenre } from "../lexicon-genres.ts";
 
 // 生成文に多い形。語はどれも言語パッケージの語彙表が持ち、ここは形だけを知る。
 
@@ -121,22 +122,40 @@ const withSentence = (tally: Tally, sentence: Sentence, inSentence: readonly Lex
   };
 };
 
+/** Whether an entry counts in a sentence where it stands. */
+type Placement = (sentence: Sentence, entry: LexiconEntry) => boolean;
+
+/** 語彙表の group が言う、語を数える段落。返事の頭の相づち（もちろんです！）は最初の段落、終わりの申し出（〜しましょうか？）は最後の段落。 */
+const PLACED_PARAGRAPH: Readonly<Record<string, (doc: ProseDocument) => Paragraph | undefined>> = {
+  opening: (doc) => doc.paragraphs[0],
+  closing: (doc) => doc.paragraphs.at(-1),
+};
+
+const placementOf = (doc: ProseDocument): Placement => {
+  const starts = new Map(Object.entries(PLACED_PARAGRAPH).map(([group, pick]) => [group, new Set(pick(doc)?.sentences.map((each) => each.span.start))]));
+  return (sentence, entry) => {
+    const allowed = entry.group === undefined ? undefined : starts.get(entry.group);
+    return allowed === undefined || allowed.has(sentence.span.start);
+  };
+};
+
 /**
  * 1 つの文は 1 つの言い回しとして数える（Let me know if you'd like a more detailed breakdown は礼 1 つ）。
  * 前の文で数えた語は、別の文にあっても数えない（I hope this helps を 2 回書いても礼 1 つ）。
  */
-const tallyOf = (sentences: readonly Sentence[], entries: readonly LexiconEntry[]): Tally =>
+const tallyOf = (sentences: readonly Sentence[], entries: readonly LexiconEntry[], placed: Placement): Tally =>
   sentences.reduce<Tally>((tally, sentence) => {
-    const inSentence = entries.filter((entry) => entryIn(sentence, entry));
+    const inSentence = entries.filter((entry) => entryIn(sentence, entry) && placed(sentence, entry));
     return inSentence.length === 0 ? tally : withSentence(tally, sentence, inSentence);
   }, NOTHING);
 
 /**
  * 会話の返事の名残（As of my last knowledge update、私の知識は）。重みを足した点が上限に届いたら、当たった文をすべて言う。
  * 名残そのもの（知識の期限、AI としての断り）は 1 つで届き、人も書く礼（I hope this helps）は 2 つ重なって届く。
+ * group の付いた語は、その段落にあるときだけ数える。genres の付いた語は、そのジャンルでだけ数える。
  */
 export const assistantResidue: Detector = (doc, options): Finding[] => {
-  const tally = tallyOf(doc.sentences, distinct(options.lexicon ?? []));
+  const tally = tallyOf(doc.sentences, distinct(entriesForGenre(options.lexicon ?? [], options.genre)), placementOf(doc));
   const score = Math.round(tally.score * SCORE_SCALE);
   if (tally.hits.length === 0 || score < options.limit) return [];
   return tally.hits.map((hit) => findingOf(hit, { count: tally.counted.size, density: score, limit: options.limit }));
