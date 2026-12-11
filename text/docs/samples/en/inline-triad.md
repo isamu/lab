@@ -163,7 +163,7 @@ rules:
   inline-triad: relaxed
 ```
 
-The rule runs only on English.
+In Japanese the rule counts only adjectives, adverbs and words made adverbial with に / で (速く、安く、確実に), never a run of nouns such as places, names or items, and measures per 1000 characters.
 
 ```text chaff-explain
 $ npx chaffjs explain inline-triad --genre blog/essay
