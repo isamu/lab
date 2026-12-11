@@ -18,12 +18,16 @@ before(async () => {
 
 describe("assistant-residue (ja): the offer at the end of a pasted reply", () => {
   it("reports an offer to do more closing the document", () => {
-    assert.ok(fires(`# 献立の案\n\n${MENU}\n\n一週間分の分量に直しましょうか？\n`));
+    assert.ok(fires(`# 献立の案\n\n${MENU}\n\nご希望があれば、量も変えられます。一週間分の分量に直しましょうか？\n`));
     assert.ok(fires(`# 献立の案\n\n${MENU}\n\n必要であれば、買い物の一覧も作成できます。ご希望があれば、お知らせください。\n`));
   });
 
   it("leaves the same words in the middle of the document alone", () => {
     assert.ok(!fires(`# 献立の案\n\n一週間分の分量に直しましょうか？${MENU}\n\n残りは冷凍します。\n`));
+  });
+
+  it("leaves a blog that closes on one rhetorical 〜ましょうか？ alone", () => {
+    assert.ok(!fires(`# 献立の案\n\n${MENU}\n\nさあ、今週も始めましょうか？\n`));
   });
 
   it("leaves one offer people also write alone", () => {
