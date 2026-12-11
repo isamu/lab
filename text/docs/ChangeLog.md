@@ -2,6 +2,47 @@
 
 Newest first.
 
+## 1.2.0 — 2026-12-11
+
+A new rule, version-notation-variant, reports one version written two ways. Most other changes let a consistency or
+arithmetic rule catch an error it used to miss, found by the planted error sets and the seeded benchmark; a few narrow
+a rule where a judged document in isamu/chaff-corpus showed a false positive. The language packages move to
+@chaffjs/lang-en 0.53.2 and @chaffjs/lang-ja 0.55.2.
+
+📦 [`chaffjs@1.2.0`](https://www.npmjs.com/package/chaffjs/v/1.2.0) ·
+[`@chaffjs/lang-ja@0.55.2`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.55.2) ·
+[`@chaffjs/lang-en@0.53.2`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.53.2)
+
+### New rule
+
+- version-notation-variant reports a version written with and without a leading v (2.4.0 and v2.4.0), or once in a
+  shorter form (3.0 beside 3.0.0) (#3153).
+
+### Fewer misses
+
+- name-variant reports:
+  - a company name with one kanji swapped for another read the same (#3151);
+  - a company name whose kana head starts with a particle's letter (合同会社やまびこ工房) (#3155);
+  - a place's name written once with its unit word swapped (さくら台市 and さくら台町, 地区 and 地域) (#3156);
+  - a repeated name with a coined word written once with one word's ending changed (Elmbrook Water Utility and
+    Utilities) (#3157).
+- due-before-issue reads an incident report's follow-up deadlines against its head date (#3147).
+- duration-mismatch compares a labelled length with the labelled start and end times beside it (#3148).
+- announced-count-mismatch reads any noun counted right after a word pointing ahead (次の4地域) (#3158).
+- date-range-reversed reads Supported:, Support: and Valid: as span labels (#3159).
+- time-order points at a time written as N minutes after that is earlier than its section's first time (#3160).
+- percent-sum-mismatch reads the rest written after its percentage (5% other) (#3161).
+- line-amount-mismatch reads a stated count per pack, and a total of heads × a cost per head (#3162).
+- date-format-consistency measures each rarer date style on its own share, so a third style is reported (#3163).
+- missing-final-period counts list items closed with 。 (#3164).
+
+### Fewer false positives
+
+- max-kanji-continuous reads 有限公司 as a legal form closing a company name (#3149).
+- use-before-definition reads a bracket that points to where a term is defined (#3150).
+- doubled-punctuation does not count an ellipsis right after a comma or semicolon, an omission mark (#3152).
+- bracket-width-consistency compares access dates only with each other ((参照 2023-10-27)) (#3154).
+
 ## 1.1.0 — 2026-12-10
 
 A renamed rule's old id is now read in more places, and a team rule may keep an old id for itself. Most other changes

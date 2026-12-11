@@ -1,7 +1,7 @@
 {
   "name": "chaff",
   "description": "Check writing with chaff (npx chaffjs): find long sentences, padding, mixed styles, broken clause references, and totals and dates that disagree. English and Japanese. It never rewrites the text.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "skills": "./text/packages/chaff/skills/",
   "author": {
     "name": "isamu"
