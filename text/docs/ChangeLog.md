@@ -2,6 +2,44 @@
 
 Newest first.
 
+## 1.3.0 — 2026-12-11
+
+Japanese AI-sounding text: two new rules and wider Japanese coverage in five existing ones, from a survey of the
+tells people report in Japanese AI-written text. Each Japanese entry is held to the place or count where people rarely
+write it, so a single courtesy or a single rhetorical question is not reported. The language packages move to
+@chaffjs/lang-en 0.54.0 and @chaffjs/lang-ja 0.56.0.
+
+📦 [`chaffjs@1.3.0`](https://www.npmjs.com/package/chaffjs/v/1.3.0) ·
+[`@chaffjs/lang-ja@0.56.0`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.56.0) ·
+[`@chaffjs/lang-en@0.54.0`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.54.0)
+
+### New rules
+
+- paragraph-verdict-ending reports a document where most paragraphs close on a bare verdict (「〜が重要です」,
+  "... is essential") (#3173).
+- bold-heading reports headings whose whole text is set in bold (`## **Important notice**`); headings in capitals are
+  left alone (#3174).
+
+### AI-sounding text in Japanese
+
+- assistant-residue reports a pasted reply's opener (もちろんです！) in the first paragraph, its offer to do more
+  (ご希望があれば〜しましょうか？) in the last, and flattery (鋭い視点ですね); offers are not counted in an email
+  (#3172).
+- honesty-marker reports 率直に言うと, はっきり言えば and 明確に述べると as a lead-in (#3177).
+- inline-triad reads Japanese runs of three short phrases strung on 、 (速く、安く、確実に) (#3175).
+- q-fragment-answer reads Japanese (費用は？ 無料です。) (#3176).
+- ai-tell counts Japanese hype words at low weight (#3169).
+- closing-cliche reports a stock outlook as the last paragraph (#3170).
+- excessive-hedging counts ケースバイケース and バランスが重要 (#3171).
+
+### Fewer misses
+
+- deadline-after-event reads an Event date line without a time of day (#3167).
+
+### Measurement
+
+- Planted error sets for press releases and requests for proposals (#3166).
+
 ## 1.2.0 — 2026-12-11
 
 A new rule, version-notation-variant, reports one version written two ways. Most other changes let a consistency or
