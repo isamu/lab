@@ -1,0 +1,10 @@
+# 価格表で、1つ（1枚、1本）の価格の列の見出し。{unit} は、表の外に書いた1箱の入数（1箱の入数：1,000枚）が数える語。
+# 入数の列の無い価格表で、入数 × この列の価格を1箱の価格（pack-price-column）と比べる（line-amount-mismatch）。
+id: piece-price-column
+language: ja
+entries:
+  - pattern: "1{unit}の単価"
+  - pattern: "1{unit}あたりの単価"
+  - pattern: "1{unit}の価格"
+  - pattern: "1{unit}あたりの価格"
+  - pattern: "{unit}単価"

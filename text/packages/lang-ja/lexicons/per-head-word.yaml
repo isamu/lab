@@ -1,0 +1,13 @@
+# 一人あたりの費用の文と、人数と総額の文（line-amount-mismatch）。per は金額の前に置いて一人あたりにする語（1人あたり62,000円）、
+# total は総額を名指す語。人数は headcount-unit の head の語で数える。総額が人数 × 一人あたりの費用と合わなければ指す。
+id: per-head-word
+language: ja
+entries:
+  - { pattern: 1人あたり, group: per, position: before }
+  - { pattern: 1人当たり, group: per, position: before }
+  - { pattern: 一人あたり, group: per, position: before }
+  - { pattern: 一人当たり, group: per, position: before }
+  - { pattern: 1名あたり, group: per, position: before }
+  - { pattern: 1名当たり, group: per, position: before }
+  - { pattern: 総額, group: total }
+  - { pattern: 合計, group: total }

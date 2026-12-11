@@ -1,0 +1,9 @@
+# Headings of the price of one piece in a price list. {unit} is what a count per pack stated outside the table counts
+# (Count per box: 1,000 envelopes). In a price list without a count per pack column, the stated count × this price is
+# compared with the pack price (pack-price-column, line-amount-mismatch).
+id: piece-price-column
+language: en
+entries:
+  - pattern: "Price per {unit}"
+  - pattern: "Unit price per {unit}"
+  - pattern: "Cost per {unit}"
