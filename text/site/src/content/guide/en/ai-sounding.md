@@ -137,6 +137,7 @@ Legal documents, manuals, literature and transcripts are written differently, so
 | `honesty-marker` | A sentence flagged as candid ("Honestly,", "if I'm being honest", "my honest take"); one is reported (blog posts and business documents only) |
 | `closing-exhortation` | A closing that cheers the reader on or promises the outcome, two or more times ("You've got this", "Happy baking!") |
 | `section-reflection-ending` | Half or more of the sections closing on a personal reflection ("I think ...", "I feel ..."), in a document with at least 4 sections that hold a paragraph |
+| `paragraph-verdict-ending` | Many paragraphs closing on a bare verdict ("... is essential", "... is crucial"), in a document with at least 5 paragraphs |
 | `cold-open` | An opening with no situation or example that piles a bare wish ("You want to ..."), a word of the previous sentence repeated in quotes ("That 'almost' is the problem") and a teaser ("Sounds simple. It isn't.") |
 | `chat-citation-residue` | Marks a pasted chat answer leaves: links ending in "?utm_source=chatgpt.com", "oaicite" |
 | `closing-cliche` | A stock closing ("In conclusion", "I hope this helps") |

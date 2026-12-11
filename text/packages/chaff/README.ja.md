@@ -306,7 +306,7 @@ npx chaffjs ai-score article.md                  低・中・高と、出てい�
 npx chaffjs ai-score article.md --format json    同じものを JSON で
 ```
 
-短すぎる文書は測らず、そう言います。目印の一つが `email-stock-courtesy` で、英文のメールに「I hope this email finds you well」「I apologize for any inconvenience」のような決まり文句が 2 つ以上重なった所を言います。`honesty-marker` は、「正直、」「正直に言うと」「率直に言うと」「if I'm being honest」のように本音だと前置きする言い回しを、ブログと業務文書では 1 つでも言います。`inline-triad` は、「the table, the conversation, the feeling of being cared for」のように、短い句を三つ、and を入れずにカンマだけで並べる形が何度も出る所を言います（英語の文書だけ）。`bold-heading` は、「## **重要なお知らせ**」のように、見出しの言葉をまるごと太字にした所を言います。もう一つの例が `closing-exhortation` で、「ぜひ〜してみてください」「きっと〜はずです」のように結びで読み手を励ます文が 2 つ以上重なった所を言います。`cold-open` は、状況も例もないまま、短い願い（「〜に任せたい。」）、前の文の語の引き直し（この「だいたい」が）、難所の予告（「それだけのことに見えて」）が書き出しに重なった所を言います。`section-reflection-ending` は、「〜と思います」「〜と感じています」のように、節のほとんどが所感の文で閉じている所を言います。`unprompted-denial` は、「〜の話ではありません」「〜の材料になりません」のように、誰も言っていない前提を打ち消して終わる文が多い所を言います。
+短すぎる文書は測らず、そう言います。目印の一つが `email-stock-courtesy` で、英文のメールに「I hope this email finds you well」「I apologize for any inconvenience」のような決まり文句が 2 つ以上重なった所を言います。`honesty-marker` は、「正直、」「正直に言うと」「率直に言うと」「if I'm being honest」のように本音だと前置きする言い回しを、ブログと業務文書では 1 つでも言います。`inline-triad` は、「the table, the conversation, the feeling of being cared for」のように、短い句を三つ、and を入れずにカンマだけで並べる形が何度も出る所を言います（英語の文書だけ）。`bold-heading` は、「## **重要なお知らせ**」のように、見出しの言葉をまるごと太字にした所を言います。もう一つの例が `closing-exhortation` で、「ぜひ〜してみてください」「きっと〜はずです」のように結びで読み手を励ます文が 2 つ以上重なった所を言います。`cold-open` は、状況も例もないまま、短い願い（「〜に任せたい。」）、前の文の語の引き直し（この「だいたい」が）、難所の予告（「それだけのことに見えて」）が書き出しに重なった所を言います。`section-reflection-ending` は、「〜と思います」「〜と感じています」のように、節のほとんどが所感の文で閉じている所を言います。`paragraph-verdict-ending` は、「〜が重要です」「〜は欠かせません」のように、段落のほとんどが評価の一言で閉じている所を言います。`unprompted-denial` は、「〜の話ではありません」「〜の材料になりません」のように、誰も言っていない前提を打ち消して終わる文が多い所を言います。
 
 ## AI の評価に使う（chaff grade）
 
@@ -425,7 +425,8 @@ text that human documents of the same genre rarely show. It is not a verdict on 
 candid ("Honestly,", 「正直、」), reported alone in blog posts and business documents. `inline-triad`: three short
 phrases strung on commas with no "and", again and again (English only). `bold-heading`: headings set wholly in bold.
 `closing-exhortation`: a closing that cheers the reader on two or more times. `section-reflection-ending`: nearly every
-section closing on a personal reflection ("I think ...", 「〜と思います」). `unprompted-denial`: many sentences that
+section closing on a personal reflection ("I think ...", 「〜と思います」). `paragraph-verdict-ending`: nearly every
+paragraph closing on a bare verdict ("... is essential", 「〜が重要です」). `unprompted-denial`: many sentences that
 deny a premise nobody stated ("This isn't about tooling.").
 
 **AI evals.** `npx chaffjs grade outputs.jsonl --out results.jsonl` grades a JSONL file of a model's outputs (`id` and

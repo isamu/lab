@@ -262,7 +262,8 @@ as candid ("Honestly,", "if I'm being honest", 「正直、」), reported alone 
 again and again ("the table, the conversation, the feeling of being cared for"; English only); `bold-heading`, headings whose whole text is set in bold ("## **Important notice**"); `closing-exhortation`, a closing that cheers
 the reader on two or more times ("You've got this", 「ぜひ〜してみてください」); `cold-open`, an opening that piles a bare wish, a word of
 the previous sentence repeated in quotes, and a teaser ("Sounds simple. It isn't.") before any situation or example; `section-reflection-ending`, nearly every section closing on a
-personal reflection ("I think ...", 「〜と思います」); and
+personal reflection ("I think ...", 「〜と思います」); `paragraph-verdict-ending`, nearly every paragraph closing on a bare verdict
+("... is essential", 「〜が重要です」); and
 `unprompted-denial`, many sentences that deny a premise nobody stated ("This isn't about tooling.", 「〜の話ではありません」).
 
 ## Grading a model's output
