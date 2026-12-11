@@ -3,7 +3,8 @@ layer: L2
 status: stable
 how_to_find: inline-triad
 extra_word_lists: [inline-triad]
-languages: [en]
+uses: [pos]
+languages: [en, ja]
 severity: info
 
 name:
@@ -11,28 +12,36 @@ name:
   en: Threes strung on commas
 
 why:
-  ja: 生成された文章は、"the table, the conversation, the feeling of being cared for" のように、短い句を三つ、and も or も入れずにカンマだけでつなぐ形を繰り返します。三つは収まりがよいので、言いたいことが二つでも四つでも三つにされます。一つなら文の調子ですが、重なると中身より型が目立ちます。
+  ja: 生成された文章は、「速く、安く、確実に届けます」や "the table, the conversation, the feeling of being cared for" のように、短い句を三つ、「そして」も and も入れずに読点やカンマだけでつなぐ形を繰り返します。三つは収まりがよいので、言いたいことが二つでも四つでも三つにされます。一つなら文の調子ですが、重なると中身より型が目立ちます。
   en: 'Generated prose keeps stringing three short phrases on commas with no "and" between them: "the table, the conversation, the feeling of being cared for". Three feels complete, so two things become three and four become three. Once is a turn of phrase; again and again, the pattern shows more than the content.'
 
 message:
-  ja: 「{matched}」など、and を入れずに三つ並べた句が 1000 語あたり {density} 個あります（{limit} 個まで）
+  ja: 「{matched}」など、読点やカンマだけで三つ並べた句が 1000 字あたり {density} 個あります（{limit} 個まで）
   en: '"{matched}" and other threes strung on commas: {density} per 1000 words (limit {limit})'
 
 how_to_fix:
-  ja: 本当に三つあるときだけ三つ並べてください。足りない一つを足したのなら消し、残す並びには and を入れてください。
+  ja: 本当に三つあるときだけ三つ並べてください。足りない一つを足したのなら消し、残す並びは「〜で〜」「〜し、〜」のように文でつなぐか、and を入れてください。
   en: Keep three only where there really are three. Drop the item added to make three, and join the rest with "and".
 
-# 1000 語あたりの個数。件数で数えると長い文書ほど当たる。
-levels: { strict: 2, normal: 3, relaxed: 5 }
+# 1000 語（日本語は 1000 字）あたりの個数。件数で数えると長い文書ほど当たる。
+levels:
+  ja: { strict: 1, normal: 1.5, relaxed: 2.5 }
+  en: { strict: 2, normal: 3, relaxed: 5 }
 
 use_for: [blog, business, technical, legal, docs, academic, literature, speech]
 
 group: ai-tells
 summary:
-  ja: 短い句を三つ、and を入れずにカンマだけで並べる形が何度も出る所
+  ja: 「速く、安く、確実に」のように、短い句を三つ、読点やカンマだけで並べる形が何度も出る所
   en: Three short phrases strung on commas with no "and", again and again
 
 example:
+  ja:
+    pad: true
+    before: |
+      荷物を速く、安く、確実に届けます。毎日を明るく、楽しく、元気に過ごせるよう支えます。説明は短く、正しく、丁寧に書きます。作業はゆっくり、しっかり、きちんと進めます。
+    after: |
+      荷物を翌日までに、送料五百円で届けます。毎日の暮らしを支えます。説明は短く書きます。作業は一つずつ確かめながら進めます。
   en:
     pad: true
     before: |
@@ -41,14 +50,26 @@ example:
       I started with scrambled eggs and a basic tomato soup. Most dishes start with an onion and a little oil. I was chopping and paying attention. People come for the conversation and the feeling of being cared for.
 
 not_flagged:
-  ja: 英語の文書だけを見ます。短い文書や、こうした並びが 3 つより少ない文書は測りません。and や or でつないだ並び（fast, cheap, and reliable）は人の文書のほうが多く書くので数えません。数字を含む並び（日付、金額、住所）、大文字で始まる名前や肩書きの並び（Jane Roe, Director, GDS）、同じ語の繰り返し（old, old, old）、箇条書きの中、引用符の中の並びは数えません。四つ以上の並びは三つとは数えません。
-  en: Only English documents are checked. A short document, or one with fewer than three such runs, is not measured. A list joined with and / or (fast, cheap, and reliable) is not counted, since human documents write those more often. Runs holding a figure (a date, an amount, an address), names and titles that start with a capital (Jane Roe, Director, GDS), one word said again (old, old, old), runs inside a list or inside quotation marks, and runs of four or more are not counted.
+  ja: 短い文書や、こうした並びが 3 つより少ない文書は測りません。日本語では、形容詞・副詞と、「〜に」「〜で」で副詞のように使う語（確実に、正確で）の並びだけを数え、名詞の並び（東京、大阪、名古屋。りんご、みかん、ぶどう）、「まず、」「また、」のような文頭の語、「そして」でつないだ並びは数えません。and や or でつないだ並び（fast, cheap, and reliable）は人の文書のほうが多く書くので数えません。数字を含む並び（日付、金額、住所）、大文字で始まる名前や肩書きの並び（Jane Roe, Director, GDS）、同じ語の繰り返し（old, old, old）、箇条書きの中、引用符の中の並びは数えません。四つ以上の並びは三つとは数えません。
+  en: In Japanese, only adjectives, adverbs and words made adverbial with に / で (確実に, 正確で) are counted, never a run of nouns (東京、大阪、名古屋), an opener such as まず, or a run joined with そして. A short document, or one with fewer than three such runs, is not measured. A list joined with and / or (fast, cheap, and reliable) is not counted, since human documents write those more often. Runs holding a figure (a date, an amount, an address), names and titles that start with a capital (Jane Roe, Director, GDS), one word said again (old, old, old), runs inside a list or inside quotation marks, and runs of four or more are not counted.
 level_meaning:
-  ja: 1000 語あたり三つの並び {limit} 個まで
+  ja: 1000 字（英語は 1000 語）あたり三つの並び {limit} 個まで
   en: up to {limit} {limit|run of three|runs of three} per 1000 words
 
 rewrite:
   depth: light
+  ja:
+    direction: 読点だけで三つ並べた所は、ほかの二つと同じことを言う一つを消し、残りは文でつなぎます。本当に三つあるなら、何がどう違うのかを書きます。
+    pairs:
+      - before: 荷物を速く、安く、確実に届けます。
+        after: 荷物を翌日までに、送料五百円で届けます。
+      - before: 説明は短く、正しく、丁寧に書きます。
+        after: 説明は短く書きます。
+    keep:
+      - 違うことを言っている項目
+    avoid:
+      - 三つを避けるために四つ目を足す
+      - 文書に無い中身を足す
   en:
     direction: In each run of three strung on commas, drop the item that repeats the other two and join the rest with "and". Where there really are three, keep them and add the "and".
     pairs:
