@@ -136,6 +136,7 @@ Legal documents, manuals, literature and transcripts are written differently, so
 | `honesty-marker` | A sentence flagged as candid ("Honestly,", "if I'm being honest", "my honest take"); one is reported (blog posts and business documents only) |
 | `closing-exhortation` | A closing that cheers the reader on or promises the outcome, two or more times ("You've got this", "Happy baking!") |
 | `section-reflection-ending` | Half or more of the sections closing on a personal reflection ("I think ...", "I feel ..."), in a document with at least 4 sections that hold a paragraph |
+| `paragraph-verdict-ending` | Many paragraphs closing on a bare verdict ("... is essential", "... is crucial"), in a document with at least 5 paragraphs |
 | `cold-open` | An opening with no situation or example that piles a bare wish ("You want to ..."), a word of the previous sentence repeated in quotes ("That 'almost' is the problem") and a teaser ("Sounds simple. It isn't.") |
 | `chat-citation-residue` | Marks a pasted chat answer leaves: links ending in "?utm_source=chatgpt.com", "oaicite" |
 | `closing-cliche` | A stock closing ("In conclusion", "I hope this helps") |
@@ -144,7 +145,7 @@ Legal documents, manuals, literature and transcripts are written differently, so
 | `no-em-dash` | Too many em dashes |
 | `sentence-rhythm` | Sentences that are all about the same length |
 | `rule-of-three` | Lists that almost all have three items |
-| `inline-triad` | Three short phrases strung on commas with no "and", again and again ("the table, the conversation, the feeling of being cared for") (English only) |
+| `inline-triad` | Three short phrases strung on commas with no "and", again and again ("the table, the conversation, the feeling of being cared for", 「速く、安く、確実に」; in Japanese, adjectives and adverbs only) |
 | `section-length-uniformity` | Every section filled to the same size, which is what a template does |
 | `paragraph-length-variance` | Paragraphs all of about the same length, as if poured into a mould |
 | `ai-structure` | An outline past 90% of human articles on several structure measures at once (heading density, headings split into three, bold labels, uniform sections, a closing that restates). In business documents, the textbook proposal outline (Summary, Current Situation, Proposed Solution, Expected Benefits, Costs, Risks and Mitigation…) counts as one more, and one more again when nearly every heading is one of its sections |

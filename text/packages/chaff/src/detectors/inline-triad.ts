@@ -5,6 +5,7 @@
 import type { Detector, Finding, Lexicon, ProseDocument, Sentence, Span } from "../plugin.ts";
 import { isWithinAny, QUOTATION_MARKS, quotedIn } from "../quoted-span.ts";
 import { rateOver } from "./lexicon.ts";
+import { japaneseTriads } from "./inline-triad-ja.ts";
 
 export type TriadWords = {
   readonly heads: ReadonlySet<string>;
@@ -124,9 +125,12 @@ type Hit = { readonly sentence: Sentence; readonly triad: Triad; readonly offset
 
 const inList = (doc: ProseDocument, offset: number): boolean => doc.listSpans.some((span) => offset >= span.start && offset < span.end);
 
+const triadsOf = (doc: ProseDocument, sentence: Sentence, words: TriadWords): Triad[] =>
+  doc.language === "ja" ? japaneseTriads(sentence, words) : inlineTriads(sentence.text, words);
+
 const hitsIn = (doc: ProseDocument, sentence: Sentence, words: TriadWords): Hit[] => {
   const quoted: readonly Span[] = quotedIn(sentence, QUOTATION_MARKS);
-  return inlineTriads(sentence.text, words)
+  return triadsOf(doc, sentence, words)
     .map((triad) => ({ sentence, triad, offset: sentence.span.start + triad.start }))
     .filter((hit) => !inList(doc, hit.offset) && !isWithinAny(quoted, { start: hit.offset, end: sentence.span.start + hit.triad.end }));
 };

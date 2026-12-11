@@ -136,6 +136,7 @@ Claude Code の skill（`npx chaffjs skill`）は、指摘より先に指針を�
 | `honesty-marker` | 「正直、」「正直に言うと」「率直に言うと」のように本音だと前置きする言い回し。1 つでも言う（ブログと業務文書だけ） |
 | `closing-exhortation` | 「ぜひ〜してみてください」「きっと〜はずです」のように、結びで読み手を励ます・請け合う文が 2 つ以上 |
 | `section-reflection-ending` | 「〜と思います」「〜と感じています」のように、節の半分以上が所感の文で閉じている文書（段落のある節が 4 つ以上） |
+| `paragraph-verdict-ending` | 「〜が重要です」「〜は欠かせません」のように、段落の多くが評価の一言で閉じている文書（段落が 5 つ以上） |
 | `cold-open` | 状況も例もないまま、短い願い（「〜に任せたい。」）、前の文の語の引き直し（この「だいたい」が）、難所の予告（「それだけのことに見えて」）が重なる書き出し |
 | `chat-citation-residue` | 「?utm_source=chatgpt.com」の付いたリンクや「oaicite」のような、チャットの答えを貼ったときに残る印 |
 | `closing-cliche` | 「いかがでしたでしょうか」で締める終わり方 |
@@ -144,7 +145,7 @@ Claude Code の skill（`npx chaffjs skill`）は、指摘より先に指針を�
 | `no-em-dash` | ダッシュ（——）の多さ |
 | `sentence-rhythm` | 文の長さが揃いすぎている所 |
 | `rule-of-three` | 箇条書きがどれも 3 項目の所 |
-| `inline-triad` | 「the table, the conversation, the feeling of being cared for」のように、短い句を三つ、and を入れずにカンマだけで並べる形が何度も出る所（英語の文書だけ） |
+| `inline-triad` | 「速く、安く、確実に」「the table, the conversation, the feeling of being cared for」のように、短い句を三つ、読点やカンマだけで並べる形が何度も出る所（日本語は形容詞・副詞の並びだけ） |
 | `section-length-uniformity` | どの節もほぼ同じ長さに埋めてあり、ひな形を埋めたように見える所 |
 | `paragraph-length-variance` | どの段落もほぼ同じ長さで、型に流しこんだように見える所 |
 | `ai-structure` | 構成の項目（見出しの多さ、3 つに分けた小見出し、太字の札、節の長さの揃い方、本文を言い直すまとめなど）のいくつもが、人の記事の 9 割を超えた文書。ビジネス文書では、教科書どおりの提案書の見出し（背景、現状と課題、提案内容、期待される効果、費用、リスクと対策…）も 1 項目に数え、見出しのほとんどがその定型ならもう 1 項目に数えます |

@@ -1,0 +1,42 @@
+# The words inline-triad reads in Japanese. head: a word that opens a sentence or a clause, not an item
+# (まず、丁寧に、確実に進める holds two items after an opener, not three).
+id: inline-triad
+language: ja
+entries:
+  - { pattern: まず, group: head }
+  - { pattern: また, group: head }
+  - { pattern: さらに, group: head }
+  - { pattern: 特に, group: head }
+  - { pattern: 実際に, group: head }
+  - { pattern: 次に, group: head }
+  - { pattern: 最後に, group: head }
+  - { pattern: 最初に, group: head }
+  - { pattern: 例えば, group: head }
+  - { pattern: たとえば, group: head }
+  - { pattern: もちろん, group: head }
+  - { pattern: 確かに, group: head }
+  - { pattern: 結局, group: head }
+  - { pattern: 一方, group: head }
+  - { pattern: なお, group: head }
+  - { pattern: ただ, group: head }
+  - { pattern: 正直, group: head }
+  - { pattern: とりあえず, group: head }
+  - { pattern: ちなみに, group: head }
+  - { pattern: 同時に, group: head }
+  - { pattern: 逆に, group: head }
+  - { pattern: 要するに, group: head }
+  - { pattern: すでに, group: head }
+  - { pattern: 既に, group: head }
+  - { pattern: やはり, group: head }
+  - { pattern: やっぱり, group: head }
+  - { pattern: むしろ, group: head }
+  - { pattern: とにかく, group: head }
+  - { pattern: いわば, group: head }
+  - { pattern: いずれ, group: head }
+  - { pattern: ようやく, group: head }
+  - { pattern: ついに, group: head }
+  - { pattern: すると, group: head }
+  - { pattern: そう, group: head }
+  - { pattern: こう, group: head }
+  - { pattern: ああ, group: head }
+  - { pattern: どう, group: head }
