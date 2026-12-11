@@ -1,0 +1,101 @@
+id: paragraph-verdict-ending
+layer: L2
+status: stable
+how_to_find: paragraph-verdict-ending
+word_list: paragraph-verdict-ending
+uses: [pos]
+severity: info
+
+name:
+  ja: どの段落も評価の語で閉じる
+  en: Every paragraph closes on a bare verdict
+
+why:
+  ja: 「重要です」「欠かせません」は人の書く文書にも普通に出る語で、語の数だけなら人の文書のほうが多いくらいです。ただ、段落のほとんどが「〜が重要です」「〜につながります」のような評価の一言で閉じると、中身を書いたあとに理由の無い評価を足す型に見え、生成文によくある形です。
+  en: '"Is essential" and "is crucial" are ordinary words in human writing. When nearly every paragraph closes on such a bare verdict, it reads as a template that adds a judgement after the content, with no reason given, a shape common in generated text.'
+
+message:
+  ja: 「{matched}」など、{paragraphs} 段落のうち {count} 段落が評価の語で閉じています（{share}%、{limit}% から）
+  en: '"{matched}" and other bare verdicts close {count} of {paragraphs} paragraphs ({share}%, {limit}% needed)'
+
+how_to_fix:
+  ja: 評価の一言を消すか、なぜそう言えるのか（数字、起きたこと、しないと何が困るか）で閉じてください。評価を残すなら、一番言いたい段落だけにします。
+  en: Drop the verdict, or close the paragraph on why it holds (a number, what happened, what goes wrong without it). Keep a verdict only where it matters most.
+
+# 評価の語で閉じる段落の割合（%）。人の文書で測った割合の最も高いものより上に置く（rules:measure の人の文書と、isamu/chaff-corpus の人の文書）。
+levels: { strict: 30, normal: 40, relaxed: 50 }
+
+options:
+  min_paragraphs:
+    kind: count
+    default: 5
+    about:
+      ja: 測る段落の数の下限。段落が少ないと、評価で閉じる段落が 1 つ 2 つでも割合が大きく出て、人の書いた文書でも当たります
+      en: The fewest paragraphs measured. With few paragraphs, one or two verdict closings make a large share, and a person's writing is reported too
+
+use_for: [technical/readme, blog, business, legal, docs, academic, literature, speech]
+
+group: ai-tells
+summary:
+  ja: 「〜が重要です」「〜は欠かせません」のように、段落のほとんどが評価の一言で閉じている所
+  en: Nearly every paragraph closing on a bare verdict ("... is essential", "... is crucial")
+example:
+  ja:
+    config: { genre: blog/essay }
+    before: |
+      # 会議を短くする
+
+      会議の前に議題を送っておくと、当日の説明が減ります。事前の準備が重要です。
+
+      開始と終了の時刻を決めておくと、話が延びにくくなります。時間を守ることが大切です。
+
+      決まったことはその場で書き残します。記録は欠かせません。
+
+      出る人を絞ると、一人ずつ話す時間が増えます。人数を絞ることが不可欠です。
+
+      終わったら、次に誰が何をするかを確かめます。それがチームの信頼につながります。
+    after: |
+      # 会議を短くする
+
+      会議の前に議題を送っておくと、当日の説明が減ります。先月は一回あたり十分短くなりました。
+
+      開始と終了の時刻を決めておくと、話が延びにくくなります。延びたのは一回です。
+
+      決まったことはその場で書き残し、会議が終わる前に画面に映して全員で読み合わせます。翌週に同じ話をすることがなくなりました。
+
+      出る人を絞ると、一人ずつ話す時間が増えます。いまは六人までです。
+
+      終わったら、次に誰が何をするかを確かめます。担当と期日を議事録の最後に書きます。
+  en:
+    config: { genre: blog/essay }
+    before: |
+      # Shorter meetings
+
+      Sending the agenda the day before cuts the explaining on the day. Preparation is essential.
+
+      Setting a start and an end time keeps the talk from running over. Keeping to time is crucial.
+
+      We write down what was decided before we leave the room. A record is vital.
+
+      Inviting fewer people leaves each of them more time to speak. A short list is key.
+
+      At the end we check who does what next. Clear owners are essential.
+    after: |
+      # Shorter meetings
+
+      Sending the agenda the day before cuts the explaining on the day. Last month each meeting ran ten minutes shorter.
+
+      Setting a start and an end time keeps the talk from running over. One ran late.
+
+      We write down what was decided before we leave the room, and read it back together on the screen while everyone is still there. Nobody has had to repeat a discussion since.
+
+      Inviting fewer people leaves each of them more time to speak. Six is the cap.
+
+      At the end we check who does what next. The owners and dates go at the bottom of the notes.
+
+not_flagged:
+  ja: 評価で閉じる段落が一つでも、段落のうち割合が上限より低ければ言いません。段落が 5 より少ない文書は測りません（min_paragraphs で変えられます）。見るのは、段落の最後の文だけです。段落の途中の「重要です」や、箇条書きの中は数えません。
+  en: A verdict closing one paragraph, or a share below the limit, is not reported. A document with fewer than 5 paragraphs is not measured (min_paragraphs changes it). Only the last sentence of a paragraph is read; a verdict in the middle of a paragraph, or inside a list, is not counted.
+level_meaning:
+  ja: 評価の語で閉じる段落が {limit}% 以上なら指摘
+  en: reported when {limit}% or more of the paragraphs close on a bare verdict
