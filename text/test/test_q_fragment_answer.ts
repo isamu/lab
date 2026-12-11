@@ -44,7 +44,7 @@ describe("q-fragment-answer", () => {
     assert.ok(!fires(TWO, "legal/contract"));
   });
 
-  it("does not run on Japanese documents", () => {
+  it("does not pair English sentences inside a Japanese document", () => {
     assert.ok(!firedRules(ja, `# 記事\n\n${TWO}`, "blog/tech").includes(RULE));
   });
 
@@ -70,5 +70,47 @@ describe("q-fragment-answer", () => {
 
   it("does not take a noun question that opens without a determiner", () => {
     assert.deepEqual(pairs("Interested in this work? Come and join the team."), []);
+  });
+});
+
+const jaPairs = (text: string): string[] =>
+  answeredQuestions(buildDocument("t.md", text, ja)).map((found) => `${found.question.text.trim()} | ${found.answer.text.trim()}`);
+
+const firesJa = (body: string, genre = "blog/tech"): boolean => firedRules(ja, `# 記事\n\n${body}`, genre).includes(RULE);
+
+const TWO_JA = "新しい家計簿は使いやすいのか？ 抜群です。入力は片手で済みます。では、費用は？ 無料。";
+
+describe("q-fragment-answer in Japanese", () => {
+  it("reports a post with two short questions answered by a noun", () => {
+    assert.ok(firesJa(TWO_JA));
+    assert.deepEqual(jaPairs(TWO_JA), ["新しい家計簿は使いやすいのか？ | 抜群です。", "では、費用は？ | 無料。"]);
+  });
+
+  it("finds a noun answer with a copula, a past copula, or a number", () => {
+    assert.deepEqual(jaPairs("一番の違いは？ 速さです。"), ["一番の違いは？ | 速さです。"]);
+    assert.deepEqual(jaPairs("結果は？ 上々でした。"), ["結果は？ | 上々でした。"]);
+    assert.deepEqual(jaPairs("かかる時間は？ たったの三秒。"), ["かかる時間は？ | たったの三秒。"]);
+  });
+
+  it("does not count an answer with a verb, a topic, or one too long", () => {
+    assert.deepEqual(jaPairs("一番うれしいところは？ 入力が三秒で終わることです。"), []);
+    assert.deepEqual(jaPairs("費用は？ 理由は簡単です。"), []);
+    assert.deepEqual(jaPairs("費用は？ 年間を通じた基本の利用料金のみです。"), []);
+    assert.deepEqual(jaPairs("費用は？ 安いです。"), []);
+  });
+
+  it("does not count a long question, a question after a question, or an answer in the next paragraph", () => {
+    assert.deepEqual(jaPairs("この仕組みを使えば毎月の家計簿の入力はどれくらい楽になるのでしょうか？ 抜群です。"), []);
+    assert.deepEqual(jaPairs("費用は？ 期間は？ 一年です。"), ["期間は？ | 一年です。"]);
+    assert.deepEqual(jaPairs("費用は？\n\n無料です。"), []);
+  });
+
+  it("does not report a single question and answer", () => {
+    assert.ok(!firesJa("では、費用は？ 無料です。入力は片手で済みます。"));
+  });
+
+  it("does not run in FAQ pages or transcripts", () => {
+    assert.ok(!firesJa(TWO_JA, "docs/faq"));
+    assert.ok(!firesJa(TWO_JA, "speech/transcript"));
   });
 });

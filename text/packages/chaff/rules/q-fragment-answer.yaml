@@ -3,7 +3,7 @@ layer: L2
 status: stable
 how_to_find: q-fragment-answer
 requires: [pos]
-languages: [en]
+languages: [en, ja]
 severity: info
 
 name:
@@ -11,7 +11,7 @@ name:
   en: Questions answered with a fragment
 
 why:
-  ja: "「Is it perfect? No.」「The result? Faster builds.」のように、書き手が自分で問いを立て、すぐ後ろで動詞の無い数語で答える書き方は、一つなら語りに弾みを付けます。重なると、普通に言えば済む文を問いと答えに割った芝居に見えます。生成文によく見られる癖として知られています。"
+  ja: "「費用は？ 無料です。」「The result? Faster builds.」のように、書き手が自分で問いを立て、すぐ後ろで動詞の無い数語で答える書き方は、一つなら語りに弾みを付けます。重なると、普通に言えば済む文を問いと答えに割った芝居に見えます。生成文によく見られる癖として知られています。"
   en: '"Is it perfect? No." and "The result? Faster builds." ask a question and answer it at once with a few words and no verb. Once, it adds pace. Repeated, plain statements turn into a staged question and answer, a habit well known in generated text.'
 
 message:
@@ -19,7 +19,7 @@ message:
   en: '"{matched}" and other fragment answers to your own question: {count} ({limit} needed)'
 
 how_to_fix:
-  ja: 問いと答えを一つの普通の文にしてください（The result? Faster builds. → The change made builds faster.）。
+  ja: 問いと答えを一つの普通の文にしてください（費用は？ 無料です。→ 費用はかかりません。）。
   en: Merge the question and its answer into one plain sentence ("The result? Faster builds." becomes "The change made builds faster.").
 
 # 指摘に要る数。長さで割らない：一つは語り口で、二つ目から癖に見える。
@@ -35,9 +35,14 @@ off_for:
 
 group: ai-tells
 summary:
-  ja: 「Is it perfect? No.」のように、自分で問うて断片で答える所が重なっている所
+  ja: 「費用は？ 無料です。」のように、自分で問うて断片で答える所が重なっている所
   en: Questions the writer answers at once with a fragment ("Is it perfect? No.")
 example:
+  ja:
+    before: |
+      新しい家計簿は使いやすいのか？ 抜群です。入力は片手で済みます。では、費用は？ 無料。広告も出ません。
+    after: |
+      新しい家計簿は、片手で入力できるほど使いやすくなりました。費用はかからず、広告も出ません。
   en:
     before: |
       Is it perfect? No. The result? Faster builds and fewer late nights.
@@ -45,13 +50,26 @@ example:
       It is not perfect, but builds are faster and we work fewer late nights.
 
 not_flagged:
-  ja: 一つだけの問いと答え、動詞のある答え（「Feeling stuck? That's normal.」）、括弧や引用符で始まる答え、問いが続く所、続く文が別の段落にある所は言いません。英語の文書だけを見ます。
-  en: A single question and answer, an answer with a verb ("Feeling stuck? That's normal."), an answer in brackets or quotes, a question followed by another question, and an answer in the next paragraph are not reported.
+  ja: 一つだけの問いと答え、動詞のある答え（「一番うれしいところは？ 入力が三秒で終わることです。」「Feeling stuck? That's normal.」）、括弧や引用符で始まる答え、問いが続く所、続く文が別の段落にある所は言いません。日本語では、15 字までの問いに、10 字までの体言止めか 体言＋です の答え（無料。速さです。）が続く所だけを数え、「〜は」「〜が」の付く答えや形容詞で終わる答え（安いです。）は数えません。
+  en: A single question and answer, an answer with a verb ("Feeling stuck? That's normal."), an answer in brackets or quotes, a question followed by another question, and an answer in the next paragraph are not reported. In Japanese, only a question of up to 15 characters answered by a noun of up to 10 characters, bare or with a copula (無料。速さです。), is counted.
 level_meaning:
   ja: 自分で問うて断片で答える所が {limit} 個あれば指摘
   en: reported once {limit} {limit|question is|questions are} answered with a fragment
 rewrite:
   depth: light
+  ja:
+    direction: 問いと断片の答えを、一つの普通の文にしてください。問いは、読み手が本当に聞きそうな所だけに残します。
+    pairs:
+      - before: 費用は？ 無料です。
+        after: 費用はかかりません。
+      - before: 一番の違いは？ 速さです。
+        after: 一番の違いは速さです。
+    keep:
+      - 答えが言っている中身
+      - 読み手が本当に聞く問いと、それに文で答えた所
+    avoid:
+      - 断片を動詞のある答えに変えて、芝居の問いは残す
+      - 問いを消した代わりに強調の語（もちろん、まさに）を足す
   en:
     direction: Turn each question and its fragment answer into one plain statement. Keep a question only where the reader really would ask it.
     pairs:
