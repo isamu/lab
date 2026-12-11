@@ -259,7 +259,7 @@ human documents of the same genre rarely show. It is not a verdict on whether AI
 it is not meant to be one. Among the signs: `email-stock-courtesy`, two or more stock email courtesies
 ("I hope this email finds you well", "I apologize for any inconvenience") in one English email; `honesty-marker`, a sentence flagged
 as candid ("Honestly,", "if I'm being honest", 「正直、」), reported alone in blog posts and business documents; `inline-triad`, three short phrases strung on commas with no "and",
-again and again ("the table, the conversation, the feeling of being cared for"; English only); `bold-heading`, headings whose whole text is set in bold ("## **Important notice**"); `closing-exhortation`, a closing that cheers
+again and again ("the table, the conversation, the feeling of being cared for", 「速く、安く、確実に」); `bold-heading`, headings whose whole text is set in bold ("## **Important notice**"); `closing-exhortation`, a closing that cheers
 the reader on two or more times ("You've got this", 「ぜひ〜してみてください」); `cold-open`, an opening that piles a bare wish, a word of
 the previous sentence repeated in quotes, and a teaser ("Sounds simple. It isn't.") before any situation or example; `section-reflection-ending`, nearly every section closing on a
 personal reflection ("I think ...", 「〜と思います」); `paragraph-verdict-ending`, nearly every paragraph closing on a bare verdict

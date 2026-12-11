@@ -127,7 +127,7 @@ Legal documents, manuals, literature and transcripts are written differently, so
 | `stock-transition` | Too many sentences opening with "Moreover" or "Additionally" |
 | `announcing-opener` | Several sentences opening with an announcement ("The key point is", "Here's the thing", "Honestly,") |
 | `over-general-claim` | Sweeping claims about people ("most people", "nobody", "everyone") piling up (English blogs and business documents only) |
-| `q-fragment-answer` | Questions the writer answers at once with a fragment, more than once ("Is it perfect? No.", "The result? Faster builds.") (English only) |
+| `q-fragment-answer` | Questions the writer answers at once with a fragment, more than once ("Is it perfect? No.", "The result? Faster builds.", 「費用は？ 無料です。」) |
 | `colon-lead-in` | Too many sentences ending in a colon that hand off to a list, in three or more sections (in English, with a higher limit) |
 | `emoji-heading` | Headings with an emoji in them, one after another ("## 🚀 Getting started") |
 | `bold-heading` | Headings whose whole text is set in bold ("## **Important notice**"); a heading is bold already |
@@ -146,7 +146,7 @@ Legal documents, manuals, literature and transcripts are written differently, so
 | `no-em-dash` | Too many em dashes |
 | `sentence-rhythm` | Sentences that are all about the same length |
 | `rule-of-three` | Lists that almost all have three items |
-| `inline-triad` | Three short phrases strung on commas with no "and", again and again ("the table, the conversation, the feeling of being cared for") (English only) |
+| `inline-triad` | Three short phrases strung on commas with no "and", again and again ("the table, the conversation, the feeling of being cared for", 「速く、安く、確実に」; in Japanese, adjectives and adverbs only) |
 | `section-length-uniformity` | Every section filled to the same size, which is what a template does |
 | `paragraph-length-variance` | Paragraphs all of about the same length, as if poured into a mould |
 | `ai-structure` | An outline past 90% of human articles on several structure measures at once (heading density, headings split into three, bold labels, uniform sections, a closing that restates). In business documents, the textbook proposal outline (Summary, Current Situation, Proposed Solution, Expected Benefits, Costs, Risks and Mitigation…) counts as one more, and one more again when nearly every heading is one of its sections |

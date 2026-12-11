@@ -34,19 +34,61 @@ export const isNounQuestion = (sentence: Sentence): boolean => {
   return isQuestion(sentence) && words.length <= MAX_NOUN_QUESTION_WORDS && words[0]?.pos === "DET" && !hasVerb(words);
 };
 
+/** 日本語の問いの字数の上限（費用は？／一番の違いは？）。長い問いは読み手への本当の問いかけ。 */
+const MAX_JA_QUESTION_CHARS = 15;
+/** 日本語の答えの字数の上限（無料。／たったの三秒です。）。 */
+const MAX_JA_FRAGMENT_CHARS = 10;
+/** 体言に付けてよい語：です・だ（でした・だった）の繋ぎと、「たったの」の「の」。は・が の付く答えは述べた文。 */
+const JA_COPULAS = new Set(["です", "だ", "た"]);
+const JA_LINKS = new Set(["の"]);
+/** 答えを閉じる体言。 */
+const JA_NOUNS = new Set(["NOUN", "PROPN", "NUM", "PRON"]);
+/** 体言の前に置ける語：副詞（たった・もちろん）と、体言を修飾する形容詞（速さ の 速、安い店 の 安い）。 */
+const JA_MODIFIERS = new Set(["ADV", "ADJ"]);
+
+const charsOf = (words: readonly Token[]): number => words.reduce((sum, token) => sum + [...token.surface].length, 0);
+
+const isJaQuestion = (sentence: Sentence): boolean => isQuestion(sentence) && charsOf(wordsOf(sentence)) <= MAX_JA_QUESTION_CHARS;
+
+const isJaFragmentWord = (token: Token): boolean =>
+  JA_NOUNS.has(token.pos) ||
+  JA_MODIFIERS.has(token.pos) ||
+  (token.pos === "AUX" && JA_COPULAS.has(token.lemma ?? token.surface)) ||
+  (token.pos === "ADP" && JA_LINKS.has(token.surface));
+
+/** 動詞の無い、体言で終わるか 体言＋です の短い答え（無料。／速さです。／上々でした。）。 */
+export const isJaFragment = (sentence: Sentence): boolean => {
+  const words = wordsOf(sentence);
+  const head = words.filter((token) => token.pos !== "AUX");
+  return (
+    head.length > 0 &&
+    JA_NOUNS.has(head.at(-1)?.pos ?? "") &&
+    charsOf(words) <= MAX_JA_FRAGMENT_CHARS &&
+    words.every(isJaFragmentWord) &&
+    !isQuestion(sentence) &&
+    !ASIDE_OPEN.test(sentence.text)
+  );
+};
+
 /** 問いと、すぐ後ろでそれに答える断片。 */
 export type AnsweredQuestion = { readonly question: Sentence; readonly answer: Sentence };
 
-const answeredIn = (paragraph: Paragraph): AnsweredQuestion[] =>
-  paragraph.sentences.flatMap((question, index) => {
-    const answer = paragraph.sentences[index + 1];
-    if (answer === undefined || !isQuestion(question)) return [];
-    if (question.embeddedLanguage !== undefined || answer.embeddedLanguage !== undefined) return [];
-    return isFragment(answer) || (isNounQuestion(question) && !isQuestion(answer)) ? [{ question, answer }] : [];
-  });
+const answersEn = (question: Sentence, answer: Sentence): boolean =>
+  isQuestion(question) && (isFragment(answer) || (isNounQuestion(question) && !isQuestion(answer)));
 
-/** 書き手が自分で問い、同じ段落のすぐ後ろで断片で答えた所（Is it perfect? No.）。 */
-export const answeredQuestions = (doc: ProseDocument): AnsweredQuestion[] => doc.paragraphs.flatMap(answeredIn);
+const answersJa = (question: Sentence, answer: Sentence): boolean => isJaQuestion(question) && isJaFragment(answer);
+
+const answeredIn =
+  (answers: (question: Sentence, answer: Sentence) => boolean) =>
+  (paragraph: Paragraph): AnsweredQuestion[] =>
+    paragraph.sentences.flatMap((question, index) => {
+      const answer = paragraph.sentences[index + 1];
+      if (answer === undefined || question.embeddedLanguage !== undefined || answer.embeddedLanguage !== undefined) return [];
+      return answers(question, answer) ? [{ question, answer }] : [];
+    });
+
+/** 書き手が自分で問い、同じ段落のすぐ後ろで断片で答えた所（Is it perfect? No.／費用は？ 無料です。）。 */
+export const answeredQuestions = (doc: ProseDocument): AnsweredQuestion[] => doc.paragraphs.flatMap(answeredIn(doc.language === "ja" ? answersJa : answersEn));
 
 const findingOf = (found: AnsweredQuestion, count: number, limit: number): Finding => ({
   rule: "",

@@ -127,7 +127,7 @@ Claude Code の skill（`npx chaffjs skill`）は、指摘より先に指針を�
 | `stock-transition` | 「さらに、」「加えて、」で始まる文の密度 |
 | `announcing-opener` | 「重要なのは、」「ポイントは、」「正直に言うと、」で始まる文の重なり |
 | `over-general-claim` | 「most people」「nobody」「everyone」のように人を大きく括る一般論の重なり（英語のブログとビジネス文書だけ） |
-| `q-fragment-answer` | 「Is it perfect? No.」「The result? Faster builds.」のように、自分で問うてすぐ断片で答える所の重なり（英語の文書だけ） |
+| `q-fragment-answer` | 「費用は？ 無料です。」「Is it perfect? No.」のように、自分で問うてすぐ断片で答える所の重なり（日本語は、15 字までの問いに 10 字までの体言止めか 体言＋です で答える所） |
 | `colon-lead-in` | 「以下の通りです：」のように、コロンで箇条書きへ渡す文の密度。3 つ以上の節に続くときだけ（英語は上限を高くしています） |
 | `emoji-heading` | 「## 🚀 はじめに」のように、絵文字の付いた見出しが続く所 |
 | `bold-heading` | 「## **重要なお知らせ**」のように、見出しの言葉がまるごと太字の所。見出しはもともと太い |
@@ -146,7 +146,7 @@ Claude Code の skill（`npx chaffjs skill`）は、指摘より先に指針を�
 | `no-em-dash` | ダッシュ（——）の多さ |
 | `sentence-rhythm` | 文の長さが揃いすぎている所 |
 | `rule-of-three` | 箇条書きがどれも 3 項目の所 |
-| `inline-triad` | 「the table, the conversation, the feeling of being cared for」のように、短い句を三つ、and を入れずにカンマだけで並べる形が何度も出る所（英語の文書だけ） |
+| `inline-triad` | 「速く、安く、確実に」「the table, the conversation, the feeling of being cared for」のように、短い句を三つ、読点やカンマだけで並べる形が何度も出る所（日本語は形容詞・副詞の並びだけ） |
 | `section-length-uniformity` | どの節もほぼ同じ長さに埋めてあり、ひな形を埋めたように見える所 |
 | `paragraph-length-variance` | どの段落もほぼ同じ長さで、型に流しこんだように見える所 |
 | `ai-structure` | 構成の項目（見出しの多さ、3 つに分けた小見出し、太字の札、節の長さの揃い方、本文を言い直すまとめなど）のいくつもが、人の記事の 9 割を超えた文書。ビジネス文書では、教科書どおりの提案書の見出し（背景、現状と課題、提案内容、期待される効果、費用、リスクと対策…）も 1 項目に数え、見出しのほとんどがその定型ならもう 1 項目に数えます |
