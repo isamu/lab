@@ -171,6 +171,13 @@ const inEarlierClause = (after: string, anchors: readonly string[]): boolean => 
  * 最後の一文の予告。数がちょうど一つで、目安や順番でなく、先を指しているときだけ。数える語の無い数に語が続くもの
  * （2 weeks:）は、先を指す語のすぐ後ろでなければ数に数えない（within 2 weeks: は期限で、予告の数を消さない）。
  */
+/** 漢字の数の後ろの漢字は語の一部（一方、一覧）、名詞の後ろにすぐ数が続けば番号の並び（1及び2）で、どちらも数ではない。 */
+const countsANoun = (sentence: string, phrase: { start: number; numberEnd: number; end: number }): boolean => {
+  const kanjiNoun = !/^[ \t]/u.test(sentence.slice(phrase.numberEnd, phrase.end));
+  if (kanjiNoun && !/^\p{Nd}+$/u.test(sentence.slice(phrase.start, phrase.numberEnd))) return false;
+  return !/^\p{sc=Hiragana}{0,2}\p{Nd}/u.test(sentence.slice(phrase.end));
+};
+
 const announcedIn = (sentence: string, words: CountWords, patterns: Patterns): Phrase | undefined => {
   const phrases = [...sentence.matchAll(patterns.phrase)]
     .map((match) => ({
@@ -181,7 +188,8 @@ const announcedIn = (sentence: string, words: CountWords, patterns: Patterns): P
       counted: match[2] !== undefined,
       noun: match[3] !== undefined,
     }))
-    .filter((phrase) => phrase.counted || phrase.end === phrase.numberEnd || pointsAhead(sentence, phrase, words.anchors, patterns.number));
+    .filter((phrase) => phrase.counted || phrase.end === phrase.numberEnd || pointsAhead(sentence, phrase, words.anchors, patterns.number))
+    .filter((phrase) => !phrase.noun || countsANoun(sentence, phrase));
   const only = phrases.length === 1 ? phrases[0] : undefined;
   if (only === undefined || only.announced < 1 || isHedged(sentence, only, words)) return undefined;
   return pointsAhead(sentence, only, words.anchors, patterns.number) ? only : undefined;

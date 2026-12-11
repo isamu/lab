@@ -45,4 +45,9 @@ describe("announced-count-mismatch: any noun counted right after a word pointing
     assert.deepEqual(found(doc("The following was decided by four regions:", "- A", "- B")), []);
     assert.deepEqual(found(doc("Choose two of the following regions:", "- A", "- B", "- C")), []);
   });
+
+  it("a kanji numeral inside a word (一方, 一部) and a number beside another number (1及び2) are no count", () => {
+    assert.deepEqual(found(doc("期限までに、以下の一方もしくは両方を行ってください。", "- 申請する", "- 届け出る"), ja), []);
+    assert.deepEqual(found(doc("日本国籍を有しない方は、次の1及び2以外の職に就きます。", "- 管理職", "- 公権力の行使"), ja), []);
+  });
 });
