@@ -3,7 +3,6 @@ layer: L2
 status: stable
 how_to_find: paragraph-verdict-ending
 word_list: paragraph-verdict-ending
-uses: [pos]
 severity: info
 
 name:
@@ -38,7 +37,7 @@ use_for: [technical/readme, blog, business, legal, docs, academic, literature, s
 group: ai-tells
 summary:
   ja: 「〜が重要です」「〜は欠かせません」のように、段落のほとんどが評価の一言で閉じている所
-  en: Nearly every paragraph closing on a bare verdict ("... is essential", "... is crucial")
+  en: Nearly every paragraph closing on a bare verdict ("... is essential")
 example:
   ja:
     config: { genre: blog/essay }

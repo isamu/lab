@@ -92,7 +92,7 @@ The day goes like this:
 
 ## 🚀 Before
 
-We packed for the trip: maps, ropes, lamps. At camp we were cooking, washing, resting. They came for the view, the quiet, the company.
+We packed for the trip: maps, ropes, lamps. At camp we were cooking, washing, resting. They came for the view, the quiet, the company. The quiet is essential.
 
 Bring the key. I think that is enough.
 
