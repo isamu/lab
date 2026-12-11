@@ -127,7 +127,7 @@ Claude Code の skill（`npx chaffjs skill`）は、指摘より先に指針を�
 | `stock-transition` | 「さらに、」「加えて、」で始まる文の密度 |
 | `announcing-opener` | 「重要なのは、」「ポイントは、」「正直に言うと、」で始まる文の重なり |
 | `over-general-claim` | 「most people」「nobody」「everyone」のように人を大きく括る一般論の重なり（英語のブログとビジネス文書だけ） |
-| `q-fragment-answer` | 「Is it perfect? No.」「The result? Faster builds.」のように、自分で問うてすぐ断片で答える所の重なり（英語の文書だけ） |
+| `q-fragment-answer` | 「費用は？ 無料です。」「Is it perfect? No.」のように、自分で問うてすぐ断片で答える所の重なり（日本語は、15 字までの問いに 10 字までの体言止めか 体言＋です で答える所） |
 | `colon-lead-in` | 「以下の通りです：」のように、コロンで箇条書きへ渡す文の密度。3 つ以上の節に続くときだけ（英語は上限を高くしています） |
 | `emoji-heading` | 「## 🚀 はじめに」のように、絵文字の付いた見出しが続く所 |
 | `bold-label-list` | 「- **速さ**：〜」のように、太字の札とコロンで始まる項目の多さ。「**利用は毎週伸びた**：〜」と言い切りの太字や、「**Pick the quietest room you can.** 〜」と英語の命令の一文の太字で始まる段落が続く所も |
