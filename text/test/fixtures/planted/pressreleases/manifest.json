@@ -91,6 +91,7 @@
           "kind": "phone-number",
           "rule": "phone-number-variant",
           "line": 59,
+          "pairedLine": 62,
           "clean": "03-1234-5678",
           "planted": "03-1243-5678"
         },
@@ -193,6 +194,7 @@
           "kind": "phone-number",
           "rule": "phone-number-variant",
           "line": 59,
+          "pairedLine": 62,
           "clean": "03-1234-5678",
           "planted": "03-1243-5678"
         },

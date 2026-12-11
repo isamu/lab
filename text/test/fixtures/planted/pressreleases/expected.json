@@ -12,11 +12,11 @@
       "spokesperson-title": "0/1",
       "spokesperson-name": "1/1",
       "company-name": "1/1",
-      "phone-number": "0/1",
+      "phone-number": "1/1",
       "email-address": "1/1"
     },
     "en": {
-      "product-name": "0/1",
+      "product-name": "1/1",
       "release-before-announcement": "0/1",
       "version-two-ways": "0/1",
       "feature-count": "1/1",
@@ -27,7 +27,7 @@
       "spokesperson-title": "0/1",
       "spokesperson-name": "1/1",
       "company-name": "0/1",
-      "phone-number": "0/1",
+      "phone-number": "1/1",
       "email-address": "1/1"
     }
   },

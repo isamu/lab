@@ -14,7 +14,7 @@ Hibari Computing Inc. (head office: Chiyoda, Tokyo; president and CEO: Makoto Ya
 
 ## What is new in version 4.0
 
-Version 4.0 adds the following three features:
+Version 4.0 of Tsumugi adds the following three features:
 
 - Reading receipts with the camera
 - Linking bank accounts automatically
@@ -45,7 +45,7 @@ The number of users at the end of September 2026 was as follows.
 
 ## Comment
 
-"We wanted to take as much of the work out of keeping a budget as we could," said Makoto Yamamoto, president and CEO of Hibari Computing.
+"With Tsumugi, we wanted to take as much of the work out of keeping a budget as we could," said Makoto Yamamoto, president and CEO of Hibari Computing.
 
 ## About Hibari Computing
 
