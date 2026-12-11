@@ -73,3 +73,19 @@ describe("honesty-marker (ja)", () => {
     assert.ok(result.skipped.some((skip) => skip.rule === RULE));
   });
 });
+
+describe("honesty-marker (ja): 率直に・はっきり・明確に as a lead-in", () => {
+  it("reports the lead-in at the head of a sentence or after a comma", () => {
+    assert.deepEqual(matched("# 鍋\n\n率直に言うと、安い鍋は二年で買い替えになります。\n", ja), ["率直に言うと"]);
+    assert.deepEqual(matched("# 鍋\n\n率直に言えば、重い鍋は使わなくなります。\n", ja), ["率直に言えば"]);
+    assert.deepEqual(matched("# 鍋\n\nはっきり言うと、蓋は要りません。\n", ja), ["はっきり言うと"]);
+    assert.deepEqual(matched("# 鍋\n\n結論から、はっきり言えば買わなくてよいです。\n", ja), ["はっきり言えば"]);
+    assert.deepEqual(matched("# 鍋\n\n明確に述べると、この鍋は揚げ物に向きません。\n", ja, "business/report"), ["明確に述べると"]);
+  });
+
+  it("leaves the words in the middle of a clause, and as a trait, alone", () => {
+    assert.deepEqual(matched("# 会議\n\n参加者の率直な意見を集めました。\n", ja, "business/report"), []);
+    assert.deepEqual(matched("# 会議\n\n課題をはっきり言えば済む話ではありません。\n", ja, "business/report"), []);
+    assert.deepEqual(matched("# 会議\n\n期限を明確に述べると約束しました。\n", ja, "business/report"), []);
+  });
+});
