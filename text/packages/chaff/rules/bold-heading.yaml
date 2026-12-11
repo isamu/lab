@@ -1,0 +1,108 @@
+id: bold-heading
+layer: L1
+status: stable
+how_to_find: bold-heading
+requires: [markdown]
+severity: info
+
+name:
+  ja: 見出しの言葉をまるごと太字にしている
+  en: Headings set wholly in bold
+
+why:
+  ja: 「## **重要なお知らせ**」のように、見出しの言葉全体を太字で囲む形です。見出しはもともと太く大きく表示されるので、太字にしても何も変わらず、目次や見出しへのリンクの名前に「**」が残ることもあります。チャットの返事の書式をそのまま文書に貼ったときに残る形で、生成文によく見られます。
+  en: 'A heading whose whole text is wrapped in bold ("## **Important notice**"). A heading is already shown large and bold, so the bold adds nothing, and the asterisks can leak into a table of contents or a link to the heading. The shape a chat reply''s formatting leaves when pasted into a document, common in generated text.'
+
+message:
+  ja: 見出し「{heading}」の言葉がまるごと太字です（太字の見出しが {count} 個、{limit} 個から）
+  en: 'Heading "{heading}" is set wholly in bold ({count} {count|heading|headings} like it, {limit} needed)'
+
+how_to_fix:
+  ja: 見出しの「**」を外してください。見出しの一部の語だけを目立たせたいなら、その語だけを太字にします。
+  en: Take the asterisks off the headings. If one word in a heading needs to stand out, bold only that word.
+
+# 指摘に要る見出しの数。長さで割らない：見出しの数は文書の長さとは別に決まる。
+levels: { strict: 1, normal: 2, relaxed: 3 }
+
+use_for: [blog, business, technical, legal, docs, academic, literature, speech]
+
+group: ai-tells
+summary:
+  ja: 「## **重要なお知らせ**」のように、見出しの言葉がまるごと太字の所
+  en: 'Headings whose whole text is in bold ("## **Important notice**")'
+example:
+  ja:
+    config: { genre: blog/tech }
+    before: |
+      # 在庫の数え方
+
+      ## **はじめに**
+
+      毎朝、倉庫の在庫を数えています。
+
+      ## **手順**
+
+      棚ごとに数え、表に書きます。
+    after: |
+      # 在庫の数え方
+
+      ## はじめに
+
+      毎朝、倉庫の在庫を数えています。
+
+      ## 手順
+
+      棚ごとに数え、表に書きます。
+  en:
+    config: { genre: blog/tech }
+    before: |
+      # Counting stock
+
+      ## **Getting started**
+
+      We count the stock in the warehouse every morning.
+
+      ## **Steps**
+
+      Count shelf by shelf and write it in the sheet.
+    after: |
+      # Counting stock
+
+      ## Getting started
+
+      We count the stock in the warehouse every morning.
+
+      ## Steps
+
+      Count shelf by shelf and write it in the sheet.
+
+not_flagged:
+  ja: 見出しの中の一部の語だけを太字にしたもの（「## **必ず**読む手順」）と、コードブロックの中の行は数えません。指摘に要る数に届かない見出しも言いません。
+  en: A heading with only some of its words in bold ("## Read **this** first") and lines inside a code block are not counted. Fewer such headings than the level needs are not reported.
+level_meaning:
+  ja: 言葉がまるごと太字の見出しが {limit} 個あれば指摘
+  en: reported once {limit} {limit|heading is|headings are} set wholly in bold
+rewrite:
+  depth: light
+  ja:
+    direction: 見出しの「**」を外してください。見出しの言葉はそのまま残します。
+    pairs:
+      - before: "## **はじめに**"
+        after: "## はじめに"
+      - before: "## **注意点**"
+        after: "## 注意点"
+    keep:
+      - 見出しの言葉、順番と深さ
+    avoid:
+      - 太字を「【】」や「■」のような別の飾りに置き換える
+  en:
+    direction: Take the asterisks off each heading and keep its words as they are.
+    pairs:
+      - before: "## **Getting started**"
+        after: "## Getting started"
+      - before: "## **Gotchas**"
+        after: "## Gotchas"
+    keep:
+      - the words, order and level of the headings
+    avoid:
+      - trading the bold for another decoration (■, ★, brackets)

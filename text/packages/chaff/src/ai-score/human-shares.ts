@@ -53,6 +53,16 @@ export const HUMAN_SHARES: HumanShares = {
     speech: { documents: 7, fired: 0 },
     technical: { documents: 26, fired: 0 },
   },
+  "bold-heading": {
+    academic: { documents: 10, fired: 0 },
+    blog: { documents: 23, fired: 0 },
+    business: { documents: 78, fired: 0 },
+    docs: { documents: 21, fired: 0 },
+    legal: { documents: 28, fired: 0 },
+    literature: { documents: 4, fired: 0 },
+    speech: { documents: 7, fired: 0 },
+    technical: { documents: 45, fired: 0 },
+  },
   "bold-label-list": {
     academic: { documents: 10, fired: 0 },
     blog: { documents: 23, fired: 0 },

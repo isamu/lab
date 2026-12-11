@@ -71,12 +71,12 @@ So, the plan holds. So, we ship.
 Most people skip the check. Nobody reads the log. Everyone pays for it later.
 Is the plan perfect? No. The result? Faster builds.
 
-## Roles
+## **Roles**
 
 - **Chair**: Tanaka.
 - **Notes**: Suzuki.
 
-## Packing
+## **Packing**
 
 Bring these things:
 
