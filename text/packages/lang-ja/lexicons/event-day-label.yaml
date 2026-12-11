@@ -1,0 +1,7 @@
+# 催しの日だけを言う語。この語で始まり年のある日付を書いた行（開催日：2026年10月20日）を、時刻が無くても deadline-after-event が催しの日と読む。
+# 「日時」は入れない。時刻の無い「日時」の行は、催しの日とは限らない。
+id: event-day-label
+language: ja
+entries:
+  - pattern: 開催日
+  - pattern: 実施日

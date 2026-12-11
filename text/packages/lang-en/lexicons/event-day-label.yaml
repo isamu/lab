@@ -1,0 +1,7 @@
+# Words that name the day of an event and nothing else. A line starting with one and holding a date with its year
+# ("Event date: Tuesday, October 20, 2026") is read as the event's date by deadline-after-event even without a time of day.
+# "Date" and "When" are not here: without a time, "Date:" is as likely the date of a letter or a memo.
+id: event-day-label
+language: en
+entries:
+  - pattern: Event date

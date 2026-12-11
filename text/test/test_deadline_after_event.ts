@@ -56,6 +56,21 @@ describe("deadline-after-event: 申込締切が催しの日より後", () => {
     assert.deepEqual(findingsOf(`${EN_EVENT}Registered guests will receive the invoice; payment is due by December 18, 2026.\n`, en), []);
   });
 
+  it("開催日・実施日・Event date の行は、時刻が無くても催しの日と読む", () => {
+    const notice = "# 発表会のご案内\n\n- 開催日：2026年10月20日（火）\n";
+    assert.deepEqual(findingsOf(`${notice}- 参加申込の締切：2026年10月23日（金）\n`), [
+      "申込の締め切り（2026年10月23日）が、催しの日（2026年10月20日）より後です",
+    ]);
+    assert.deepEqual(findingsOf(`${notice}- 参加申込の締切：2026年10月16日（金）\n`), []);
+    assert.deepEqual(findingsOf("# 研修\n\n実施日：2026年10月20日\n\n申込締切：2026年10月23日\n"), [
+      "申込の締め切り（2026年10月23日）が、催しの日（2026年10月20日）より後です",
+    ]);
+    assert.deepEqual(findingsOf("# Launch event\n\n- Event date: Tuesday, October 20, 2026\n- Registration deadline: Friday, October 23, 2026\n", en), [
+      "The registration deadline October 23, 2026 is after the event on October 20, 2026",
+    ]);
+    assert.deepEqual(findingsOf("# Launch event\n\n- Event date: Tuesday, October 20, 2026\n- Registration deadline: Friday, October 16, 2026\n", en), []);
+  });
+
   it("時刻の無い日付の行、片方にだけ年のある日付、日付が二つある文は比べない", () => {
     assert.deepEqual(findingsOf("# Memo\n\nDate: October 1, 2026\n\nPlease register by October 20, 2026.\n", en), []);
     assert.deepEqual(findingsOf(`${JA_EVENT}申込締切：11月27日（金）\n`), []);
@@ -151,6 +166,7 @@ describe("deadline-after-event: 申込締切が催しの日より後", () => {
 describe("isRegistrationDeadline", () => {
   const WORDS: EventDeadlineWords = {
     events: [],
+    days: [],
     registrations: ["申込", "register"],
     deadlines: ["まで", "by"],
     asides: ["アンケート", "survey", "支払", "payment"],
@@ -180,6 +196,7 @@ describe("isRegistrationDeadline", () => {
 describe("isTicketPaymentDeadline / isTicketOrder", () => {
   const WORDS: EventDeadlineWords = {
     events: [],
+    days: [],
     registrations: ["申込"],
     deadlines: ["まで", "期限", "by"],
     asides: ["アンケート", "支払", "payment"],
@@ -268,6 +285,7 @@ describe("deadline-after-event: 旅行の知らせの、出発の後の納入期
 describe("isTripNotice / isTripPaymentDeadline", () => {
   const WORDS: EventDeadlineWords = {
     events: [],
+    days: [],
     registrations: [],
     deadlines: ["まで", "due"],
     asides: ["返金", "refund", "支払", "payment"],
