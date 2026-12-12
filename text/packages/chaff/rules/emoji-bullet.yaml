@@ -1,0 +1,99 @@
+id: emoji-bullet
+layer: L1
+status: stable
+how_to_find: emoji-bullet
+severity: info
+
+name:
+  ja: 箇条書きの頭に絵文字を置いている
+  en: List items that open with an emoji
+
+why:
+  ja: 「- ✅ 準備が早い」「- 🚀 速い」「1️⃣ 申し込む」のように、箇条書きの項目ごとに絵文字を頭に置く形です。記号はすでに箇条書きの印が担っているので、絵文字は項目の中身を何も足さず、画面読み上げは項目ごとに絵文字の名前を読み上げます。生成文によく見られる形です。
+  en: 'An emoji at the head of each list item ("- ✅ Faster setup", "- 🚀 Shorter queues", "1️⃣ Apply"). The bullet already marks the item, so the emoji adds nothing to what it says, and a screen reader reads out the emoji''s name item after item. A shape common in generated text.'
+
+message:
+  ja: 箇条書きの項目が絵文字で始まっています（絵文字で始まる項目が {count} 個、{limit} 個から）
+  en: "List items open with an emoji ({count} {count|item|items} like it, {limit} needed)"
+
+how_to_fix:
+  ja: 項目の頭の絵文字を外してください。番号の絵文字（1️⃣）は番号付きの箇条書き（1. 2. 3.）にします。良し悪しの区別が要るなら、言葉で書きます。
+  en: Take the emoji off the items. Turn keycap numbers (1️⃣) into a numbered list (1. 2. 3.). If the emoji told good from bad, say so in words.
+
+# 指摘に要る項目の数。長さで割らない：絵文字の項目の数は文書の長さとは別に決まる。
+levels: { strict: 2, normal: 3, relaxed: 5 }
+
+use_for: [blog, business, technical, legal, docs, academic, literature, speech]
+
+group: ai-tells
+summary:
+  ja: 「- ✅ 準備が早い」のように、箇条書きの頭に絵文字を置いている所
+  en: 'List items that open with an emoji ("- ✅ Faster setup")'
+example:
+  ja:
+    config: { genre: blog/tech }
+    before: |
+      # 新しい受付
+
+      新しい受付の良い所は次のとおりです。
+
+      - ✅ 準備が早い
+      - 🚀 待ち時間が短い
+      - 💡 案内が分かりやすい
+    after: |
+      # 新しい受付
+
+      新しい受付の良い所は次のとおりです。
+
+      - 準備が早い
+      - 待ち時間が短い
+      - 案内が分かりやすい
+  en:
+    config: { genre: blog/tech }
+    before: |
+      # The new desk
+
+      The new desk brings three things.
+
+      - ✅ Faster setup
+      - 🚀 Shorter queues
+      - 💡 Clearer signs
+    after: |
+      # The new desk
+
+      The new desk brings three things.
+
+      - Faster setup
+      - Shorter queues
+      - Clearer signs
+
+not_flagged:
+  ja: 項目の終わりや途中の絵文字、矢印（→）や ★ のように絵文字として描かれない記号、絵文字の意味を説明する凡例（「- ✅ は完了」「- ✅ for approved」）、引用とコードブロックの中の項目、変更履歴の項目は数えません。指摘に要る数に届かない項目も言いません。
+  en: An emoji at the end or in the middle of an item, symbols not drawn as emoji (→, ★), a legend that explains each emoji ("- ✅ for approved"), and items in quotations, code blocks and changelogs are not counted. Fewer such items than the level needs are not reported.
+level_meaning:
+  ja: 絵文字で始まる項目が {limit} 個あれば指摘
+  en: reported once {limit} {limit|item opens|items open} with an emoji
+rewrite:
+  depth: light
+  ja:
+    direction: 項目の頭の絵文字を外してください。番号の絵文字は「1.」の番号に、良し悪しを分けていた絵文字は言葉にします。
+    pairs:
+      - before: "- ✅ 準備が早い"
+        after: "- 準備が早い"
+      - before: "- 1️⃣ 申込書を書く"
+        after: "1. 申込書を書く"
+    keep:
+      - 項目の言葉と順番
+    avoid:
+      - 絵文字を「■」や「★」のような別の飾りに置き換える
+  en:
+    direction: Take the emoji off the head of each item. Turn keycap numbers into a numbered list, and say in words what a good/bad emoji meant.
+    pairs:
+      - before: "- ✅ Faster setup"
+        after: "- Faster setup"
+      - before: "- 1️⃣ Fill in the form"
+        after: "1. Fill in the form"
+    keep:
+      - the words and the order of the items
+    avoid:
+      - trading the emoji for another decoration (■, ★)

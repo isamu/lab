@@ -228,6 +228,7 @@ chaff marks the shapes common in generated text (group "Signs of generated text"
 you well"-type courtesies), `honesty-marker` ("Honestly,", 「正直、」, 「率直に言うと」: one is reported in blog posts and business documents),
 `inline-triad` (three short phrases strung on commas with no "and", again and again: 「速く、安く、確実に」),
 `bold-heading` (headings whose whole text is in bold: "## **Important notice**"),
+`emoji-bullet` (list items that open with an emoji: "- ✅ Faster setup"),
 `closing-exhortation` (a closing that cheers the reader on: 「ぜひ〜してみてください」,
 "You've got this"), `cold-open` (an opening that piles a bare wish, a quoted echo of the previous sentence and a teaser),
 `section-reflection-ending` (nearly every section closing on a personal reflection: 「〜と思います」, "I think ..."),
