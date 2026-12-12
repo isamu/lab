@@ -4,6 +4,7 @@
 # needs: reading の項目はどこにも載せない。
 # lab の main の chaff を corpus に当て（corpus の lab-main.yml と同じく shard に分けて）、main がもう直している項目
 # （出なくなった false-positive、出るようになった missed）は issue から外す。corpus はリリースに追従したときに確定する。
+# 文書のジャンルが off にしている規則の false-positive も外す（corpus は測った off を無視して走るので残り続けるが、利用者には出ない）。
 # shard が一つでも欠ければ sync は走らない（欠けた分の項目が issue に戻り、翌日また閉じるのを避ける）。
 # 項目が変われば本文を直し、閉じた issue に項目が戻れば開き直し、項目がなくなれば一言添えて閉じる。
 # 何をするかは scripts/corpus-cases.ts（純粋な部分は scripts/corpus-cases-plan.ts）が決め、ここは gh で当てるだけ。
