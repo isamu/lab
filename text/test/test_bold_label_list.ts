@@ -357,6 +357,13 @@ describe("bold-label-list", () => {
     });
   });
 
+  it("invalid: bold statement paragraphs are reported beside a list of bold labels in the same document", () => {
+    const list = ["- **The cache is cold at start.** Warm it first.", "- **Logs fill the disk.** Rotate them.", "- **Ports clash.** Pick another."].join("\n");
+    const doc = buildDocument("t.md", `# Post\n\n${statementParagraphs}\n\n${list}\n`, en);
+    const variants = boldLabelList(doc, { limit: 5 }).map((found) => found.variant ?? "items");
+    assert.deepEqual(variants, ["items", "paragraphs"]);
+  });
+
   it("invalid: paragraphs that each open with a whole bold instruction closed by a stop; gerund leads stay a human head", () => {
     const tips = ["Pick the quietest room you can.", "Face the window, not away from it.", "Raise the laptop to eye level."]
       .map((lead) => `**${lead}** It makes the call easier for everyone.`)
