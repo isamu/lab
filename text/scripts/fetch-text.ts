@@ -1,6 +1,7 @@
 // Fetches a corpus source as text through chaff's own fetch (packages/chaff/src/html/fetch-page.ts), with the corpus's
 // long timeout, and gives Node's fetch a longer time to connect.
 import { fetchPage } from "../packages/chaff/src/html/fetch-page.ts";
+import { httpsFetcher } from "./https-fetcher.ts";
 
 const TIMEOUT_MS = 120_000;
 
@@ -10,7 +11,7 @@ export const CONNECT_TIMEOUT_MS = 30_000;
 /** Where undici keeps the dispatcher Node's fetch uses; the undici package's setGlobalDispatcher writes the same slot. */
 const GLOBAL_DISPATCHER = Symbol.for("undici.globalDispatcher.1");
 
-export const fetchText = async (url: string): Promise<string> => (await fetchPage(url, { timeout_ms: TIMEOUT_MS })).text;
+export const fetchText = async (url: string): Promise<string> => (await fetchPage(url, { timeout_ms: TIMEOUT_MS }, httpsFetcher)).text;
 
 const isDispatcher = (value: unknown): value is object => typeof value === "object" && value !== null && typeof Reflect.get(value, "dispatch") === "function";
 
