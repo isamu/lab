@@ -11775,6 +11775,14 @@
         "found": 12,
         "falseAlarms": 0
       }
+    },
+    "touten-uniformity": {
+      "groups": {
+        "blog": {
+          "documents": 14,
+          "fired": 0
+        }
+      }
     }
   }
 }

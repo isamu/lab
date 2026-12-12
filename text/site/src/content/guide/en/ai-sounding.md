@@ -145,6 +145,7 @@ Legal documents, manuals, literature and transcripts are written differently, so
 | `bold-emphasis` | Bold phrases scattered mid-sentence through the whole text (labels opening list items are left to `bold-label-list`) |
 | `no-em-dash` | Too many em dashes |
 | `sentence-rhythm` | Sentences that are all about the same length |
+| `touten-uniformity` | Japanese blog prose whose every sentence carries the same one or two 読点 (、), in a document of at least 20 sentences |
 | `rule-of-three` | Lists that almost all have three items |
 | `inline-triad` | Three short phrases strung on commas with no "and", again and again ("the table, the conversation, the feeling of being cared for", 「速く、安く、確実に」; in Japanese, adjectives and adverbs only) |
 | `section-length-uniformity` | Every section filled to the same size, which is what a template does |

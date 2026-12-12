@@ -65,7 +65,7 @@ chaff が機械で見つけた箇所と、それぞれの直す方向です。ch
 - 試してうまくいかなかったこと、制約、前提を書いているか
 - 結びが本文の言い直しではなく、次に読むもの・試すものを示しているか
 
-このジャンルで特に効く rule: `closing-cliche`, `empty-conclusion`, `generic-opening`, `padded-intro`, `paragraph-length-variance`, `quote-without-source`, `section-length-uniformity`, `sentence-rhythm`
+このジャンルで特に効く rule: `closing-cliche`, `empty-conclusion`, `generic-opening`, `padded-intro`, `paragraph-length-variance`, `quote-without-source`, `section-length-uniformity`, `sentence-rhythm`, `touten-uniformity`
 
 …
 ```
@@ -100,7 +100,8 @@ $ npx chaffjs rules --json --genre blog/tech
       "paragraph-length-variance",
       "quote-without-source",
       "section-length-uniformity",
-      "sentence-rhythm"
+      "sentence-rhythm",
+      "touten-uniformity"
     ],
     "from": [
       "genres.yaml"
@@ -145,6 +146,7 @@ Claude Code の skill（`npx chaffjs skill`）は、指摘より先に指針を�
 | `bold-emphasis` | 文の途中の太字が文書じゅうに散っている所（箇条書きの頭の太字の札は `bold-label-list` が数えます） |
 | `no-em-dash` | ダッシュ（——）の多さ |
 | `sentence-rhythm` | 文の長さが揃いすぎている所 |
+| `touten-uniformity` | どの文にも読点が一つか二つずつ置かれ、文ごとの数がほとんど変わらないブログの文書（日本語だけ、20 文以上） |
 | `rule-of-three` | 箇条書きがどれも 3 項目の所 |
 | `inline-triad` | 「速く、安く、確実に」「the table, the conversation, the feeling of being cared for」のように、短い句を三つ、読点やカンマだけで並べる形が何度も出る所（日本語は形容詞・副詞の並びだけ） |
 | `section-length-uniformity` | どの節もほぼ同じ長さに埋めてあり、ひな形を埋めたように見える所 |

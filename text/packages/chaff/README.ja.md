@@ -426,7 +426,8 @@ candid ("Honestly,", 「正直、」), reported alone in blog posts and business
 phrases strung on commas with no "and", again and again (「速く、安く、確実に」). `bold-heading`: headings set wholly in bold.
 `closing-exhortation`: a closing that cheers the reader on two or more times. `section-reflection-ending`: nearly every
 section closing on a personal reflection ("I think ...", 「〜と思います」). `paragraph-verdict-ending`: nearly every
-paragraph closing on a bare verdict ("... is essential", 「〜が重要です」). `unprompted-denial`: many sentences that
+paragraph closing on a bare verdict ("... is essential", 「〜が重要です」). `touten-uniformity`: Japanese prose whose
+every sentence carries the same one or two 読点 (、), in blog posts. `unprompted-denial`: many sentences that
 deny a premise nobody stated ("This isn't about tooling.").
 
 **AI evals.** `npx chaffjs grade outputs.jsonl --out results.jsonl` grades a JSONL file of a model's outputs (`id` and
