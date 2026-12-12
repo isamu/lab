@@ -1,0 +1,3 @@
+table  2  2  0  0
+ja/press  honorific-for-own-side  found
+ja/proposal  honorific-for-own-side  found
