@@ -100,4 +100,8 @@ Bring the key. I think that is enough.
 
 Return the key. You've got this.
 
+- ✅ Return the key
+- 🚀 Close the windows
+- 💡 Turn off the lamps
+
 Subject: The weekly report on the budget, the hiring plan and the schedule
