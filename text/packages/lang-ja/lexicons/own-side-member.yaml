@@ -1,0 +1,30 @@
+# 「弊社の」「私の」の後ろに来て、自分の側の人を指す語。外に向けて書く文では、この人たちの動作にも尊敬語を使わない
+# （honorific-for-own-side）。「上司」は社内に向けて書くなら高めてよいので入れない。名前（弊社の山田）は品詞で見る。
+id: own-side-member
+language: ja
+entries:
+  - pattern: 担当者
+  - pattern: 担当
+  - pattern: 社長
+  - pattern: 代表
+  - pattern: 部長
+  - pattern: 課長
+  - pattern: 係長
+  - pattern: 社員
+  - pattern: 職員
+  - pattern: 役員
+  - pattern: 者
+  - pattern: 母
+  - pattern: 父
+  - pattern: 妻
+  - pattern: 夫
+  - pattern: 兄
+  - pattern: 姉
+  - pattern: 弟
+  - pattern: 妹
+  - pattern: 息子
+  - pattern: 娘
+  - pattern: 祖父
+  - pattern: 祖母
+  - pattern: 両親
+  - pattern: 家族

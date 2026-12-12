@@ -66,6 +66,7 @@ English samples: [../en/README.md](../en/README.md)
 | [空虚な強調](empty-intensifier.md)（`empty-intensifier`） | 「非常に重要」「言うまでもなく」のように、何が大事かを言わずに強めるだけの言い方 |
 | [逃げの表現が多い](excessive-hedging.md)（`excessive-hedging`） | 「〜の可能性があるかもしれません」のように、逃げの表現を重ねて、何が言いたいのか分からない所 |
 | [残ったつなぎの言葉](filler-word.md)（`filler-word`） | 文字起こしから作った議事録やメモに残った「ええと」「まあ、」のようなつなぎの言葉 |
+| [尊敬語を自分の側の動作に使っている](honorific-for-own-side.md)（`honorific-for-own-side`） | 「私がご覧になりました」「弊社の担当者がお越しになります」のように、尊敬語を自分や自分の側の人の動作に使った所 |
 | [謙譲語を相手の動作に使っている](humble-for-others.md)（`humble-for-others`） | 「伺ってください」「拝見してください」「申される」のように、謙譲語を読み手や第三者の動作に使った所 |
 | [慣用句の誤用](idiom-misuse.md)（`idiom-misuse`） | 「的を得る」「汚名挽回」のように、取り違えたと決まっている慣用句 |
 | [公用文でかなで書く補助動詞・形式名詞](kana-function-word.md)（`kana-function-word`） | 公用文でかなで書く語（〜て下さい、〜する事）を漢字で書いた所（style が koyobun のとき） |
