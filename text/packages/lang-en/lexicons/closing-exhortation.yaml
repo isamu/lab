@@ -5,7 +5,13 @@ language: en
 entries:
   - pattern: you've got this
   - pattern: you won't regret it
+  - pattern: give it a try
+  - pattern: give it a go
   - pattern: Happy
     group: open:happy
   - pattern: "!"
     group: end:happy
+  - pattern: Start
+    group: open:today
+  - pattern: today
+    group: end:today
