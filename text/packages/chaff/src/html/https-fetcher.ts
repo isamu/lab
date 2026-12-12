@@ -1,16 +1,15 @@
-// A Fetcher (packages/chaff/src/html/fetch-page.ts) on node:https instead of Node's fetch. Node's fetch (undici) always
+// A Fetcher (fetch-page.ts) on node:https instead of Node's fetch. Node's fetch (undici) always
 // sends a Sec-Fetch-Mode header, and web.archive.org answers any request carrying one with HTTP 429; node:https sends
 // only the headers it is given. Redirects are followed and a compressed body is decoded, as fetch would.
 import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { pipeline, Readable, type Transform } from "node:stream";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
-import type { Fetcher } from "../packages/chaff/src/html/fetch-page.ts";
+import type { Fetcher } from "./fetch-page.ts";
 
 const MAX_REDIRECTS = 10;
 const REDIRECT_MIN = 300;
 const REDIRECT_MAX = 399;
-const USER_AGENT = "chaff-corpus-fetch";
 const ACCEPT_ENCODING = "gzip, deflate, br";
 /** Headers that describe the encoded body; they no longer hold once it is decoded. */
 const ENCODED_BODY_HEADERS = new Set(["content-encoding", "content-length"]);
@@ -43,16 +42,16 @@ const decodedBody = (message: IncomingMessage): Readable => {
   return pipeline(message, decoder(), () => undefined);
 };
 
-const getOnce = (url: string, signal: AbortSignal): Promise<IncomingMessage> =>
+const getOnce = (url: string, signal: AbortSignal, userAgent: string): Promise<IncomingMessage> =>
   new Promise((resolve, reject) => {
     const send = new URL(url).protocol === "http:" ? httpRequest : httpsRequest;
-    const outgoing = send(url, { method: "GET", headers: { "user-agent": USER_AGENT, "accept-encoding": ACCEPT_ENCODING }, signal }, resolve);
+    const outgoing = send(url, { method: "GET", headers: { "user-agent": userAgent, "accept-encoding": ACCEPT_ENCODING }, signal }, resolve);
     outgoing.on("error", reject);
     outgoing.end();
   });
 
-const follow = async (url: string, signal: AbortSignal, redirectsLeft: number): Promise<Response> => {
-  const message = await getOnce(url, signal);
+const follow = async (url: string, signal: AbortSignal, userAgent: string, redirectsLeft: number): Promise<Response> => {
+  const message = await getOnce(url, signal, userAgent);
   const status = message.statusCode ?? 0;
   if (!isRedirect(status, message.headers.location)) {
     const body = Readable.toWeb(decodedBody(message));
@@ -60,7 +59,11 @@ const follow = async (url: string, signal: AbortSignal, redirectsLeft: number): 
   }
   message.resume();
   if (redirectsLeft === 0) throw new Error(`${url}: more than ${MAX_REDIRECTS} redirects`);
-  return follow(new URL(message.headers.location, url).href, signal, redirectsLeft - 1);
+  return follow(new URL(message.headers.location, url).href, signal, userAgent, redirectsLeft - 1);
 };
 
-export const httpsFetcher: Fetcher = (url, init) => follow(url, init.signal, MAX_REDIRECTS);
+/** A Fetcher that names itself to the server as userAgent. */
+export const httpsFetcherAs =
+  (userAgent: string): Fetcher =>
+  (url, init) =>
+    follow(url, init.signal, userAgent, MAX_REDIRECTS);

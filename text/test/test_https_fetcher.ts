@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { brotliCompressSync, gzipSync } from "node:zlib";
-import { httpsFetcher } from "../scripts/https-fetcher.ts";
+import { httpsFetcherAs } from "../packages/chaff/src/html/https-fetcher.ts";
 
 const NOT_FOUND = 404;
+const httpsFetcher = httpsFetcherAs("chaff-test");
 const FOUND = 302;
 
 const listen = async (server: Server): Promise<string> => {
@@ -58,6 +59,7 @@ test("httpsFetcher sends no Sec-Fetch-Mode header, which web.archive.org answers
     await (await httpsFetcher(`${base}/new`, { signal: signal() })).text();
     assert.equal(seen.length, 1);
     assert.equal(seen[0]?.["sec-fetch-mode"], undefined);
+    assert.equal(seen[0]?.["user-agent"], "chaff-test");
   });
 });
 
