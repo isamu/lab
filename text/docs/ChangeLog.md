@@ -2,6 +2,40 @@
 
 Newest first.
 
+## 1.4.0 — 2026-12-13
+
+Japanese AI-sounding text, second batch: two new rules on the shape of the text (an emoji at the head of a list item, and
+the same number of 読点 in every sentence) and measured Japanese phrases in ai-tell and weasel-word. `chaff cite --url`
+now reads web.archive.org pages. The Japanese language package moves to @chaffjs/lang-ja 0.57.0; @chaffjs/lang-en stays
+at 0.54.0.
+
+📦 [`chaffjs@1.4.0`](https://www.npmjs.com/package/chaffjs/v/1.4.0) ·
+[`@chaffjs/lang-ja@0.57.0`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.57.0)
+
+### New rules
+
+- emoji-bullet reports list items that open with an emoji (- ✅ 準備が早い) (#3179).
+- touten-uniformity reports Japanese blog prose whose every sentence carries the same number of 読点; it is on for blogs
+  only, and off with a reason for statutes, manuals, academic writing, literature and speech (#3181).
+
+### AI-sounding text in Japanese
+
+- ai-tell counts role metaphors (右腕として, 相棒, 道しるべ), calques (時間が返ってくる, 余白が生まれる) and sales phrasing
+  (パフォーマンスを発揮, スムーズにサポート) at low weight (#3183).
+- weasel-word reports unsourced both-sides phrasing (という意見もあります, という声もあります) (#3184).
+- Three Japanese lexicons note the stock phrases measured and kept out, since people write them as often (#3180).
+
+### Fixes
+
+- `chaff cite --url` fetches through node:https: web.archive.org answers 429 to Node's fetch, which always sends a
+  Sec-Fetch-Mode header (#3189).
+
+### Measurement
+
+- The corpus fetch uses the same reader, so the weekly corpus check runs again (#3187).
+- Judged-corpus issues leave out false positives on a rule the document's genre turns off, since chaff does not give
+  them to a user (#3186).
+
 ## 1.3.0 — 2026-12-11
 
 Japanese AI-sounding text: two new rules and wider Japanese coverage in five existing ones, from a survey of the
