@@ -588,6 +588,8 @@ study.md   blog/tech · 日本語   ジャンルは --genre から
                   contrast-framing
   35:1    info    「ポイントは」など、予告で始まる文が 3 個あります（3 個から）
                   announcing-opener
+  39:1    info    「発表の題材を、その週に詰まったことに限定しました」など、言い切りの太字で始まる段落が 3 個あります（3 個から）
+                  bold-label-list
   51:32   info    「重要なのは」など、予告で始まる文が 3 個あります（3 個から）
                   announcing-opener
   51:32   info    「だけではありません」など、対比の枠で書いた文が 8.8% あります（6% まで）

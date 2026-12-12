@@ -252,7 +252,8 @@ const statementParagraphs = (doc: ProseDocument, options: DetectorOptions): Find
  * A count, not a density: a person writes one or two labels even in a long article. A bold lead sentence counts as a label.
  * Bold lead sentences (- **Check one result by hand.** …) report at fewer items than colon labels: human documents write a few
  * colon labels for steps or fields (- **Gather input**: …), but rarely make a list of bold lead sentences. A list whose items
- * each run a paragraph after the bold is a handbook's tips and is not counted.
+ * each run a paragraph after the bold is a handbook's tips and is not counted. Paragraphs opened by bold statements are a
+ * second shape and report on their own, beside the list.
  */
 export const boldLabelList: Detector = (doc, options): Finding[] => {
   const items = captionItems(doc, labelOrLeadOf);
@@ -265,5 +266,5 @@ export const boldLabelList: Detector = (doc, options): Finding[] => {
   const found = reached(items, leads, options);
   const paragraphs = statementParagraphs(doc, options);
   if (first === undefined || found === undefined) return paragraphs;
-  return [finding(doc, first, labelOrLeadOf(doc.source.slice(first.start, first.end)) ?? "", found)];
+  return [finding(doc, first, labelOrLeadOf(doc.source.slice(first.start, first.end)) ?? "", found), ...paragraphs];
 };
