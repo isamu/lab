@@ -1,0 +1,62 @@
+id: honorific-for-own-side
+layer: L3
+status: stable
+how_to_find: honorific-for-own-side
+word_list: honorific-for-own-side
+extra_word_lists: [person-form, own-side-member]
+requires: [pos]
+languages: [ja]
+severity: warning
+
+name:
+  ja: 尊敬語を自分の側の動作に使っている
+  en: Honorific form used for one's own side
+
+why:
+  ja: 尊敬語（おっしゃる・いらっしゃる・ご覧になる）は、相手や第三者の動作を高める語です。「私がご覧になりました」「弊社の担当者がお越しになります」のように自分や自分の側の人の動作に使うと、自分を高めることになり、読み手には失礼に、または不慣れに読まれます。社外に出す文書では、自分の会社の人や家族も自分の側に入ります。
+  en: Japanese honorific verbs (おっしゃる, いらっしゃる, ご覧になる) raise the act of the reader or a third party. Used for the writer's own act (私がご覧になりました) or that of the writer's own side (弊社の担当者がお越しになります), they raise the writer instead, which reads as rude or unpractised. In a document sent outside, the writer's colleagues and family count as the writer's side.
+
+message:
+  ja: 「{matched}」は尊敬語を自分の側（{subject}）の動作に使っています
+  en: '"{matched}" is an honorific used for the act of the writer''s own side ({subject})'
+
+how_to_fix:
+  ja: 自分の側の動作は、謙譲語か丁寧語にしてください。「私がご覧になりました」は「私が拝見しました」、「弊社の担当者がお越しになります」は「弊社の担当者が伺います」、「社長がおっしゃいました」は「社長が申しておりました」です。
+  en: Use the humble or plain polite form for one's own side (拝見しました for ご覧になりました, 伺います for お越しになります, 申しておりました for おっしゃいました).
+
+levels: { strict: 1, normal: 1, relaxed: 2 }
+
+use_for: [blog, business, legal, docs, academic, literature, speech]
+
+group: wording
+summary:
+  ja: 「私がご覧になりました」「弊社の担当者がお越しになります」のように、尊敬語を自分や自分の側の人の動作に使った所
+  en: A Japanese honorific used for the writer's own side (私がご覧になりました)
+example:
+  ja:
+    before: 弊社の担当者が明日お越しになります。
+    after: 弊社の担当者が明日伺います。
+
+not_flagged:
+  ja: 主語が自分の側の語（私・弊社・当社・私どもなど）か、「弊社の担当者」「私の母」「弊社の山田」のように自分の側の人をはっきり指す語で、尊敬語がその主語の最初の動作であるときだけ見ます。間に別の動詞や別の主語（お客様が）があれば、尊敬語はその主語のものと読んで見ません。尊敬語が後ろの名詞を飾るとき（ご覧になった方・おっしゃったとおり・ご存じのとおり）、相手に頼む形（ご覧になっていただく）、挨拶の「いらっしゃいませ」、相手に言った命令の形（勝手になさい）、「」で引いた言葉の中も見ません。「上司」は社内に向けて書くなら高めてよいので、自分の側の人に入れていません。「お世話になる」のように尊敬語でない「お〜になる」は語彙表に無いので見ません。
+  en: Only a sentence whose subject is one of the writer's own words (私, 弊社, 当社, 私ども) or a person plainly of that side (弊社の担当者, 私の母, 弊社の山田), with the honorific as that subject's first verb. Another verb or another subject (お客様が) in between makes the honorific that subject's, and it is not reported. Nor is an honorific modifying the noun after it (ご覧になった方, おっしゃったとおり, ご存じのとおり), a request handing the act to someone else (ご覧になっていただく), the greeting いらっしゃいませ, an order given to someone else (勝手になさい), or anything quoted in 「」. 上司 (one's boss) is not counted as one's side, since an internal document may raise the boss. お〜になる phrases that are not honorific (お世話になる) are not on the list.
+level_meaning:
+  ja: 当てはまる文が {limit} つあれば指摘
+  en: reported once there {limit|is|are} {limit}
+rewrite:
+  depth: light
+  ja:
+    direction: 自分や自分の側の人の動作に使った尊敬語を、謙譲語か丁寧語に置き換えてください。
+    pairs:
+      - before: 私が資料をご覧になりました。
+        after: 私が資料を拝見しました。
+      - before: 弊社の担当者が明日お越しになります。
+        after: 弊社の担当者が明日伺います。
+      - before: 当社の社長がそうおっしゃいました。
+        after: 当社の社長がそう申しておりました。
+    keep:
+      - 誰の動作か（主語）と、その中身
+      - 相手や第三者の動作に使った尊敬語（「お客様がご覧になりました」）
+    avoid:
+      - 相手の動作まで謙譲語にする
+      - 「申し上げさせていただく」のように、へりくだりを重ねる

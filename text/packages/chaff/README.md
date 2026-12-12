@@ -164,7 +164,8 @@ Where two ways of writing are both right, a rule checks only that one document i
 minority: `enumeration-marker-mix`, for example, at a "3)" in a list numbered "1.", "2.", "4.".
 
 Some rules read one language only: `ra-nuki` (見れる for 見られる) and `sa-ire` (読まさせて for 読ませて) are
-Japanese only, and say so under "did not run" on an English document.
+Japanese only, and say so under "did not run" on an English document. So is `honorific-for-own-side`, an honorific
+verb used for the writer's own side (私がご覧になりました, 弊社の担当者がお越しになります).
 
 Some rules catch Markdown that does not render as meant: `heading-marker-no-space` reports a line such as
 `##Steps` or `#見出し`, which shows as text with the marks in it because the space after the marks is missing.

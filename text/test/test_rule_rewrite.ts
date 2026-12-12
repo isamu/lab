@@ -51,8 +51,8 @@ const LISTS_ITS_CONTEXT: ReadonlySet<string> = new Set([
   "contrast-framing",
 ]);
 
-/** Word lists a rule reads around a finding (便利な's な, the words that pair two items in a run of three) or passes over (the very first), not phrases it flags. */
-const UNFLAGGED_LISTS: ReadonlySet<string> = new Set(["very-copula", "very-exception", "negation-word", "inline-triad"]);
+/** Word lists a rule reads around a finding (便利な's な, the words that pair two items in a run of three, the members of the writer's own side) or passes over (the very first), not phrases it flags. */
+const UNFLAGGED_LISTS: ReadonlySet<string> = new Set(["very-copula", "very-exception", "negation-word", "inline-triad", "own-side-member"]);
 
 const MIN_PAIRS = 2;
 const MAX_PAIRS = 3;
