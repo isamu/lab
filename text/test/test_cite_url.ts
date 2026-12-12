@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchPage, HttpStatusError, type Fetcher } from "../packages/chaff/src/html/fetch-page.ts";
@@ -8,9 +10,11 @@ import { pageDocument } from "../packages/chaff/src/html/page-document.ts";
 import { citeTargets, runCite } from "../packages/chaff/src/commands/cite.ts";
 import { EMPTY } from "../packages/chaff/src/config/load.ts";
 
-// chaff cite --url: a quotation checked against a web page. The network is never reached: every fetch is a stand-in.
+// chaff cite --url: a quotation checked against a web page. The network is never reached: every fetch is a stand-in or a
+// server on this machine.
 
 const URL_TALK = "https://example.com/talk";
+const TOO_MANY_REQUESTS = 429;
 
 const PAGE = [
   "<!doctype html><html><head><title>Talk</title></head><body><main>",
@@ -124,14 +128,16 @@ describe("chaff cite --url", () => {
   const dir = mkdtempSync(join(tmpdir(), "chaff-cite-url-"));
   const flag = (argv: readonly string[], name: string): string | undefined => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
 
-  const run = async (claims: unknown, argv: readonly string[], fetcher: Fetcher): Promise<{ readonly code: number; readonly out: string }> => {
+  /** fetcher undefined: the command line's own fetch. */
+  const run = async (claims: unknown, argv: readonly string[], fetcher: Fetcher | undefined): Promise<{ readonly code: number; readonly out: string }> => {
     const path = join(dir, "claims.json");
     writeFileSync(path, JSON.stringify(claims));
     const out: string[] = [];
     const saved = { log: console.log, error: console.error };
     console.log = (text: string) => out.push(text);
     console.error = (text: string) => out.push(text);
-    const context = { config: { ...EMPTY, language: "en", baseDir: dir }, flag, ui: "en" as const, fetcher };
+    const base = { config: { ...EMPTY, language: "en", baseDir: dir }, flag, ui: "en" as const };
+    const context = fetcher === undefined ? base : { ...base, fetcher };
     const full = ["cite", ...argv, path];
     try {
       return { code: await runCite(citeTargets(full), full, context), out: out.join("\n") };
@@ -214,5 +220,22 @@ describe("chaff cite --url", () => {
     assert.equal(code, 1);
     assert.match(out, /Entry 1 names a source/u);
     assert.deepEqual(asked, []);
+  });
+
+  it("the command line's own fetch reads a page from a server that refuses a Sec-Fetch-Mode header, as web.archive.org does", async () => {
+    const server = createServer((request, response) => {
+      if (request.headers["sec-fetch-mode"] === undefined) response.writeHead(200, { "content-type": "text/html" }).end(PAGE);
+      else response.writeHead(TOO_MANY_REQUESTS).end();
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const address: AddressInfo | string | null = server.address();
+      if (address === null || typeof address === "string") throw new Error("no port");
+      const { code, out } = await run([{ quote: "nobody reviewed" }], ["--url", `http://127.0.0.1:${String(address.port)}/talk`], undefined);
+      assert.equal(out, '✓ (anywhere) "nobody reviewed": matches (h1.1, line 5)');
+      assert.equal(code, 0);
+    } finally {
+      server.close();
+    }
   });
 });

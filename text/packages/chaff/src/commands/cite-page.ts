@@ -1,4 +1,5 @@
 import { fetchPage, type Fetcher } from "../html/fetch-page.ts";
+import { httpsFetcherAs } from "../html/https-fetcher.ts";
 import { pageDocument } from "../html/page-document.ts";
 import { resolveGenre } from "../resolve-genre.ts";
 import { treeFromSource, treeLanguage, type SourceTree, type TreeContext } from "./tree.ts";
@@ -15,6 +16,9 @@ const PAGE_TIMEOUT_MS = 30_000;
 
 /** Far beyond any article or statute page; a log or a dump served as text is refused instead of read whole. */
 const MAX_PAGE_BYTES = 20 * 1024 * 1024;
+
+/** Node's fetch is not used: it always sends Sec-Fetch-Mode, which web.archive.org answers with HTTP 429. */
+const COMMAND_LINE_FETCHER = httpsFetcherAs("chaffjs");
 
 const WEB = /^https?:\/\//iu;
 
@@ -43,7 +47,8 @@ const TEXT: Texts<{
  */
 export const readPageTree = async (url: string, argv: readonly string[], context: CiteContext): Promise<SourceTree | undefined> => {
   const text = TEXT[context.ui ?? "ja"];
-  const fetched = await fetchPage(url, { timeout_ms: PAGE_TIMEOUT_MS, max_bytes: MAX_PAGE_BYTES }, context.fetcher).catch((err: unknown) => {
+  const fetcher = context.fetcher ?? COMMAND_LINE_FETCHER;
+  const fetched = await fetchPage(url, { timeout_ms: PAGE_TIMEOUT_MS, max_bytes: MAX_PAGE_BYTES }, fetcher).catch((err: unknown) => {
     console.error(text.unfetched(err instanceof Error ? err.message : String(err)));
     return undefined;
   });

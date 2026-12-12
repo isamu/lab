@@ -14,7 +14,7 @@ export class HttpStatusError extends Error {
 /** The page's text and the Content-Type it was sent with (null when it had none). */
 export type FetchedPage = { readonly text: string; readonly contentType: string | null };
 
-/** What fetches: the global fetch, or a stand-in in tests. */
+/** What fetches: node:https on the command line (https-fetcher.ts), or a stand-in in tests. */
 export type Fetcher = (url: string, init: { readonly signal: AbortSignal }) => Promise<Response>;
 
 export type FetchLimits = {
@@ -48,7 +48,7 @@ const bodyBytes = async (response: Response, max_bytes: number | undefined): Pro
   return Buffer.concat(chunks);
 };
 
-export const fetchPage = async (url: string, limits: FetchLimits, fetcher: Fetcher = fetch): Promise<FetchedPage> => {
+export const fetchPage = async (url: string, limits: FetchLimits, fetcher: Fetcher): Promise<FetchedPage> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), limits.timeout_ms);
   try {
