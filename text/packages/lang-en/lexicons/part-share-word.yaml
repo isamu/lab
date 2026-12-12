@@ -1,0 +1,19 @@
+# Words that tie a part to its whole and to its share (part-share-mismatch): "Of the 200 respondents, 150 (75%)".
+# group whole: the word before the whole's number (position before). group filler: a word between it and the number.
+# group subset: a whole with no number ("of whom", "of them"); a part after it is a part of something else, never compared.
+# group tail: a word in the bracket after the share ("(75% of the total)").
+id: part-share-word
+language: en
+entries:
+  - { pattern: "of", group: whole, position: before }
+  - { pattern: "out of", group: whole, position: before }
+  - { pattern: "the", group: filler }
+  - { pattern: "all", group: filler }
+  - { pattern: "of whom", group: subset }
+  - { pattern: "of which", group: subset }
+  - { pattern: "of them", group: subset }
+  - { pattern: "of those", group: subset }
+  - { pattern: "of these", group: subset }
+  - { pattern: "among them", group: subset }
+  - { pattern: "of the total", group: tail }
+  - { pattern: "of all", group: tail }

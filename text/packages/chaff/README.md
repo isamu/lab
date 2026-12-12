@@ -166,6 +166,9 @@ minority: `enumeration-marker-mix`, for example, at a "3)" in a list numbered "1
 Some rules read one language only: `ra-nuki` (見れる for 見られる) and `sa-ire` (読まさせて for 読ませて) are
 Japanese only, and say so under "did not run" on an English document.
 
+Some rules recompute a figure the text states: `part-share-mismatch` reports "Of the 200 respondents, 150 (60%)",
+where 150 of 200 is 75%.
+
 Some rules catch Markdown that does not render as meant: `heading-marker-no-space` reports a line such as
 `##Steps` or `#見出し`, which shows as text with the marks in it because the space after the marks is missing.
 

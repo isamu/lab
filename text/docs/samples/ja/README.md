@@ -11,7 +11,7 @@ chaff が見つけるまちがいを、ルールごとに一つずつ見本に�
 
 English samples: [../en/README.md](../en/README.md)
 
-見本のあるルール: 290 / 290
+見本のあるルール: 291 / 291
 
 ## 読みやすさ
 
@@ -269,6 +269,7 @@ English samples: [../en/README.md](../en/README.md)
 | [正味重量が総重量より重い](net-over-gross.md)（`net-over-gross`） | 表の同じ行で、正味重量が総重量より重い所 |
 | [文字で書いた数と括弧の数字が違う](number-word-figure-mismatch.md)（`number-word-figure-mismatch`） | 「三（4）か月」「金参拾万円（30,000円）」のように、文字で書いた数と後ろの括弧の数字が違う所 |
 | [引数の表とシグネチャが合わない](parameter-table-mismatch.md)（`parameter-table-mismatch`） | API リファレンスで、引数の表とシグネチャの引数が食い違う所 |
+| [部分の数と全体に占める割合が合わない](part-share-mismatch.md)（`part-share-mismatch`） | 「200名のうち150名（60%）」のように、部分を全体で割った割合と、書いた割合が合わない所 |
 | [内訳の割合を足しても 100% にならない](percent-sum-mismatch.md)（`percent-sum-mismatch`） | 構成比や内訳の百分率を足しても 100% にならない所 |
 | [題の決算期間と違う期間](period-label-conflict.md)（`period-label-conflict`） | 第2四半期決算の表の「当第3四半期」、令和8年分の明細の「2025年分」のような、題と同じ種類の別の期間 |
 | [月払の何か月分と合わない額](period-multiple-mismatch.md)（`period-multiple-mismatch`） | 「月払の12か月分」とあるのに、月払の12倍と合わない金額 |
