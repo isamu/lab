@@ -1,0 +1,8 @@
+# Participles that open a comparison ("volume was roughly flat compared with Q2"). After a predicate adjective the be
+# belongs to the adjective, and the phrase names what it is measured against, not an action someone did, so
+# agentless-passive leaves it alone. Right after be ("Results were compared with the baseline") it is a passive.
+id: comparison-participle
+language: en
+entries:
+  - pattern: compared with
+  - pattern: compared to
