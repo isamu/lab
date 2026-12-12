@@ -35,7 +35,13 @@ options:
 
 # ブログのほかは、生成文と人の文書がこの数で分かれなかった（業務文書と説明書は人の文書にも低いものがあり、技術文書はさらに低いものがある）。
 # 法令と契約は、一文が長く読点がどの文にも多いのが普通なので測らない。
-use_for: [blog]
+use_for: [blog, legal, docs, academic, literature, speech]
+off_for:
+  legal: "Statutes and contracts write long sentences with 読点 in nearly every one; an even count is their norm."
+  docs: "Human manuals and help pages also keep the 読点 count even, so the measure does not tell them from generated text."
+  academic: "No generated academic documents were measured, so no limit could be placed."
+  literature: "Punctuation is the author's choice in literature."
+  speech: "A transcript's 読点 are the transcriber's, not the speaker's."
 sources: [zaitsu-jin-2023]
 
 group: ai-tells
