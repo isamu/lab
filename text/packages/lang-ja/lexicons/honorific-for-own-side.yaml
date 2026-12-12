@@ -1,0 +1,47 @@
+# 尊敬語。相手や第三者の動作を高める語なので、自分や自分の側の人（弊社の担当者、私の母）の動作には使わない。
+# 原形で書く。活用した形（おっしゃいました・ご覧になった）にも当たる。
+# 「ご存知」は文の中で「ご」と「存知」に分かれ、語として照らせないので載せない。
+# 「お世話になる」「お開きになる」のように「お〜になる」でも尊敬語でない言い回しがあるので、形の決まりではなく語を並べる。
+id: honorific-for-own-side
+language: ja
+entries:
+  - pattern: おっしゃる
+    rewrite: 申す／申し上げる
+  - pattern: いらっしゃる
+    rewrite: 参る／おる
+  - pattern: 召し上がる
+    rewrite: いただく
+  - pattern: なさる
+    rewrite: いたす
+  - pattern: ご覧になる
+    rewrite: 拝見する
+  - pattern: お越しになる
+    rewrite: 伺う／参る
+  - pattern: お見えになる
+    rewrite: 伺う／参る
+  - pattern: おいでになる
+    rewrite: 参る／おる
+  - pattern: お出かけになる
+    rewrite: 出かける
+  - pattern: お帰りになる
+    rewrite: 帰る
+  - pattern: お待ちになる
+    rewrite: お待ちする
+  - pattern: お会いになる
+    rewrite: お会いする
+  - pattern: お読みになる
+    rewrite: 拝読する
+  - pattern: お聞きになる
+    rewrite: 伺う／拝聴する
+  - pattern: お書きになる
+    rewrite: 書く
+  - pattern: お使いになる
+    rewrite: 使う
+  - pattern: お考えになる
+    rewrite: 考える
+  - pattern: ご利用になる
+    rewrite: 利用する
+  - pattern: ご出席になる
+    rewrite: 出席する
+  - pattern: ご存じ
+    rewrite: 存じておる
