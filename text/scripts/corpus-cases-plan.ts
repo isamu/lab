@@ -3,6 +3,7 @@
 // `chaff test` judge rules (`test:*`). An entry marked `needs: reading` is in neither. Pure; corpus-cases.ts reads the
 // files and the issues. An entry chaff on lab's main already settles (corpus-cases-settled.ts) is left out too: nothing
 // is left to do in lab, and the corpus records it when it follows the next release.
+import { offInGenreComment, offInGenreNote } from "./corpus-cases-off.ts";
 import { splitSettled, type SettledEntry } from "./corpus-cases-settled.ts";
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -32,6 +33,8 @@ export type CorpusCase = {
   readonly readingEntries: number;
   /** How many open entries lint can act on are settled by chaff on lab's main, and so left out of `entries`. */
   readonly settledOnMain?: number;
+  /** How many false positives are on a rule the document's genre turns off, and so left out of `entries` (corpus-cases-off.ts). */
+  readonly offInGenre?: { readonly genre: string; readonly entries: number };
   readonly expectedPath: string;
   /** The document's text, or its .yaml when the text may not be redistributed; undefined when docs/ has neither. */
   readonly documentPath?: string;
@@ -201,7 +204,7 @@ export const bodyOf = (corpusCase: CorpusCase): string =>
     ...corpusCase.entries.map((entry) => entryLine(corpusCase, entry)),
     "",
     ...(settledOnMainOf(corpusCase) > 0 ? [SETTLED_ON_MAIN, ""] : []),
-    "A `false-positive` is a finding chaff should not give; a `missed` is one it should give and does not. This issue is " +
+    `${offInGenreNote(corpusCase.offInGenre)}A \`false-positive\` is a finding chaff should not give; a \`missed\` is one it should give and does not. This issue is ` +
       "kept by the chaff corpus cases workflow from the corpus's main: it is updated when the entries change and closed " +
       "when none is left, so an edit to this body is overwritten.",
     "",
@@ -281,6 +284,7 @@ export const judgeBodyOf = (cases: readonly CorpusCase[]): string => {
 const resolvedComment = (corpusCase: CorpusCase): string => {
   const { id } = corpusCase;
   if (settledOnMainOf(corpusCase) > 0) return settledComment(corpusCase);
+  if (corpusCase.offInGenre !== undefined) return offInGenreComment(corpusCase.id, corpusCase.offInGenre.genre);
   const left = [
     ...(corpusCase.judgeEntries.length > 0 ? [`its \`chaff test\` judge cases, which lint cannot resolve, are tracked in "${JUDGE_CASES_TITLE}"`] : []),
     ...(corpusCase.readingEntries > 0 ? ["its `needs: reading` entries stay in the corpus as judged"] : []),
