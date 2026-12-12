@@ -54,7 +54,8 @@ the genre: a rule that compares documents runs only when chaff is given two or m
 that reads meaning runs only under `npx chaffjs test` (below).
 
 Some rules read only one language and say so when they do not run: `ra-nuki` (見れる for 見られる) and `sa-ire`
-(読まさせて for 読ませて) are Japanese only.
+(読まさせて for 読ませて) are Japanese only, as is `honorific-for-own-side` (an honorific verb used for the writer's own
+side: 私がご覧になりました, 弊社の担当者がお越しになります).
 
 A run over several files prints only the files that have findings. To call one file clean, run chaff on that
 file alone and read its list.

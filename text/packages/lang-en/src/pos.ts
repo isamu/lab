@@ -4,6 +4,7 @@ import { loadLexicons } from "./lexicons.ts";
 import { blankLongRuns } from "./long-runs.ts";
 import { capitalisedGuessedVerbsAsNames, isOrdinaryWord, lowercasedAt, properNounChecked, rereadAt, sentenceInitialCommonWord } from "./proper-noun.ts";
 import { isStativeParticiple, stativeVocabulary } from "./stative-participle.ts";
+import { comparisonPhrases, inConditionalClause, opensComparison } from "./passive-outside.ts";
 import {
   isCapitalisedAdjective,
   isCapitalisedInterjection,
@@ -159,10 +160,13 @@ const LEXICONS = loadLexicons();
 
 const STATIVE = stativeVocabulary(LEXICONS);
 
+const COMPARISON = comparisonPhrases(LEXICONS);
+
 const isPassive = (tagged: readonly Tagged[], at: number): boolean => {
   if (tagged[at]?.pos !== "VBN") return false;
   const be = beBefore(tagged, at);
-  return be !== -1 && !inRelativeClause(tagged, be) && !isStativeParticiple(tagged, at, STATIVE);
+  if (be === -1 || inRelativeClause(tagged, be) || inConditionalClause(tagged, be)) return false;
+  return !isStativeParticiple(tagged, at, STATIVE) && !opensComparison(tagged, at, COMPARISON, state.vocabulary);
 };
 
 const wordsOf = (name: string): ReadonlySet<string> => new Set((LEXICONS[name] ?? []).map((entry) => entry.pattern.toLowerCase()));
