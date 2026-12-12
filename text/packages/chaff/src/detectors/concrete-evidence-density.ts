@@ -17,6 +17,7 @@ import {
   type AdviceWords,
   type IntentWords,
 } from "./concrete-evidence.ts";
+import { isInterviewerLine, tellsFirstHand } from "./concrete-evidence-voice.ts";
 import { letteredIndexEntries } from "./lettered-index.ts";
 
 /**
@@ -38,11 +39,18 @@ const openingOf = (sentence: Sentence | undefined, unit: ProseDocument["lengthUn
   return pieces.length <= OPENING[unit] ? pieces.join(joiner) : `${pieces.slice(0, OPENING[unit]).join(joiner)}…`;
 };
 
-const hasNumeralIn = (section: Section): boolean => section.sentences.some((sentence) => hasNumeral(sentence.tokens ?? []));
+const lowerPatternsOf = (doc: ProseDocument, id: string): string[] => (doc.lexicons[id] ?? []).map((entry) => entry.pattern.toLowerCase());
+
+/** 綴りの数がハイフンでつながる単位（five-hour、ten-mile）。 */
+const UNIT_LEXICONS = ["unit-time", "duration-day", "duration-week", "duration-month", "duration-year", "unit-length", "unit-mass"];
+
+const unitsOf = (doc: ProseDocument): string[] => UNIT_LEXICONS.flatMap((id) => lowerPatternsOf(doc, id));
+
+const hasNumeralIn = (section: Section, units: readonly string[]): boolean => section.sentences.some((sentence) => hasNumeral(sentence.tokens ?? [], units));
 
 /** 数字・コード・リンク・ドメイン名が書かれているか、数の語があるか。 */
-const concreteIn = (doc: ProseDocument, section: Section): boolean =>
-  CONCRETE.test(doc.source.slice(section.span.start, section.span.end)) || hasNumeralIn(section) || startsWithin(section.span, doc.links);
+const concreteIn = (doc: ProseDocument, section: Section, units: readonly string[]): boolean =>
+  CONCRETE.test(doc.source.slice(section.span.start, section.span.end)) || hasNumeralIn(section, units) || startsWithin(section.span, doc.links);
 
 /** これより短い節は、具体物があるべきか判断できない。 */
 const MIN_SENTENCES = 3;
@@ -57,22 +65,28 @@ const intentWordsOf = (doc: ProseDocument): IntentWords => ({
   endings: (doc.lexicons["intent-ending"] ?? []).map((entry) => entry.pattern),
 });
 
-const lowerPatternsOf = (doc: ProseDocument, id: string): string[] => (doc.lexicons[id] ?? []).map((entry) => entry.pattern.toLowerCase());
+type SentenceWords = { readonly advice: AdviceWords; readonly intent: IntentWords; readonly firstPerson: readonly string[] };
 
 /**
- * 文の半分以上が問い・指示・見込みや方針の節（質問の一覧、手引き、リスクと対策、答申の提言）は、数字で裏づける主張をしていない。
+ * 文の半分以上が問い・指示・見込みや方針・書き手が自分で見聞きしたことの節（質問の一覧、手引き、リスクと対策、答申の提言）は、数字で裏づける主張をしていない。
  * 番号だけの文（a.）は数えない。句点で閉じない箇条書きの項目（確かめる項目の一覧）は、主張でない文に数える。
  */
-const mostlyClaims = (sentences: readonly Sentence[], doc: ProseDocument, advice: AdviceWords, intent: IntentWords): boolean => {
+const mostlyClaims = (sentences: readonly Sentence[], doc: ProseDocument, words: SentenceWords): boolean => {
   const said = sentences.filter((sentence) => !isLabelOnly(sentence));
-  const claims = said.filter((sentence) => isClaim(sentence, doc.language, advice) && !statesIntent(sentence, intent) && !isListEntry(sentence, doc.listSpans));
+  const claims = said.filter(
+    (sentence) =>
+      isClaim(sentence, doc.language, words.advice) &&
+      !statesIntent(sentence, words.intent) &&
+      !isListEntry(sentence, doc.listSpans) &&
+      !tellsFirstHand(sentence.tokens ?? [], words.firstPerson),
+  );
   return claims.length * 2 > said.length;
 };
 
 export const concreteEvidence: Detector = (doc, options): Finding[] => {
   const entries = letteredIndexEntries(doc.sections);
-  const advice = adviceWordsOf(doc);
-  const intent = intentWordsOf(doc);
+  const words: SentenceWords = { advice: adviceWordsOf(doc), intent: intentWordsOf(doc), firstPerson: lowerPatternsOf(doc, "first-person-singular") };
+  const units = unitsOf(doc);
   const navigation = lowerPatternsOf(doc, "navigation-line");
   const conditionHeadings = lowerPatternsOf(doc, "condition-heading");
   const proseOf = (section: Section): Sentence[] => section.sentences.filter((sentence) => !isNavigationLine(sentence, navigation));
@@ -82,12 +96,13 @@ export const concreteEvidence: Detector = (doc, options): Finding[] => {
       sentences.length >= MIN_SENTENCES &&
       !entries.has(section) &&
       !isConditionHeading(section.unlabeledHeading ?? section.heading, conditionHeadings) &&
-      mostlyClaims(sentences, doc, advice, intent)
+      !sentences.some((sentence) => isInterviewerLine(sentence.text)) &&
+      mostlyClaims(sentences, doc, words)
     );
   });
   const families = new Map(sections.map((section) => [section, familyWithSlots(doc.sections, section)]));
   const familyOf = (section: Section): Section[] => families.get(section) ?? [section];
-  const bare = sections.filter((section) => familyOf(section).every((member) => !concreteIn(doc, member)));
+  const bare = sections.filter((section) => familyOf(section).every((member) => !concreteIn(doc, member, units)));
   // 構造の木と名前は求めるのに手間がかかる。指摘に届かない文書では求めない。
   const spans =
     bare.length < options.limit

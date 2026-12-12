@@ -1,0 +1,11 @@
+# Pronouns of the writer speaking for themself (I, me, my). A sentence with one tells what the writer saw or did (a
+# review, a personal essay); concrete-evidence-density does not count it as a claim asking for a figure. "We" and "our"
+# are left out: an organisation states its claims with them. Matched in lower case against a pronoun.
+id: first-person-singular
+language: en
+entries:
+  - pattern: i
+  - pattern: me
+  - pattern: my
+  - pattern: mine
+  - pattern: myself

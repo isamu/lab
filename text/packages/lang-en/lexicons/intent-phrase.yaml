@@ -22,3 +22,5 @@ entries:
   - pattern: we recommend
   - pattern: we propose
   - pattern: we suggest
+  - pattern: it is important that
+  - pattern: it's important that

@@ -20,8 +20,15 @@ const countsPlural = (tokens: readonly Token[], index: number): boolean => {
   return token?.pos === "NUM" && tokens[index + 1]?.features?.["Number"] === "Plur" && !isCompoundPart(token, tokens[index - 1]);
 };
 
+/** 数の語がハイフンで単位につながっている（a five-hour flight）。two-way・one-on-one の後ろは単位でない。 */
+const countsUnit = (tokens: readonly Token[], index: number, units: readonly string[]): boolean => {
+  const [token, hyphen, unit] = [tokens[index], tokens[index + 1], tokens[index + 2]];
+  return token?.pos === "NUM" && hyphen !== undefined && HYPHEN.test(hyphen.surface) && units.includes(unit?.surface.toLowerCase() ?? "");
+};
+
 /** 品詞が無ければ何も言わない。数字そのものは呼ぶ側が文字で見る。 */
-export const hasNumeral = (tokens: readonly Token[]): boolean => tokens.some((token, index) => isCardinal(token) || countsPlural(tokens, index));
+export const hasNumeral = (tokens: readonly Token[], units: readonly string[] = []): boolean =>
+  tokens.some((token, index) => isCardinal(token) || countsPlural(tokens, index) || countsUnit(tokens, index, units));
 
 /** 節の中で始まるものがある。節は見出しの直後から次の見出しの前まで。 */
 export const startsWithin = (section: Span, spans: readonly Span[]): boolean => spans.some((span) => span.start >= section.start && span.start < section.end);
@@ -97,6 +104,21 @@ const opensWithVerb = (tokens: readonly Token[], language: string): boolean => {
   return language === "en" && head !== undefined && isBaseVerb(head, next) && standsAlone(tokens, head) && next?.surface !== ":" && !isStatement(tokens);
 };
 
+/** 主節の前に置く語。前置詞・接続の語・副詞で始まり読点で閉じる前置き（If you can't move it, / In the evening,）。 */
+const OPENING_HEAD = new Set(["ADP", "SCONJ", "ADV"]);
+
+/** 前置きや文頭の接続詞（Or, And）を除いた主節。前置きが無ければ文のまま。 */
+const mainClause = (tokens: readonly Token[]): readonly Token[] => {
+  const head = tokens.find((token) => !SKIPPED.has(token.pos));
+  if (head === undefined) return tokens;
+  if (head.pos === "CCONJ") return tokens.slice(tokens.indexOf(head) + 1);
+  const comma = tokens.findIndex((token) => token.surface === ",");
+  return OPENING_HEAD.has(head.pos) && comma !== -1 ? tokens.slice(comma + 1) : tokens;
+};
+
+/** 動詞の原形で始まる指示。前置きや接続詞のあとの主節が動詞で始まっても同じ（In the evening, put a lamp behind it）。 */
+const isInstruction = (tokens: readonly Token[], language: string): boolean => opensWithVerb(tokens, language) || opensWithVerb(mainClause(tokens), language);
+
 /**
  * 読み手が裏づけを求められることを述べた文。問い（情報提供の依頼に並ぶ質問）と指示（安全の手引き）は主張ではなく、
  * 数字が欠けているとは言えない。
@@ -105,7 +127,7 @@ export const isClaim = (sentence: Pick<Sentence, "text" | "tokens">, language: s
   !isQuestion(sentence.text) &&
   !opensWith(sentence.text, words.openers) &&
   !endsWith(sentence.text, words.endings) &&
-  !opensWithVerb(sentence.tokens ?? [], language);
+  !isInstruction(sentence.tokens ?? [], language);
 
 /**
  * 見込み・あるべき姿・書き手の予定を述べる言い方。英語は文のどこかの語（may, should, we will）、日本語は文末（〜が期待される、〜すべきである）。

@@ -1,0 +1,11 @@
+# 書き手が自分を指す語（私、僕）。この語のある文は、書き手が自分で見聞きし、したことを書いた文（体験記、レビュー）で、
+# concrete-evidence-density は裏づけの数字を求める主張に数えない。「私たち」「弊社」は組織の主張にも使うので含めない。
+# 代名詞と読んだ語と比べる。
+id: first-person-singular
+language: ja
+entries:
+  - pattern: 私
+  - pattern: わたし
+  - pattern: 僕
+  - pattern: ぼく
+  - pattern: 俺
