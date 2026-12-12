@@ -295,6 +295,7 @@ export const HUMAN_SHARES: HumanShares = {
     speech: { documents: 7, fired: 0 },
     technical: { documents: 26, fired: 0 },
   },
+  "touten-uniformity": { blog: { documents: 14, fired: 0 } },
   "translationese-density": {
     academic: { documents: 5, fired: 0 },
     blog: { documents: 14, fired: 0 },

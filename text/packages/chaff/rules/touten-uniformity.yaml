@@ -1,0 +1,80 @@
+id: touten-uniformity
+layer: L1
+status: stable
+how_to_find: touten-uniformity
+languages: [ja]
+severity: info
+
+name:
+  ja: どの文にも読点が同じ数だけある
+  en: Every sentence carries the same number of 読点
+
+why:
+  ja: 人の文では、短い文には読点が無く、長い文には三つ四つ入ります。どの文にも読点が一つか二つずつ置かれ、数がほとんど変わらないのは、生成文に出やすい形です。日本語の生成文と人の文を統計で分けた研究でも、読点の置き方は手がかりの一つです。一文あたりの読点の数そのものは、人の文書のほうが多いこともあるので数えず、文ごとの数のばらつきだけを見ます。日本語の文書だけを測ります。
+  en: In a person's Japanese, a short sentence has no 読点 (、) and a long one has three or four. When every sentence carries one or two and the count hardly changes, the text has a shape common in generated Japanese; studies that tell generated Japanese from human writing by statistics use how 読点 are placed as one of the cues. The number per sentence alone is not counted, since human documents often have more; only how much it varies from sentence to sentence. Japanese documents only.
+
+message:
+  ja: 文ごとの読点の数がそろっています（{sentences} 文、ばらつき {count}%、{limit}% 以上ほしい）
+  en: "The number of 読点 hardly varies from sentence to sentence ({sentences} sentences, spread {count}%, want {limit}%)"
+
+how_to_fix:
+  ja: 読点は、読み違えそうな所にだけ打ってください。短い文の読点は消し、長い文は意味の切れ目で読点を足すか、二つに分けます。
+  en: Put a 読点 only where the sentence would otherwise be misread. Drop it from short sentences; in a long one, add one at the break in the meaning or split the sentence.
+
+# 文ごとの読点の数の、分散 ÷ 平均を 100 分率で持つ。下回ったら指摘する。平均とともに広がる数なので、変動係数ではなくこの比で比べる。
+# ブログでは、人の文書（rules:measure の人の文書と isamu/chaff-corpus の人の文書）のどれより低い所に置いた。生成文の多くはその下にある。
+levels: { strict: 50, normal: 40, relaxed: 30 }
+
+options:
+  min_sentences:
+    kind: count
+    default: 20
+    about:
+      ja: 測る文の数の下限。文が少ないと、人の書いた文書でもたまたま読点の数がそろって見えます
+      en: The fewest sentences measured. With few sentences, a person's writing can look even by chance
+
+# ブログのほかは、生成文と人の文書がこの数で分かれなかった（業務文書と説明書は人の文書にも低いものがあり、技術文書はさらに低いものがある）。
+# 法令と契約は、一文が長く読点がどの文にも多いのが普通なので測らない。
+use_for: [blog, legal, docs, academic, literature, speech]
+off_for:
+  legal: "Statutes and contracts write long sentences with 読点 in nearly every one; an even count is their norm."
+  docs: "Human manuals and help pages also keep the 読点 count even, so the measure does not tell them from generated text."
+  academic: "No generated academic documents were measured, so no limit could be placed."
+  literature: "Punctuation is the author's choice in literature."
+  speech: "A transcript's 読点 are the transcriber's, not the speaker's."
+sources: [zaitsu-jin-2023]
+
+group: ai-tells
+summary:
+  ja: どの文にも読点が一つか二つずつ置かれ、文ごとの数がほとんど変わらない日本語の文書
+  en: Japanese prose whose every sentence carries one or two 読点, hardly varying
+example:
+  ja:
+    config: { genre: blog/essay }
+    before: |
+      # 朝の散歩を続けて
+
+      朝の散歩を始めてから、三か月が過ぎました。最初の一週間は、起きるのがとてもつらかったです。目覚ましを二つ置いて、なんとか布団から出ていました。
+
+      外に出ると、空気が冷たくて気持ちがいいです。家の前の坂を下りて、川沿いの道を歩きます。川には毎朝、白い鳥が二羽来ています。橋の手前で、近所の人とよく会います。最初は会釈だけでしたが、今は少し話します。犬を連れた人も多く、名前を覚えました。
+
+      公園に着いたら、ベンチで少し休みます。そこで水を飲んで、今日の予定を考えます。帰り道は、パン屋の前を通ります。焼きたての匂いがして、つい寄りたくなります。家に戻ると、ちょうど七時ごろです。朝ごはんを食べて、仕事の準備をします。
+
+      散歩を始めてから、夜もよく眠れます。体重は、あまり変わっていません。それでも、気分はずっと軽くなりました。雨の日は、家の中で体を伸ばします。これからも、無理のない範囲で続けます。
+    after: |
+      # 朝の散歩を続けて
+
+      朝の散歩を始めて三か月になります。最初の一週間は起きるのがつらく、目覚ましを二つ置いて、どうにか布団から出ていました。
+
+      外は寒いです。家の前の坂を下り、川沿いの道を歩くと、毎朝同じ白い鳥が二羽、浅瀬に立っています。橋の手前では近所の人とよく会います。最初は会釈だけでした。今は天気の話くらいはするし、犬を連れた人なら、犬の名前のほうを先に覚えました。
+
+      公園のベンチで水を飲みます。帰りはパン屋の前を通るので、焼きたての匂いにつられて、週に一度は寄ってしまいます。家に着くのは七時ごろです。朝ごはんを食べてから仕事の準備をします。夜はよく眠れるようになりました。体重はほとんど変わっていません。それでも気分は軽いです。
+
+      雨の日は家の中で体を伸ばすだけにして、晴れたらまた歩きます。三か月続いたのは、たぶん、決まりを作らなかったからです。毎日でなくてもいい、遠くまで行かなくてもいい、と最初に決めていました。川沿いの桜が咲いたら写真を撮りに行くつもりです。近所の人に教わった遠回りの道も気に入っています。来月は少し早起きをして、日の出の時刻に、橋の上から川を見てみたいと思っています。明日も、晴れたら歩きます。
+
+not_flagged:
+  ja: 測るのは段落の文だけで、箇条書きの項目、見出し、「」『』で引いた言葉の中の読点は数えません。10 字に満たない短い文と、日本語でない文も数えません。測る文が 20 より少ない文書は、たまたまそろって見えることがあるので測りません（min_sentences で変えられます）。どの文にも読点が無い文書も言いません。一文の読点が多すぎる所は max-ten が見ます。
+  en: Only paragraph sentences are measured; list items, headings, and 読点 inside 「」『』 quotations are not counted, nor sentences under 10 characters or not in Japanese. A document with fewer than 20 measured sentences is not measured, since it can look even by chance (min_sentences changes it). A document with no 読点 at all is not reported. Too many 読点 in one sentence is max-ten's.
+level_meaning:
+  ja: 文ごとの読点の数のばらつき（分散 ÷ 平均）が {limit}% 未満なら指摘
+  en: reported when the spread of 読点 per sentence (variance over mean) is under {limit}%

@@ -233,6 +233,7 @@ you well"-type courtesies), `honesty-marker` ("Honestly,", 「正直、」, 「�
 "You've got this"), `cold-open` (an opening that piles a bare wish, a quoted echo of the previous sentence and a teaser),
 `section-reflection-ending` (nearly every section closing on a personal reflection: 「〜と思います」, "I think ..."),
 `paragraph-verdict-ending` (nearly every paragraph closing on a bare verdict: 「〜が重要です」, "... is essential"),
+`touten-uniformity` (Japanese blog prose whose every sentence carries the same one or two 読点),
 `unprompted-denial` (sentences that deny a premise nobody stated: 「〜の話ではありません」, "This isn't about tooling."), and the signals
 `ai-generated-composite` reads, among others). Most of them do not run in `technical/spec` or in the legal, docs, literature and
 speech genres; `assistant-residue` (words left from a pasted chat reply) runs in almost every genre. `npx chaffjs rules --json`
