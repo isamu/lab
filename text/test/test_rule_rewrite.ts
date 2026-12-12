@@ -38,7 +38,7 @@ const KEEPS_ONE: ReadonlySet<string> = new Set(["cushion-phrase-density", "exces
 /** Rules that count their word list's words in a sentence (読点, 的): an after keeps a few, under the limit. */
 const COUNTS_ITS_WORDS: ReadonlySet<string> = new Set(["max-ten", "teki-overuse", "adversative-ga-repeat", "demonstrative-opener-run"]);
 
-/** Rules whose word list names the context around a finding (する after 〜たり, 開始 after より, に限り after 等, 及び between 甲 and 乙, は after 時, は before a definition, "the" after "This isn't", the team that bounds everyone, the "we" a denial opens and the next sentence repeats), which an after keeps. */
+/** Rules whose word list names the context around a finding (する after 〜たり, 開始 after より, に限り after 等, 及び between 甲 and 乙, は after 時, は before a definition, "the" after "This isn't", the team that bounds everyone, the "we" a denial opens and the next sentence repeats, the のうち and "of" that tie a part to its whole), which an after keeps. */
 const LISTS_ITS_CONTEXT: ReadonlySet<string> = new Set([
   "tari-unpaired",
   "yori-as-from",
@@ -49,6 +49,7 @@ const LISTS_ITS_CONTEXT: ReadonlySet<string> = new Set([
   "over-general-claim",
   "unprompted-denial",
   "contrast-framing",
+  "part-share-mismatch",
 ]);
 
 /** Word lists a rule reads around a finding (便利な's な, the words that pair two items in a run of three, the members of the writer's own side) or passes over (the very first), not phrases it flags. */

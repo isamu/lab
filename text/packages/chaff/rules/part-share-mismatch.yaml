@@ -66,6 +66,8 @@ rewrite:
     pairs:
       - before: 200名のうち、150名（60%）
         after: 200名のうち、150名（75%）
+      - before: 正答率60%（150/200）
+        after: 正答率75%（150/200）
     keep:
       - 全体と部分と割合を並べて書く書き方
     avoid:
@@ -75,6 +77,8 @@ rewrite:
     pairs:
       - before: Of the 200 respondents, 150 (60%)
         after: Of the 200 respondents, 150 (75%)
+      - before: 150 out of 200 (60%)
+        after: 150 out of 200 (75%)
     keep:
       - giving the whole, the part and the share together
     avoid:
