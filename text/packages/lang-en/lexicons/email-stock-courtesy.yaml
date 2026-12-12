@@ -13,6 +13,17 @@ entries:
   - pattern: hope this email finds you well
   - pattern: hope this message finds you well
   - pattern: hope this finds you well
+  - pattern: hope you are well
+  - pattern: hope you're well
+  - pattern: hope you are doing well
+  - pattern: hope you're doing well
+  - pattern: hope all is well
+  - pattern: value working with you
+  - pattern: value our partnership
+  - pattern: thank you for your attention to this
+  - pattern: thank you for your prompt attention
+  - pattern: appreciate your prompt response
+  - pattern: appreciate your prompt attention
   - pattern: apologize for any inconvenience
   - pattern: apologise for any inconvenience
   - pattern: apologies for any inconvenience

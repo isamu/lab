@@ -65,6 +65,31 @@ describe("email-stock-courtesy", () => {
     assert.equal(findings("We would be happy to help with the move.\n\nI hope this finds you well.\n").length, 2);
   });
 
+  it("counts the plainer well-wishing and the valued-customer close", () => {
+    const overdue = [
+      "Dear Mr Ito,",
+      "",
+      "I hope you are well. Order 88 shipped on 2 May and the payment is now two weeks late.",
+      "",
+      "Could you confirm a date for the transfer?",
+      "",
+      "Thank you for your attention to this. We value working with you.",
+      "",
+    ].join("\n");
+    assert.deepEqual(
+      findings(overdue).map((finding) => finding.line),
+      [3, 7, 7],
+    );
+    const variants = [
+      "I hope you're doing well.",
+      "I hope all is well with you.",
+      "We really value our partnership.",
+      "Thank you for your prompt attention.",
+      "We appreciate your prompt response.",
+    ];
+    variants.forEach((sentence) => assert.equal(findings(`${sentence}\n\nI hope this email finds you well.\n`).length, 2, sentence));
+  });
+
   it("leaves one courtesy alone", () => {
     assert.deepEqual(findings("Hi Dana,\n\nI hope this email finds you well. The invoice for October is attached; it is due on 14 November.\n"), []);
   });
