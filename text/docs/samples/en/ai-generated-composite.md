@@ -109,7 +109,7 @@ post.md   blog/essay · English   genre from --genre
   ·  A closing that cheers the reader on
 
      "you won't regret it" and other cheering lines close the text: 2 (2 needed)
-     "Give it a try, you'll be glad you did", "You've got this", "Happy baking!" end a post by cheering the reader on instead of saying something. One is ordinary; several in the closing read like the stock ending of generated text.
+     "Give it a try, you'll be glad you did", "You've got this", "Happy baking!" end a post by cheering the reader on instead of saying something. One is ordinary; several in the closing read like the stock ending of generated text, and so does a blog post whose last paragraph ends on a single "Give it a try".
 
      → Drop the cheering and name the one thing from the text you want the reader to take away.
 
@@ -123,7 +123,7 @@ post.md   blog/essay · English   genre from --genre
   ·  A closing that cheers the reader on
 
      "you've got this" and other cheering lines close the text: 2 (2 needed)
-     "Give it a try, you'll be glad you did", "You've got this", "Happy baking!" end a post by cheering the reader on instead of saying something. One is ordinary; several in the closing read like the stock ending of generated text.
+     "Give it a try, you'll be glad you did", "You've got this", "Happy baking!" end a post by cheering the reader on instead of saying something. One is ordinary; several in the closing read like the stock ending of generated text, and so does a blog post whose last paragraph ends on a single "Give it a try".
 
      → Drop the cheering and name the one thing from the text you want the reader to take away.
 
