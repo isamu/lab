@@ -127,6 +127,24 @@ describe("a frame that measures an amount", () => {
   });
 });
 
+describe("a reframe written without not (en)", () => {
+  it("counts X matters less than Y, a comparison that demotes the X nobody said", () => {
+    assert.deepEqual(framed(en, "The price matters less than the habit."), ["The price matters less than the habit."]);
+    assert.deepEqual(framed(en, "The tools mattered less than the people using them."), ["The tools mattered less than the people using them."]);
+  });
+
+  it("counts was never … answered by It was in the next sentence, as wasn't", () => {
+    assert.deepEqual(framed(en, "The goal was never to win. It was to finish."), ["The goal was never to win."]);
+    assert.deepEqual(framed(en, "The rooms are never quiet. They are full of children."), ["The rooms are never quiet."]);
+  });
+
+  it("does not count an amount, a never answered by something else, or one denied again", () => {
+    assert.deepEqual(framed(en, "The delay matters less than 5 minutes a day."), []);
+    assert.deepEqual(framed(en, "The office was never open on Sundays. We called on Monday."), []);
+    assert.deepEqual(framed(en, "The build was never tested. It was not reviewed either."), []);
+  });
+});
+
 describe("「ではなく、〜です。」(ja)", () => {
   it("counts a sentence that closes with です or だ after ではなく、", () => {
     assert.deepEqual(framed(ja, "問題は道具ではなく、運用です。"), ["問題は道具ではなく、運用です。"]);
