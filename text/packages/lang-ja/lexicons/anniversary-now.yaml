@@ -1,0 +1,10 @@
+# 周年の文が今年のことだと言う語（elapsed-years-mismatch）。これの無い文の周年（「20周年を迎えました」）は、過去の周年かもしれないので見ない。
+id: anniversary-now
+language: ja
+entries:
+  - pattern: "今年"
+  - pattern: "本年"
+  - pattern: "おかげさまで"
+  - pattern: "お陰様で"
+  - pattern: "このたび"
+  - pattern: "この度"

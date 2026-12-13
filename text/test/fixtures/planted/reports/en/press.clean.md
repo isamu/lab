@@ -34,3 +34,7 @@ Table 1: Prices by plan
 ## Contact
 
 Minato Trading Co., Ltd., public relations: 03-0000-0000
+
+## About Minato Trading
+
+Founded in 2006, Minato Trading marks its 20th anniversary this year.

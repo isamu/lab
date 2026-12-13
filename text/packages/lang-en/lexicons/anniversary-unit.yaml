@@ -1,0 +1,5 @@
+# The word of an anniversary (elapsed-years-mismatch): "our 20th anniversary" is counted from the founding year.
+id: anniversary-unit
+language: en
+entries:
+  - pattern: "anniversary"
