@@ -110,6 +110,14 @@ describe("agentless-passive（英語）: 状態を表す過去分詞", () => {
     "This question is related to the budget.",
     "Several teams may be involved.",
     "The owner will be gone for a week.",
+    "The company is headquartered in a small town.",
+    "Order fulfilment was not affected.",
+    "Our notes are scattered across three tools.",
+    "The certificate was supposed to renew on its own.",
+    "The release date is tied to the partner launch.",
+    "Spare parts are not included in this offer.",
+    "The drop was concentrated in September.",
+    "Most of the growth is concentrated on mobile.",
   ].forEach((source) => {
     it(`valid: ${source}`, () => {
       assert.deepEqual(passivesIn(source), []);
@@ -129,6 +137,10 @@ describe("agentless-passive（英語）: 状態を表す過去分詞", () => {
     ["The missing file was located.", ["located"]],
     ["No issue was more discussed this year.", ["discussed"]],
     ["The model was overly simplified.", ["simplified"]],
+    ["Your comments were included.", ["included"]],
+    ["The ticket was closed.", ["closed"]],
+    ["Staff are expected to attend.", ["expected"]],
+    ["The boxes were tied with string.", ["tied"]],
   ];
 
   realPassives.forEach(([source, expected]) => {

@@ -208,6 +208,16 @@ describe("agentless-passive（日本語）: 受動でない「れる/られる�
     ["報道機関には個人も含まれる。", "治療は対症療法に限られます。"].forEach((source) => assert.equal(reported(source), false, source));
   });
 
+  it("valid: 決まりの中身の「免除される」と、受け取る側から言う「寄せられている」は指摘しない", () => {
+    ["会員は参加費が免除される。", "利用者から多くの意見が寄せられています。", "窓口には毎月相談が寄せられる。"].forEach((source) =>
+      assert.equal(reported(source), false, source),
+    );
+  });
+
+  it("invalid: 「た」で終わる「免除された」「寄せられた」は、誰かのした出来事として指摘する", () => {
+    ["今年度の会費が免除された。", "苦情が寄せられた。"].forEach((source) => assert.equal(reported(source), true, source));
+  });
+
   it("valid: 尊敬の「におかれましては」は指摘しない", () => {
     [
       "参考人におかれましては、御出席いただきありがとうございました。",
