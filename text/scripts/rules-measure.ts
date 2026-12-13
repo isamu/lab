@@ -82,10 +82,26 @@ const NO_TEAM_LIST: ReadonlySet<string> = new Set(
   ),
 );
 
+/**
+ * Why a rule did not run that says nothing about the document: it is for the other language, its genre leaves it out, it
+ * reads meaning, or it waits for a setting. Every other reason (a draft, no headings, one file, not Markdown) is what
+ * the rule needs and the document lacks: those documents are recorded as skipped, so a rule they leave unmeasured keeps its status.
+ */
+const NOT_THE_DOCUMENT: ReadonlySet<string> = new Set(
+  Object.values(REASONS).flatMap((reasons) => [
+    ...["ja", "en"].map((language) => reasons.otherLanguage(language)),
+    ...genreDataOf(readGenresText()).genres.map((genre) => reasons.presetOff(genre.id)),
+    reasons.semantic,
+    reasons.experimental,
+    reasons.optIn,
+    reasons.turnedOff,
+  ]),
+);
+
 const documentRunOf = (input: Input, result: RunResult): DocumentRun => {
-  const rules = ruleIds.get(input.language) ?? [];
-  const skipped = new Map(result.skipped.filter((skip) => !NO_TEAM_LIST.has(skip.why) && rules.includes(skip.rule)).map((skip) => [skip.rule, skip.why]));
-  const ran = new Set(rules.filter((rule) => !skipped.has(rule)));
+  const notRun = result.skipped.filter((skip) => !NO_TEAM_LIST.has(skip.why));
+  const skipped = new Map(notRun.filter((skip) => !NOT_THE_DOCUMENT.has(skip.why)).map((skip) => [skip.rule, skip.why]));
+  const ran = new Set((ruleIds.get(input.language) ?? []).filter((rule) => !notRun.some((skip) => skip.rule === rule)));
   return { group: input.genre.split("/")[0] ?? input.genre, ran, fired: new Set(result.findings.map((finding) => finding.rule)), skipped };
 };
 

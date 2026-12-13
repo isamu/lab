@@ -70,14 +70,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "business": 80,
-          "technical": 49
-        },
-        "why": "the business/report genre does not check it"
       }
     },
     "acronym-expansion-conflict": {
@@ -151,19 +143,6 @@
           "documents": 3,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 49
-        },
-        "why": "ja 向けの rule ではないため"
       }
     },
     "adverb-without-negation": {
@@ -196,19 +175,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 23,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 12,
@@ -251,19 +217,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -296,13 +249,6 @@
           "documents": 7,
           "fired": 7
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "technical": 49
-        },
-        "why": "the technical/spec genre does not check it"
       },
       "bench": {
         "planted": 4,
@@ -345,19 +291,6 @@
           "fired": 1
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 4,
         "found": 4,
@@ -398,12 +331,6 @@
           "documents": 26,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
       },
       "aiBench": {
         "hits": 6,
@@ -449,8 +376,7 @@
           "docs": 2,
           "legal": 12,
           "literature": 9,
-          "speech": 3,
-          "technical": 49
+          "speech": 3
         },
         "why": "the document has no headings below its title"
       },
@@ -496,12 +422,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
-      },
       "aiBench": {
         "hits": 5,
         "samples": 6,
@@ -543,19 +463,6 @@
           "documents": 27,
           "fired": 4
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
       },
       "bench": {
         "planted": 12,
@@ -710,12 +617,6 @@
           "documents": 26,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
       },
       "aiBench": {
         "hits": 6,
@@ -872,19 +773,6 @@
           "fired": 2
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -948,13 +836,11 @@
       "skipped": {
         "groups": {
           "academic": 10,
-          "blog": 23,
-          "business": 79,
+          "business": 4,
           "docs": 21,
           "legal": 35,
           "literature": 13,
-          "speech": 7,
-          "technical": 49
+          "speech": 7
         },
         "why": "the text is a draft (no From: or Date: header), and a draft's files are attached when sending, out of the text's sight"
       },
@@ -1030,19 +916,6 @@
           "documents": 4,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 49
-        },
-        "why": "not a rule for en"
       }
     },
     "bare-url-mix": {
@@ -1212,8 +1085,7 @@
         "groups": {
           "business": 2,
           "legal": 7,
-          "literature": 9,
-          "technical": 23
+          "literature": 9
         },
         "why": "the document is not Markdown"
       },
@@ -1314,8 +1186,7 @@
         "groups": {
           "business": 2,
           "legal": 7,
-          "literature": 9,
-          "technical": 23
+          "literature": 9
         },
         "why": "the document is not Markdown"
       },
@@ -1396,19 +1267,6 @@
           "documents": 22,
           "fired": 2
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 13,
@@ -1500,19 +1358,6 @@
           "documents": 27,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
       },
       "bench": {
         "planted": 13,
@@ -1668,14 +1513,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "business": 80,
-          "technical": 49
-        },
-        "why": "the business/report genre does not check it"
       }
     },
     "citation-style-mix": {
@@ -1700,14 +1537,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "business": 80,
-          "technical": 49
-        },
-        "why": "the business/report genre does not check it"
       }
     },
     "clause-chain": {
@@ -1744,19 +1573,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       }
     },
     "cliche": {
@@ -1867,13 +1683,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "business": 69,
-          "technical": 49
-        },
-        "why": "the business/report genre does not check it"
-      },
       "bench": {
         "planted": 6,
         "found": 6,
@@ -1921,12 +1730,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
-      },
       "aiBench": {
         "hits": 0,
         "samples": 6,
@@ -1967,12 +1770,11 @@
       },
       "skipped": {
         "groups": {
-          "business": 80,
           "legal": 7,
           "literature": 9,
           "technical": 4
         },
-        "why": "the business/report genre does not check it"
+        "why": "the document is not Markdown"
       },
       "bench": {
         "planted": 2,
@@ -2015,12 +1817,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
-      },
       "aiBench": {
         "hits": 0,
         "samples": 6,
@@ -2058,19 +1854,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 23,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 12,
@@ -2112,12 +1895,6 @@
           "documents": 26,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
       },
       "aiBench": {
         "hits": 2,
@@ -2197,12 +1974,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "technical": 49
-        },
-        "why": "the technical/spec genre does not check it"
       }
     },
     "connection-time-short": {
@@ -2275,19 +2046,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 13,
@@ -2366,19 +2124,6 @@
           "fired": 13
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 1,
         "found": 1,
@@ -2419,12 +2164,6 @@
           "documents": 26,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
       },
       "aiBench": {
         "hits": 5,
@@ -2813,13 +2552,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "technical": 49
-        },
-        "why": "the technical/spec genre does not check it"
       }
     },
     "dangling-figure-reference": {
@@ -2897,19 +2629,6 @@
           "documents": 27,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
       },
       "bench": {
         "planted": 13,
@@ -3347,12 +3066,11 @@
       },
       "skipped": {
         "groups": {
-          "business": 80,
           "legal": 7,
           "literature": 9,
           "technical": 4
         },
-        "why": "the business/report genre does not check it"
+        "why": "the document is not Markdown"
       }
     },
     "defined-name-repeated": {
@@ -3380,12 +3098,9 @@
       },
       "skipped": {
         "groups": {
-          "blog": 23,
-          "business": 80,
-          "legal": 1,
-          "technical": 49
+          "legal": 1
         },
-        "why": "the business/report genre does not check it"
+        "why": "条項の番号が本文に 7 個あるのに、番号として読めたのは 0 個のため（深い字下げや、行が本文につながった文書）"
       }
     },
     "defined-term-form": {
@@ -3413,12 +3128,9 @@
       },
       "skipped": {
         "groups": {
-          "blog": 23,
-          "business": 80,
-          "legal": 1,
-          "technical": 49
+          "legal": 1
         },
-        "why": "the business/report genre does not check it"
+        "why": "条項の番号が本文に 7 個あるのに、番号として読めたのは 0 個のため（深い字下げや、行が本文につながった文書）"
       }
     },
     "delivered-over-ordered": {
@@ -3531,12 +3243,11 @@
       },
       "skipped": {
         "groups": {
-          "business": 80,
           "legal": 7,
           "literature": 9,
           "technical": 4
         },
-        "why": "the business/report genre does not check it"
+        "why": "the document is not Markdown"
       }
     },
     "derived-figure-mismatch": {
@@ -3637,19 +3348,6 @@
           "documents": 4,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 23,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 49
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 3,
@@ -4131,14 +3829,6 @@
           "fired": 6
         }
       },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "business": 75,
-          "technical": 49
-        },
-        "why": "the business/report genre does not check it"
-      },
       "bench": {
         "planted": 4,
         "found": 4,
@@ -4180,19 +3870,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 36
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "aiBench": {
         "hits": 0,
         "samples": 6,
@@ -4226,14 +3903,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "business": 75,
-          "technical": 49
-        },
-        "why": "the business/report genre does not check it"
       },
       "bench": {
         "planted": 2,
@@ -4365,8 +4034,7 @@
         "groups": {
           "business": 2,
           "legal": 7,
-          "literature": 9,
-          "technical": 49
+          "literature": 9
         },
         "why": "the document is not Markdown"
       },
@@ -4378,20 +4046,7 @@
       }
     },
     "empty-conclusion": {
-      "groups": {},
-      "skipped": {
-        "groups": {
-          "academic": 10,
-          "blog": 23,
-          "business": 80,
-          "docs": 21,
-          "legal": 35,
-          "literature": 13,
-          "speech": 7,
-          "technical": 49
-        },
-        "why": "it reads meaning; npx chaffjs test runs it"
-      }
+      "groups": {}
     },
     "empty-intensifier": {
       "groups": {
@@ -4696,19 +4351,6 @@
           "fired": 1
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -4745,19 +4387,6 @@
           "documents": 3,
           "fired": 2
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 49
-        },
-        "why": "ja 向けの rule ではないため"
       },
       "bench": {
         "planted": 4,
@@ -4865,14 +4494,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "business": 80,
-          "technical": 49
-        },
-        "why": "the business/report genre does not check it"
       }
     },
     "filler-word": {
@@ -4901,13 +4522,6 @@
           "documents": 7,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "technical": 49
-        },
-        "why": "the technical/spec genre does not check it"
       },
       "bench": {
         "planted": 12,
@@ -5027,19 +4641,6 @@
           "fired": 2
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 5,
         "found": 5,
@@ -5047,20 +4648,7 @@
       }
     },
     "generic-opening": {
-      "groups": {},
-      "skipped": {
-        "groups": {
-          "academic": 10,
-          "blog": 23,
-          "business": 80,
-          "docs": 21,
-          "legal": 35,
-          "literature": 13,
-          "speech": 7,
-          "technical": 49
-        },
-        "why": "it reads meaning; npx chaffjs test runs it"
-      }
+      "groups": {}
     },
     "gpa-mismatch": {
       "groups": {
@@ -5133,19 +4721,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 11,
         "found": 11,
@@ -5185,12 +4760,11 @@
       },
       "skipped": {
         "groups": {
-          "business": 80,
           "legal": 7,
           "literature": 9,
           "technical": 4
         },
-        "why": "the business/report genre does not check it"
+        "why": "the document is not Markdown"
       },
       "bench": {
         "planted": 2,
@@ -5474,19 +5048,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 6,
         "found": 6,
@@ -5528,19 +5089,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -5577,12 +5125,6 @@
           "documents": 7,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "technical": 49
-        },
-        "why": "the technical/spec genre does not check it"
       },
       "aiBench": {
         "hits": 3,
@@ -5622,19 +5164,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 49
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 2,
         "found": 2,
@@ -5671,19 +5200,6 @@
           "documents": 4,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 49
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 2,
@@ -5726,19 +5242,6 @@
           "fired": 5
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -5775,19 +5278,6 @@
           "documents": 4,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 49
-        },
-        "why": "not a rule for en"
       }
     },
     "image-alt-text": {
@@ -5924,19 +5414,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 13,
@@ -6259,20 +5736,7 @@
       }
     },
     "kana-function-word": {
-      "groups": {},
-      "skipped": {
-        "groups": {
-          "academic": 10,
-          "blog": 23,
-          "business": 80,
-          "docs": 21,
-          "legal": 35,
-          "literature": 13,
-          "speech": 7,
-          "technical": 49
-        },
-        "why": "not a rule for en"
-      }
+      "groups": {}
     },
     "kanji-compound-slip": {
       "groups": {
@@ -6308,19 +5772,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       }
     },
     "katakana-density": {
@@ -6353,19 +5804,6 @@
           "documents": 4,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 49
-        },
-        "why": "not a rule for en"
       }
     },
     "katakana-long-vowel": {
@@ -6402,19 +5840,6 @@
           "documents": 22,
           "fired": 2
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 2,
@@ -6498,19 +5923,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -6552,19 +5964,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -6605,19 +6004,6 @@
           "documents": 22,
           "fired": 10
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 1,
@@ -6695,19 +6081,6 @@
           "documents": 27,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
       },
       "bench": {
         "planted": 13,
@@ -7013,19 +6386,6 @@
           "fired": 2
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 2,
         "found": 2,
@@ -7149,19 +6509,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -7239,19 +6586,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -7293,19 +6627,6 @@
           "fired": 1
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -7346,19 +6667,6 @@
           "documents": 27,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
       },
       "bench": {
         "planted": 13,
@@ -7639,19 +6947,6 @@
           "fired": 6
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 12,
         "found": 12,
@@ -7776,19 +7071,6 @@
           "fired": 2
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 12,
         "found": 12,
@@ -7829,19 +7111,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 2,
@@ -8172,19 +7441,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -8213,14 +7469,6 @@
           "documents": 7,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "business": 80,
-          "technical": 49
-        },
-        "why": "the business/report genre does not check it"
       }
     },
     "one-sentence-paragraph-run": {
@@ -8413,19 +7661,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 49
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "aiBench": {
         "hits": 0,
         "samples": 6,
@@ -8468,19 +7703,6 @@
           "fired": 3
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 2,
         "found": 2,
@@ -8517,13 +7739,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "business": 33,
-          "technical": 49
-        },
-        "why": "the technical/spec genre does not check it"
       },
       "bench": {
         "planted": 10,
@@ -8563,13 +7778,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "business": 80,
-          "technical": 49
-        },
-        "why": "the business/report genre does not check it"
       },
       "aiBench": {
         "hits": 0,
@@ -8649,12 +7857,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
-      },
       "aiBench": {
         "hits": 0,
         "samples": 6,
@@ -8695,12 +7897,11 @@
       },
       "skipped": {
         "groups": {
-          "business": 80,
           "legal": 7,
           "literature": 9,
           "technical": 4
         },
-        "why": "the business/report genre does not check it"
+        "why": "the document is not Markdown"
       }
     },
     "part-share-mismatch": {
@@ -8764,16 +7965,9 @@
       },
       "skipped": {
         "groups": {
-          "academic": 5,
-          "blog": 23,
-          "business": 80,
-          "docs": 11,
-          "legal": 15,
-          "literature": 9,
-          "speech": 3,
-          "technical": 49
+          "legal": 1
         },
-        "why": "not a rule for en"
+        "why": "条項の番号が本文に 7 個あるのに、番号として読めたのは 0 個のため（深い字下げや、行が本文につながった文書）"
       }
     },
     "party-role-name": {
@@ -8801,12 +7995,9 @@
       },
       "skipped": {
         "groups": {
-          "blog": 23,
-          "business": 80,
-          "legal": 1,
-          "technical": 49
+          "legal": 1
         },
-        "why": "the business/report genre does not check it"
+        "why": "条項の番号が本文に 7 個あるのに、番号として読めたのは 0 個のため（深い字下げや、行が本文につながった文書）"
       }
     },
     "percent-sum-mismatch": {
@@ -9059,13 +8250,11 @@
       },
       "skipped": {
         "groups": {
-          "blog": 23,
           "business": 5,
           "docs": 2,
           "legal": 12,
           "literature": 9,
-          "speech": 3,
-          "technical": 49
+          "speech": 3
         },
         "why": "the document has no headings below its title"
       },
@@ -9146,12 +8335,6 @@
           "documents": 49,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "business": 80
-        },
-        "why": "the business/report genre does not check it"
       }
     },
     "product-exceeds-maximum": {
@@ -9307,12 +8490,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "technical": 49
-        },
-        "why": "the technical/spec genre does not check it"
-      },
       "aiBench": {
         "hits": 0,
         "samples": 6,
@@ -9391,19 +8568,6 @@
           "fired": 5
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -9436,14 +8600,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "business": 22,
-          "technical": 49
-        },
-        "why": "the technical/spec genre does not check it"
       }
     },
     "quote-without-source": {
@@ -9472,13 +8628,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "business": 80,
-          "technical": 49
-        },
-        "why": "the business/report genre does not check it"
       },
       "bench": {
         "planted": 2,
@@ -9520,19 +8669,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 2,
@@ -10072,19 +9208,6 @@
           "fired": 3
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "bench": {
         "planted": 12,
         "found": 12,
@@ -10153,13 +9276,6 @@
           "documents": 7,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "technical": 49
-        },
-        "why": "the technical/spec genre does not check it"
       }
     },
     "required-listed-as-preferred": {
@@ -10302,14 +9418,6 @@
           "fired": 2
         }
       },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "business": 80,
-          "technical": 26
-        },
-        "why": "the business/report genre does not check it"
-      },
       "bench": {
         "planted": 2,
         "found": 2,
@@ -10349,12 +9457,11 @@
       },
       "skipped": {
         "groups": {
-          "business": 80,
           "legal": 7,
           "literature": 9,
           "technical": 4
         },
-        "why": "the business/report genre does not check it"
+        "why": "the document is not Markdown"
       }
     },
     "reversed-link": {
@@ -10444,20 +9551,7 @@
       }
     },
     "risk-disclosure": {
-      "groups": {},
-      "skipped": {
-        "groups": {
-          "academic": 10,
-          "blog": 23,
-          "business": 80,
-          "docs": 21,
-          "legal": 35,
-          "literature": 13,
-          "speech": 7,
-          "technical": 49
-        },
-        "why": "it reads meaning; npx chaffjs test runs it"
-      }
+      "groups": {}
     },
     "rule-of-three": {
       "groups": {
@@ -10493,12 +9587,6 @@
           "documents": 26,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
       },
       "aiBench": {
         "hits": 4,
@@ -10577,19 +9665,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       }
     },
     "sasete-itadaku": {
@@ -10622,19 +9697,6 @@
           "documents": 4,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 49
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 3,
@@ -10709,13 +9771,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "business": 80,
-          "technical": 23
-        },
-        "why": "the business/report genre does not check it"
-      },
       "aiBench": {
         "hits": 2,
         "samples": 6,
@@ -10758,12 +9813,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
-      },
       "aiBench": {
         "hits": 0,
         "samples": 6,
@@ -10801,12 +9850,6 @@
           "documents": 7,
           "fired": 2
         }
-      },
-      "skipped": {
-        "groups": {
-          "technical": 49
-        },
-        "why": "the technical/spec genre does not check it"
       },
       "bench": {
         "planted": 4,
@@ -10849,19 +9892,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 12,
         "found": 12,
@@ -10898,13 +9928,6 @@
           "documents": 26,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "business": 80,
-          "technical": 23
-        },
-        "why": "the business/report genre does not check it"
       },
       "aiBench": {
         "hits": 0,
@@ -10947,19 +9970,6 @@
           "documents": 27,
           "fired": 5
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
       },
       "bench": {
         "planted": 13,
@@ -11113,12 +10123,11 @@
       },
       "skipped": {
         "groups": {
-          "business": 80,
           "legal": 7,
           "literature": 9,
           "technical": 4
         },
-        "why": "the business/report genre does not check it"
+        "why": "the document is not Markdown"
       },
       "bench": {
         "planted": 2,
@@ -11161,19 +10170,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -11214,19 +10210,6 @@
           "documents": 27,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
       }
     },
     "step-reference-missing": {
@@ -11300,19 +10283,6 @@
           "documents": 27,
           "fired": 2
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 80,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
       },
       "bench": {
         "planted": 1,
@@ -11391,12 +10361,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
-      },
       "aiBench": {
         "hits": 1,
         "samples": 6,
@@ -11438,19 +10402,6 @@
           "documents": 22,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 12,
@@ -11709,19 +10660,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       }
     },
     "tari-unpaired": {
@@ -11758,19 +10696,6 @@
           "documents": 22,
           "fired": 3
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 13,
@@ -11848,19 +10773,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 13,
@@ -12098,19 +11010,6 @@
           "fired": 5
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 7,
         "found": 7,
@@ -12234,19 +11133,6 @@
           "documents": 4,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 23,
-          "business": 80,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 49
-        },
-        "why": "not a rule for en"
       }
     },
     "topic-predicate-distance": {
@@ -12283,19 +11169,6 @@
           "documents": 22,
           "fired": 5
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       }
     },
     "total-mismatch": {
@@ -12366,19 +11239,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 80,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 49
-        },
-        "why": "not a rule for en"
-      },
       "aiBench": {
         "hits": 0,
         "samples": 6,
@@ -12421,19 +11281,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 9,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
-      },
       "aiBench": {
         "hits": 0,
         "samples": 6,
@@ -12471,12 +11318,6 @@
           "documents": 49,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "business": 80
-        },
-        "why": "the business/report genre does not check it"
       }
     },
     "unbalanced-bracket": {
@@ -12642,12 +11483,6 @@
           "fired": 8
         }
       },
-      "skipped": {
-        "groups": {
-          "blog": 23
-        },
-        "why": "ジャンル blog/essay では見ないため"
-      },
       "bench": {
         "planted": 2,
         "found": 2,
@@ -12687,12 +11522,11 @@
       },
       "skipped": {
         "groups": {
-          "business": 80,
           "legal": 7,
           "literature": 9,
           "technical": 4
         },
-        "why": "the business/report genre does not check it"
+        "why": "the document is not Markdown"
       }
     },
     "undefined-term": {
@@ -12720,12 +11554,9 @@
       },
       "skipped": {
         "groups": {
-          "blog": 23,
-          "business": 80,
-          "legal": 1,
-          "technical": 49
+          "legal": 1
         },
-        "why": "the business/report genre does not check it"
+        "why": "条項の番号が本文に 7 個あるのに、番号として読めたのは 0 個のため（深い字下げや、行が本文につながった文書）"
       }
     },
     "unfilled-placeholder": {
@@ -12887,19 +11718,6 @@
           "fired": 6
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -12977,12 +11795,6 @@
           "fired": 0
         }
       },
-      "skipped": {
-        "groups": {
-          "technical": 23
-        },
-        "why": "the technical/spec genre does not check it"
-      },
       "aiBench": {
         "hits": 0,
         "samples": 6,
@@ -13020,12 +11832,6 @@
           "documents": 7,
           "fired": 1
         }
-      },
-      "skipped": {
-        "groups": {
-          "technical": 49
-        },
-        "why": "the technical/spec genre does not check it"
       }
     },
     "unrendered-emphasis": {
@@ -13079,20 +11885,7 @@
       }
     },
     "unsourced-number": {
-      "groups": {},
-      "skipped": {
-        "groups": {
-          "academic": 10,
-          "blog": 23,
-          "business": 80,
-          "docs": 21,
-          "legal": 35,
-          "literature": 13,
-          "speech": 7,
-          "technical": 49
-        },
-        "why": "it reads meaning; npx chaffjs test runs it"
-      }
+      "groups": {}
     },
     "unused-definition": {
       "groups": {
@@ -13253,14 +12046,6 @@
           "documents": 7,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "blog": 23,
-          "business": 80,
-          "technical": 49
-        },
-        "why": "the business/report genre does not check it"
       }
     },
     "vague-figure-reference": {
@@ -13459,12 +12244,11 @@
       },
       "skipped": {
         "groups": {
-          "business": 80,
           "legal": 7,
           "literature": 9,
           "technical": 4
         },
-        "why": "the business/report genre does not check it"
+        "why": "the document is not Markdown"
       }
     },
     "version-notation-variant": {
@@ -13536,12 +12320,11 @@
       },
       "skipped": {
         "groups": {
-          "business": 80,
           "legal": 7,
           "literature": 9,
           "technical": 4
         },
-        "why": "the business/report genre does not check it"
+        "why": "the document is not Markdown"
       }
     },
     "very-adjective": {
@@ -13651,12 +12434,6 @@
           "documents": 49,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "business": 80
-        },
-        "why": "the business/report genre does not check it"
       }
     },
     "weasel-word": {
@@ -13735,19 +12512,6 @@
           "fired": 5
         }
       },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 14,
-          "business": 39,
-          "docs": 10,
-          "legal": 21,
-          "literature": 4,
-          "speech": 4,
-          "technical": 22
-        },
-        "why": "ja 向けの rule ではないため"
-      },
       "bench": {
         "planted": 13,
         "found": 13,
@@ -13825,19 +12589,6 @@
           "documents": 22,
           "fired": 0
         }
-      },
-      "skipped": {
-        "groups": {
-          "academic": 5,
-          "blog": 23,
-          "business": 41,
-          "docs": 11,
-          "legal": 14,
-          "literature": 9,
-          "speech": 3,
-          "technical": 27
-        },
-        "why": "not a rule for en"
       },
       "bench": {
         "planted": 10,
