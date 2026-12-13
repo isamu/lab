@@ -1,0 +1,16 @@
+# 部分の数と、全体に占める割合を読む語（part-share-mismatch）。「200名のうち150名（75%）」。
+# group whole: 全体の数のすぐ後ろ（単位の後ろ）に立つ語。position after は数の後ろ。
+# group subset: 数の無い全体（「そのうち」「その中で」）。その後ろの数は、別の全体の部分なので比べない。
+# group lead: 括弧の中で割合の前に立ってよい語（「（全体の75%）」）。
+# group share-lead: 部分の前に割合を書くときの、割合の後ろの語（「75%にあたる150名」）。
+id: part-share-word
+language: ja
+entries:
+  - { pattern: "のうち", group: whole, position: after }
+  - { pattern: "中", group: whole, position: after }
+  - { pattern: "うち", group: subset }
+  - { pattern: "その中", group: subset }
+  - { pattern: "全体の", group: lead }
+  - { pattern: "にあたる", group: share-lead }
+  - { pattern: "に当たる", group: share-lead }
+  - { pattern: "に相当する", group: share-lead }

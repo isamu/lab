@@ -13,6 +13,17 @@ entries:
     group: end:zehi
   - pattern: ましょう
     group: end:zehi
+  - pattern: お試しください
+    group: end:zehi
+  # 「まずは〜から始めてみてください」: 結びで読み手の次の一歩を請け合う。「まずは設定を開きます」のような手順は終わりの語が無いので数えない。
+  - pattern: まずは
+    group: lead:mazu
+  - pattern: てみてください
+    group: end:mazu
+  - pattern: でみてください
+    group: end:mazu
+  - pattern: お試しください
+    group: end:mazu
   - pattern: きっと
     group: lead:kitto
   - pattern: はず

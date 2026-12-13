@@ -11,7 +11,7 @@ Or paste a draft into the [playground](https://isamu.github.io/lab/en/playground
 
 日本語の見本: [../ja/README.md](../ja/README.md)
 
-Rules with a sample: 274 / 274
+Rules with a sample: 275 / 275
 
 ## Readability
 
@@ -253,6 +253,7 @@ A date and its weekday, dates out of order, a total and its items: disagreements
 | [A net weight larger than the gross weight](net-over-gross.md) (`net-over-gross`) | A row of a packing list whose net weight is larger than its gross weight |
 | [Number in words differs from its figure](number-word-figure-mismatch.md) (`number-word-figure-mismatch`) | A number in words with a different figure in brackets, as "six (7) months" |
 | [Parameter table that does not match the signature](parameter-table-mismatch.md) (`parameter-table-mismatch`) | A parameter in only one of a signature and the parameter table under it |
+| [A part's share of the whole that its two numbers do not give](part-share-mismatch.md) (`part-share-mismatch`) | A share that a part and its whole do not give, as "150 of 200 (60%)" |
 | [Shares of a whole that do not add up to 100%](percent-sum-mismatch.md) (`percent-sum-mismatch`) | A breakdown whose percentages do not add up to 100% |
 | [A period other than the one the title reports](period-label-conflict.md) (`period-label-conflict`) | Not the title's period: Q3 in a Q2 release, tax year 2025 in a 2026 statement |
 | [An amount that is not the stated number of payments](period-multiple-mismatch.md) (`period-multiple-mismatch`) | An amount said to be 12 monthly payments that is not 12 times the monthly one |

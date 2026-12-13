@@ -1,5 +1,6 @@
-import type { Detector, Finding, Lexicon, LexiconEntry, Sentence } from "../plugin.ts";
+import type { Detector, DetectorOptions, Finding, Lexicon, LexiconEntry, ProseDocument, Sentence } from "../plugin.ts";
 import { closingSentences } from "../closing-paragraph.ts";
+import { isIn } from "../lexicon-genres.ts";
 import { comparableText, comparableWords, entryCloses, entryIn, entryOpens } from "./lexicon-match.ts";
 
 // 結びで読み手を励ます・請け合う文（ぜひ〜してみてください、きっと〜はず、You've got this）。語はどれも語彙表が持ち、
@@ -55,20 +56,43 @@ export const exhortationIn = (sentence: Sentence, words: ReturnType<typeof exhor
   words.phrases.find((entry) => entryIn(sentence, entry))?.pattern ??
   words.pairs.map((pair) => pairIn(sentence, pair)).find((entry) => entry !== undefined)?.pattern;
 
-/** 結び（最後の節の終わりの段落）で読み手を励ます・請け合う文の数。limit は指摘に要る数。 */
+/** The genres where one cheering line in the last paragraph reports on its own (the rule's final_paragraph_genres). */
+const aloneInGenre = (options: DetectorOptions): boolean => {
+  const genres = options.settings?.["final_paragraph_genres"];
+  const genre = options.genre;
+  return genre !== undefined && Array.isArray(genres) && genres.some((target: string) => isIn(genre, target));
+};
+
+type Hit = { readonly sentence: Sentence; readonly matched: string };
+
+/** The one hit that reports alone: in the document's last paragraph, in a genre that lets it. */
+const aloneHit = (doc: ProseDocument, hits: readonly Hit[], options: DetectorOptions): Hit | undefined => {
+  if (!aloneInGenre(options)) return undefined;
+  const last = doc.paragraphs.at(-1)?.sentences ?? [];
+  return hits.find((hit) => last.includes(hit.sentence));
+};
+
+const findingOf = (hit: Hit, count: number, limit: number, variant?: string): Finding => ({
+  rule: "",
+  severity: "info",
+  line: 0,
+  column: 0,
+  quote: hit.sentence.text.trim(),
+  values: { matched: hit.matched, count, limit, offset: hit.sentence.span.start },
+  ...(variant === undefined ? {} : { variant }),
+});
+
+/**
+ * 結び（最後の節の終わりの段落）で読み手を励ます・請け合う文の数。limit は指摘に要る数。final_paragraph_genres の genre では、
+ * 文書の最後の段落の 1 つだけでも指摘する（まずは〜から始めてみてください）。
+ */
 export const closingExhortation: Detector = (doc, options): Finding[] => {
   const words = exhortationWords(options.lexicon ?? []);
   const hits = closingSentences(doc.sections, doc.paragraphs).flatMap((sentence) => {
     const matched = exhortationIn(sentence, words);
     return matched === undefined ? [] : [{ sentence, matched }];
   });
-  if (hits.length < options.limit) return [];
-  return hits.map((hit) => ({
-    rule: "",
-    severity: "info",
-    line: 0,
-    column: 0,
-    quote: hit.sentence.text.trim(),
-    values: { matched: hit.matched, count: hits.length, limit: options.limit, offset: hit.sentence.span.start },
-  }));
+  if (hits.length >= options.limit) return hits.map((hit) => findingOf(hit, hits.length, options.limit));
+  const alone = aloneHit(doc, hits, options);
+  return alone === undefined ? [] : [findingOf(alone, 1, options.limit, "alone")];
 };

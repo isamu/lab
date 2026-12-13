@@ -167,6 +167,9 @@ Some rules read one language only: `ra-nuki` (見れる for 見られる) and `s
 Japanese only, and say so under "did not run" on an English document. So is `honorific-for-own-side`, an honorific
 verb used for the writer's own side (私がご覧になりました, 弊社の担当者がお越しになります).
 
+Some rules recompute a figure the text states: `part-share-mismatch` reports "Of the 200 respondents, 150 (60%)",
+where 150 of 200 is 75%.
+
 Some rules catch Markdown that does not render as meant: `heading-marker-no-space` reports a line such as
 `##Steps` or `#見出し`, which shows as text with the marks in it because the space after the marks is missing.
 
@@ -261,7 +264,7 @@ it is not meant to be one. Among the signs: `email-stock-courtesy`, two or more 
 ("I hope this email finds you well", "I apologize for any inconvenience") in one English email; `honesty-marker`, a sentence flagged
 as candid ("Honestly,", "if I'm being honest", 「正直、」), reported alone in blog posts and business documents; `inline-triad`, three short phrases strung on commas with no "and",
 again and again ("the table, the conversation, the feeling of being cared for", 「速く、安く、確実に」); `emoji-bullet`, list items that open with an emoji ("- ✅ Faster setup"); `bold-heading`, headings whose whole text is set in bold ("## **Important notice**"); `closing-exhortation`, a closing that cheers
-the reader on two or more times ("You've got this", 「ぜひ〜してみてください」); `cold-open`, an opening that piles a bare wish, a word of
+the reader on two or more times, or once in the last paragraph of a blog post ("You've got this", "Give it a try", 「まずは〜から始めてみてください」); `cold-open`, an opening that piles a bare wish, a word of
 the previous sentence repeated in quotes, and a teaser ("Sounds simple. It isn't.") before any situation or example; `section-reflection-ending`, nearly every section closing on a
 personal reflection ("I think ...", 「〜と思います」); `paragraph-verdict-ending`, nearly every paragraph closing on a bare verdict
 ("... is essential", 「〜が重要です」); `touten-uniformity`, Japanese prose whose every sentence carries the same one or two

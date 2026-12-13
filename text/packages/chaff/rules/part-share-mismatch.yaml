@@ -1,0 +1,85 @@
+id: part-share-mismatch
+layer: L3
+status: stable
+how_to_find: part-share
+# The words that tie a part to its whole and its share come from the language's part-share-word lexicon; the percent
+# signs from percent-unit, the marks of a rough figure from approximate-marker, the year units from calendar-year-unit.
+extra_word_lists: [part-share-word]
+severity: warning
+
+name:
+  ja: 部分の数と全体に占める割合が合わない
+  en: A part's share of the whole that its two numbers do not give
+
+why:
+  ja: 「回答者200名のうち、150名（60%）が満足」のように、全体の数・部分の数・割合を一つの文に書くと、読み手は割合を確かめずに信じます。数を一つだけ更新したとき、割合だけを前の調査から写したときに食い違います。一つの文に、全体の数（「200名のうち」「200人中」）、同じ単位の部分の数、その後ろの括弧の割合（「（60%）」「（全体の60%）」）、または部分の前の割合（「60%にあたる150名」）があるとき、部分を全体で割った割合と比べます。「150/200問（60%）」「正答率60%（150/200）」のように斜線で書いた部分と全体も読みます。割合は書いた桁までの切り捨て・四捨五入・切り上げを認めます（2/3 は 66% でも 67% でも合っています）。
+  en: 'When one sentence gives the whole, a part of it and the part''s share ("Of the 200 respondents, 150 (60%) were satisfied"), readers trust the share without checking it. It goes wrong when one number is updated and the others are not, or when the share is copied from last year''s survey. When a sentence has a whole ("of the 200 respondents", "out of 200"), a part after it with the share in brackets ("150 (60%)", "(60% of the total)"), or a part right before it with the share after the whole ("150 of the 200 respondents (60%)"), chaff divides the part by the whole and compares. A part over its whole written with a slash is read too ("150/200 (60%)", "60% (150/200)"). The share may be rounded down, to the nearest or up at its last written digit (2 of 3 is 66% or 67%).'
+
+message:
+  ja: 「{written}%」と書いていますが、{part}は{whole}の {computed}% です
+  en: '"{written}%" is written, but {part} of {whole} is {computed}%'
+
+how_to_fix:
+  ja: 全体の数、部分の数、割合のどれが正しいかを確かめて、ほかを直してください。
+  en: Check which of the whole, the part and the share is right, and correct the others.
+
+placeholders:
+  written:
+    ja: 書いた割合
+    en: the share written
+  part:
+    ja: 部分の数
+    en: the part
+  whole:
+    ja: 全体の数
+    en: the whole
+  computed:
+    ja: 計算した割合
+    en: the share computed
+
+levels: { strict: error, normal: warning, relaxed: info }
+
+use_for: [business, technical, blog, legal, docs, academic, literature, speech]
+
+group: facts
+summary:
+  ja: 「200名のうち150名（60%）」のように、部分を全体で割った割合と、書いた割合が合わない所
+  en: A share that a part and its whole do not give, as "150 of 200 (60%)"
+example:
+  ja:
+    before: 回答者200名のうち、150名（60%）が「満足」と答えました。
+    after: 回答者200名のうち、150名（75%）が「満足」と答えました。
+  en:
+    before: Of the 200 respondents, 150 (60%) said they were satisfied.
+    after: Of the 200 respondents, 150 (75%) said they were satisfied.
+
+not_flagged:
+  ja: 割合の前後に目安や限りの語があるもの（「約60%」「60%以上」）、全体や部分が目安の数のもの（「約200名」）、括弧の中が割合だけでないもの（「前年比10%増」「全国の3%」）、部分と全体の単位が違うもの（「1億円のうち3,000万円」）、全体の後ろで「そのうち」「of whom」と別の全体を立てた後の数、部分が全体より大きいもの、100% を超える割合、別の文に分かれた全体と部分、年らしい数の全体（「2025年のうち」「of the 2025 budget」）は比べません。表は読みません。
+  en: 'A share with a word of roughness or of a bound ("about 60%", "over 60%"), a rough whole or part ("of about 200"), a bracket holding more than the share ("up 10%", "3% nationally"), a part in another unit than its whole, a number after another whole with no number ("of whom", "of them"), a part larger than its whole, a share over 100%, a whole and a part in two sentences, and a whole that reads as a year ("of the 2025 budget") are not compared. Tables are not read.'
+level_meaning:
+  ja: 部分を全体で割った割合と書いた割合が、書いた桁で一つ以上違うとき指摘
+  en: reported when the share written is a step of its last digit or more from the part over the whole
+
+rewrite:
+  ja:
+    direction: 全体の数、部分の数、割合のうち正しいものを確かめ、ほかをそれに合わせてください。どれが正しいかは文書の外で確かめます。
+    pairs:
+      - before: 200名のうち、150名（60%）
+        after: 200名のうち、150名（75%）
+      - before: 正答率60%（150/200）
+        after: 正答率75%（150/200）
+    keep:
+      - 全体と部分と割合を並べて書く書き方
+    avoid:
+      - どれが正しいかを確かめずに割合だけを計算し直す
+  en:
+    direction: Check which of the whole, the part and the share is right, and make the others agree with it. Which one is right has to be checked outside the document.
+    pairs:
+      - before: Of the 200 respondents, 150 (60%)
+        after: Of the 200 respondents, 150 (75%)
+      - before: 150 out of 200 (60%)
+        after: 150 out of 200 (75%)
+    keep:
+      - giving the whole, the part and the share together
+    avoid:
+      - recomputing the share without checking which number is right

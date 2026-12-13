@@ -98,7 +98,8 @@ adding the one space; keep the level and the words. If the line was a tag or a n
 ## When numbers or dates disagree
 
 The group "Facts that disagree" in `npx chaffjs rules` checks what a sum or a calendar can settle. Among them:
-totals and their items, quantity times price, tax and net amounts, and percentages that should add up to 100%.
+totals and their items, quantity times price, tax and net amounts, percentages that should add up to 100%, and a
+part's share of its whole ("150 of 200 (60%)").
 Also a date and its weekday, dates and periods out of order, a reference number written two ways, and one fee or
 deadline given two values. Most of these are an `error`.
 
@@ -231,7 +232,7 @@ you well"-type courtesies), `honesty-marker` ("Honestly,", 「正直、」, 「�
 `bold-heading` (headings whose whole text is in bold: "## **Important notice**"),
 `emoji-bullet` (list items that open with an emoji: "- ✅ Faster setup"),
 `closing-exhortation` (a closing that cheers the reader on: 「ぜひ〜してみてください」,
-"You've got this"), `cold-open` (an opening that piles a bare wish, a quoted echo of the previous sentence and a teaser),
+"You've got this"; in a blog post, one in the last paragraph is enough), `cold-open` (an opening that piles a bare wish, a quoted echo of the previous sentence and a teaser),
 `section-reflection-ending` (nearly every section closing on a personal reflection: 「〜と思います」, "I think ..."),
 `paragraph-verdict-ending` (nearly every paragraph closing on a bare verdict: 「〜が重要です」, "... is essential"),
 `touten-uniformity` (Japanese blog prose whose every sentence carries the same one or two 読点),

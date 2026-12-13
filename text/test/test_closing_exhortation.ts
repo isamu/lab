@@ -44,6 +44,12 @@ describe("exhortationIn", () => {
     [en, "You've got this."],
     [en, "Happy baking!"],
     [en, "Happy baking!”"],
+    [ja, "まずは手元の小さなファイルで、設定を確かめるところから始めてみてください。"],
+    [ja, "まずは気になった一つから、お試しください。"],
+    [ja, "ぜひお試しください。"],
+    [en, "Give it a try."],
+    [en, "Why not give it a go this weekend?"],
+    [en, "Start small today."],
   ];
   cheering.forEach(([adapter, text]) => {
     it(`finds 「${text}」`, () => assert.notEqual(exhortationIn(sentenceOf(adapter, text), lexiconOf(adapter)), undefined));
@@ -55,6 +61,10 @@ describe("exhortationIn", () => {
     [ja, "明日は雨のはずです。"],
     [en, "I'm happy to help!"],
     [en, "Happy customers came back."],
+    [ja, "まずは設定ファイルを開きます。"],
+    [ja, "詳しくは公式の手引きをお試しください。"],
+    [en, "Start the server before the tests."],
+    [en, "We shipped it today."],
   ];
   plain.forEach(([adapter, text]) => {
     it(`does not find 「${text}」`, () => assert.equal(exhortationIn(sentenceOf(adapter, text), lexiconOf(adapter)), undefined));
@@ -70,10 +80,25 @@ describe("closing-exhortation", () => {
     assert.equal(findings("# Bread\n\nI baked bread every week.\n\nYou've got this. Happy baking!\n", en).length, 2);
   });
 
-  it("leaves one alone at normal, and reports it at strict", () => {
-    const one = "# 朝の散歩\n\n朝の散歩を半年続けました。\n\n起きる時刻が早くなりました。きっと続けられるはずです。\n";
+  it("leaves one alone at normal before the last paragraph, and reports it at strict", () => {
+    const one = "# 朝の散歩\n\n朝の散歩を半年続けました。\n\n起きる時刻が早くなりました。きっと続けられるはずです。\n\n体重は変わらなかった。\n";
     assert.deepEqual(findings(one, ja), []);
     assert.equal(findings(one, ja, "strict").length, 1);
+  });
+
+  it("reports one in the last paragraph of a blog post on its own", () => {
+    const ja1 =
+      "# 索引\n\n索引を張ると検索が速くなります。\n\n## まとめ\n\n索引は読む速さと書く速さの取引です。まずは小さな表で、実行計画を見るところから始めてみてください。\n";
+    const found = findings(ja1, ja, undefined, "blog/tech");
+    assert.equal(found.length, 1);
+    assert.equal(found[0]?.variant, "alone");
+    const en1 = "# Indexes\n\nAn index makes reads faster.\n\n## Wrapping up\n\nAn index trades write speed for read speed. Give it a try on a small table.\n";
+    assert.equal(findings(en1, en, undefined, "blog/tech").length, 1);
+  });
+
+  it("keeps two needed for one in the last paragraph outside blogs", () => {
+    const report = "# 報告\n\n索引を張りました。\n\nまずは小さな表で、実行計画を見るところから始めてみてください。\n";
+    assert.deepEqual(findings(report, ja, undefined, "business/report"), []);
   });
 
   it("leaves cheering outside the closing alone", () => {

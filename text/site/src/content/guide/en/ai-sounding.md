@@ -136,7 +136,7 @@ Legal documents, manuals, literature and transcripts are written differently, so
 | `assistant-residue` | What is left of a chat reply ("I hope this helps", "As of my last knowledge update"); in Japanese, a reply's opener (「もちろんです！」) counts only in the first paragraph and its offer to do more (「ご希望があれば〜しましょうか？」) only in the last, never in an email |
 | `email-stock-courtesy` | Two or more stock email courtesies in one email ("I hope this email finds you well", "I apologize for any inconvenience") (English documents only) |
 | `honesty-marker` | A sentence flagged as candid ("Honestly,", "if I'm being honest", "my honest take"); one is reported (blog posts and business documents only) |
-| `closing-exhortation` | A closing that cheers the reader on or promises the outcome, two or more times ("You've got this", "Happy baking!") |
+| `closing-exhortation` | A closing that cheers the reader on or promises the outcome, two or more times, or once in the last paragraph of a blog post ("You've got this", "Happy baking!", "Give it a try") |
 | `section-reflection-ending` | Half or more of the sections closing on a personal reflection ("I think ...", "I feel ..."), in a document with at least 4 sections that hold a paragraph |
 | `paragraph-verdict-ending` | Many paragraphs closing on a bare verdict ("... is essential", "... is crucial"), in a document with at least 5 paragraphs |
 | `cold-open` | An opening with no situation or example that piles a bare wish ("You want to ..."), a word of the previous sentence repeated in quotes ("That 'almost' is the problem") and a teaser ("Sounds simple. It isn't.") |
