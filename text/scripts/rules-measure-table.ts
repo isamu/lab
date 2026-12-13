@@ -23,6 +23,7 @@ const benchCell = (measure: RuleMeasure): string => {
 
 const decisionCell = (standing: Standing | undefined): string => {
   if (standing === undefined) return NONE;
+  if (standing.kind === "kept") return `kept (${standing.why})`;
   if (standing.kind !== "normal" && standing.kind !== "info") return standing.kind;
   return standing.off.length === 0 ? standing.kind : `${standing.kind}, off: ${standing.off.join(" ")}`;
 };

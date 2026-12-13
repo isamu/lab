@@ -148,7 +148,7 @@ Guide: Email and letter (business/email)
   - Is everything said to be attached actually attached?
   - Are the greeting, the closing and the signature in place?
 
-  Rules that matter most for this genre: closing-cliche, concrete-evidence-density, cushion-phrase-density, email-greeting-closing, email-stock-courtesy, email-subject-length, request-without-deadline, risk-disclosure, unsourced-number
+  Rules that matter most for this genre: attachment-not-attached, closing-cliche, concrete-evidence-density, cushion-phrase-density, email-greeting-closing, email-stock-courtesy, email-subject-length, request-without-deadline, risk-disclosure, unsourced-number
   Change it with guide: in chaff.yaml; leave it out with --no-guide.
 
 ════════════════════════════════════════════════════════════

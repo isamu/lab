@@ -24,6 +24,7 @@ import {
   benchRowOf,
   groupShares,
   overallShares,
+  ruleSkips,
   withoutBaseline,
   type DocumentRun,
   type GroupShare,
@@ -82,9 +83,10 @@ const NO_TEAM_LIST: ReadonlySet<string> = new Set(
 );
 
 const documentRunOf = (input: Input, result: RunResult): DocumentRun => {
-  const skipped = new Set(result.skipped.filter((skip) => !NO_TEAM_LIST.has(skip.why)).map((skip) => skip.rule));
-  const ran = new Set((ruleIds.get(input.language) ?? []).filter((rule) => !skipped.has(rule)));
-  return { group: input.genre.split("/")[0] ?? input.genre, ran, fired: new Set(result.findings.map((finding) => finding.rule)) };
+  const rules = ruleIds.get(input.language) ?? [];
+  const skipped = new Map(result.skipped.filter((skip) => !NO_TEAM_LIST.has(skip.why) && rules.includes(skip.rule)).map((skip) => [skip.rule, skip.why]));
+  const ran = new Set(rules.filter((rule) => !skipped.has(rule)));
+  return { group: input.genre.split("/")[0] ?? input.genre, ran, fired: new Set(result.findings.map((finding) => finding.rule)), skipped };
 };
 
 const runSet = async (set: readonly Input[]): Promise<DocumentRun[]> => {
@@ -157,13 +159,16 @@ const benchOf = (rule: string): RuleMeasure["bench"] => {
   return existsSync(path) ? benchRowOf(readFileSync(path, "utf8")) : undefined;
 };
 
-const measurementOf = (shares: Record<string, Record<string, GroupShare>>, baseline: Record<string, GroupShare> | undefined): Measurement => {
+const measurementOf = (runs: readonly DocumentRun[], baseline: Record<string, GroupShare> | undefined): Measurement => {
+  const shares = groupShares(runs);
+  const skips = ruleSkips(runs);
   const ai = aiBenchRows(readFileSync(AI_EXPECTED, "utf8"));
   const ids = [...new Set([...ruleIds.values()].flat())].toSorted((left, right) => left.localeCompare(right, "en"));
   const rules = ids.map((rule): [string, RuleMeasure] => {
     const bench = benchOf(rule);
     const measure: RuleMeasure = {
       groups: shares[rule] ?? {},
+      ...(skips[rule] === undefined ? {} : { skipped: skips[rule] }),
       ...(bench === undefined ? {} : { bench }),
       ...(ai[rule] === undefined ? {} : { aiBench: ai[rule] }),
       ...(baseline?.[rule] === undefined ? {} : { baseline: baseline[rule] }),
@@ -177,7 +182,7 @@ const measure = async (): Promise<Measurement> => {
   const from = argValue("--from");
   if (from !== undefined) return readMeasurement(from);
   const baselineDir = argValue("--baseline");
-  const corpus = groupShares(await runAll(corpusInputs()));
+  const corpus = await runAll(corpusInputs());
   const baseline =
     baselineDir === undefined ? undefined : overallShares(await runAll(baselineInputs(baselineDir, argValue("--baseline-genre") ?? DEFAULT_BASELINE_GENRE)));
   return measurementOf(corpus, baseline);
