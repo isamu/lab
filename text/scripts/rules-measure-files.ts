@@ -139,6 +139,7 @@ export const policyProblems = (measurement: Measurement, precision: PrecisionMea
 };
 
 const rewriteRule = (rule: RuleDefinition, standing: Standing): string | undefined => {
+  if (standing.kind === "kept") return `${rule.id}: kept ${rule.status} (too few documents to measure: ${standing.why})`;
   if (standing.kind === "judge" || rule.status === "deprecated") return undefined;
   const path = rulePath(rule.id);
   const before = readFileSync(path, "utf8");
@@ -171,6 +172,8 @@ export const applyMeasurement = (measurement: Measurement, precision: PrecisionM
     return line === undefined ? [] : [line];
   });
   const offs = [...standings.entries()].flatMap(([rule, standing]) => offGroupsOf(standing).map((group) => ({ group, rule })));
-  standings.forEach((standing, rule) => rewriteOffs(rule, offGroupsOf(standing)));
+  standings.forEach((standing, rule) => {
+    if (standing.kind !== "kept") rewriteOffs(rule, offGroupsOf(standing));
+  });
   return [...changed, ...offs.map((off) => `${off.rule}: off for ${off.group}`)];
 };

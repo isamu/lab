@@ -308,6 +308,7 @@ Run `yarn corpus:fetch` first: a pinned document that is missing stops the run, 
 
 From how often the rule reports on those human documents, it sets the rule's `status` and `severity`.
 It also writes a group it measured the rule off for into `off_for` as `measured by yarn rules:measure`.
+A document the rule did not run on because what it needs was not there (a sent message, headings, a second file) is not counted. When that leaves no group with enough documents, the rule keeps its status, and `corpus/rules-measure.json` records under `skipped` how many documents it was skipped on and why.
 `yarn test` stops when a rule's placement no longer matches the measurement in `corpus/rules-measure.json`.
 
 How often a rule is right decides too. In [isamu/chaff-corpus](https://github.com/isamu/chaff-corpus), people judge each finding chaff gives on real documents: correct or false positive.

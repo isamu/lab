@@ -3,7 +3,7 @@ layer: L1
 status: stable
 how_to_find: space-before-punctuation
 languages: [en]
-severity: warning
+severity: info
 
 name:
   ja: 句読点の前に空白がある
@@ -21,7 +21,7 @@ how_to_fix:
   ja: 空白を消して、句読点を前の語に付けてください。
   en: Delete the space and attach the mark to the word before it.
 
-levels: { strict: error, normal: warning, relaxed: info }
+levels: { strict: warning, normal: info, relaxed: info }
 
 use_for: [business, technical, blog, legal, docs, academic, literature, speech]
 

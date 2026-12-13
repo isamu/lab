@@ -35,7 +35,7 @@ garden-quote.md   business/email · English   genre from --genre
 
     he garden on Tuesday . We can rebuild the
 
-  ⚠  Space before punctuation
+  ·  Space before punctuation
 
      A space before "."
      English attaches punctuation to the word before it. A space before it ("word .", "(word) ,") can leave the mark alone at the start of the next line, and reads as a space left over from an edit. Periods, commas, semicolons, question marks and exclamation marks are checked. A colon ("Note : "), dots spaced out as an ellipsis or a leader in a table of contents (". . .", also when a line break falls between the dots), a dot that starts the next word (".NET", ".5"), a mark after a number ("[ 1 , N ]" in a formula), code and URLs are not counted, nor are two or more spaces before the mark (a line laid out like a table).
@@ -49,7 +49,7 @@ garden-quote.md   business/email · English   genre from --genre
 
     ll in the same brick , and it will take fo
 
-  ⚠  Space before punctuation
+  ·  Space before punctuation
 
      A space before ","
      English attaches punctuation to the word before it. A space before it ("word .", "(word) ,") can leave the mark alone at the start of the next line, and reads as a space left over from an edit. Periods, commas, semicolons, question marks and exclamation marks are checked. A colon ("Note : "), dots spaced out as an ellipsis or a leader in a table of contents (". . .", also when a line break falls between the dots), a dot that starts the next word (".NET", ".5"), a mark after a number ("[ 1 , N ]" in a formula), code and URLs are not counted, nor are two or more spaces before the mark (a line laid out like a table).
@@ -63,7 +63,7 @@ garden-quote.md   business/email · English   genre from --genre
 
     will take four days . The written quote
 
-  ⚠  Space before punctuation
+  ·  Space before punctuation
 
      A space before "."
      English attaches punctuation to the word before it. A space before it ("word .", "(word) ,") can leave the mark alone at the start of the next line, and reads as a space left over from an edit. Periods, commas, semicolons, question marks and exclamation marks are checked. A colon ("Note : "), dots spaced out as an ellipsis or a leader in a table of contents (". . .", also when a line break falls between the dots), a dot that starts the next word (".NET", ".5"), a mark after a number ("[ 1 , N ]" in a formula), code and URLs are not counted, nor are two or more spaces before the mark (a line laid out like a table).
@@ -75,7 +75,7 @@ garden-quote.md   business/email · English   genre from --genre
 
 ────────────────────────────────────────────────────────────
 
-  3 warnings   All judged by machine
+  3 notes   All judged by machine
               (the same text gives the same result every time)
 
   The text was not changed. Fixing it is the writer's job.
@@ -129,8 +129,8 @@ $ npx chaffjs explain space-before-punctuation --genre business/email
   How to fix: Delete the space and attach the mark to the word before it.
 
   Levels (there is no limit to count to; a level sets how a finding is marked):
-    strict   error
-  → normal   warning
+    strict   warning
+  → normal   note
     relaxed  note
     off      not checked
 

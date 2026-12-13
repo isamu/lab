@@ -5,7 +5,7 @@ how_to_find: cross-doc-fact-conflict
 # documents: compares the files of one run, so it runs only when chaff is given two or more files, or a folder.
 requires: [quantities, documents]
 uses: [pos]
-severity: warning
+severity: info
 
 name:
   ja: ファイルによって違う値が書いてある項目
@@ -23,7 +23,7 @@ how_to_fix:
   ja: どちらの値が正しいかを確かめて、違うほうを直してください。別のもの（別のプラン、別の版）の値なら、項目名にそれを書き分けてください（「プロプランの月額料金」）。
   en: Check which value is right and correct the other. If they are values of different things (another plan, another release), say so in the item name ("Pro plan monthly fee").
 
-levels: { normal: warning, relaxed: info }
+levels: { normal: info, relaxed: info }
 
 use_for: [business, technical, blog, legal, docs, academic, literature, speech]
 

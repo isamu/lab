@@ -51,10 +51,15 @@ export const heldOnGroups = (data: GenreData, rule: string): Set<string> =>
  *   experimental: no group has enough documents it ran on; runs only with --experimental
  *   normal:       on, at its own level
  *   info:         on, but its findings are information (reports on too many human documents, or a bench finding was wrong)
+ *   kept:         not placed: too few documents had what it needs to run (why: chaff's reason), so its status stays as written
  * `off` lists the groups it reports on most human documents of, and those its judged findings are rarely right in;
  * it is off for every genre in them.
  */
-export type Standing = { readonly kind: "judge" } | { readonly kind: "experimental" } | { readonly kind: "normal" | "info"; readonly off: readonly string[] };
+export type Standing =
+  | { readonly kind: "judge" }
+  | { readonly kind: "experimental" }
+  | { readonly kind: "kept"; readonly why: string }
+  | { readonly kind: "normal" | "info"; readonly off: readonly string[] };
 
 type RuleFacts = Pick<RuleDefinition, "id" | "layer" | "status">;
 
@@ -71,11 +76,27 @@ const decidingShares = (measure: RuleMeasure): (readonly [string, number])[] =>
     .map(([group, share]) => [group, shareOf(share)] as const);
 
 /**
+ * Why the measurement cannot place the rule, or undefined when it can: no group has enough documents the rule ran on,
+ * but one would have, counting the documents chaff skipped it on because what it needs was not there. A rule with no
+ * evidence is not shown to be noisy, so it is neither demoted nor promoted.
+ */
+export const keptBySkips = (measure: Pick<RuleMeasure, "groups" | "skipped">): string | undefined => {
+  const groups = new Set([...Object.keys(measure.groups), ...Object.keys(measure.skipped?.groups ?? {})]);
+  const ran = (group: string): number => measure.groups[group]?.documents ?? 0;
+  const skipped = (group: string): number => measure.skipped?.groups[group] ?? 0;
+  if ([...groups].some((group) => ran(group) >= MIN_DOCUMENTS)) return undefined;
+  const shortBySkips = [...groups].some((group) => skipped(group) > 0 && ran(group) + skipped(group) >= MIN_DOCUMENTS);
+  return shortBySkips ? measure.skipped?.why : undefined;
+};
+
+/**
  * handOff: the groups the rule's off_for already turns it off for (a written reason, not a measurement).
  * lowPrecision: the groups lowPrecisionGroups names for the rule.
  */
 export const standingOf = (rule: RuleFacts, measure: RuleMeasure | undefined, handOff: ReadonlySet<string>, lowPrecision: readonly string[] = []): Standing => {
   if (rule.layer === "L4") return { kind: "judge" };
+  const kept = measure === undefined ? undefined : keptBySkips(measure);
+  if (kept !== undefined) return { kind: "kept", why: kept };
   const shares = measure === undefined ? [] : decidingShares(measure);
   if (measure === undefined || shares.length === 0) return { kind: "experimental" };
   const crowded = shares.filter(([, share]) => share > OFF_MIN_SHARE).map(([group]) => group);
@@ -100,7 +121,7 @@ const genresOf = (data: GenreData, group: string): string[] => data.genres.map((
 export type MeasuredOff = { readonly group: string; readonly rule: string };
 
 const statusProblem = (rule: RuleFacts, standing: Standing): string[] => {
-  if (rule.status === "deprecated" || standing.kind === "judge") return [];
+  if (rule.status === "deprecated" || standing.kind === "judge" || standing.kind === "kept") return [];
   const wanted = standing.kind === "experimental" ? "experimental" : "stable";
   return rule.status === wanted ? [] : [`${rule.id}: status is ${rule.status}, the measurement says ${wanted}`];
 };
@@ -118,6 +139,7 @@ const offProblems = (rule: RuleFacts, standing: Standing, data: GenreData): stri
 };
 
 const unmeasuredOffs = (rule: RuleFacts, standing: Standing, marks: readonly MeasuredOff[]): string[] => {
+  if (standing.kind === "kept") return [];
   const off = standing.kind === "normal" || standing.kind === "info" ? standing.off : [];
   return marks
     .filter((mark) => mark.rule === rule.id && !off.includes(mark.group))

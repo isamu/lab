@@ -305,6 +305,7 @@ off_for:
 先に `yarn corpus:fetch` を走らせます。固定した文書が欠けていると止まり、取ってきた文書でも固定していないものは使いません。
 人の文書にどれだけ指摘が出るかから、ルールの `status` と `severity` を書きます。
 測って止めた group は、`off_for` に `measured by yarn rules:measure` と書かれます。
+要るもの（送ったメールのヘッダー、見出し、二つ目のファイル）が無くてルールが動かなかった文書は数えません。そのため文書が足りる group が無くなったときは、ルールの `status` はそのままで、`corpus/rules-measure.json` の `skipped` に、動かなかった文書の数と理由が書かれます。
 ルールの置き場所が `corpus/rules-measure.json` の測った結果と合わなくなると、`yarn test` が止まります。
 
 指摘がどれだけ正しいかでも決めます。[isamu/chaff-corpus](https://github.com/isamu/chaff-corpus) では、実際の文書に chaff が出す指摘を一つずつ、人が正しい・誤検出と判定しています。

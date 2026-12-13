@@ -1,8 +1,13 @@
 // The numbers behind `yarn rules:measure`: on how many human documents of each genre group a rule fires, and how its
 // findings fared in the bench and the AI-shape bench. Pure; scripts/rules-measure.ts runs chaff and reads the files.
 
-/** One document's run: its genre group, the rules that ran on it and the rules that reported on it. */
-export type DocumentRun = { readonly group: string; readonly ran: ReadonlySet<string>; readonly fired: ReadonlySet<string> };
+/** One document's run: its genre group, the rules that ran on it, the rules that reported on it, and why each skipped rule did not run. */
+export type DocumentRun = {
+  readonly group: string;
+  readonly ran: ReadonlySet<string>;
+  readonly fired: ReadonlySet<string>;
+  readonly skipped?: ReadonlyMap<string, string>;
+};
 
 /** Of the documents of one group a rule ran on, how many it reported on. */
 export type GroupShare = { readonly documents: number; readonly fired: number };
@@ -13,8 +18,12 @@ export type BenchRow = { readonly planted: number; readonly found: number; reado
 /** The AI-shape bench's row for a rule, both languages together: hits on generated-style text, alarms on the human and rewritten text. */
 export type AiBenchRow = { readonly hits: number; readonly samples: number; readonly falseAlarms: number; readonly cleanSamples: number };
 
+/** The documents of each group a rule did not run on because what it needs was not there, and the commonest reason chaff gave. */
+export type RuleSkips = { readonly groups: Readonly<Record<string, number>>; readonly why: string };
+
 export type RuleMeasure = {
   readonly groups: Readonly<Record<string, GroupShare>>;
+  readonly skipped?: RuleSkips;
   readonly bench?: BenchRow;
   readonly aiBench?: AiBenchRow;
   /** Of the baseline documents (--baseline), how many it ran on and reported on. Never committed. */
@@ -42,6 +51,29 @@ const sortedRecord = <T>(entries: Iterable<readonly [string, T]>): Record<string
 export const groupShares = (runs: readonly DocumentRun[]): Record<string, Record<string, GroupShare>> =>
   sortedRecord(
     [...runs.reduce(countRun, new Map<string, Map<string, GroupShare>>()).entries()].map(([rule, groups]) => [rule, sortedRecord(groups.entries())] as const),
+  );
+
+type SkipCounts = { readonly groups: Map<string, number>; readonly reasons: Map<string, number> };
+
+const countSkips = (skips: Map<string, SkipCounts>, run: DocumentRun): Map<string, SkipCounts> => {
+  run.skipped?.forEach((why, rule) => {
+    const counts = skips.get(rule) ?? { groups: new Map<string, number>(), reasons: new Map<string, number>() };
+    counts.groups.set(run.group, (counts.groups.get(run.group) ?? 0) + 1);
+    counts.reasons.set(why, (counts.reasons.get(why) ?? 0) + 1);
+    skips.set(rule, counts);
+  });
+  return skips;
+};
+
+const commonestReason = (reasons: ReadonlyMap<string, number>): string =>
+  [...reasons.entries()].toSorted(([leftWhy, left], [rightWhy, right]) => right - left || byId(leftWhy, rightWhy))[0]?.[0] ?? "";
+
+/** Per rule that was skipped anywhere, the documents of each group it did not run on, and the commonest reason. */
+export const ruleSkips = (runs: readonly DocumentRun[]): Record<string, RuleSkips> =>
+  sortedRecord(
+    [...runs.reduce(countSkips, new Map<string, SkipCounts>()).entries()].map(
+      ([rule, counts]) => [rule, { groups: sortedRecord(counts.groups.entries()), why: commonestReason(counts.reasons) }] as const,
+    ),
   );
 
 /** Per rule, over every document given, ignoring the group: what the baseline column shows. */
@@ -97,10 +129,17 @@ const isCounts = (value: unknown, fields: readonly string[]): boolean => isRecor
 
 const isGroupShare = (value: unknown): value is GroupShare => isCounts(value, ["documents", "fired"]);
 
+const isRuleSkips = (value: unknown): value is RuleSkips =>
+  isRecord(value) &&
+  typeof value["why"] === "string" &&
+  isRecord(value["groups"]) &&
+  Object.values(value["groups"]).every((count) => typeof count === "number");
+
 const isRuleMeasure = (value: unknown): value is RuleMeasure =>
   isRecord(value) &&
   isRecord(value["groups"]) &&
   Object.values(value["groups"]).every(isGroupShare) &&
+  (value["skipped"] === undefined || isRuleSkips(value["skipped"])) &&
   (value["bench"] === undefined || isCounts(value["bench"], ["planted", "found", "falseAlarms"])) &&
   (value["aiBench"] === undefined || isCounts(value["aiBench"], ["hits", "samples", "falseAlarms", "cleanSamples"])) &&
   (value["baseline"] === undefined || isGroupShare(value["baseline"]));
@@ -115,6 +154,7 @@ export const withoutBaseline = (measurement: Measurement): Measurement => ({
       rule,
       {
         groups: measure.groups,
+        ...(measure.skipped === undefined ? {} : { skipped: measure.skipped }),
         ...(measure.bench === undefined ? {} : { bench: measure.bench }),
         ...(measure.aiBench === undefined ? {} : { aiBench: measure.aiBench }),
       },
