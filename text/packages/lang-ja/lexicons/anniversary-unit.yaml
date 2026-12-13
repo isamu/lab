@@ -1,0 +1,5 @@
+# 周年の単位（elapsed-years-mismatch）。「今年20周年を迎えます」を、創業の年から数えた年数として読む。
+id: anniversary-unit
+language: ja
+entries:
+  - pattern: "周年"

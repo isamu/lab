@@ -114,6 +114,13 @@
           "line": 32,
           "clean": "ミナトリサーチが2026年9月に公表した調査報告で、同社のアナリストの森花子氏は",
           "planted": "業界のアナリストは"
+        },
+        {
+          "kind": "anniversary",
+          "rule": "elapsed-years-mismatch",
+          "line": 40,
+          "clean": "今年20周年",
+          "planted": "今年25周年"
         }
       ]
     },
@@ -230,6 +237,13 @@
           "line": 32,
           "clean": "said Hanako Mori, an analyst at Minato Research, in a report the firm published in September 2026.",
           "planted": "said an analyst."
+        },
+        {
+          "kind": "anniversary",
+          "rule": "elapsed-years-mismatch",
+          "line": 40,
+          "clean": "its 20th anniversary",
+          "planted": "its 25th anniversary"
         }
       ]
     }

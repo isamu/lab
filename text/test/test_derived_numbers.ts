@@ -397,6 +397,45 @@ describe("elapsed-years-mismatch", () => {
   it("the document's own date is not the founding year", () => {
     assert.deepEqual(elapsedJa("2026年4月1日現在、創業5年です。"), []);
   });
+
+  it("an anniversary of the writer's own against the founding year (ja)", () => {
+    assert.deepEqual(elapsedJa("当社は2015年創業です。", "", "おかげさまで今年20周年を迎えました。"), ["20周年/11"]);
+    assert.deepEqual(elapsedJa("2015年創業の当社は、今年20周年を迎えます。"), ["20周年/11"]);
+    assert.deepEqual(elapsedJa("2015年創業の当社は、今年11周年を迎えます。"), []);
+    assert.deepEqual(elapsedJa("2015年創業の当社は、本年10周年を迎えます。"), []);
+    assert.deepEqual(elapsedJa("2015年創業の当社は、本年12周年を迎えます。"), []);
+    assert.deepEqual(elapsedJa("当社は2015年に創業しました。本年、創業20周年を迎えます。"), ["20周年/11"]);
+  });
+
+  it("an anniversary of the writer's own against the founding year (en)", () => {
+    assert.deepEqual(elapsedEn("Acme was founded in 2015.", "", "This year we celebrate our 20th anniversary."), ["20th anniversary/11"]);
+    assert.deepEqual(elapsedEn("Founded in 2015, Acme celebrates its 20th anniversary this year."), ["20th anniversary/11"]);
+    assert.deepEqual(elapsedEn("Acme was founded in 2015.", "", "This year marks the 20th anniversary of our founding."), ["20th anniversary/11"]);
+    assert.deepEqual(elapsedEn("Acme was founded in 2015.", "", "This year we celebrate our 11th anniversary."), []);
+    assert.deepEqual(elapsedEn("Founded in 2015, Acme celebrates its 10th anniversary this year."), []);
+  });
+
+  it("an anniversary that cannot be tied to the founding year is left alone", () => {
+    assert.deepEqual(elapsedJa("当社は2015年創業です。", "", "今年は国交正常化50周年にあたります。"), []);
+    assert.deepEqual(elapsedJa("当社は2015年創業です。", "", "今年は取引先A社の50周年です。"), []);
+    assert.deepEqual(elapsedJa("当社は2015年創業です。", "", "2020年に5周年を迎えました。"), []);
+    assert.deepEqual(elapsedJa("当社は2015年創業です。", "", "今年約20周年を迎えます。"), []);
+    assert.deepEqual(elapsedEn("Acme was founded in 2015.", "", "This year we congratulate Beta Corp on its 50th anniversary."), []);
+    assert.deepEqual(elapsedEn("Acme was founded in 2015.", "", "This year the city celebrates its 100th anniversary."), []);
+    assert.deepEqual(elapsedEn("Acme was founded in 2015.", "", "We celebrated our 5th anniversary with a party."), []);
+    assert.deepEqual(elapsedEn("Acme was founded in 2015.", "", "In 2020 we celebrated our 5th anniversary, and this year we look ahead."), []);
+    assert.deepEqual(elapsedEn("This year we celebrate our 20th anniversary."), []);
+  });
+
+  it("an anniversary with two founding years in the document, or two anniversaries in its sentence, is left alone", () => {
+    assert.deepEqual(elapsedJa("当社は2015年創業です。", "", "子会社は2018年設立です。", "", "今年20周年を迎えます。"), []);
+    assert.deepEqual(elapsedJa("当社は2015年創業です。", "", "今年20周年、本店は30周年を迎えます。"), []);
+  });
+
+  it("an anniversary in a document with no date of its own is not checked", () => {
+    const source = ["# 会社案内", "", "2015年創業の当社は、今年20周年を迎えます。"].join("\n");
+    assert.deepEqual(run("elapsed-years-mismatch", source, ja, "ja"), []);
+  });
 });
 
 const labelledAge = (adapter: LanguageAdapter, language: string, ...lines: string[]): string[] =>

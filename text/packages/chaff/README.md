@@ -171,6 +171,10 @@ Some rules recompute a figure the text states: `part-share-mismatch` reports "Of
 where 150 of 200 is 75%, and `derived-figure-mismatch` reports "from $50 to $70, an increase of $30" and "three
 times last year's 100, at 400", where the two values give $20 and 4 times.
 
+`elapsed-years-mismatch` counts from the founding year to the document's own date: in a document dated 2026, "Founded
+in 2015 … this year we celebrate our 20th anniversary" is reported, as 2015 to 2026 is 11 years. A document with no
+date of its own is not checked, and a difference of one year is left alone.
+
 Some rules catch Markdown that does not render as meant: `heading-marker-no-space` reports a line such as
 `##Steps` or `#見出し`, which shows as text with the marks in it because the space after the marks is missing.
 
