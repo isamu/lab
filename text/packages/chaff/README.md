@@ -168,7 +168,8 @@ Japanese only, and say so under "did not run" on an English document. So is `hon
 verb used for the writer's own side (私がご覧になりました, 弊社の担当者がお越しになります).
 
 Some rules recompute a figure the text states: `part-share-mismatch` reports "Of the 200 respondents, 150 (60%)",
-where 150 of 200 is 75%.
+where 150 of 200 is 75%, and `derived-figure-mismatch` reports "from $50 to $70, an increase of $30" and "three
+times last year's 100, at 400", where the two values give $20 and 4 times.
 
 Some rules catch Markdown that does not render as meant: `heading-marker-no-space` reports a line such as
 `##Steps` or `#見出し`, which shows as text with the marks in it because the space after the marks is missing.
