@@ -1,0 +1,18 @@
+# 周年の数のすぐ前に書いて、それが書き手自身の周年だと言う語（elapsed-years-mismatch）。「今年20周年」「当社は20周年」。
+# ここに無い語のすぐ後ろの周年（国交正常化50周年、取引先の50周年、約20周年、10〜20周年）は、創業の年と結べないので見ない。
+# 文の始まりと読点のすぐ後ろも書き手自身の周年として読む。
+id: anniversary-lead
+language: ja
+entries:
+  - pattern: "今年"
+  - pattern: "今年で"
+  - pattern: "今年は"
+  - pattern: "本年"
+  - pattern: "本年で"
+  - pattern: "本年は"
+  - pattern: "おかげさまで"
+  - pattern: "お陰様で"
+  - pattern: "当社は"
+  - pattern: "当社も"
+  - pattern: "弊社は"
+  - pattern: "弊社も"

@@ -1,0 +1,13 @@
+# Words just before the number of an anniversary that make it the writer's own (elapsed-years-mismatch): "our 20th
+# anniversary". An entry in the group "sentence" names a third party ("Acme celebrates its 20th anniversary") and ties
+# only to a founding year in its own sentence: "its" alone is left out, as it is often someone else's ("congratulate
+# Beta Corp on its 50th anniversary").
+id: anniversary-lead
+language: en
+entries:
+  - pattern: "our"
+  - { pattern: "celebrates its", group: "sentence" }
+  - { pattern: "celebrating its", group: "sentence" }
+  - { pattern: "marks its", group: "sentence" }
+  - { pattern: "marking its", group: "sentence" }
+  - { pattern: "reaches its", group: "sentence" }

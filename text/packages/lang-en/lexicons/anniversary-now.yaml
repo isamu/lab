@@ -1,0 +1,7 @@
+# Words that say an anniversary's sentence is about now (elapsed-years-mismatch). An anniversary without one ("we
+# celebrated our 5th anniversary with a party") may be a past one and is left alone.
+id: anniversary-now
+language: en
+entries:
+  - pattern: "this year"
+  - pattern: "today"

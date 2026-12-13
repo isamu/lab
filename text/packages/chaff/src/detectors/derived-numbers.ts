@@ -8,6 +8,7 @@ import { isCountPerPeriod, type PeriodWord, type PerPeriodWords } from "../deriv
 import { occurrences } from "../structure/stated-multiple.ts";
 import { elapsedMismatches, type Elapsed, type OriginWord, type Year } from "../derived/elapsed.ts";
 import { numberWordCounts } from "../derived/number-word-counts.ts";
+import { ownAnniversaries, type AnniversaryWords } from "../derived/anniversary.ts";
 import { hyphenatedCounts, withoutArticle } from "../derived/hyphenated-counts.ts";
 import {
   nightsDaysMismatches,
@@ -288,6 +289,14 @@ const markedAges = (doc: ProseDocument): Elapsed[] =>
       }),
   );
 
+const anniversaryWordsOf = (doc: ProseDocument): AnniversaryWords => ({
+  units: patternsOf(doc, "anniversary-unit"),
+  suffixes: patternsOf(doc, "ordinal-suffix"),
+  leads: doc.lexicons["anniversary-lead"] ?? [],
+  tails: patternsOf(doc, "anniversary-tail"),
+  nows: patternsOf(doc, "anniversary-now"),
+});
+
 /** 文書の日付の年: 日付だけの段落か「更新日：」の段落（date-stamp）の、最初の日付。 */
 const referenceYear = (doc: ProseDocument, tree: StructureNode): number | undefined => {
   const date = documentDateOf(doc, tree);
@@ -311,6 +320,7 @@ export const documentYearFindings = (doc: ProseDocument, tree: StructureNode): F
     births: wordsOf(doc, "birth-origin"),
     elapsed: elapsedOf(doc, quantities),
     ages,
+    anniversaries: ownAnniversaries(doc.source, sentencesOf(doc), anniversaryWordsOf(doc)),
     links: patternsOf(doc, "elapsed-link"),
     reference,
   };

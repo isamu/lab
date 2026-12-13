@@ -1,5 +1,6 @@
 import type { Span } from "../plugin.ts";
 import { bySentence } from "./sentence-buckets.ts";
+import type { Anniversary } from "./anniversary.ts";
 
 /**
  * 起点の年から数えた年数（「2015年創業」と「創業10年」、「1980年生まれ」と「45歳」）を、文書の日付の年と比べる。
@@ -29,6 +30,8 @@ export type ElapsedInput = {
   readonly elapsed: readonly Elapsed[];
   /** 年齢（45歳、aged 45）。 */
   readonly ages: readonly Elapsed[];
+  /** 書き手自身の今年の周年（今年20周年、our 20th anniversary）。起点の語に付いていなくても、創業の年から数える。 */
+  readonly anniversaries?: readonly Anniversary[];
   /** 起点の語と年数のあいだに書いてよい語（から、以来、since）。何も挟まないのもよい。 */
   readonly links: readonly string[];
   /** 文書の日付の年。 */
@@ -66,6 +69,7 @@ type InSentence = {
   readonly births: readonly OriginWord[];
   readonly elapsed: readonly Elapsed[];
   readonly ages: readonly Elapsed[];
+  readonly anniversaries: readonly Anniversary[];
 };
 
 const yearAt = (years: readonly Year[], word: Span): Year | undefined => {
@@ -101,6 +105,22 @@ const foundingMismatches = (input: ElapsedInput, sentence: InSentence, fallback:
     return origin === undefined ? [] : mismatchOf(input, elapsed, origin);
   });
 
+/** 起点の語に付いた年。 */
+const tiedYears = (sentence: InSentence): Year[] => [...sentence.foundings, ...sentence.openings].flatMap((word) => yearAt(sentence.years, word) ?? []);
+
+/**
+ * 書き手自身の周年。起点の年は同じ文の起点の語に付いた年、無ければ（文に縛られない周年なら）文書の中で起点の語に付いた年。
+ * 文に起点の語に付かない年があれば（「2020年に5周年」）、その周年は文書の年に数えたものではないので見ない。
+ */
+const anniversaryMismatches = (input: ElapsedInput, sentence: InSentence, fallback: Year | undefined): ElapsedMismatch[] => {
+  const [anniversary] = sentence.anniversaries;
+  if (sentence.anniversaries.length !== 1 || anniversary === undefined) return [];
+  const tied = tiedYears(sentence);
+  if (sentence.years.some((year) => !tied.includes(year))) return [];
+  const origin = sentenceYear(sentence) ?? (anniversary.tie === "document" ? fallback : undefined);
+  return origin === undefined ? [] : mismatchOf(input, anniversary, origin);
+};
+
 const ageMismatches = (input: ElapsedInput, sentence: InSentence): ElapsedMismatch[] => {
   const [word] = sentence.births;
   const [age] = sentence.ages;
@@ -121,8 +141,9 @@ const sentencesOf = (input: ElapsedInput): InSentence[] => {
     births: bySentence(input.sentences, input.births),
     elapsed: bySentence(input.sentences, input.elapsed),
     ages: bySentence(input.sentences, input.ages),
+    anniversaries: bySentence(input.sentences, input.anniversaries ?? []),
   };
-  const indexes = [...new Set([...groups.foundings.keys(), ...groups.births.keys()])].toSorted((left, right) => left - right);
+  const indexes = [...new Set([...groups.foundings.keys(), ...groups.births.keys(), ...groups.anniversaries.keys()])].toSorted((left, right) => left - right);
   return indexes.map((index) => ({
     years: groups.years.get(index) ?? [],
     foundings: groups.foundings.get(index) ?? [],
@@ -130,11 +151,16 @@ const sentencesOf = (input: ElapsedInput): InSentence[] => {
     births: groups.births.get(index) ?? [],
     elapsed: groups.elapsed.get(index) ?? [],
     ages: groups.ages.get(index) ?? [],
+    anniversaries: groups.anniversaries.get(index) ?? [],
   }));
 };
 
 export const elapsedMismatches = (input: ElapsedInput): ElapsedMismatch[] => {
   const sentences = sentencesOf(input);
   const fallback = documentYear(sentences);
-  return sentences.flatMap((sentence) => [...foundingMismatches(input, sentence, fallback), ...ageMismatches(input, sentence)]);
+  return sentences.flatMap((sentence) => [
+    ...foundingMismatches(input, sentence, fallback),
+    ...anniversaryMismatches(input, sentence, fallback),
+    ...ageMismatches(input, sentence),
+  ]);
 };

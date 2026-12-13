@@ -1,0 +1,7 @@
+# Words just after an anniversary that tie it to the writer's founding (elapsed-years-mismatch): "the 20th anniversary
+# of our founding". "of its founding" is left out: a city or a treaty has a founding of its own.
+id: anniversary-tail
+language: en
+entries:
+  - pattern: "of our founding"
+  - pattern: "of our establishment"
