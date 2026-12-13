@@ -33,23 +33,9 @@ $ npx chaffjs --no-guide --genre business/email sent.md
 
 sent.md   business/email · English   genre from --genre
 
-─── line 8 ───────────────────────────────────────────────────
-
-    Please find attached the quote from the furniture supplier for the twelve meetin
-
-  ⚠  Attachment mentioned but not shown
-
-     An attachment is mentioned, but no attachment line or file name is shown
-     Writing "please find attached" and forgetting the attachment is one of the most common mistakes in work email. The recipient has to ask again, and the exchange takes another round. chaff points out a text that mentions an attachment ("attached", "enclosed") when the document shows none: no attachment field ("Attachment:", "Encl.:"), no file name ("quote.pdf"), and no mailing-list note about a removed attachment. A draft is not checked: its files are attached when sending, so the text never shows them. Only a message as sent or kept, with a From: or Date: header, or a mailing-list archive, is checked.
-
-     → Check that the file is attached. If it is, list it before the signature, as in "Attachment: quote.pdf".
-
-     Relax this rule:  npx chaffjs relax attachment-not-attached
-
-
 ────────────────────────────────────────────────────────────
 
-  1 warning   All judged by machine
+  No findings   All judged by machine
               (the same text gives the same result every time)
 
   The text was not changed. Fixing it is the writer's job.
@@ -110,11 +96,13 @@ $ npx chaffjs explain attachment-not-attached --genre business/email
 
   Levels (there is no limit to count to; a level sets how a finding is marked):
     strict   error
-  → normal   warning
+    normal   warning
     relaxed  note
-    off      not checked
+  → off      not checked
 
-  Now: normal.
+  Now: off.
+  This rule is still experimental and does not run by default (--experimental runs it).
+  Turn on this rule alone:  npx chaffjs enable attachment-not-attached  (the same as rules: { attachment-not-attached: normal } in chaff.yaml)
 
   Change it:  npx chaffjs relax attachment-not-attached --why "reason"
 ```

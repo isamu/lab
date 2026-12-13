@@ -118,7 +118,7 @@
         },
         "business": {
           "documents": 41,
-          "fired": 5
+          "fired": 2
         },
         "docs": {
           "documents": 11,
@@ -134,7 +134,7 @@
         },
         "speech": {
           "documents": 3,
-          "fired": 1
+          "fired": 0
         }
       }
     },
@@ -183,7 +183,7 @@
         },
         "blog": {
           "documents": 14,
-          "fired": 1
+          "fired": 0
         },
         "business": {
           "documents": 39,
@@ -224,7 +224,7 @@
         },
         "business": {
           "documents": 80,
-          "fired": 61
+          "fired": 62
         },
         "docs": {
           "documents": 21,
@@ -236,7 +236,7 @@
         },
         "literature": {
           "documents": 13,
-          "fired": 11
+          "fired": 12
         },
         "speech": {
           "documents": 7,
@@ -343,8 +343,8 @@
           "fired": 0
         },
         "business": {
-          "documents": 74,
-          "fired": 1
+          "documents": 75,
+          "fired": 0
         },
         "docs": {
           "documents": 19,
@@ -364,7 +364,7 @@
         }
       },
       "aiBench": {
-        "hits": 0,
+        "hits": 2,
         "samples": 6,
         "falseAlarms": 0,
         "cleanSamples": 12
@@ -406,7 +406,7 @@
         }
       },
       "aiBench": {
-        "hits": 3,
+        "hits": 5,
         "samples": 6,
         "falseAlarms": 0,
         "cleanSamples": 12
@@ -416,7 +416,7 @@
       "groups": {
         "academic": {
           "documents": 5,
-          "fired": 2
+          "fired": 1
         },
         "blog": {
           "documents": 9,
@@ -424,11 +424,11 @@
         },
         "business": {
           "documents": 41,
-          "fired": 5
+          "fired": 3
         },
         "docs": {
           "documents": 11,
-          "fired": 2
+          "fired": 1
         },
         "legal": {
           "documents": 14,
@@ -436,7 +436,7 @@
         },
         "literature": {
           "documents": 9,
-          "fired": 5
+          "fired": 2
         },
         "speech": {
           "documents": 3,
@@ -714,6 +714,11 @@
           "documents": 49,
           "fired": 0
         }
+      },
+      "bench": {
+        "planted": 26,
+        "found": 26,
+        "falseAlarms": 0
       }
     },
     "article-sound": {
@@ -806,29 +811,9 @@
     },
     "attachment-not-attached": {
       "groups": {
-        "academic": {
-          "documents": 10,
-          "fired": 0
-        },
         "business": {
-          "documents": 5,
+          "documents": 1,
           "fired": 0
-        },
-        "docs": {
-          "documents": 21,
-          "fired": 3
-        },
-        "legal": {
-          "documents": 35,
-          "fired": 11
-        },
-        "literature": {
-          "documents": 13,
-          "fired": 3
-        },
-        "speech": {
-          "documents": 7,
-          "fired": 1
         }
       },
       "bench": {
@@ -917,7 +902,7 @@
         },
         "business": {
           "documents": 78,
-          "fired": 1
+          "fired": 0
         },
         "docs": {
           "documents": 21,
@@ -1009,7 +994,7 @@
         },
         "technical": {
           "documents": 49,
-          "fired": 2
+          "fired": 1
         }
       },
       "bench": {
@@ -1100,6 +1085,12 @@
           "documents": 45,
           "fired": 0
         }
+      },
+      "aiBench": {
+        "hits": 0,
+        "samples": 6,
+        "falseAlarms": 0,
+        "cleanSamples": 12
       }
     },
     "bold-label-list": {
@@ -1114,7 +1105,7 @@
         },
         "business": {
           "documents": 78,
-          "fired": 4
+          "fired": 2
         },
         "docs": {
           "documents": 21,
@@ -1122,7 +1113,7 @@
         },
         "legal": {
           "documents": 28,
-          "fired": 1
+          "fired": 0
         },
         "literature": {
           "documents": 4,
@@ -1134,7 +1125,7 @@
         },
         "technical": {
           "documents": 26,
-          "fired": 2
+          "fired": 0
         }
       },
       "aiBench": {
@@ -1156,7 +1147,7 @@
         },
         "business": {
           "documents": 80,
-          "fired": 5
+          "fired": 4
         },
         "docs": {
           "documents": 21,
@@ -1164,11 +1155,11 @@
         },
         "legal": {
           "documents": 35,
-          "fired": 6
+          "fired": 5
         },
         "literature": {
           "documents": 13,
-          "fired": 1
+          "fired": 0
         },
         "speech": {
           "documents": 7,
@@ -1196,11 +1187,11 @@
         },
         "docs": {
           "documents": 10,
-          "fired": 1
+          "fired": 2
         },
         "legal": {
           "documents": 21,
-          "fired": 6
+          "fired": 5
         },
         "literature": {
           "documents": 4,
@@ -1233,7 +1224,7 @@
         },
         "business": {
           "documents": 78,
-          "fired": 1
+          "fired": 0
         },
         "docs": {
           "documents": 21,
@@ -1478,11 +1469,11 @@
         },
         "blog": {
           "documents": 14,
-          "fired": 3
+          "fired": 2
         },
         "business": {
           "documents": 39,
-          "fired": 4
+          "fired": 2
         },
         "docs": {
           "documents": 10,
@@ -1490,7 +1481,7 @@
         },
         "legal": {
           "documents": 21,
-          "fired": 7
+          "fired": 1
         },
         "literature": {
           "documents": 4,
@@ -1696,7 +1687,7 @@
         },
         "technical": {
           "documents": 45,
-          "fired": 4
+          "fired": 3
         }
       },
       "bench": {
@@ -1739,6 +1730,12 @@
           "documents": 26,
           "fired": 0
         }
+      },
+      "aiBench": {
+        "hits": 0,
+        "samples": 6,
+        "falseAlarms": 0,
+        "cleanSamples": 12
       }
     },
     "colloquial-opener": {
@@ -1790,7 +1787,7 @@
         },
         "business": {
           "documents": 80,
-          "fired": 3
+          "fired": 0
         },
         "docs": {
           "documents": 21,
@@ -1810,7 +1807,7 @@
         },
         "technical": {
           "documents": 26,
-          "fired": 3
+          "fired": 1
         }
       },
       "aiBench": {
@@ -1832,7 +1829,7 @@
         },
         "business": {
           "documents": 80,
-          "fired": 6
+          "fired": 5
         },
         "docs": {
           "documents": 21,
@@ -1848,11 +1845,11 @@
         },
         "speech": {
           "documents": 7,
-          "fired": 1
+          "fired": 0
         },
         "technical": {
           "documents": 49,
-          "fired": 8
+          "fired": 4
         }
       },
       "bench": {
@@ -1869,19 +1866,19 @@
         },
         "blog": {
           "documents": 23,
-          "fired": 3
+          "fired": 1
         },
         "business": {
           "documents": 80,
-          "fired": 22
+          "fired": 4
         },
         "docs": {
           "documents": 21,
-          "fired": 7
+          "fired": 3
         },
         "legal": {
           "documents": 35,
-          "fired": 4
+          "fired": 1
         },
         "literature": {
           "documents": 13,
@@ -1949,7 +1946,7 @@
         },
         "legal": {
           "documents": 21,
-          "fired": 0
+          "fired": 1
         },
         "literature": {
           "documents": 4,
@@ -2018,7 +2015,7 @@
         },
         "business": {
           "documents": 41,
-          "fired": 13
+          "fired": 12
         },
         "docs": {
           "documents": 11,
@@ -2083,7 +2080,7 @@
         }
       },
       "aiBench": {
-        "hits": 2,
+        "hits": 5,
         "samples": 6,
         "falseAlarms": 0,
         "cleanSamples": 12
@@ -2186,7 +2183,7 @@
         },
         "legal": {
           "documents": 33,
-          "fired": 1
+          "fired": 2
         },
         "literature": {
           "documents": 13,
@@ -2219,7 +2216,7 @@
         },
         "business": {
           "documents": 77,
-          "fired": 1
+          "fired": 5
         },
         "docs": {
           "documents": 21,
@@ -2227,7 +2224,7 @@
         },
         "legal": {
           "documents": 34,
-          "fired": 1
+          "fired": 2
         },
         "literature": {
           "documents": 13,
@@ -2239,7 +2236,7 @@
         },
         "technical": {
           "documents": 48,
-          "fired": 3
+          "fired": 5
         }
       },
       "bench": {
@@ -2256,23 +2253,23 @@
         },
         "blog": {
           "documents": 21,
-          "fired": 5
+          "fired": 6
         },
         "business": {
           "documents": 77,
-          "fired": 15
+          "fired": 22
         },
         "docs": {
           "documents": 21,
-          "fired": 7
+          "fired": 8
         },
         "legal": {
           "documents": 34,
-          "fired": 6
+          "fired": 9
         },
         "literature": {
           "documents": 13,
-          "fired": 7
+          "fired": 8
         },
         "speech": {
           "documents": 4,
@@ -2280,7 +2277,7 @@
         },
         "technical": {
           "documents": 48,
-          "fired": 14
+          "fired": 16
         }
       },
       "bench": {
@@ -2524,7 +2521,7 @@
         },
         "business": {
           "documents": 79,
-          "fired": 3
+          "fired": 2
         },
         "docs": {
           "documents": 21,
@@ -2557,15 +2554,15 @@
       "groups": {
         "academic": {
           "documents": 10,
-          "fired": 4
+          "fired": 1
         },
         "blog": {
           "documents": 23,
-          "fired": 1
+          "fired": 0
         },
         "business": {
           "documents": 80,
-          "fired": 7
+          "fired": 3
         },
         "docs": {
           "documents": 21,
@@ -2585,12 +2582,12 @@
         },
         "technical": {
           "documents": 49,
-          "fired": 1
+          "fired": 0
         }
       },
       "bench": {
         "planted": 26,
-        "found": 21,
+        "found": 26,
         "falseAlarms": 0
       }
     },
@@ -2801,7 +2798,7 @@
         },
         "business": {
           "documents": 80,
-          "fired": 5
+          "fired": 0
         },
         "docs": {
           "documents": 21,
@@ -2809,7 +2806,7 @@
         },
         "legal": {
           "documents": 35,
-          "fired": 1
+          "fired": 0
         },
         "literature": {
           "documents": 13,
@@ -2946,7 +2943,7 @@
         },
         "legal": {
           "documents": 34,
-          "fired": 2
+          "fired": 1
         },
         "literature": {
           "documents": 13,
@@ -2970,7 +2967,7 @@
         },
         "legal": {
           "documents": 34,
-          "fired": 2
+          "fired": 1
         },
         "literature": {
           "documents": 13,
@@ -3042,7 +3039,7 @@
         },
         "literature": {
           "documents": 13,
-          "fired": 4
+          "fired": 2
         },
         "speech": {
           "documents": 7,
@@ -3246,7 +3243,7 @@
       "groups": {
         "academic": {
           "documents": 10,
-          "fired": 0
+          "fired": 1
         },
         "blog": {
           "documents": 23,
@@ -3262,11 +3259,11 @@
         },
         "legal": {
           "documents": 35,
-          "fired": 3
+          "fired": 0
         },
         "literature": {
           "documents": 13,
-          "fired": 1
+          "fired": 0
         },
         "speech": {
           "documents": 7,
@@ -3303,7 +3300,7 @@
         },
         "legal": {
           "documents": 35,
-          "fired": 2
+          "fired": 1
         },
         "literature": {
           "documents": 13,
@@ -3392,7 +3389,7 @@
         },
         "technical": {
           "documents": 49,
-          "fired": 1
+          "fired": 0
         }
       },
       "bench": {
@@ -3417,7 +3414,7 @@
         },
         "docs": {
           "documents": 21,
-          "fired": 2
+          "fired": 1
         },
         "legal": {
           "documents": 28,
@@ -3615,7 +3612,7 @@
         },
         "speech": {
           "documents": 7,
-          "fired": 7
+          "fired": 6
         }
       },
       "bench": {
@@ -3733,6 +3730,12 @@
           "documents": 49,
           "fired": 0
         }
+      },
+      "aiBench": {
+        "hits": 0,
+        "samples": 6,
+        "falseAlarms": 0,
+        "cleanSamples": 12
       }
     },
     "emoji-density": {
@@ -3851,7 +3854,7 @@
         },
         "speech": {
           "documents": 7,
-          "fired": 5
+          "fired": 4
         },
         "technical": {
           "documents": 49,
@@ -3917,7 +3920,7 @@
         },
         "business": {
           "documents": 78,
-          "fired": 4
+          "fired": 5
         },
         "docs": {
           "documents": 21,
@@ -3937,7 +3940,7 @@
         },
         "technical": {
           "documents": 45,
-          "fired": 1
+          "fired": 0
         }
       },
       "bench": {
@@ -3958,7 +3961,7 @@
         },
         "business": {
           "documents": 78,
-          "fired": 1
+          "fired": 0
         },
         "docs": {
           "documents": 21,
@@ -4166,7 +4169,7 @@
         },
         "literature": {
           "documents": 13,
-          "fired": 1
+          "fired": 0
         },
         "speech": {
           "documents": 7,
@@ -4246,6 +4249,10 @@
     },
     "filler-word": {
       "groups": {
+        "academic": {
+          "documents": 10,
+          "fired": 0
+        },
         "business": {
           "documents": 80,
           "fired": 0
@@ -4253,7 +4260,24 @@
         "docs": {
           "documents": 21,
           "fired": 0
+        },
+        "legal": {
+          "documents": 35,
+          "fired": 0
+        },
+        "literature": {
+          "documents": 13,
+          "fired": 3
+        },
+        "speech": {
+          "documents": 7,
+          "fired": 1
         }
+      },
+      "bench": {
+        "planted": 12,
+        "found": 12,
+        "falseAlarms": 0
       }
     },
     "footnote-mismatch": {
@@ -4345,7 +4369,7 @@
         },
         "business": {
           "documents": 39,
-          "fired": 7
+          "fired": 6
         },
         "docs": {
           "documents": 10,
@@ -4361,7 +4385,7 @@
         },
         "speech": {
           "documents": 4,
-          "fired": 2
+          "fired": 0
         },
         "technical": {
           "documents": 22,
@@ -4429,7 +4453,7 @@
         },
         "docs": {
           "documents": 10,
-          "fired": 0
+          "fired": 1
         },
         "legal": {
           "documents": 21,
@@ -4503,7 +4527,7 @@
         },
         "business": {
           "documents": 80,
-          "fired": 8
+          "fired": 5
         },
         "docs": {
           "documents": 21,
@@ -4511,7 +4535,7 @@
         },
         "legal": {
           "documents": 35,
-          "fired": 3
+          "fired": 2
         },
         "literature": {
           "documents": 13,
@@ -4523,7 +4547,7 @@
         },
         "technical": {
           "documents": 49,
-          "fired": 6
+          "fired": 4
         }
       },
       "bench": {
@@ -4544,7 +4568,7 @@
         },
         "business": {
           "documents": 78,
-          "fired": 2
+          "fired": 1
         },
         "docs": {
           "documents": 21,
@@ -4585,7 +4609,7 @@
         },
         "business": {
           "documents": 78,
-          "fired": 11
+          "fired": 10
         },
         "docs": {
           "documents": 21,
@@ -4667,7 +4691,7 @@
         },
         "business": {
           "documents": 78,
-          "fired": 3
+          "fired": 0
         },
         "docs": {
           "documents": 21,
@@ -4675,7 +4699,7 @@
         },
         "legal": {
           "documents": 28,
-          "fired": 3
+          "fired": 0
         },
         "literature": {
           "documents": 4,
@@ -4687,12 +4711,12 @@
         },
         "technical": {
           "documents": 45,
-          "fired": 2
+          "fired": 1
         }
       },
       "bench": {
-        "planted": 14,
-        "found": 14,
+        "planted": 12,
+        "found": 12,
         "falseAlarms": 0
       }
     },
@@ -4780,6 +4804,10 @@
     },
     "honesty-marker": {
       "groups": {
+        "academic": {
+          "documents": 10,
+          "fired": 0
+        },
         "blog": {
           "documents": 23,
           "fired": 0
@@ -4787,7 +4815,29 @@
         "business": {
           "documents": 80,
           "fired": 0
+        },
+        "docs": {
+          "documents": 21,
+          "fired": 0
+        },
+        "legal": {
+          "documents": 35,
+          "fired": 0
+        },
+        "literature": {
+          "documents": 13,
+          "fired": 1
+        },
+        "speech": {
+          "documents": 7,
+          "fired": 1
         }
+      },
+      "aiBench": {
+        "hits": 3,
+        "samples": 6,
+        "falseAlarms": 0,
+        "cleanSamples": 12
       }
     },
     "honorific-for-own-side": {
@@ -4820,6 +4870,11 @@
           "documents": 4,
           "fired": 0
         }
+      },
+      "bench": {
+        "planted": 2,
+        "found": 2,
+        "falseAlarms": 0
       }
     },
     "humble-for-others": {
@@ -4875,7 +4930,7 @@
         },
         "docs": {
           "documents": 11,
-          "fired": 2
+          "fired": 1
         },
         "legal": {
           "documents": 14,
@@ -4891,7 +4946,7 @@
         },
         "technical": {
           "documents": 27,
-          "fired": 7
+          "fired": 5
         }
       },
       "bench": {
@@ -5369,6 +5424,9 @@
         "falseAlarms": 0
       }
     },
+    "kana-function-word": {
+      "groups": {}
+    },
     "kanji-compound-slip": {
       "groups": {
         "academic": {
@@ -5413,7 +5471,7 @@
         },
         "blog": {
           "documents": 14,
-          "fired": 1
+          "fired": 0
         },
         "business": {
           "documents": 39,
@@ -5421,7 +5479,7 @@
         },
         "docs": {
           "documents": 10,
-          "fired": 2
+          "fired": 1
         },
         "legal": {
           "documents": 21,
@@ -5502,7 +5560,7 @@
         },
         "literature": {
           "documents": 13,
-          "fired": 1
+          "fired": 0
         },
         "speech": {
           "documents": 7,
@@ -5609,11 +5667,11 @@
         },
         "blog": {
           "documents": 14,
-          "fired": 7
+          "fired": 6
         },
         "business": {
           "documents": 39,
-          "fired": 12
+          "fired": 8
         },
         "docs": {
           "documents": 10,
@@ -5621,7 +5679,7 @@
         },
         "legal": {
           "documents": 21,
-          "fired": 5
+          "fired": 4
         },
         "literature": {
           "documents": 4,
@@ -5789,6 +5847,11 @@
           "documents": 45,
           "fired": 2
         }
+      },
+      "bench": {
+        "planted": 26,
+        "found": 26,
+        "falseAlarms": 0
       }
     },
     "link-text-url-mismatch": {
@@ -5840,19 +5903,19 @@
         },
         "blog": {
           "documents": 23,
-          "fired": 3
+          "fired": 1
         },
         "business": {
           "documents": 80,
-          "fired": 22
+          "fired": 13
         },
         "docs": {
           "documents": 21,
-          "fired": 6
+          "fired": 3
         },
         "legal": {
           "documents": 35,
-          "fired": 7
+          "fired": 5
         },
         "literature": {
           "documents": 13,
@@ -5864,7 +5927,7 @@
         },
         "technical": {
           "documents": 49,
-          "fired": 9
+          "fired": 5
         }
       }
     },
@@ -5925,11 +5988,11 @@
         },
         "docs": {
           "documents": 21,
-          "fired": 0
+          "fired": 1
         },
         "legal": {
           "documents": 35,
-          "fired": 0
+          "fired": 1
         },
         "literature": {
           "documents": 13,
@@ -5958,15 +6021,15 @@
         },
         "blog": {
           "documents": 14,
-          "fired": 3
+          "fired": 0
         },
         "business": {
           "documents": 39,
-          "fired": 15
+          "fired": 2
         },
         "docs": {
           "documents": 10,
-          "fired": 3
+          "fired": 1
         },
         "legal": {
           "documents": 21,
@@ -6003,7 +6066,7 @@
         },
         "business": {
           "documents": 80,
-          "fired": 26
+          "fired": 24
         },
         "docs": {
           "documents": 21,
@@ -6011,7 +6074,7 @@
         },
         "legal": {
           "documents": 35,
-          "fired": 9
+          "fired": 3
         },
         "literature": {
           "documents": 13,
@@ -6023,7 +6086,7 @@
         },
         "technical": {
           "documents": 49,
-          "fired": 6
+          "fired": 5
         }
       },
       "bench": {
@@ -6040,11 +6103,11 @@
         },
         "blog": {
           "documents": 23,
-          "fired": 10
+          "fired": 8
         },
         "business": {
           "documents": 80,
-          "fired": 35
+          "fired": 33
         },
         "docs": {
           "documents": 21,
@@ -6093,7 +6156,7 @@
         },
         "legal": {
           "documents": 21,
-          "fired": 13
+          "fired": 12
         },
         "literature": {
           "documents": 4,
@@ -6199,7 +6262,7 @@
         },
         "blog": {
           "documents": 14,
-          "fired": 1
+          "fired": 0
         },
         "business": {
           "documents": 39,
@@ -6228,7 +6291,7 @@
       },
       "bench": {
         "planted": 13,
-        "found": 12,
+        "found": 13,
         "falseAlarms": 0
       }
     },
@@ -6336,6 +6399,14 @@
           "documents": 35,
           "fired": 2
         },
+        "literature": {
+          "documents": 13,
+          "fired": 0
+        },
+        "speech": {
+          "documents": 7,
+          "fired": 0
+        },
         "technical": {
           "documents": 49,
           "fired": 0
@@ -6354,15 +6425,15 @@
         },
         "business": {
           "documents": 80,
-          "fired": 11
+          "fired": 7
         },
         "docs": {
           "documents": 21,
-          "fired": 5
+          "fired": 3
         },
         "legal": {
           "documents": 35,
-          "fired": 3
+          "fired": 2
         },
         "literature": {
           "documents": 13,
@@ -6370,7 +6441,7 @@
         },
         "speech": {
           "documents": 7,
-          "fired": 2
+          "fired": 1
         },
         "technical": {
           "documents": 49,
@@ -6467,19 +6538,19 @@
         },
         "business": {
           "documents": 80,
-          "fired": 17
+          "fired": 9
         },
         "docs": {
           "documents": 21,
-          "fired": 5
+          "fired": 2
         },
         "legal": {
           "documents": 35,
-          "fired": 22
+          "fired": 20
         },
         "literature": {
           "documents": 13,
-          "fired": 3
+          "fired": 2
         },
         "speech": {
           "documents": 7,
@@ -6487,7 +6558,7 @@
         },
         "technical": {
           "documents": 49,
-          "fired": 13
+          "fired": 9
         }
       },
       "bench": {
@@ -6508,7 +6579,7 @@
         },
         "business": {
           "documents": 39,
-          "fired": 15
+          "fired": 14
         },
         "docs": {
           "documents": 10,
@@ -6516,7 +6587,7 @@
         },
         "legal": {
           "documents": 21,
-          "fired": 17
+          "fired": 15
         },
         "literature": {
           "documents": 4,
@@ -6528,7 +6599,7 @@
         },
         "technical": {
           "documents": 22,
-          "fired": 8
+          "fired": 6
         }
       },
       "bench": {
@@ -6557,7 +6628,7 @@
         },
         "legal": {
           "documents": 35,
-          "fired": 2
+          "fired": 0
         },
         "literature": {
           "documents": 13,
@@ -6624,15 +6695,15 @@
       "groups": {
         "academic": {
           "documents": 5,
-          "fired": 1
+          "fired": 0
         },
         "blog": {
           "documents": 14,
-          "fired": 2
+          "fired": 1
         },
         "business": {
           "documents": 39,
-          "fired": 6
+          "fired": 3
         },
         "docs": {
           "documents": 10,
@@ -6640,7 +6711,7 @@
         },
         "legal": {
           "documents": 21,
-          "fired": 1
+          "fired": 0
         },
         "literature": {
           "documents": 4,
@@ -6681,7 +6752,7 @@
         },
         "legal": {
           "documents": 21,
-          "fired": 2
+          "fired": 1
         },
         "literature": {
           "documents": 4,
@@ -6791,15 +6862,15 @@
         },
         "business": {
           "documents": 80,
-          "fired": 5
+          "fired": 4
         },
         "docs": {
           "documents": 21,
-          "fired": 4
+          "fired": 2
         },
         "legal": {
           "documents": 35,
-          "fired": 4
+          "fired": 2
         },
         "literature": {
           "documents": 13,
@@ -6811,7 +6882,7 @@
         },
         "technical": {
           "documents": 49,
-          "fired": 2
+          "fired": 1
         }
       }
     },
@@ -7023,7 +7094,7 @@
         },
         "docs": {
           "documents": 21,
-          "fired": 2
+          "fired": 0
         },
         "legal": {
           "documents": 35,
@@ -7031,7 +7102,7 @@
         },
         "literature": {
           "documents": 13,
-          "fired": 2
+          "fired": 3
         },
         "speech": {
           "documents": 7,
@@ -7051,7 +7122,7 @@
         },
         "business": {
           "documents": 80,
-          "fired": 5
+          "fired": 2
         },
         "docs": {
           "documents": 21,
@@ -7059,7 +7130,7 @@
         },
         "legal": {
           "documents": 35,
-          "fired": 11
+          "fired": 9
         },
         "literature": {
           "documents": 13,
@@ -7120,7 +7191,7 @@
       "groups": {
         "academic": {
           "documents": 10,
-          "fired": 3
+          "fired": 2
         },
         "blog": {
           "documents": 23,
@@ -7128,15 +7199,15 @@
         },
         "business": {
           "documents": 80,
-          "fired": 23
+          "fired": 20
         },
         "docs": {
           "documents": 21,
-          "fired": 9
+          "fired": 8
         },
         "legal": {
           "documents": 35,
-          "fired": 16
+          "fired": 13
         },
         "literature": {
           "documents": 13,
@@ -7148,7 +7219,7 @@
         },
         "technical": {
           "documents": 49,
-          "fired": 11
+          "fired": 12
         }
       },
       "bench": {
@@ -7244,7 +7315,7 @@
         },
         "blog": {
           "documents": 9,
-          "fired": 0
+          "fired": 1
         },
         "business": {
           "documents": 41,
@@ -7268,7 +7339,7 @@
         },
         "technical": {
           "documents": 27,
-          "fired": 4
+          "fired": 3
         }
       },
       "bench": {
@@ -7314,7 +7385,7 @@
         "falseAlarms": 0
       },
       "aiBench": {
-        "hits": 0,
+        "hits": 1,
         "samples": 6,
         "falseAlarms": 0,
         "cleanSamples": 12
@@ -7719,6 +7790,14 @@
           "documents": 35,
           "fired": 0
         },
+        "literature": {
+          "documents": 13,
+          "fired": 0
+        },
+        "speech": {
+          "documents": 7,
+          "fired": 0
+        },
         "technical": {
           "documents": 49,
           "fired": 0
@@ -7729,11 +7808,11 @@
       "groups": {
         "academic": {
           "documents": 10,
-          "fired": 0
+          "fired": 4
         },
         "business": {
-          "documents": 74,
-          "fired": 12
+          "documents": 75,
+          "fired": 8
         },
         "docs": {
           "documents": 19,
@@ -8030,7 +8109,7 @@
         },
         "business": {
           "documents": 41,
-          "fired": 7
+          "fired": 6
         },
         "docs": {
           "documents": 11,
@@ -8095,7 +8174,7 @@
         },
         "blog": {
           "documents": 23,
-          "fired": 2
+          "fired": 1
         },
         "docs": {
           "documents": 21,
@@ -8111,7 +8190,7 @@
         },
         "speech": {
           "documents": 7,
-          "fired": 1
+          "fired": 0
         }
       },
       "bench": {
@@ -8443,7 +8522,7 @@
         },
         "legal": {
           "documents": 34,
-          "fired": 7
+          "fired": 3
         },
         "literature": {
           "documents": 13,
@@ -8648,7 +8727,7 @@
       "groups": {
         "academic": {
           "documents": 5,
-          "fired": 3
+          "fired": 2
         },
         "blog": {
           "documents": 14,
@@ -8660,7 +8739,7 @@
         },
         "docs": {
           "documents": 10,
-          "fired": 1
+          "fired": 0
         },
         "legal": {
           "documents": 21,
@@ -8697,7 +8776,7 @@
         },
         "business": {
           "documents": 80,
-          "fired": 2
+          "fired": 1
         },
         "docs": {
           "documents": 21,
@@ -8709,7 +8788,7 @@
         },
         "literature": {
           "documents": 13,
-          "fired": 2
+          "fired": 1
         },
         "speech": {
           "documents": 7,
@@ -8729,11 +8808,11 @@
         },
         "business": {
           "documents": 80,
-          "fired": 7
+          "fired": 4
         },
         "docs": {
           "documents": 21,
-          "fired": 3
+          "fired": 1
         },
         "legal": {
           "documents": 35,
@@ -8886,7 +8965,7 @@
         },
         "technical": {
           "documents": 23,
-          "fired": 3
+          "fired": 2
         }
       },
       "bench": {
@@ -8961,6 +9040,11 @@
           "documents": 45,
           "fired": 0
         }
+      },
+      "bench": {
+        "planted": 26,
+        "found": 26,
+        "falseAlarms": 0
       }
     },
     "revision-direction-mismatch": {
@@ -9038,7 +9122,7 @@
         }
       },
       "aiBench": {
-        "hits": 0,
+        "hits": 4,
         "samples": 6,
         "falseAlarms": 0,
         "cleanSamples": 12
@@ -9261,6 +9345,12 @@
           "documents": 26,
           "fired": 0
         }
+      },
+      "aiBench": {
+        "hits": 0,
+        "samples": 6,
+        "falseAlarms": 0,
+        "cleanSamples": 12
       }
     },
     "sentence-initial-conjunction-run": {
@@ -9283,7 +9373,7 @@
         },
         "legal": {
           "documents": 35,
-          "fired": 1
+          "fired": 0
         },
         "literature": {
           "documents": 13,
@@ -9361,7 +9451,7 @@
         },
         "literature": {
           "documents": 13,
-          "fired": 1
+          "fired": 0
         },
         "speech": {
           "documents": 7,
@@ -9369,7 +9459,7 @@
         },
         "technical": {
           "documents": 26,
-          "fired": 1
+          "fired": 0
         }
       },
       "aiBench": {
@@ -9391,7 +9481,7 @@
         },
         "business": {
           "documents": 41,
-          "fired": 3
+          "fired": 2
         },
         "docs": {
           "documents": 11,
@@ -9541,7 +9631,7 @@
         },
         "blog": {
           "documents": 23,
-          "fired": 2
+          "fired": 1
         },
         "docs": {
           "documents": 21,
@@ -9590,11 +9680,11 @@
         },
         "legal": {
           "documents": 14,
-          "fired": 1
+          "fired": 2
         },
         "literature": {
           "documents": 9,
-          "fired": 1
+          "fired": 0
         },
         "speech": {
           "documents": 3,
@@ -9712,7 +9802,7 @@
         },
         "speech": {
           "documents": 3,
-          "fired": 1
+          "fired": 0
         },
         "technical": {
           "documents": 27,
@@ -9914,6 +10004,11 @@
           "documents": 45,
           "fired": 0
         }
+      },
+      "bench": {
+        "planted": 11,
+        "found": 11,
+        "falseAlarms": 0
       }
     },
     "table-header-variant": {
@@ -10049,7 +10144,7 @@
         },
         "legal": {
           "documents": 21,
-          "fired": 3
+          "fired": 6
         },
         "literature": {
           "documents": 4,
@@ -10089,7 +10184,7 @@
         },
         "literature": {
           "documents": 4,
-          "fired": 1
+          "fired": 0
         },
         "speech": {
           "documents": 4,
@@ -10162,7 +10257,7 @@
         },
         "legal": {
           "documents": 21,
-          "fired": 7
+          "fired": 3
         },
         "literature": {
           "documents": 4,
@@ -10217,6 +10312,11 @@
           "documents": 49,
           "fired": 0
         }
+      },
+      "bench": {
+        "planted": 13,
+        "found": 13,
+        "falseAlarms": 0
       }
     },
     "term-form": {
@@ -10330,6 +10430,11 @@
           "documents": 49,
           "fired": 0
         }
+      },
+      "bench": {
+        "planted": 26,
+        "found": 26,
+        "falseAlarms": 0
       }
     },
     "time-range-reversed": {
@@ -10376,11 +10481,11 @@
         },
         "blog": {
           "documents": 9,
-          "fired": 2
+          "fired": 0
         },
         "business": {
           "documents": 41,
-          "fired": 9
+          "fired": 4
         },
         "docs": {
           "documents": 11,
@@ -10400,7 +10505,7 @@
         },
         "technical": {
           "documents": 27,
-          "fired": 6
+          "fired": 5
         }
       },
       "bench": {
@@ -10425,7 +10530,7 @@
         },
         "docs": {
           "documents": 21,
-          "fired": 3
+          "fired": 2
         },
         "legal": {
           "documents": 28,
@@ -10488,8 +10593,24 @@
     },
     "toki-as-condition": {
       "groups": {
+        "academic": {
+          "documents": 5,
+          "fired": 0
+        },
+        "docs": {
+          "documents": 10,
+          "fired": 1
+        },
         "legal": {
           "documents": 21,
+          "fired": 1
+        },
+        "literature": {
+          "documents": 4,
+          "fired": 3
+        },
+        "speech": {
+          "documents": 4,
           "fired": 1
         }
       }
@@ -10498,7 +10619,7 @@
       "groups": {
         "academic": {
           "documents": 5,
-          "fired": 2
+          "fired": 1
         },
         "blog": {
           "documents": 14,
@@ -10506,7 +10627,7 @@
         },
         "business": {
           "documents": 39,
-          "fired": 15
+          "fired": 12
         },
         "docs": {
           "documents": 10,
@@ -10514,11 +10635,11 @@
         },
         "legal": {
           "documents": 21,
-          "fired": 8
+          "fired": 7
         },
         "literature": {
           "documents": 4,
-          "fired": 3
+          "fired": 2
         },
         "speech": {
           "documents": 4,
@@ -10571,6 +10692,40 @@
         "falseAlarms": 0
       }
     },
+    "touten-uniformity": {
+      "groups": {
+        "academic": {
+          "documents": 5,
+          "fired": 0
+        },
+        "blog": {
+          "documents": 14,
+          "fired": 0
+        },
+        "docs": {
+          "documents": 10,
+          "fired": 0
+        },
+        "legal": {
+          "documents": 21,
+          "fired": 0
+        },
+        "literature": {
+          "documents": 4,
+          "fired": 0
+        },
+        "speech": {
+          "documents": 4,
+          "fired": 0
+        }
+      },
+      "aiBench": {
+        "hits": 0,
+        "samples": 6,
+        "falseAlarms": 0,
+        "cleanSamples": 12
+      }
+    },
     "translationese-density": {
       "groups": {
         "academic": {
@@ -10591,11 +10746,11 @@
         },
         "legal": {
           "documents": 21,
-          "fired": 1
+          "fired": 0
         },
         "literature": {
           "documents": 4,
-          "fired": 1
+          "fired": 0
         },
         "speech": {
           "documents": 4,
@@ -10669,7 +10824,7 @@
         },
         "literature": {
           "documents": 13,
-          "fired": 1
+          "fired": 0
         },
         "speech": {
           "documents": 7,
@@ -10772,11 +10927,11 @@
       "groups": {
         "academic": {
           "documents": 10,
-          "fired": 10
+          "fired": 9
         },
         "business": {
           "documents": 80,
-          "fired": 28
+          "fired": 27
         },
         "docs": {
           "documents": 21,
@@ -10784,19 +10939,19 @@
         },
         "legal": {
           "documents": 35,
-          "fired": 11
+          "fired": 7
         },
         "literature": {
           "documents": 13,
-          "fired": 4
+          "fired": 2
         },
         "speech": {
           "documents": 7,
-          "fired": 2
+          "fired": 3
         },
         "technical": {
           "documents": 49,
-          "fired": 13
+          "fired": 8
         }
       },
       "bench": {
@@ -10873,7 +11028,7 @@
         },
         "business": {
           "documents": 80,
-          "fired": 1
+          "fired": 0
         },
         "docs": {
           "documents": 21,
@@ -10989,15 +11144,15 @@
       "groups": {
         "academic": {
           "documents": 5,
-          "fired": 3
+          "fired": 2
         },
         "blog": {
           "documents": 9,
-          "fired": 2
+          "fired": 1
         },
         "business": {
           "documents": 41,
-          "fired": 7
+          "fired": 5
         },
         "docs": {
           "documents": 11,
@@ -11009,7 +11164,7 @@
         },
         "literature": {
           "documents": 9,
-          "fired": 7
+          "fired": 6
         },
         "speech": {
           "documents": 3,
@@ -11017,7 +11172,7 @@
         },
         "technical": {
           "documents": 27,
-          "fired": 8
+          "fired": 6
         }
       },
       "bench": {
@@ -11096,6 +11251,12 @@
           "documents": 26,
           "fired": 0
         }
+      },
+      "aiBench": {
+        "hits": 0,
+        "samples": 6,
+        "falseAlarms": 0,
+        "cleanSamples": 12
       }
     },
     "unqualified-superlative": {
@@ -11106,7 +11267,7 @@
         },
         "blog": {
           "documents": 23,
-          "fired": 1
+          "fired": 0
         },
         "business": {
           "documents": 80,
@@ -11276,7 +11437,7 @@
         },
         "legal": {
           "documents": 34,
-          "fired": 12
+          "fired": 9
         },
         "literature": {
           "documents": 13,
@@ -11415,7 +11576,7 @@
         },
         "business": {
           "documents": 80,
-          "fired": 3
+          "fired": 2
         },
         "docs": {
           "documents": 21,
@@ -11423,7 +11584,7 @@
         },
         "legal": {
           "documents": 35,
-          "fired": 1
+          "fired": 0
         },
         "literature": {
           "documents": 13,
@@ -11599,7 +11760,7 @@
         },
         "literature": {
           "documents": 13,
-          "fired": 1
+          "fired": 0
         },
         "speech": {
           "documents": 7,
@@ -11692,7 +11853,7 @@
         },
         "blog": {
           "documents": 23,
-          "fired": 3
+          "fired": 1
         },
         "business": {
           "documents": 80,
@@ -11712,7 +11873,7 @@
         },
         "speech": {
           "documents": 7,
-          "fired": 0
+          "fired": 1
         },
         "technical": {
           "documents": 49,
@@ -11790,7 +11951,7 @@
         },
         "literature": {
           "documents": 13,
-          "fired": 4
+          "fired": 3
         },
         "speech": {
           "documents": 7,
@@ -11839,17 +12000,9 @@
         }
       },
       "bench": {
-        "planted": 12,
-        "found": 12,
+        "planted": 10,
+        "found": 10,
         "falseAlarms": 0
-      }
-    },
-    "touten-uniformity": {
-      "groups": {
-        "blog": {
-          "documents": 14,
-          "fired": 0
-        }
       }
     }
   }

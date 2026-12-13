@@ -1,6 +1,6 @@
 id: attachment-not-attached
 layer: L2
-status: stable
+status: experimental
 how_to_find: attachment-missing
 requires: [sent-message]
 severity: warning
