@@ -50,6 +50,7 @@ const LISTS_ITS_CONTEXT: ReadonlySet<string> = new Set([
   "unprompted-denial",
   "contrast-framing",
   "part-share-mismatch",
+  "derived-figure-mismatch",
 ]);
 
 /** Word lists a rule reads around a finding (便利な's な, the words that pair two items in a run of three, the members of the writer's own side) or passes over (the very first), not phrases it flags. */

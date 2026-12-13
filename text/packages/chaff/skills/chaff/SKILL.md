@@ -99,7 +99,8 @@ adding the one space; keep the level and the words. If the line was a tag or a n
 
 The group "Facts that disagree" in `npx chaffjs rules` checks what a sum or a calendar can settle. Among them:
 totals and their items, quantity times price, tax and net amounts, percentages that should add up to 100%, and a
-part's share of its whole ("150 of 200 (60%)").
+part's share of its whole ("150 of 200 (60%)"), and a difference or a multiple of two values ("from $50 to $70, up
+$30", "three times last year's 100, at 400").
 Also a date and its weekday, a count of years or an anniversary that does not match the founding year and the
 document's date, dates and periods out of order, a reference number written two ways, and one fee or
 deadline given two values. Most of these are an `error`.

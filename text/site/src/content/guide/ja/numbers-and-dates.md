@@ -138,6 +138,7 @@ seisan-quiet.md   business/report · 日本語   ジャンルは --genre から
 | 差異と、予算・決算（[`variance-mismatch`](../../rules/variance-mismatch/)） | 予算 40,000円、決算 43,450円、差異 4,350円 | 「茶菓代」の増減は「4,350円」ですが、予算と決算の差からは「3,450円」です |
 | 文の中の増減率（[`change-rate-mismatch`](../../rules/change-rate-mismatch/)） | 売上高は2025年度の10億円から2026年度は15億円となり、前年度比20%増えました。 | 「20%」と書いていますが、二つの値からは 50% です |
 | 部分の数と、全体に占める割合（[`part-share-mismatch`](../../rules/part-share-mismatch/)） | 回答者200名のうち、150名（60%）が「満足」と答えました。 | 「60%」と書いていますが、150は200の 75% です |
+| 二つの値の差や倍数（[`derived-figure-mismatch`](../../rules/derived-figure-mismatch/)） | 売上は500万円から700万円へ300万円増加しました。 | 「300万円」と書いていますが、500万円と700万円からは 200万円 です |
 | 年数や周年と、創業の年（[`elapsed-years-mismatch`](../../rules/elapsed-years-mismatch/)） | 2026年4月1日／当社は2015年創業です。おかげさまで今年20周年を迎えました。 | 2015年から2026年までは11年ですが、「20周年」と書かれています |
 | 順に来るはずの 2 つの日付（[`due-before-issue`](../../rules/due-before-issue/)） | チェックイン：2026年11月12日／チェックアウト：2026年11月10日 | 「チェックアウト」（2026年11月10日）が、「チェックイン」（2026年11月12日）より前です |
 | 2 通りに書いた番号（[`reference-number-variant`](../../rules/reference-number-variant/)） | 証券番号：PL-48213、後ろで証券番号 PL-48231 | 番号「PL-48231」は、「PL-48213」の隣り合う文字が入れ違っています |

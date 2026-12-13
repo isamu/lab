@@ -168,7 +168,8 @@ Japanese only, and say so under "did not run" on an English document. So is `hon
 verb used for the writer's own side (私がご覧になりました, 弊社の担当者がお越しになります).
 
 Some rules recompute a figure the text states: `part-share-mismatch` reports "Of the 200 respondents, 150 (60%)",
-where 150 of 200 is 75%.
+where 150 of 200 is 75%, and `derived-figure-mismatch` reports "from $50 to $70, an increase of $30" and "three
+times last year's 100, at 400", where the two values give $20 and 4 times.
 
 `elapsed-years-mismatch` counts from the founding year to the document's own date: in a document dated 2026, "Founded
 in 2015 … this year we celebrate our 20th anniversary" is reported, as 2015 to 2026 is 11 years. A document with no

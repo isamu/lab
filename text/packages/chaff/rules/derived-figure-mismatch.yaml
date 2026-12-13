@@ -1,0 +1,87 @@
+id: derived-figure-mismatch
+layer: L3
+status: stable
+how_to_find: derived-figure
+# The words that tie a difference or a multiple to its two values come from the language's derived-figure-word lexicon; the
+# marks of the two values and the words of direction from change-base, change-target and change-direction; numbers written as
+# words from number-word; words of scale from amount-multiplier; percent signs from percent-unit; rough marks from
+# approximate-marker; year units from calendar-year-unit.
+extra_word_lists: [derived-figure-word]
+severity: warning
+
+name:
+  ja: 差や倍数が二つの値と合わない
+  en: A difference or a multiple that its two values do not give
+
+why:
+  ja: 「売上は500万円から700万円へ200万円増加」「前年の200件の2倍の400件」のように、二つの値と、その差や倍数を一つの文に書くと、読み手は差や倍数を確かめずに信じます。値を一つだけ更新したとき、差や倍数だけを前の文書から写したときに食い違います。一つの文に、もとの値（「から」の付いた値）、同じ単位の動いた先の値（「へ」「に」「となり」の付いた値）、その後ろの向きの語の付いた額（「200万円増加」「200万円の減少」）があるとき、二つの値の差と比べます。「200件の2倍の400件」「10万円の3倍にあたる30万円」のように、値・倍数・倍数が与える値が並ぶときは、二つの値の比と比べます。値と額は書いた桁までの丸めを認め、額の末尾の0は丸めとみなします（「30」は 25 から 35 のどれか）。倍数は、二つの値の比から 5% までのずれを認めます（3倍は 2.85 から 3.15 倍）。
+  en: 'When one sentence gives two values and the difference or the multiple between them ("from $50 to $70, an increase of $20", "three times last year''s 100, at 300"), readers trust the difference or the multiple without checking it. It goes wrong when one value is updated and the other figures are not, or when the difference is copied from an earlier draft. When a sentence has an earlier value after "from", a later one in the same unit after "to", and then an amount with a word of direction ("an increase of $20", "up $20", "a drop of 150"), chaff subtracts the two values and compares. When it has a multiple, the value it is of and the value it gives ("three times last year''s 100, at 300", "300, three times last year''s 100", "twice the 100 we had"), chaff divides the two values and compares. Each value and amount may be rounded to its last written digit, and the zeros at the end of an amount count as rounding ("30" is anything from 25 to 35). A multiple may be up to 5% off the ratio of the two values (three times is 2.85 to 3.15).'
+
+message:
+  ja: 「{written}」と書いていますが、{first}と{second}からは {computed} です
+  en: '"{written}" is written, but {first} and {second} give {computed}'
+
+how_to_fix:
+  ja: 二つの値と、差や倍数のどれが正しいかを確かめて、ほかを直してください。
+  en: Check which of the two values and the difference or multiple is right, and correct the others.
+
+placeholders:
+  written:
+    ja: 書いた差や倍数
+    en: the difference or multiple written
+  first:
+    ja: もとの値
+    en: the earlier value, or the value the multiple is of
+  second:
+    ja: 動いた先の値、または倍数が与える値
+    en: the later value, or the value the multiple gives
+  computed:
+    ja: 計算した差や倍数
+    en: the difference or multiple computed
+
+levels: { strict: error, normal: warning, relaxed: info }
+
+use_for: [business, technical, blog, legal, docs, academic, literature, speech]
+
+group: facts
+summary:
+  ja: 「500万円から700万円へ300万円増加」「200件の2倍の300件」のように、二つの値と合わない差や倍数
+  en: A difference or multiple the two values do not give, as "$50 to $70, up $30"
+example:
+  ja:
+    before: 売上は500万円から700万円へ300万円増加しました。
+    after: 売上は500万円から700万円へ200万円増加しました。
+  en:
+    before: The fee went from $50 to $70, an increase of $30.
+    after: The fee went from $50 to $70, an increase of $20.
+
+not_flagged:
+  ja: 目安や限りの語の付いた値・額・倍数（「約300万円」「300万円以上」「約2倍」）、単位の違う値（「500万円から1億円へ」）、百分率どうしの差（「50%から70%へ20ポイント」は率と点の区別が付かない）、年の値、別の文や別の節に分かれた額（「700万円に増え、利益は300万円増加」）、「倍増」「倍以上」、もとの値の分からない倍数（「定員の2倍の応募」）は比べません。表は読みません。
+  en: 'A rough or bounded value, amount or multiple ("about $30", "over $30", "about three times"), values in different units ("from $1.5 to $2.5 million", "3 hours … 90 minutes"), percentages (a change between two percentages may be in points or in percent), years, an amount measured from another value ("up $30 over last year"), "times more than", and a multiple with no value on one side ("twice as many") are not compared. Tables are not read.'
+level_meaning:
+  ja: 二つの値から計算した差や倍数と、書いた差や倍数が、丸めで説明できないほど違うとき指摘
+  en: reported when the difference or multiple written is further from the one computed than rounding explains
+
+rewrite:
+  ja:
+    direction: 二つの値と、差や倍数のうち正しいものを確かめ、ほかをそれに合わせてください。どれが正しいかは文書の外で確かめます。
+    pairs:
+      - before: 500万円から700万円へ300万円増加
+        after: 500万円から700万円へ200万円増加
+      - before: 前年の200件の2倍の300件
+        after: 前年の200件の1.5倍の300件
+    keep:
+      - 二つの値と、その差や倍数を並べて書く書き方
+    avoid:
+      - どれが正しいかを確かめずに差や倍数だけを計算し直す
+  en:
+    direction: Check which of the two values and the difference or multiple is right, and make the others agree with it. Which one is right has to be checked outside the document.
+    pairs:
+      - before: from $50 to $70, an increase of $30
+        after: from $50 to $70, an increase of $20
+      - before: three times last year's 100, at 400
+        after: four times last year's 100, at 400
+    keep:
+      - giving the two values together with the difference or the multiple
+    avoid:
+      - recomputing the difference or the multiple without checking which figure is right

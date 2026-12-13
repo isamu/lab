@@ -1,0 +1,35 @@
+# Words that tie a difference or a multiple to its two values (derived-figure-mismatch): "from $50 to $70, an increase of
+# $20", "three times last year's 100, at 300". The marks of the two values and the words of direction come from change-base,
+# change-target and change-direction.
+# group article: a word before a direction ("an increase"). group amount-link: between a direction and its amount ("of", "by").
+# group other-base: after an amount, a word that measures it from another value ("up $20 since 2020"); not compared.
+# group times: the word after the number of a multiple. group times-word: a multiple in one word, with its weight.
+# group filler: words between a multiple and the value it is of ("three times last year's 100").
+# group link: between the value a multiple is of and the value it gives (", at 300"), or between a value and its multiple ("300, or three times").
+id: derived-figure-word
+language: en
+entries:
+  - { pattern: "an", group: article }
+  - { pattern: "a", group: article }
+  - { pattern: "of", group: amount-link }
+  - { pattern: "by", group: amount-link }
+  - { pattern: "since", group: other-base }
+  - { pattern: "over", group: other-base }
+  - { pattern: "on", group: other-base }
+  - { pattern: "against", group: other-base }
+  - { pattern: "year on year", group: other-base }
+  - { pattern: "year over year", group: other-base }
+  - { pattern: "times", group: times }
+  - { pattern: "twice", group: times-word, weight: 2 }
+  - { pattern: "the", group: filler }
+  - { pattern: "its", group: filler }
+  - { pattern: "their", group: filler }
+  - { pattern: "our", group: filler }
+  - { pattern: "last year's", group: filler }
+  - { pattern: "last month's", group: filler }
+  - { pattern: "last quarter's", group: filler }
+  - { pattern: "the previous year's", group: filler }
+  - { pattern: "the prior year's", group: filler }
+  - { pattern: "at", group: link }
+  - { pattern: "reaching", group: link }
+  - { pattern: "or", group: link }
