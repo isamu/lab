@@ -53,7 +53,7 @@ example:
       I still write letters. Not because I think email is bad.
 
 not_flagged:
-  ja: ブログと業務文書だけを見ます。論文、法令、文学、講演の書き起こしなどは対象にしません。人柄の「正直な人」「正直者」は前置きではないので数えません（読点の後の「、正直な人」は数えます）。文頭の「正直、」が 3 つ以上重なれば announcing-opener も言います。言葉として名指しているだけのもの（「正直」という言葉）も指しません。文頭の「正直なところ、」は人の文章にもあるので数えません（読点の後の「、正直なところ」は数えます）。
+  ja: ブログと業務文書だけを見ます。論文、法令、文学、講演の書き起こしなどは対象にしません。人柄の「正直な人」「正直者」「店主は正直だ」は前置きではないので数えません（読点の後の「、正直な人」は数えます）。文頭の「正直、」が 3 つ以上重なれば announcing-opener も言います。言葉として名指しているだけのもの（「正直」という言葉）も指しません。文頭の「正直なところ、」は人の文章にもあるので数えません（読点の後の「、正直なところ」は数えます）。
   en: Only blog posts and business documents are checked; papers, statutes, literature and transcripts are not. "Honestly" as manner ("live honestly") is not a marker and is not listed. A piling-up of sentence openers, "Honestly," among them, is announcing-opener's. A marker only named as a term (the word "honestly") is not reported.
 level_meaning:
   ja: 前置きが {limit} 箇所あれば指摘
