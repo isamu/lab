@@ -32,7 +32,7 @@ export type ShareSlip = {
   readonly computed: number;
 };
 
-type Num = { readonly start: number; readonly end: number; readonly raw: string; readonly value: number; readonly decimals: number };
+export type Num = { readonly start: number; readonly end: number; readonly raw: string; readonly value: number; readonly decimals: number };
 type Whole = Num & { readonly markStart: number; readonly markEnd: number; readonly unit: string; readonly side: WholeMark["side"]; readonly rough: boolean };
 type Share = { readonly num: Num; readonly end: number };
 
@@ -65,9 +65,9 @@ const numberAt = (text: string, index: number, raw: string): Num[] => {
   return [{ start: index, end: index + raw.length, raw, value: Number(plain.replaceAll(",", "")), decimals: formed[1]?.length ?? 0 }];
 };
 
-const numbersIn = (text: string): Num[] => [...text.matchAll(NUMBER_RUN)].flatMap((match) => numberAt(text, match.index, match[0]));
+export const numbersIn = (text: string): Num[] => [...text.matchAll(NUMBER_RUN)].flatMap((match) => numberAt(text, match.index, match[0]));
 
-const alternation = (words: readonly string[]): string =>
+export const alternation = (words: readonly string[]): string =>
   [...words]
     .sort((a, b) => b.length - a.length)
     .map(escapeRegExp)
@@ -76,13 +76,13 @@ const alternation = (words: readonly string[]): string =>
 const isLatin = (word: string): boolean => /^[A-Za-z]/u.test(word);
 
 /** A sticky reading of one of the words at the start of text, or "" when none is there (an empty list reads nothing). */
-const wordAt = (text: string, words: readonly string[]): string => {
+export const wordAt = (text: string, words: readonly string[]): string => {
   if (words.length === 0) return "";
   const pattern = new RegExp(`^(?:${alternation(words)})${words.some(isLatin) ? "(?![A-Za-z])" : ""}`, "iu");
   return pattern.exec(text)?.[0] ?? "";
 };
 
-const endsWithWord = (text: string, words: readonly string[]): boolean =>
+export const endsWithWord = (text: string, words: readonly string[]): boolean =>
   words.length > 0 && new RegExp(`(?:^|[^A-Za-z])(?:${alternation(words)})\\s?$`, "iu").test(text);
 
 const approximatesAt = (vocabulary: ShareVocabulary, position: Approximate["position"]): string[] =>

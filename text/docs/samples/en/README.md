@@ -11,7 +11,7 @@ Or paste a draft into the [playground](https://isamu.github.io/lab/en/playground
 
 日本語の見本: [../ja/README.md](../ja/README.md)
 
-Rules with a sample: 275 / 275
+Rules with a sample: 276 / 276
 
 ## Readability
 
@@ -232,6 +232,7 @@ A date and its weekday, dates out of order, a total and its items: disagreements
 | [Default value stated two ways](default-value-mismatch.md) (`default-value-mismatch`) | A parameter's default that differs between the signature, a table and the text |
 | [A delivered quantity larger than the ordered quantity](delivered-over-ordered.md) (`delivered-over-ordered`) | A row of an order table that delivers more than was ordered |
 | [Deprecated name used in an example](deprecated-option-used.md) (`deprecated-option-used`) | An option the document calls deprecated, still used in one of its examples |
+| [A difference or a multiple that its two values do not give](derived-figure-mismatch.md) (`derived-figure-mismatch`) | A difference or multiple the two values do not give, as "$50 to $70, up $30" |
 | [A discount that the list price and the tier price do not give](discount-rate-mismatch.md) (`discount-rate-mismatch`) | A discount on a price list that the list price and the tier price do not give |
 | [A due date before the issue date](due-before-issue.md) (`due-before-issue`) | A due date or other later date that falls before the date it must follow |
 | [A start plus a length of time that does not reach the stated end](duration-mismatch.md) (`duration-mismatch`) | A start date plus a length of time that does not reach the end date given |

@@ -11,7 +11,7 @@ chaff が見つけるまちがいを、ルールごとに一つずつ見本に�
 
 English samples: [../en/README.md](../en/README.md)
 
-見本のあるルール: 292 / 292
+見本のあるルール: 293 / 293
 
 ## 読みやすさ
 
@@ -249,6 +249,7 @@ English samples: [../en/README.md](../en/README.md)
 | [既定値を二通りに書いている](default-value-mismatch.md)（`default-value-mismatch`） | 引数やオプションの既定値が、シグネチャ・表・文で食い違う所 |
 | [納品数量が発注数量より多い](delivered-over-ordered.md)（`delivered-over-ordered`） | 表の同じ行で、納品数量が発注数量より多い所 |
 | [非推奨と書いた名前をコード例で使っている](deprecated-option-used.md)（`deprecated-option-used`） | 非推奨と書いたオプションを、同じ文書のコード例がまだ使っている所 |
+| [差や倍数が二つの値と合わない](derived-figure-mismatch.md)（`derived-figure-mismatch`） | 「500万円から700万円へ300万円増加」「200件の2倍の300件」のように、二つの値と合わない差や倍数 |
 | [割引率が定価と単価から出る率と合わない](discount-rate-mismatch.md)（`discount-rate-mismatch`） | 価格表で、割引率が定価と単価から出る率と合わない所 |
 | [期限が発行日より前](due-before-issue.md)（`due-before-issue`） | 支払期限や締切など、後に来るはずの日付が先の日付より前の所 |
 | [始まりと期間から計算した終わりが、書いた終わりと合わない](duration-mismatch.md)（`duration-mismatch`） | 「4月1日から3か月間（7月31日まで）」のように、始まりに期間を足しても書いた終わりにならない所 |
