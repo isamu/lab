@@ -135,6 +135,14 @@ entries:
   - pattern: 課長
     group: blank-prefix
     genres: [business]
+  # group: blank-field — 値の中の伏せ字が空欄になる項目名（件名：【お詫び】〇〇商品の…）。行頭でコロンが続くときだけ数える。
+  # メールの件名は本文が埋める値で、文の中に例として置いた「○○」ではない。
+  - pattern: 件名
+    group: blank-field
+    genres: [business]
+  - pattern: 題名
+    group: blank-field
+    genres: [business]
   # 数の代わりの伏せ字に付く単位（月額〇万円、2026年〇月〇日、〇か月）。行頭の「○」は箇条書きの印なので数えない。
   - pattern: 万円
     group: blank-unit
