@@ -181,6 +181,6 @@ describe("on the command line", () => {
     const cli = await runCli(files, ["a.md", "b.md", "c.md", "--experimental", "--compact"]);
     rmSync(cli.dir, { recursive: true, force: true });
     assert.match(cli.out, /b\.md[\s\S]*3:1 +warning 「メンバー」を、一緒に見たほかの 2 ファイルと違う言葉で定義しています（例：a\.md）/u);
-    assert.match(cli.out, /5:6 +warning 「月額料金」が 1,500円 と書かれていますが、一緒に見たほかの 2 ファイルでは 1,200円 です（例：a\.md）/u);
+    assert.match(cli.out, /5:6 +info +「月額料金」が 1,500円 と書かれていますが、一緒に見たほかの 2 ファイルでは 1,200円 です（例：a\.md）/u);
   });
 });
