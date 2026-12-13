@@ -1,0 +1,16 @@
+# 差や倍数と、そのもとの二つの値をつなぐ語（derived-figure-mismatch）。「500万円から700万円へ200万円増加」「前年の200件の2倍の400件」。
+# 二つの値の印（から、へ）と向きの語（増加、減少）は change-base、change-target、change-direction から読む。
+# group amount-link: 差の額と向きの語のあいだの語（「200万円の増加」）。
+# group times: 倍数の数の後ろの語。group multiple-of: もとの値と倍数のあいだの語（「200件の2倍」）。
+# group link: 倍数と、それが与える値のあいだの語（「2倍の400件」「2倍にあたる400件」）。
+id: derived-figure-word
+language: ja
+entries:
+  - { pattern: "の", group: amount-link }
+  - { pattern: "倍", group: times }
+  - { pattern: "の", group: multiple-of }
+  - { pattern: "の", group: link }
+  - { pattern: "にあたる", group: link }
+  - { pattern: "に当たる", group: link }
+  - { pattern: "に相当する", group: link }
+  - { pattern: "となる", group: link }
