@@ -59,6 +59,21 @@ describe("honesty-marker (ja)", () => {
     assert.deepEqual(matched("# 町\n\n最初は、正直なところ少し重たく感じていた。\n", ja), ["正直"]);
   });
 
+  it("reports 正直 written straight after は, before what it qualifies", () => {
+    assert.deepEqual(matched("# 散歩\n\n最初の一週間は正直つらかった。\n", ja), ["は正直"]);
+    assert.deepEqual(matched("# 鍋\n\nこの鍋は正直重い。\n", ja), ["は正直"]);
+    assert.deepEqual(matched("# 手帳\n\n値段は正直迷った。\n", ja), ["は正直"]);
+  });
+
+  it("leaves 正直 after は as the trait it predicates", () => {
+    assert.deepEqual(matched("# 店\n\n店主は正直だから、値札もそのままだ。\n", ja), []);
+    assert.deepEqual(matched("# 店\n\n店主は正直で、愛想もよい。\n", ja), []);
+    assert.deepEqual(matched("# 店\n\n店主は正直な人だ。\n", ja), []);
+    assert.deepEqual(matched("# 店\n\n店主は正直者だ。\n", ja), []);
+    assert.deepEqual(matched("# 店\n\n店主は正直に答えた。\n", ja), []);
+    assert.deepEqual(matched("# 店\n\n店主は正直です。\n", ja), []);
+  });
+
   it("reports it in a business email", () => {
     assert.deepEqual(matched("# ご提案の件\n\nご提案には、正直かなり迷いました。\n", ja, "business/email"), ["正直"]);
   });
