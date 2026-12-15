@@ -90,12 +90,29 @@ const standsAlone = (tokens: readonly Token[], head: Token): boolean => {
 
 /**
  * 動詞で始まる英語の文（Keep freezers closed）は指示。すぐ後ろがコロンなら見出し語（Release: none）で、主語のある文は述べる文。
- * 日本語は動詞が文末に来るので、品詞では読まない。
  */
-const opensWithVerb = (tokens: readonly Token[], language: string): boolean => {
+const startsWithVerb = (tokens: readonly Token[]): boolean => {
   const [head, next] = tokens.filter((token) => !SKIPPED.has(token.pos) || token.surface === ":");
-  return language === "en" && head !== undefined && isBaseVerb(head, next) && standsAlone(tokens, head) && next?.surface !== ":" && !isStatement(tokens);
+  return head !== undefined && isBaseVerb(head, next) && standsAlone(tokens, head) && next?.surface !== ":" && !isStatement(tokens);
 };
+
+/** 前置詞・従属接続詞で始まる前置き（If you can't move your desk, / In the evening,）。 */
+const OPENING_HEAD = new Set(["ADP", "SCONJ"]);
+
+/** 動詞に読まれた語の後ろに be が来れば、その語は主語の頭（As a result, close cooperation is needed）。 */
+const hasBe = (tokens: readonly Token[]): boolean => tokens.some((token) => token.lemma?.toLowerCase() === "be");
+
+/** 前置きの読点の後ろ。前置きで始まらない文、読点の無い文、後ろに be のある文は空。 */
+const afterOpening = (tokens: readonly Token[]): readonly Token[] => {
+  const head = tokens.find((token) => !SKIPPED.has(token.pos));
+  const comma = tokens.findIndex((token) => token.surface === ",");
+  const rest = comma === -1 ? [] : tokens.slice(comma + 1);
+  return head !== undefined && OPENING_HEAD.has(head.pos) && !hasBe(rest) ? rest : [];
+};
+
+/** 前置きの後ろが動詞で始まる文（In the evening, put a lamp …）も指示。日本語は動詞が文末に来るので、品詞では読まない。 */
+const opensWithVerb = (tokens: readonly Token[], language: string): boolean =>
+  language === "en" && (startsWithVerb(tokens) || startsWithVerb(afterOpening(tokens)));
 
 /**
  * 読み手が裏づけを求められることを述べた文。問い（情報提供の依頼に並ぶ質問）と指示（安全の手引き）は主張ではなく、
