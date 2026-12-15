@@ -105,3 +105,5 @@ Return the key. You've got this.
 - 💡 Turn off the lamps
 
 Subject: The weekly report on the budget, the hiring plan and the schedule
+
+When the train stopped, after a long delay, the guard, who had been waiting, stepped out, looked around, and, seeing nobody, waved us on.

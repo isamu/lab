@@ -1,0 +1,5 @@
+# The comma. max-ten counts the commas of one sentence that cut it into clauses.
+id: ten-mark
+language: en
+entries:
+  - pattern: ","

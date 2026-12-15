@@ -6,6 +6,7 @@ import { laterAlternatives, laterJoined } from "../alternative-words.ts";
 import { isContrastiveGa } from "./adversative-ga.ts";
 import { isFlattenedTable } from "./sentence-parts.ts";
 import { bareListCommas } from "./bare-word-list.ts";
+import { asideCommas, emptyItemCommas, seriesCommas } from "./series-commas.ts";
 import { definedTerms } from "../structure/definition-use.ts";
 
 type TokenTest = (token: Token, at: number, tokens: readonly Token[]) => boolean;
@@ -135,8 +136,19 @@ const isBoundPrefix = (token: Token | undefined): boolean => token?.features?.["
 /** A dependent noun (こと, よう, ため) ends a clause, not a listed item, when a prefixed noun follows (取り組むよう、ご指示). */
 const isDependentNoun = (token: Token | undefined): boolean => token?.features?.["NounType"] === "Dependent";
 
-const startsNoun = (at: number, tokens: readonly Token[], itemEnd: Token | undefined): boolean => {
+/** The words that tell a listed item from a clause: those that may lead an item's noun ("and", "the"), close a series, or open a clause. */
+const ITEM_WORD_LEXICON = "list-item-word";
+
+/** Where the next item's noun stands: past the words that lead it ("and the") and the adjectives after them ("and red apples"). */
+const itemHeadAfter = (at: number, tokens: readonly Token[], leads: ReadonlySet<string>): number => {
   const start = itemStartAfter(at, tokens);
+  const isLead = (token: Token): boolean => leads.has(token.surface.toLowerCase());
+  if (tokens[start] === undefined || !isLead(tokens[start])) return start;
+  return tokens.findIndex((token, index) => index > start && !isSpace(token) && !isLead(token) && token.pos !== "ADJ");
+};
+
+const startsNoun = (at: number, tokens: readonly Token[], itemEnd: Token | undefined, leads: ReadonlySet<string>): boolean => {
+  const start = itemHeadAfter(at, tokens, leads);
   return isNominal(tokens[start]) || (isBoundPrefix(tokens[start]) && isNominal(tokens[start + 1]) && !isDependentNoun(itemEnd));
 };
 
@@ -163,9 +175,9 @@ const betweenQuotations = (at: number, tokens: readonly Token[]): boolean => {
  * A comma between two nouns separates listed items (名前、会社名、連絡先), not clauses. A bracketed note after an item is part of
  * it, a noun after its prefix (第I、第II) is a noun, and so is a quotation listed next to another.
  */
-export const separatesItems = (at: number, tokens: readonly Token[]): boolean => {
+export const separatesItems = (at: number, tokens: readonly Token[], leads: ReadonlySet<string> = new Set()): boolean => {
   const itemEnd = tokens[itemEndBefore(at, tokens)];
-  return betweenQuotations(at, tokens) || (isNominal(itemEnd) && startsNoun(at, tokens, itemEnd));
+  return betweenQuotations(at, tokens) || (isNominal(itemEnd) && startsNoun(at, tokens, itemEnd, leads));
 };
 
 /**
@@ -175,13 +187,25 @@ export const separatesItems = (at: number, tokens: readonly Token[]): boolean =>
 export const sentenceCommaCount: Detector = (doc, options): Finding[] => {
   const commas = wordsOf(options.lexicon);
   const isComma = (token: Token): boolean => commas.has(token.surface);
+  const itemWords = doc.lexicons[ITEM_WORD_LEXICON] ?? [];
+  const ofGroup = (group: string): ReadonlySet<string> => wordsOf(itemWords.filter((entry) => entry.group === group));
+  const leads = new Set([...wordsOf(itemWords.filter((entry) => entry.group === undefined)), ...ofGroup("conjunction")]);
+  const series = { joiners: ofGroup("conjunction"), clauseOpeners: ofGroup("clause"), leads };
+  const asides = { colons: ofGroup("list-colon"), opens: ofGroup("aside-open"), closes: ofGroup("aside-close") };
   const listed = new WeakMap<readonly Token[], ReadonlySet<number>>();
   const listedIn = (tokens: readonly Token[]): ReadonlySet<number> => {
-    const known = listed.get(tokens) ?? bareListCommas(tokens, isComma);
+    const known =
+      listed.get(tokens) ??
+      new Set([
+        ...bareListCommas(tokens, isComma),
+        ...seriesCommas(tokens, isComma, series),
+        ...emptyItemCommas(tokens, isComma),
+        ...asideCommas(tokens, isComma, asides),
+      ]);
     listed.set(tokens, known);
     return known;
   };
-  const counts: TokenTest = (token, at, tokens) => isComma(token) && !separatesItems(at, tokens) && !listedIn(tokens).has(at);
+  const counts: TokenTest = (token, at, tokens) => isComma(token) && !separatesItems(at, tokens, leads) && !listedIn(tokens).has(at);
   const eras = (doc.lexicons["calendar-era"] ?? []).map((entry) => entry.pattern);
   return sentencesOver({ ...doc, sentences: doc.sentences.filter((sentence) => !isFlattenedTable(sentence.text, eras)) }, options.limit, counts);
 };

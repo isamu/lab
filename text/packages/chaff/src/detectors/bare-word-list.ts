@@ -9,12 +9,12 @@ const MIN_LIST_ITEMS = 4;
 const CLAUSAL: ReadonlySet<string> = new Set(["ADP", "SCONJ", "CCONJ", "PART"]);
 const NOMINAL: ReadonlySet<string> = new Set(["NOUN", "PROPN", "NUM"]);
 
-type Item = { readonly tokens: readonly Token[]; readonly commaAfter: number | undefined };
+export type Item = { readonly tokens: readonly Token[]; readonly commaAfter: number | undefined };
 
-const isWord = (token: Token): boolean => token.pos !== "PUNCT" && token.surface.trim() !== "";
+export const isWord = (token: Token): boolean => token.pos !== "PUNCT" && token.surface.trim() !== "";
 
 /** The tokens between the commas, each with the index of the comma that ends it; the last item ends with the sentence. */
-const itemsOf = (tokens: readonly Token[], isComma: (token: Token) => boolean): Item[] => {
+export const itemsOf = (tokens: readonly Token[], isComma: (token: Token) => boolean): Item[] => {
   const commas = tokens.flatMap((token, at) => (isComma(token) ? [at] : []));
   const starts = [0, ...commas.map((at) => at + 1)];
   return starts.map((start, index) => ({ tokens: tokens.slice(start, commas[index] ?? tokens.length), commaAfter: commas[index] }));

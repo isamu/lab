@@ -1,0 +1,70 @@
+import { before, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { namedRuleRun } from "./rule-run.ts";
+import { adapter as en } from "../packages/lang-en/src/index.ts";
+
+// max-ten on English: the commas that cut one sentence into pieces. Self-written text.
+
+const RULE = "max-ten";
+
+before(async () => {
+  await en.prepare?.({ pos: true });
+});
+
+const findingsOf = (source: string, level: "strict" | "normal" = "normal"): readonly string[] =>
+  namedRuleRun(RULE, source, en, "a.md", "business/report", level).findings;
+
+const CUT = "When the train stopped, after a long delay, the guard, who had been waiting, stepped out, looked around, and, seeing nobody, waved us on.\n";
+
+describe("max-ten: English commas in one sentence", () => {
+  it("reports a sentence cut by seven commas, not one cut by six", () => {
+    assert.deepEqual(findingsOf(CUT), ["7 commas in one sentence (limit 6)"]);
+    const six = "When the train stopped, after a long delay, the guard, who had been waiting, stepped out, looked around, and waved us on.\n";
+    assert.deepEqual(findingsOf(six), []);
+  });
+
+  it("counts each sentence on its own", () => {
+    assert.deepEqual(findingsOf("When the train stopped, after a delay, the guard stepped out. Then, seeing nobody, he waved, smiled, and left.\n"), []);
+  });
+
+  it("does not count the commas of a series closed by and, or or nor", () => {
+    assert.deepEqual(findingsOf("We sell apples, pears, plums, cherries, grapes, figs, and dates at the market on Sunday.\n", "strict"), []);
+    assert.deepEqual(findingsOf("The grant may sustain, construct, repair, improve, rehabilitate, modernize, or relocate the towers.\n", "strict"), []);
+    assert.deepEqual(findingsOf("Bring a hat, warm socks, a map, a torch, spare food, a whistle and a phone on every walk.\n", "strict"), []);
+  });
+
+  it("does not read short clauses as a series: an item opening with which or who is an aside", () => {
+    const asides =
+      "Although the report was late, the manager, who had asked for it twice, read it anyway, marking the errors in red, which took an hour, and then, before the meeting, sent it back.\n";
+    assert.deepEqual(findingsOf(asides), ["8 commas in one sentence (limit 6)"]);
+  });
+
+  it("does not count a comma from a noun to the next noun, past the words that lead it", () => {
+    assert.deepEqual(findingsOf("The kit holds the tent, the stove, the old maps, a rope, some lamps, their food.\n", "strict"), []);
+  });
+
+  it("counts the commas around a lone joining word: it opens an aside, not the last item of a series", () => {
+    const interrupted = "He paused, and, after a moment, he spoke, quietly, to the room, which had gone silent.\n";
+    assert.deepEqual(findingsOf(interrupted, "strict"), ["6 commas in one sentence (limit 4)"]);
+  });
+
+  it("does not count a list of short noun items that no joining word closes", () => {
+    assert.deepEqual(
+      findingsOf("Write it for the north, the south of England, the far west, north Wales, western Europe, the coast, east Asia.\n", "strict"),
+      [],
+    );
+  });
+
+  it("does not count the commas after a colon, or inside brackets", () => {
+    const colon = "The plan has three stages: first, we sort the boxes, then, if time allows, we label them, and finally, at noon, we ship.\n";
+    assert.deepEqual(findingsOf(colon, "strict"), []);
+    const brackets = "The trip (which, as noted, ran late, because, sadly, the bus, an old one, broke down) ended well.\n";
+    assert.deepEqual(findingsOf(brackets, "strict"), []);
+  });
+
+  it("does not count a comma next to an item with no words, where code was taken out", () => {
+    const code =
+      "The service answers on `alpha.example`, `beta.example`, `gamma.example`, `delta.example`, `epsilon.example`, `zeta.example`, `eta.example`.\n";
+    assert.deepEqual(findingsOf(code, "strict"), []);
+  });
+});
