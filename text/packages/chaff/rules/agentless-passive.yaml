@@ -49,8 +49,8 @@ example:
     after: The board approved the budget for next year.
 
 not_flagged:
-  ja: 「〜によって」「部長から」のように、した人が同じ文に書いてある受け身は指しません。「来月から」「4月1日から」の「から」は時の起点で、した人ではないので、ほかに書いていなければ指します。仮定の節の受け身（「送られていれば」「If payment has been sent,」）と、英語で述語の形容詞に続く比べの句（was flat compared with Q2）は、起きた動作を言っていないので指しません。法務のジャンルは、受け身が書き方そのものなので見ません。
-  en: A passive that names the actor in the same sentence ("by the board") is not reported. In Japanese, から after a time (来月から, from next month) marks when, not who, and does not count as the actor. A passive in a conditional clause ("If payment has been sent,") and, in English, a comparison after a predicate adjective ("was flat compared with Q2") report no action done, and are not reported. Legal genres, where the passive is the form, do not run this rule.
+  ja: 「〜によって」「部長から」のように、した人が同じ文に書いてある受け身は指しません。「来月から」「4月1日から」の「から」は時の起点で、した人ではないので、ほかに書いていなければ指します。仮定の節の受け身（「送られていれば」「If payment has been sent,」）と、英語で述語の形容詞に続く比べの句（was flat compared with Q2）は、起きた動作を言っていないので指しません。状態を言う受け身（「会員は参加費が免除される」「意見が寄せられています」「is headquartered in」「was not affected」）と、英語の has を縮めた 's（from what he's told me）も指しません。法務のジャンルは、受け身が書き方そのものなので見ません。
+  en: A passive that names the actor in the same sentence ("by the board") is not reported. In Japanese, から after a time (来月から, from next month) marks when, not who, and does not count as the actor. A passive in a conditional clause ("If payment has been sent,") and, in English, a comparison after a predicate adjective ("was flat compared with Q2") report no action done, and are not reported. Nor is a participle that states a state ("is headquartered in", "was not affected", 免除される), or 's that stands for has ("from what he's told me"). Legal genres, where the passive is the form, do not run this rule.
 level_meaning:
   ja: 一文に受け身が {limit} 個あれば指摘
   en: reported when a sentence has {limit} {limit|passive|passives} with no actor

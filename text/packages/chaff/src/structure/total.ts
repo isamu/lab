@@ -255,12 +255,15 @@ const shownAmounts = (source: string, total: Placed, sumCents: number): Record<s
 export const shownTotal = (source: string, total: Amount, sumCents: number): Record<string, string> =>
   shownAmounts(source, { ...total, column: 0, cents: Math.round(total.value * CENTS) }, sumCents);
 
+/** 率の単位。率の列の合計の行は、合計どうしの比（前年比、利益率）のことが多い。 */
+const PERCENT_UNIT = "%";
+
 /**
- * 数だけの列で、合計の行の数が項目のどれかより大きくなければ、和ではなく平均や率や年の列と読んで足さない。
- * 項目に負の数があれば、和が項目より小さいこともあるので足す。
+ * 数だけの列と率の列で、合計の行の数が項目のどれかより大きくなければ、和ではなく平均や率や年の列と読んで足さない。
+ * 正の項目の和はどの項目よりも大きく、合計どうしの比は項目の比のあいだに入る。項目に負の数があれば、和が項目より小さいこともあるので足す。
  */
 const readsAsSum = (cell: Cell, writtenCents: number, above: RowsAbove): boolean =>
-  cell.unit !== NO_UNIT || above.parts.some((part) => part < 0) || above.parts.every((part) => part < writtenCents);
+  (cell.unit !== NO_UNIT && cell.unit !== PERCENT_UNIT) || above.parts.some((part) => part < 0) || above.parts.every((part) => part < writtenCents);
 
 /** 書いた数の小数の桁（0.25 g なら 2）。 */
 const decimalsOf = (written: string): number => /[.．](\d+)/u.exec(written.normalize("NFKC"))?.[1]?.length ?? 0;

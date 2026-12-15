@@ -3,8 +3,10 @@
 # leaves them alone. A pattern of several words matches only that phrase: "logged in to" and "located in" are states,
 # "Errors are logged in the console" and "The missing file was located" are passives. Words that are passives in
 # business text as often as states are left out: committed ("an offence was committed"), linked ("documents are
-# linked throughout"), required ("Receipts are required"). "interested" needs no entry: the tagger already reads it
-# as an adjective.
+# linked throughout"), required ("Receipts are required"), expected ("Staff are expected to attend": the same
+# demand as required to). Where a word is a state with one preposition only, the entry names it: "included in" (what a
+# price or a recall covers), "tied to", "concentrated in" (where a change falls); "closed" and "fixed" are left out, since
+# "The ticket was closed" is an act. "interested" needs no entry: the tagger already reads it as an adjective.
 id: stative-participle
 language: en
 entries:
@@ -23,3 +25,12 @@ entries:
   - pattern: associated
   - pattern: focused on
   - pattern: logged in to
+  - pattern: headquartered
+  - pattern: affected
+  - pattern: scattered
+  - pattern: supposed to
+  - pattern: tied to
+  - pattern: included in
+  - pattern: concentrated in
+  - pattern: concentrated on
+  - pattern: concentrated among

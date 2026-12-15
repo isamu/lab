@@ -5,6 +5,7 @@ import { blankLongRuns } from "./long-runs.ts";
 import { capitalisedGuessedVerbsAsNames, isOrdinaryWord, lowercasedAt, properNounChecked, rereadAt, sentenceInitialCommonWord } from "./proper-noun.ts";
 import { isStativeParticiple, stativeVocabulary } from "./stative-participle.ts";
 import { comparisonPhrases, inConditionalClause, opensComparison } from "./passive-outside.ts";
+import { readsAsPerfect } from "./contracted-have.ts";
 import {
   isCapitalisedAdjective,
   isCapitalisedInterjection,
@@ -165,7 +166,7 @@ const COMPARISON = comparisonPhrases(LEXICONS);
 const isPassive = (tagged: readonly Tagged[], at: number): boolean => {
   if (tagged[at]?.pos !== "VBN") return false;
   const be = beBefore(tagged, at);
-  if (be === -1 || inRelativeClause(tagged, be) || inConditionalClause(tagged, be)) return false;
+  if (be === -1 || inRelativeClause(tagged, be) || inConditionalClause(tagged, be) || readsAsPerfect(tagged, be, at)) return false;
   return !isStativeParticiple(tagged, at, STATIVE) && !opensComparison(tagged, at, COMPARISON, state.vocabulary);
 };
 
