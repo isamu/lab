@@ -192,7 +192,7 @@ export type DatePlaces = {
   readonly headings?: readonly number[];
 };
 
-type DateGroup = "head" | "body" | "stamp" | "cited" | "listed";
+type DateGroup = "head" | "body" | "stamp" | "cited" | "listed" | "timed";
 
 const isWithin = (spans: readonly Span[], offset: number): boolean => spans.some((span) => offset >= span.start && offset < span.end);
 
@@ -234,16 +234,28 @@ const repeatedDate = (text: string, date: WrittenDate, repeated: ReadonlySet<str
   return repeated.has(text.slice(line.start, line.end).trim());
 };
 
+/** 日付のすぐ後ろの時刻（2:22:22 PM、, 15:04、10:00）。同じ行の中だけを見る。 */
+const CLOCK_AFTER = /^,?[ \t]+\d{1,2}:\d{2}(?!\d)/u;
+/** 時刻を探す、日付の後ろの字数。 */
+const CLOCK_REACH = 16;
+
+/**
+ * 時刻の付いた日付（タイムスタンプ）。例の値や記録として同じ書き方で並べる日時は、本文の暦の日付と別の決まりで書く。
+ * 時刻の前に置いた日付（00:00, 15 October 1582）は暦の日付のまま。
+ */
+const timedDate = (text: string, date: WrittenDate): boolean => {
+  const end = date.offset + date.written.length;
+  return CLOCK_AFTER.test(text.slice(end, end + CLOCK_REACH));
+};
+
 const groupOf = (text: string, date: WrittenDate, places: DatePlaces, repeated: ReadonlySet<string>): DateGroup => {
   if (isWithin(places.cited ?? [], date.offset)) return "cited";
   if (stampedDate(text, date.offset, places.stampLabels ?? []) || bracketedDate(text, date) || repeatedDate(text, date, repeated)) return "stamp";
   if (places.source !== undefined && headerDate(places.source, date)) return "stamp";
   if (opensLine(text, date.offset)) return "head";
+  if (timedDate(text, date)) return "timed";
   return listedDate(places.source ?? text, date) ? "listed" : "body";
 };
-
-/** 比べる組。文献一覧と注の日付（cited）は比べない。題の中の日付は引いた文書の書き方で、参照日は文献の書き方の決まりに従う。 */
-const GROUP_ORDER: readonly DateGroup[] = ["head", "body", "stamp", "listed"];
 
 /** 節（見出しから次の見出しまで）の頭。見出しの前は -1。 */
 const sectionOf = (headings: readonly number[], offset: number): number => headings.filter((start) => start <= offset).at(-1) ?? -1;
@@ -254,16 +266,25 @@ const bySection = (dates: readonly WrittenDate[], headings: readonly number[]): 
   return keys.map((key) => dates.filter((date) => sectionOf(headings, date.offset) === key));
 };
 
+/** タイムスタンプが自分の書き方を持つと読むのに要る、同じ書き方の数。一つだけの日時は、本文の書き方で書くはずのもの。 */
+const TIMED_CONVENTION_MIN = 2;
+
+/** 同じ書き方で TIMED_CONVENTION_MIN 個以上あるタイムスタンプは別の組。そうでなければ本文の日付と比べる。 */
+const withTimed = (body: readonly WrittenDate[], timed: readonly WrittenDate[]): WrittenDate[][] => {
+  const commonest = Math.max(0, ...timed.map((date) => timed.filter((other) => other.style === date.style).length));
+  return commonest >= TIMED_CONVENTION_MIN ? [[...body], [...timed]] : [[...body, ...timed].toSorted((left, right) => left.offset - right.offset)];
+};
+
 /**
  * 行の頭の日付と、文の中の日付と、更新日・公開日の刻印（ページごとに繰り返す行も）の日付と、項目の終わりの括弧の日付を分ける。予定表を 2026-10-16 で並べ、
  * 文では 14 October 2026 と書くのは使い分けで、混ざりではない。行の頭の日付は、節ごとに分ける（予定表の節と
  * 更新の記録の節）。刻印のラベルは言語パッケージの語彙表（date-stamp-label）が渡す。書き方はそれぞれの組の中でだけ比べる。
- * 文献一覧と注の並びの中の日付は、どの組にも入れない。
+ * 時刻の付いた日付は、同じ書き方で並べていれば本文と別に比べる。文献一覧と注の並びの中の日付は、どの組にも入れない。
  */
 export const dateGroups = (text: string, dates: readonly WrittenDate[], places: DatePlaces = {}): WrittenDate[][] => {
   const repeated = repeatedLines(text);
-  return GROUP_ORDER.flatMap((group) => {
-    const inGroup = dates.filter((date) => groupOf(text, date, places, repeated) === group);
-    return group === "head" ? bySection(inGroup, places.headings ?? []) : [inGroup];
-  }).filter((group) => group.length > 0);
+  const inGroup = (group: DateGroup): WrittenDate[] => dates.filter((date) => groupOf(text, date, places, repeated) === group);
+  return [...bySection(inGroup("head"), places.headings ?? []), ...withTimed(inGroup("body"), inGroup("timed")), inGroup("stamp"), inGroup("listed")].filter(
+    (group) => group.length > 0,
+  );
 };
