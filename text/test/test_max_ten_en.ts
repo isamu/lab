@@ -62,6 +62,17 @@ describe("max-ten: English commas in one sentence", () => {
     assert.deepEqual(findingsOf(brackets, "strict"), []);
   });
 
+  it("does not count the commas inside a quotation, after one, or between bracketed references", () => {
+    const quoted =
+      'The act substituted "having knowingly entered" for "knowingly enters", "obtained" for "obtains", "used" for "uses", "sold" for "sells", "gave" for "gives", "took" for "takes", and "kept" for "keeps" in each place.\n';
+    assert.deepEqual(findingsOf(quoted, "strict"), []);
+    const spoken =
+      '"When the rain stops, which it will, if it ever does, we will, I think, walk to the station, which is far, and then, with luck, catch the last train," she said.\n';
+    assert.deepEqual(findingsOf(spoken, "strict"), []);
+    const references = "Act 12, §4(b)(1), (3), (5), formerly §9(b)(1), (3), (5), as renumbered by Act 30, §2(c)(4), added par. (7).\n";
+    assert.deepEqual(findingsOf(references), []);
+  });
+
   it("does not count a comma next to an item with no words, where code was taken out", () => {
     const code =
       "The service answers on `alpha.example`, `beta.example`, `gamma.example`, `delta.example`, `epsilon.example`, `zeta.example`, `eta.example`.\n";

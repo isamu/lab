@@ -96,8 +96,13 @@ export const emptyItemCommas = (tokens: readonly Token[], isComma: (token: Token
   return new Set(items.flatMap((item, at) => (item.commaAfter !== undefined && (isEmpty(item) || isEmpty(items[at + 1])) ? [item.commaAfter] : [])));
 };
 
-/** The marks after which the commas only list (a colon), and the brackets whose commas belong to an aside. */
-export type AsideMarks = { readonly colons: ReadonlySet<string>; readonly opens: ReadonlySet<string>; readonly closes: ReadonlySet<string> };
+/** The marks after which the commas only list (a colon), the brackets whose commas belong to an aside, and the quotation marks. */
+export type AsideMarks = {
+  readonly colons: ReadonlySet<string>;
+  readonly opens: ReadonlySet<string>;
+  readonly closes: ReadonlySet<string>;
+  readonly quotes: ReadonlySet<string>;
+};
 
 /** How deep in brackets each token stands; a close with nothing open is passed over. */
 const bracketDepths = (tokens: readonly Token[], marks: AsideMarks): number[] =>
@@ -110,10 +115,39 @@ const bracketDepths = (tokens: readonly Token[], marks: AsideMarks): number[] =>
     { depth: 0, depths: [] },
   ).depths;
 
-/** The commas after a colon, which hands over to a list, and the commas inside brackets, which hold an aside or a list. */
+/** Whether each token stands inside a quotation. A straight quote mark opens and closes alike, so every mark flips the state. */
+const quotedFlags = (tokens: readonly Token[], quotes: ReadonlySet<string>): boolean[] =>
+  tokens.reduce<{ inside: boolean; flags: boolean[] }>(
+    (scan, token) => {
+      scan.flags.push(scan.inside);
+      return { inside: quotes.has(token.surface) ? !scan.inside : scan.inside, flags: scan.flags };
+    },
+    { inside: false, flags: [] },
+  ).flags;
+
+const surfaceBefore = (tokens: readonly Token[], at: number): string =>
+  tokens.findLast((token, index) => index < at && token.surface.trim() !== "")?.surface ?? "";
+
+const surfaceAfter = (tokens: readonly Token[], at: number): string => tokens.find((token, index) => index > at && token.surface.trim() !== "")?.surface ?? "";
+
+/**
+ * A comma that lists quoted or bracketed pieces: right after a quotation ("A" for "B", "C" for "D"), or between a closing and
+ * an opening bracket (§2(g)(1), (3), (4)).
+ */
+const listsMarkedPieces = (tokens: readonly Token[], at: number, marks: AsideMarks): boolean => {
+  const before = surfaceBefore(tokens, at);
+  return marks.quotes.has(before) || (marks.closes.has(before) && marks.opens.has(surfaceAfter(tokens, at)));
+};
+
+/**
+ * The commas after a colon, which hands over to a list, the commas inside brackets or a quotation, which hold an aside, a
+ * list or someone else's words, and the commas that list quoted or bracketed pieces.
+ */
 export const asideCommas = (tokens: readonly Token[], isComma: (token: Token) => boolean, marks: AsideMarks): ReadonlySet<number> => {
-  if (marks.colons.size === 0 && marks.opens.size === 0) return new Set();
+  if (marks.colons.size === 0 && marks.opens.size === 0 && marks.quotes.size === 0) return new Set();
   const colon = tokens.findIndex((token) => marks.colons.has(token.surface));
   const depths = bracketDepths(tokens, marks);
-  return new Set(tokens.flatMap((token, at) => (isComma(token) && ((colon !== -1 && at > colon) || (depths[at] ?? 0) > 0) ? [at] : [])));
+  const quoted = quotedFlags(tokens, marks.quotes);
+  const isAside = (at: number): boolean => (colon !== -1 && at > colon) || (depths[at] ?? 0) > 0 || quoted[at] === true || listsMarkedPieces(tokens, at, marks);
+  return new Set(tokens.flatMap((token, at) => (isComma(token) && isAside(at) ? [at] : [])));
 };

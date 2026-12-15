@@ -191,7 +191,7 @@ export const sentenceCommaCount: Detector = (doc, options): Finding[] => {
   const ofGroup = (group: string): ReadonlySet<string> => wordsOf(itemWords.filter((entry) => entry.group === group));
   const leads = new Set([...wordsOf(itemWords.filter((entry) => entry.group === undefined)), ...ofGroup("conjunction")]);
   const series = { joiners: ofGroup("conjunction"), clauseOpeners: ofGroup("clause"), leads };
-  const asides = { colons: ofGroup("list-colon"), opens: ofGroup("aside-open"), closes: ofGroup("aside-close") };
+  const asides = { colons: ofGroup("list-colon"), opens: ofGroup("aside-open"), closes: ofGroup("aside-close"), quotes: ofGroup("quote") };
   const listed = new WeakMap<readonly Token[], ReadonlySet<number>>();
   const listedIn = (tokens: readonly Token[]): ReadonlySet<number> => {
     const known =
