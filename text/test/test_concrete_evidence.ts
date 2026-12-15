@@ -494,6 +494,26 @@ describe("concrete-evidence-density: 問いと指示の節", () => {
     assert.deepEqual(flaggedIn(englishWith(last), en), OTHERS_EN);
   });
 
+  it("valid: 前置き（If 〜, / In the evening,）の後ろが動詞で始まる文も指示", () => {
+    const last = [
+      "If you cannot move your desk, close the curtains behind you.",
+      "In the evening, put a lamp behind your laptop.",
+      "If you need help, contact the front desk.",
+      "Lamps are cheap.",
+    ].join(" ");
+    assert.deepEqual(flaggedIn(englishWith(last), en), OTHERS_EN);
+  });
+
+  it("invalid: 前置きの後ろに主語がある文、be が続く文は述べる文のまま", () => {
+    const last = [
+      "In the evening, the office gets quiet.",
+      "As a result, close cooperation is needed.",
+      "If you need help, the front desk answers.",
+      "Lamps are cheap.",
+    ].join(" ");
+    assert.ok(flaggedIn(englishWith(last), en).includes("Last"));
+  });
+
   it("valid: 日本語でも、〜ましょう・〜ください で終わる節は見ない", () => {
     const last = "正しいアドレスからアクセスしましょう。怪しいメールは開かないでください。パスワードを使い回さないようにしましょう。";
     assert.deepEqual(flaggedIn(japaneseWith(last), ja), OTHERS_JA);
