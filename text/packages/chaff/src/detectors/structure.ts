@@ -9,6 +9,8 @@ import { bodySectionOf, hasOnlyMatterHeadings } from "../body-section.ts";
 import { opensWithDateline } from "../news-dateline.ts";
 import { threeShare } from "../rule-of-three.ts";
 import { isInterview, sectionLevels } from "../section-levels.ts";
+import { listingChars } from "../section-listing.ts";
+import { codeFences, type CodeFence } from "./code-fences.ts";
 
 /**
  * ばらつきは変動係数（標準偏差 ÷ 平均）で測る。
@@ -108,7 +110,11 @@ export const paragraphVariance: Detector = (doc, options): Finding[] => {
   return uniformity(doc, lengths, first.span, options.limit, "paragraph-length-variance");
 };
 
-const sectionChars = (section: Section): number => section.sentences.reduce((sum, sentence) => sum + charLength(sentence), 0);
+/** A section's size as a reader sees it: its sentences, and the code listings they leave out. */
+const sectionChars =
+  (fences: readonly CodeFence[]) =>
+  (section: Section): number =>
+    section.sentences.reduce((sum, sentence) => sum + charLength(sentence), 0) + listingChars(fences, section.span);
 
 const isEven = (lengths: readonly number[], least: number, limit: number): boolean => {
   const cv = lengths.length < least ? undefined : coefficientOfVariation(lengths);
@@ -125,10 +131,11 @@ export const sectionUniformity: Detector = (doc, options): Finding[] => {
   const starts = doc.paragraphs.map((paragraph) => paragraph.span.start);
   if (isInterview(doc.source, doc.sections, starts, marks)) return [];
   const least = minimumCount(options, "min_sections", DEFAULT_MIN_SECTIONS);
-  const lengths = doc.sections.map(sectionChars).filter((length) => length > 0);
+  const size = sectionChars(codeFences(doc.source));
+  const lengths = doc.sections.map(size).filter((length) => length > 0);
   const first = doc.sections[0];
   if (first === undefined || lengths.length < least) return [];
-  const compared = sectionLevels(doc.sections, sectionChars).some((level) => isEven(level.lengths, least, options.limit));
+  const compared = sectionLevels(doc.sections, size).some((level) => isEven(level.lengths, least, options.limit));
   return compared ? uniformity(doc, lengths, first.span, options.limit, "section-length-uniformity") : [];
 };
 
