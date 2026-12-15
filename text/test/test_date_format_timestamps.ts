@@ -46,6 +46,14 @@ describe("date-format-consistency: timestamps", () => {
     assert.deepEqual(groupsOf("Since 00:00, 3 March 1990, and 1 Apr 2001."), [["3 March 1990", "1 Apr 2001"]]);
   });
 
+  it("a lone timestamp has no style of its own and is compared with the prose dates", () => {
+    const agenda = "The meeting runs on 2026-07-20, 2026-07-21 and 2026-07-22. Proposals are due by July 10th 2026 10:00 UTC.";
+    assert.deepEqual(mixed(agenda), ['The date "July 10th 2026" is written differently from 3 other dates in the document (such as "2026-07-20")']);
+    assert.deepEqual(groupsOf("We met on 3 March 1990. The log reads June 5, 2023 3:04 and 2023-06-06 4:05."), [
+      ["3 March 1990", "June 5, 2023", "2023-06-06"],
+    ]);
+  });
+
   it("timestamps mixed among themselves are still reported", () => {
     const log = "Started June 5, 2023 3:04 PM. Paused June 6, 2023 9:10 AM. Resumed 2023-06-07 10:00. Ended June 8, 2023 4:00 PM.";
     assert.deepEqual(mixed(log), ['The date "2023-06-07" is written differently from 3 other dates in the document (such as "June 5, 2023")']);
