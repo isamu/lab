@@ -38,7 +38,7 @@ minutes.md   business/meeting-notes · English   genre from --genre
   ·  Too many commas in one sentence
 
      8 commas in one sentence (limit 6)
-     A sentence cut by many commas leaves the reader unable to tell which pieces belong together. Many commas usually mean the sentence carries too much. Commas that only separate listed items are not counted, in English the commas of a series ("A, B, and C") and those between two nouns, nor in Japanese those inside 「」 quotations.
+     A sentence cut by many commas leaves the reader unable to tell which pieces belong together. Many commas usually mean the sentence carries too much. Commas that only separate listed items are not counted, in English the commas of a series ("A, B, and C") and those between two nouns, nor in Japanese those inside 「」 quotations. An enumerated list joined by semicolons ("; (ii) ...") is counted item by item.
 
      → Split the sentence in two where the meaning breaks.
 
@@ -97,7 +97,7 @@ $ npx chaffjs explain max-ten --genre business/meeting-notes
 
   Too many commas in one sentence   (max-ten)
 
-  A sentence cut by many commas leaves the reader unable to tell which pieces belong together. Many commas usually mean the sentence carries too much. Commas that only separate listed items are not counted, in English the commas of a series ("A, B, and C") and those between two nouns, nor in Japanese those inside 「」 quotations.
+  A sentence cut by many commas leaves the reader unable to tell which pieces belong together. Many commas usually mean the sentence carries too much. Commas that only separate listed items are not counted, in English the commas of a series ("A, B, and C") and those between two nouns, nor in Japanese those inside 「」 quotations. An enumerated list joined by semicolons ("; (ii) ...") is counted item by item.
 
   How to fix: Split the sentence in two where the meaning breaks.
 

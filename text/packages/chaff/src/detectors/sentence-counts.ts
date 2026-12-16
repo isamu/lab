@@ -7,6 +7,7 @@ import { isContrastiveGa } from "./adversative-ga.ts";
 import { isFlattenedTable } from "./sentence-parts.ts";
 import { bareListCommas } from "./bare-word-list.ts";
 import { asideCommas, emptyItemCommas, seriesCommas } from "./series-commas.ts";
+import { itemSemicolons, largestPiece } from "./sentence-pieces.ts";
 import { definedTerms } from "../structure/definition-use.ts";
 
 type TokenTest = (token: Token, at: number, tokens: readonly Token[]) => boolean;
@@ -43,12 +44,17 @@ const findingOf = (sentence: Sentence, counted: readonly Token[], limit: number)
   values: { word: counted[0]?.surface ?? "", count: counted.length, limit, offset: sentence.span.start },
 });
 
-const sentencesOver = (doc: ProseDocument, limit: number, test: TokenTest, fixedTerms: Lexicon = []): Finding[] =>
+type PieceOf = (sentence: Sentence, counted: readonly Token[]) => readonly Token[];
+
+const sentencesOver = (doc: ProseDocument, limit: number, test: TokenTest, fixedTerms: Lexicon = [], pieceOf: PieceOf = (_, counted) => counted): Finding[] =>
   doc.sentences.flatMap((sentence) => {
-    const counted = countedTokens(
+    const counted = pieceOf(
       sentence,
-      test,
-      fixedTerms.map((entry) => entry.pattern),
+      countedTokens(
+        sentence,
+        test,
+        fixedTerms.map((entry) => entry.pattern),
+      ),
     );
     return counted.length > limit ? [findingOf(sentence, counted, limit)] : [];
   });
@@ -61,12 +67,11 @@ const laterOfOnePoint = (tokens: readonly Token[], counted: readonly number[]): 
 const CIRCLED_ITEM = /^[①-⒇❶-❿]/u;
 
 /** The counted tokens of the sentence's largest part, the sentence cut before each circled item mark (①Credit：…、②…). */
-const largestItem = (sentence: Sentence, counted: readonly Token[]): readonly Token[] => {
-  const marks = (sentence.tokens ?? []).filter((token) => CIRCLED_ITEM.test(token.surface)).map((token) => token.span.start);
-  const itemOf = (token: Token): number => marks.filter((start) => start <= token.span.start).length;
-  const items = counted.reduce((byItem, token) => byItem.set(itemOf(token), [...(byItem.get(itemOf(token)) ?? []), token]), new Map<number, Token[]>());
-  return [...items.values()].reduce<readonly Token[]>((largest, item) => (item.length > largest.length ? item : largest), []);
-};
+const largestItem = (sentence: Sentence, counted: readonly Token[]): readonly Token[] =>
+  largestPiece(
+    counted,
+    (sentence.tokens ?? []).filter((token) => CIRCLED_ITEM.test(token.surface)).map((token) => token.span.start),
+  );
 
 /**
  * The terms the document defines (「効果的な技術的保護手段」とは…) that hold one of the counted words. The word belongs to the
@@ -206,8 +211,11 @@ export const sentenceCommaCount: Detector = (doc, options): Finding[] => {
     return known;
   };
   const counts: TokenTest = (token, at, tokens) => isComma(token) && !separatesItems(at, tokens, leads) && !listedIn(tokens).has(at);
+  const openings = itemWords.filter((entry) => entry.group === "item-opening").map((entry) => new RegExp(`^(?:${entry.pattern})`, "u"));
+  const largestItemOf: PieceOf = (sentence, counted) => largestPiece(counted, itemSemicolons(sentence, ofGroup("item-semicolon"), openings));
   const eras = (doc.lexicons["calendar-era"] ?? []).map((entry) => entry.pattern);
-  return sentencesOver({ ...doc, sentences: doc.sentences.filter((sentence) => !isFlattenedTable(sentence.text, eras)) }, options.limit, counts);
+  const kept = doc.sentences.filter((sentence) => !isFlattenedTable(sentence.text, eras));
+  return sentencesOver({ ...doc, sentences: kept }, options.limit, counts, [], largestItemOf);
 };
 
 const CONJUNCTIVE = "SCONJ";

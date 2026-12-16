@@ -78,4 +78,25 @@ describe("max-ten: English commas in one sentence", () => {
       "The service answers on `alpha.example`, `beta.example`, `gamma.example`, `delta.example`, `epsilon.example`, `zeta.example`, `eta.example`.\n";
     assert.deepEqual(findingsOf(code, "strict"), []);
   });
+
+  it("counts each enumerated item after a semicolon on its own, and still reports an item over the limit", () => {
+    const items =
+      "The tenant shall (i) pay, on the first day, the rent, in cash; (ii) keep, at its own cost, the rooms, the hall, clean; (b) repair, within a week, any damage; (3) return, at the end, the keys.\n";
+    assert.deepEqual(findingsOf(items), []);
+    const long =
+      "The tenant shall (i) pay the rent; (ii) keep, at its own cost, and, if asked, with care, the rooms, the hall, and, where it can, the yard, clean.\n";
+    assert.deepEqual(findingsOf(long), ["8 commas in one sentence (limit 6)"]);
+  });
+
+  it("counts each defined term after a semicolon on its own", () => {
+    const terms =
+      "In this Act “tenant” means, unless stated, the person who, in law, holds the lease; “landlord” means, in turn, the person who, as owner, grants it, or, if dead, his heir.\n";
+    assert.deepEqual(findingsOf(terms), []);
+  });
+
+  it("does not split at a semicolon that opens a proviso", () => {
+    const proviso =
+      "The tenant may, with notice, leave early, in which case the deposit, less costs, is returned; provided, however, that, if the rooms are damaged, the landlord may keep it.\n";
+    assert.deepEqual(findingsOf(proviso), ["9 commas in one sentence (limit 6)"]);
+  });
 });
