@@ -21,6 +21,7 @@ export const loadGenres = (): GenreData => {
   return loaded.value;
 };
 
-export const presetLevels = (genre: string): PresetLevels => presetLevelsOf(loadGenres(), genre);
+/** The genre's levels for a document in `language`; undefined gives only the levels that hold in every language. */
+export const presetLevels = (genre: string, language?: string): PresetLevels => presetLevelsOf(loadGenres(), genre, language);
 
 export const presetProfile = (genre: string): string | undefined => presetProfileOf(loadGenres(), genre);

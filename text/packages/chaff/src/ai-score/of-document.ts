@@ -18,9 +18,9 @@ export const genreGroupOf = (genre: string): string => genre.split("/")[0] ?? ge
 const NOT_ARTICLES = "business";
 
 /** The structure baseline is human articles: it is compared only in the article genres ai-structure runs in. */
-const structureApplies = (rules: readonly RuleDefinition[], genre: string): boolean => {
+const structureApplies = (rules: readonly RuleDefinition[], genre: string, language: string): boolean => {
   const rule = rules.find((entry) => entry.id === STRUCTURE_RULE);
-  return rule !== undefined && genreGroupOf(genre) !== NOT_ARTICLES && standingIn(rule, genre, presetLevels(genre)).kind === "on";
+  return rule !== undefined && genreGroupOf(genre) !== NOT_ARTICLES && standingIn(rule, genre, presetLevels(genre, language)).kind === "on";
 };
 
 type SignalResult = { readonly runs: SignalRun[]; readonly compositeFired: string[] };
@@ -33,7 +33,7 @@ const signalRuns = (doc: ProseDocument, rules: readonly RuleDefinition[], genre:
   const ofLanguage = rules.filter((rule) => rule.languages === undefined || rule.languages.includes(doc.language));
   const ids = scoredSignalIds(ofLanguage);
   const runRules = ofLanguage.filter((rule) => ids.includes(rule.id) || rule.id === STRUCTURE_RULE);
-  const result = runRulesWith(doc, runRules, { settings: measuredLevelsOf(runRules, presetLevels(genre)), experimental: true, genre });
+  const result = runRulesWith(doc, runRules, { settings: measuredLevelsOf(runRules, presetLevels(genre, doc.language)), experimental: true, genre });
   const fired = (rule: string): boolean => result.findings.some((finding) => finding.rule === rule);
   const runs = ids.map((rule) => {
     const notRun = result.skipped.find((skip) => skip.rule === rule)?.why;
@@ -53,7 +53,7 @@ export const aiScoreOfDocument = (doc: ProseDocument, rules: readonly RuleDefini
     unit: doc.lengthUnit,
     signals: runs,
     shares: HUMAN_SHARES,
-    structure: structureApplies(rules, genre) ? structureOf(doc) : undefined,
+    structure: structureApplies(rules, genre, doc.language) ? structureOf(doc) : undefined,
     compositeFired,
   });
 };

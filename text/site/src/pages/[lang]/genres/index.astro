@@ -2,7 +2,7 @@
 import Base from "../../../layouts/Base.astro";
 import Badge from "../../../components/Badge.astro";
 import { LANGS, href, isLang, t } from "../../../lib/i18n";
-import { genreGroups } from "../../../lib/genres";
+import { genreGroupsIn } from "../../../lib/genres";
 
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 
@@ -18,7 +18,7 @@ const sample = lang === "ja" ? "契約書.md" : "contract.md";
 npx chaffjs init --genre legal/contract`}</pre>
   <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{t(lang, "genresSuggest")}</p>
 
-  {genreGroups.map((group) => (
+  {genreGroupsIn(lang).map((group) => (
     <section class="mt-10">
       <h2 class="text-2xl font-semibold">{group.name[lang]}</h2>
       {group.genres.map((genre) => (

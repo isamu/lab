@@ -1,9 +1,13 @@
 // The numbers behind `yarn rules:measure`: on how many human documents of each genre group a rule fires, and how its
 // findings fared in the bench and the AI-shape bench. Pure; scripts/rules-measure.ts runs chaff and reads the files.
 
-/** One document's run: its genre group, the rules that ran on it, the rules that reported on it, and why each skipped rule did not run. */
+/**
+ * One document's run: its genre group, its language, the rules that ran on it, the rules that reported on it, and why
+ * each skipped rule did not run.
+ */
 export type DocumentRun = {
   readonly group: string;
+  readonly language?: string;
   readonly ran: ReadonlySet<string>;
   readonly fired: ReadonlySet<string>;
   readonly skipped?: ReadonlyMap<string, string>;
@@ -21,8 +25,12 @@ export type AiBenchRow = { readonly hits: number; readonly samples: number; read
 /** The documents of each group a rule did not run on because what it needs was not there, and the commonest reason chaff gave. */
 export type RuleSkips = { readonly groups: Readonly<Record<string, number>>; readonly why: string };
 
+/** A rule's shares per group, in each language, for a rule that ran in more than one. */
+export type LanguageShares = Readonly<Record<string, Readonly<Record<string, GroupShare>>>>;
+
 export type RuleMeasure = {
   readonly groups: Readonly<Record<string, GroupShare>>;
+  readonly languages?: LanguageShares;
   readonly skipped?: RuleSkips;
   readonly bench?: BenchRow;
   readonly aiBench?: AiBenchRow;
@@ -52,6 +60,22 @@ export const groupShares = (runs: readonly DocumentRun[]): Record<string, Record
   sortedRecord(
     [...runs.reduce(countRun, new Map<string, Map<string, GroupShare>>()).entries()].map(([rule, groups]) => [rule, sortedRecord(groups.entries())] as const),
   );
+
+/**
+ * Per rule that ran in more than one language, its shares per group in each language: a group can be off in one
+ * language only. A rule that ran in one language has none, its groups already say it.
+ */
+export const languageShares = (runs: readonly DocumentRun[]): Record<string, LanguageShares> => {
+  const languages = [...new Set(runs.flatMap((run) => run.language ?? []))].toSorted(byId);
+  const perLanguage = languages.map((language) => [language, groupShares(runs.filter((run) => run.language === language))] as const);
+  const rules = [...new Set(perLanguage.flatMap(([, shares]) => Object.keys(shares)))].toSorted(byId);
+  return Object.fromEntries(
+    rules.flatMap((rule) => {
+      const ran = perLanguage.flatMap(([language, shares]) => (shares[rule] === undefined ? [] : [[language, shares[rule]] as const]));
+      return ran.length > 1 ? [[rule, Object.fromEntries(ran)] as const] : [];
+    }),
+  );
+};
 
 type SkipCounts = { readonly groups: Map<string, number>; readonly reasons: Map<string, number> };
 
@@ -135,10 +159,14 @@ const isRuleSkips = (value: unknown): value is RuleSkips =>
   isRecord(value["groups"]) &&
   Object.values(value["groups"]).every((count) => typeof count === "number");
 
+const isLanguageShares = (value: unknown): value is LanguageShares =>
+  isRecord(value) && Object.values(value).every((groups) => isRecord(groups) && Object.values(groups).every(isGroupShare));
+
 const isRuleMeasure = (value: unknown): value is RuleMeasure =>
   isRecord(value) &&
   isRecord(value["groups"]) &&
   Object.values(value["groups"]).every(isGroupShare) &&
+  (value["languages"] === undefined || isLanguageShares(value["languages"])) &&
   (value["skipped"] === undefined || isRuleSkips(value["skipped"])) &&
   (value["bench"] === undefined || isCounts(value["bench"], ["planted", "found", "falseAlarms"])) &&
   (value["aiBench"] === undefined || isCounts(value["aiBench"], ["hits", "samples", "falseAlarms", "cleanSamples"])) &&
@@ -154,6 +182,7 @@ export const withoutBaseline = (measurement: Measurement): Measurement => ({
       rule,
       {
         groups: measure.groups,
+        ...(measure.languages === undefined ? {} : { languages: measure.languages }),
         ...(measure.skipped === undefined ? {} : { skipped: measure.skipped }),
         ...(measure.bench === undefined ? {} : { bench: measure.bench }),
         ...(measure.aiBench === undefined ? {} : { aiBench: measure.aiBench }),

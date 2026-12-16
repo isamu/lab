@@ -11,6 +11,22 @@ export const MEASURED_OFF_REASON = "measured by yarn rules:measure";
 /** Set to 1, chaff runs as if no measured off were written, so `yarn rules:precision` still sees the findings an off hides. */
 export const IGNORE_MEASURED_OFFS_ENV = "CHAFF_IGNORE_MEASURED_OFFS";
 
+/**
+ * An off_for key: the group or genre, and the one language the off holds in when the key names one ("legal (ja)").
+ * A key with no language turns the rule off in every language.
+ */
+export type OffTarget = { readonly id: string; readonly language: string | undefined };
+
+const LANGUAGE_KEY = /^(.+) \(([a-z]{2})\)$/u;
+
+export const offTargetOf = (key: string): OffTarget => {
+  const match = LANGUAGE_KEY.exec(key);
+  return match?.[1] === undefined || match[2] === undefined ? { id: key, language: undefined } : { id: match[1], language: match[2] };
+};
+
+/** The off_for key for a group or genre, in one language or in every one. */
+export const offKeyOf = (id: string, language?: string): string => (language === undefined ? id : `${id} (${language})`);
+
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** A rule file's off_for block: the "off_for:" line and the indented lines under it. */

@@ -4,7 +4,8 @@ import type { RuleDefinition } from "../packages/chaff/src/plugin.ts";
 import type { GenreData } from "../packages/chaff/src/genre-parse.ts";
 import { presetLevelsOf } from "../packages/chaff/src/genre-parse.ts";
 import { severityAt } from "../packages/chaff/src/levels.ts";
-import { benchPrecision, shareOf, type RuleMeasure } from "./rules-measure-score.ts";
+import { offKeyOf, offTargetOf } from "../packages/chaff/src/rule-offs.ts";
+import { benchPrecision, shareOf, type LanguageShares, type RuleMeasure } from "./rules-measure-score.ts";
 import { precisionOf, type GroupPrecision, type LanguagePrecision } from "./rules-precision-score.ts";
 
 /** A rule that reports on at most this share of a group's human documents runs at its own level there. */
@@ -29,9 +30,9 @@ export const isRarelyRight = (counts: LanguagePrecision): boolean =>
   (precisionOf(counts) ?? 1) <= LOW_PRECISION_MAX;
 
 /**
- * The groups where the rule is rarely right in every language it reports in there. off_for turns a rule off for a
- * group in both languages, so a language it reports in without that evidence (too few verdicts, or only unjudged
- * findings) keeps the group on; a language it gives no finding in has nothing to lose.
+ * The groups where the rule is rarely right in every language it reports in there. The off holds in both languages, so
+ * a language it reports in without that evidence (too few verdicts, or only unjudged findings) keeps the group on; a
+ * language it gives no finding in has nothing to lose.
  */
 export const lowPrecisionGroups = (groups: Readonly<Record<string, GroupPrecision>> | undefined): string[] =>
   Object.entries(groups ?? {})
@@ -53,7 +54,7 @@ export const heldOnGroups = (data: GenreData, rule: string): Set<string> =>
  *   info:         on, but its findings are information (reports on too many human documents, or a bench finding was wrong)
  *   kept:         not placed: too few documents had what it needs to run (why: chaff's reason), so its status stays as written
  * `off` lists the groups it reports on most human documents of, and those its judged findings are rarely right in;
- * it is off for every genre in them.
+ * it is off for every genre in them. An entry written "<group> (<language>)" is off in that language only.
  */
 export type Standing =
   | { readonly kind: "judge" }
@@ -76,6 +77,36 @@ const decidingShares = (measure: RuleMeasure): (readonly [string, number])[] =>
     .map(([group, share]) => [group, shareOf(share)] as const);
 
 /**
+ * The groups a rule reports on most human documents of in one language only, as off_for keys ("legal (ja)"). A group
+ * already off in every language is left out, and a language with too few documents in the group does not decide.
+ */
+export const languageOffs = (languages: LanguageShares | undefined, groupOffs: readonly string[]): string[] =>
+  Object.entries(languages ?? {}).flatMap(([language, groups]) =>
+    Object.entries(groups)
+      .filter(([group, share]) => !groupOffs.includes(group) && share.documents >= MIN_DOCUMENTS && shareOf(share) > OFF_MIN_SHARE)
+      .map(([group]) => offKeyOf(group, language)),
+  );
+
+/** The languages a group is off in by an off_for key that names one. */
+const offLanguagesIn = (group: string, offKeys: readonly string[]): string[] =>
+  offKeys.map(offTargetOf).flatMap((target) => (target.id === group && target.language !== undefined ? [target.language] : []));
+
+/**
+ * The shares the rule runs at: each deciding group that is not off, and in a group off in some languages, each
+ * language still on there with enough documents to decide.
+ */
+const runningShares = (measure: RuleMeasure, offKeys: readonly string[]): number[] =>
+  decidingShares(measure).flatMap(([group, share]) => {
+    if (offKeys.includes(group)) return [];
+    const offLanguages = offLanguagesIn(group, offKeys);
+    if (offLanguages.length === 0) return [share];
+    return Object.entries(measure.languages ?? {}).flatMap(([language, groups]) => {
+      const inLanguage = groups[group];
+      return offLanguages.includes(language) || inLanguage === undefined || inLanguage.documents < MIN_DOCUMENTS ? [] : [shareOf(inLanguage)];
+    });
+  });
+
+/**
  * Why the measurement cannot place the rule, or undefined when it can: no group has enough documents the rule ran on,
  * but one would have, counting the documents chaff skipped it on because what it needs was not there. A rule with no
  * evidence is not shown to be noisy, so it is neither demoted nor promoted.
@@ -90,7 +121,7 @@ export const keptBySkips = (measure: Pick<RuleMeasure, "groups" | "skipped">): s
 };
 
 /**
- * handOff: the groups the rule's off_for already turns it off for (a written reason, not a measurement).
+ * handOff: the groups the rule's off_for already turns it off for (a written reason, not a measurement), as off_for keys.
  * lowPrecision: the groups lowPrecisionGroups names for the rule.
  */
 export const standingOf = (rule: RuleFacts, measure: RuleMeasure | undefined, handOff: ReadonlySet<string>, lowPrecision: readonly string[] = []): Standing => {
@@ -100,24 +131,33 @@ export const standingOf = (rule: RuleFacts, measure: RuleMeasure | undefined, ha
   const shares = measure === undefined ? [] : decidingShares(measure);
   if (measure === undefined || shares.length === 0) return { kind: "experimental" };
   const crowded = shares.filter(([, share]) => share > OFF_MIN_SHARE).map(([group]) => group);
-  const off = [...crowded, ...lowPrecision.filter((group) => !crowded.includes(group))];
-  const running = shares.filter(([group]) => !off.includes(group) && !handOff.has(group)).map(([, share]) => share);
-  const worst = Math.max(0, ...running);
+  const groupOffs = [...crowded, ...lowPrecision.filter((group) => !crowded.includes(group))];
+  const off = [...groupOffs, ...languageOffs(measure.languages, groupOffs)];
+  const worst = Math.max(0, ...runningShares(measure, [...off, ...handOff]));
   return { kind: worst <= NORMAL_MAX_SHARE && benchPasses(measure) ? "normal" : "info", off };
 };
 
 /**
- * The groups whose preset turns this rule off by hand (genres.yaml with the rule files' off_for). A measured off is the
- * measurement's own output, not a reason: counting it would let the previous --apply decide the next one.
+ * The groups whose preset turns this rule off by hand (genres.yaml with the rule files' off_for), as off_for keys: a
+ * group, or a group in one language. A measured off is the measurement's own output, not a reason: counting it would
+ * let the previous --apply decide the next one.
  */
-export const handOffGroups = (data: GenreData, rule: string, marks: readonly MeasuredOff[] = []): Set<string> =>
-  new Set(
-    data.groups.filter((group) => group.rules[rule] === "off" && !marks.some((mark) => mark.group === group.id && mark.rule === rule)).map((group) => group.id),
-  );
+export const handOffGroups = (data: GenreData, rule: string, marks: readonly MeasuredOff[] = []): Set<string> => {
+  const keys = data.groups.flatMap((group) => [
+    ...(group.rules[rule] === "off" ? [group.id] : []),
+    ...Object.entries(group.languageRules ?? {})
+      .filter(([, levels]) => levels[rule] === "off")
+      .map(([language]) => offKeyOf(group.id, language)),
+  ]);
+  return new Set(keys.filter((key) => !marks.some((mark) => mark.group === key && mark.rule === rule)));
+};
 
 const genresOf = (data: GenreData, group: string): string[] => data.genres.map((genre) => genre.id).filter((genre) => genre.split("/")[0] === group);
 
-/** A group off that `yarn rules:measure --apply` wrote into a rule file's off_for ("<group>: measured by yarn rules:measure"). */
+/**
+ * A group off that `yarn rules:measure --apply` wrote into a rule file's off_for ("<group>: measured by yarn rules:measure").
+ * group is the off_for key, which names a language when the off holds in one only ("legal (ja)").
+ */
 export type MeasuredOff = { readonly group: string; readonly rule: string };
 
 const statusProblem = (rule: RuleFacts, standing: Standing): string[] => {
@@ -131,11 +171,12 @@ const severityProblem = (rule: RuleDefinition, standing: Standing): string[] =>
 
 const offProblems = (rule: RuleFacts, standing: Standing, data: GenreData): string[] => {
   if (standing.kind !== "normal" && standing.kind !== "info") return [];
-  return standing.off.flatMap((group) =>
-    genresOf(data, group)
-      .filter((genre) => presetLevelsOf(data, genre)[rule.id] !== "off")
-      .map((genre) => `${rule.id}: runs in ${genre}, the measurement says off for ${group}`),
-  );
+  return standing.off.flatMap((key) => {
+    const target = offTargetOf(key);
+    return genresOf(data, target.id)
+      .filter((genre) => presetLevelsOf(data, genre, target.language)[rule.id] !== "off")
+      .map((genre) => `${rule.id}: runs in ${genre}, the measurement says off for ${key}`);
+  });
 };
 
 const unmeasuredOffs = (rule: RuleFacts, standing: Standing, marks: readonly MeasuredOff[]): string[] => {

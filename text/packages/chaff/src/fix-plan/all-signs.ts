@@ -22,7 +22,7 @@ export const allSignRules = (rules: readonly RuleDefinition[], language: string)
  */
 export const runAllSigns = (doc: ProseDocument, rules: readonly RuleDefinition[], genre: string): LintResult => {
   const signRules = allSignRules(rules, doc.language).map((rule) => ({ ...rule, use_for: [genre] }));
-  const result = runRulesWith(doc, signRules, { settings: measuredLevelsOf(signRules, presetLevels(genre)), experimental: true, genre });
+  const result = runRulesWith(doc, signRules, { settings: measuredLevelsOf(signRules, presetLevels(genre, doc.language)), experimental: true, genre });
   return { findings: result.findings, skipped: result.skipped };
 };
 

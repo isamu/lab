@@ -1,13 +1,22 @@
 import { isLevel } from "./levels.ts";
 import type { Level, Localized } from "./plugin.ts";
-import type { RuleOff } from "./rule-offs.ts";
+import { offTargetOf, type RuleOff } from "./rule-offs.ts";
 import { bundledGuideOf, type GuideLines } from "./genre-guide/lines.ts";
 
 /** A preset's rules: the level each named rule runs at, under whatever chaff.yaml's rules say. */
 export type PresetLevels = Readonly<Record<string, Level>>;
 
+/** Levels that hold in one language only, by language: a rule file's off_for written for one language ("legal (ja)"). */
+export type LanguageLevels = Readonly<Record<string, PresetLevels>>;
+
 /** A group of genres (legal, literature): its name, the levels every genre in it shares, and the guide a genre without its own reads. */
-export type GenreGroup = { readonly id: string; readonly name: Localized; readonly rules: PresetLevels; readonly guide?: GuideLines | undefined };
+export type GenreGroup = {
+  readonly id: string;
+  readonly name: Localized;
+  readonly rules: PresetLevels;
+  readonly languageRules?: LanguageLevels;
+  readonly guide?: GuideLines | undefined;
+};
 
 /** One genre of genres.yaml: what it is for, the levels it sets on top of its group's, and the profile it reads with. */
 export type GenreDefinition = {
@@ -15,6 +24,7 @@ export type GenreDefinition = {
   readonly name: Localized;
   readonly summary: Localized;
   readonly rules: PresetLevels;
+  readonly languageRules?: LanguageLevels;
   readonly profile: string | undefined;
   readonly suggest: GenreSuggest;
   /** What a good document of this genre does, as lines to check a draft against (genre-guide/). */
@@ -150,30 +160,54 @@ export const parseGenres = (raw: unknown): GenreData => {
   return { groups, genres };
 };
 
-const withOffsFor = <T extends { readonly id: string; readonly rules: PresetLevels }>(entry: T, offs: readonly RuleOff[]): T => {
-  const mine = offs.filter((off) => off.target === entry.id);
+type PresetEntry = { readonly id: string; readonly rules: PresetLevels; readonly languageRules?: LanguageLevels };
+
+const offLevelsIn = (offs: readonly RuleOff[], language: string | undefined): PresetLevels =>
+  Object.fromEntries(offs.filter((off) => offTargetOf(off.target).language === language).map((off) => [off.rule, "off" as const]));
+
+const languageLevelsOf = (offs: readonly RuleOff[]): LanguageLevels => {
+  const languages = [...new Set(offs.flatMap((off) => offTargetOf(off.target).language ?? []))];
+  return Object.fromEntries(languages.map((language) => [language, offLevelsIn(offs, language)]));
+};
+
+const withOffsFor = <T extends PresetEntry>(entry: T, offs: readonly RuleOff[]): T => {
+  const mine = offs.filter((off) => offTargetOf(off.target).id === entry.id);
   const both = mine.find((off) => entry.rules[off.rule] !== undefined);
   if (both !== undefined) throw new Error(`${both.rule}: its off_for and genres.yaml both set its level for ${entry.id}`);
-  return mine.length === 0 ? entry : { ...entry, rules: { ...entry.rules, ...Object.fromEntries(mine.map((off) => [off.rule, "off" as const])) } };
+  if (mine.length === 0) return entry;
+  const languageRules = languageLevelsOf(mine);
+  return { ...entry, rules: { ...entry.rules, ...offLevelsIn(mine, undefined) }, ...(Object.keys(languageRules).length === 0 ? {} : { languageRules }) };
 };
 
 /**
  * genres.yaml's data with each rule file's off_for merged in. An off for a group joins the group's rules and an off for
- * a genre the genre's own, so a genre's own level still wins over its group's. An off naming no group or genre stops here.
+ * a genre the genre's own, so a genre's own level still wins over its group's; an off written for one language joins
+ * that language's levels. An off naming no group or genre, or a language chaff does not read, stops here.
  */
-export const withRuleOffs = (data: GenreData, offs: readonly RuleOff[]): GenreData => {
+export const withRuleOffs = (data: GenreData, offs: readonly RuleOff[], languages: readonly string[] = ["ja", "en"]): GenreData => {
   const known = new Set([...data.groups, ...data.genres].map((entry) => entry.id));
-  const unknown = offs.find((off) => !known.has(off.target));
+  const unknown = offs.find((off) => !known.has(offTargetOf(off.target).id));
   if (unknown !== undefined) throw new Error(`${unknown.rule}: off_for names ${unknown.target}, which is no group or genre`);
+  const foreign = offs.find((off) => {
+    const language = offTargetOf(off.target).language;
+    return language !== undefined && !languages.includes(language);
+  });
+  if (foreign !== undefined) throw new Error(`${foreign.rule}: off_for names ${foreign.target}, in a language chaff does not read`);
   return { groups: data.groups.map((group) => withOffsFor(group, offs)), genres: data.genres.map((genre) => withOffsFor(genre, offs)) };
 };
 
-/** The levels a genre's preset sets: its group's, then its own on top. Empty for a genre chaff does not know. */
-export const presetLevelsOf = (data: GenreData, genre: string): PresetLevels => {
+const inLanguage = (entry: PresetEntry | undefined, language: string | undefined): PresetLevels =>
+  language === undefined ? {} : (entry?.languageRules?.[language] ?? {});
+
+/**
+ * The levels a genre's preset sets for a document in `language`: its group's, then its own on top, each with the levels
+ * it sets in that language. With no language, only the levels that hold in every language. Empty for a genre chaff does not know.
+ */
+export const presetLevelsOf = (data: GenreData, genre: string, language?: string): PresetLevels => {
   const own = data.genres.find((entry) => entry.id === genre);
   if (own === undefined) return {};
   const group = data.groups.find((entry) => genre.startsWith(`${entry.id}/`));
-  return { ...group?.rules, ...own.rules };
+  return { ...group?.rules, ...inLanguage(group, language), ...own.rules, ...inLanguage(own, language) };
 };
 
 /** The profile a genre reads its documents with, when it names one. */

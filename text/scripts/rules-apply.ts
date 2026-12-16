@@ -55,7 +55,8 @@ export const withInfoAtNormal = (ruleYaml: string): string => {
 
 export const MEASURED = MEASURED_OFF_REASON;
 const OFF_FOR_LINE = "off_for:";
-const ENTRY = /^ {2}([a-z0-9/-]+): (.+)$/u;
+/** One off_for line: a group or genre, with the language in brackets when it holds in one only ("legal (ja)"). */
+const ENTRY = /^ {2}([a-z0-9/-]+(?: \([a-z]{2}\))?): (.+)$/u;
 const USE_FOR_LINE = /^use_for: /u;
 
 /** The rule file's off_for block as [its "off_for:" line, the line after its last entry], or undefined. */

@@ -308,6 +308,8 @@ Run `yarn corpus:fetch` first: a pinned document that is missing stops the run, 
 
 From how often the rule reports on those human documents, it sets the rule's `status` and `severity`.
 It also writes a group it measured the rule off for into `off_for` as `measured by yarn rules:measure`.
+For a rule that reports in both languages it also measures each language on its own: a group the rule reports on most documents of in one language only is written with that language in brackets (`legal (ja): measured by yarn rules:measure`), and the rule stays on there for the other language.
+A key written that way by hand turns a rule off in that language only, too.
 A document the rule did not run on because what it needs was not there (a sent message, headings, a second file) is not counted. When that leaves no group with enough documents, the rule keeps its status, and `corpus/rules-measure.json` records under `skipped` how many documents it was skipped on and why.
 `yarn test` stops when a rule's placement no longer matches the measurement in `corpus/rules-measure.json`.
 
@@ -316,7 +318,7 @@ How often a rule is right decides too. In [isamu/chaff-corpus](https://github.co
 Unjudged findings never count, and neither does a verdict whose note starts with `extraction artefact:` or `dataset artefact:`: it is about how the document was extracted, not about the rule.
 
 A rule is off for a group when its judged findings there are right 20% of the time or less, over at least 15 findings from at least 3 documents, in every language it reports in there.
-`off_for` turns a rule off in both languages, so a language where the rule reports without that evidence keeps the group on.
+The judged precision turns a group off in both languages, so a language where the rule reports without that evidence keeps the group on.
 When the line was set, the judged precisions on the corpus fell into a low cluster and a higher one, and the line sits in the gap between them.
 Fewer findings let one verdict move the precision too far, and one or two documents can give hundreds of findings from one pattern of their own.
 A group where a genre turns the rule on by hand in `genres.yaml` stays on: the run lists it for a person to decide.

@@ -43,7 +43,7 @@ const levelRows = rule.levels[lang].map(([level, value]) => [
 ]);
 const sameEverywhere = !bySeverity && meaning === "";
 
-const standings = standingsOf(rule);
+const standings = standingsOf(rule, lang);
 const genresWhere = (kind: RuleInGenre["standing"]["kind"]) => standings.filter((entry) => entry.standing.kind === kind);
 const onText = (entry: RuleInGenre): string =>
   entry.standing.kind === "on" && entry.standing.level !== "normal" ? `${entry.genre} (${entry.standing.level})` : entry.genre;

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { parse } from "yaml";
 import { loadRules } from "../packages/chaff/src/rule-load.ts";
 import { parseGenres, withRuleOffs, type GenreData } from "../packages/chaff/src/genre-parse.ts";
-import { loadRuleOffs } from "../packages/chaff/src/rule-offs.ts";
+import { loadRuleOffs, offTargetOf } from "../packages/chaff/src/rule-offs.ts";
 import type { RuleDefinition } from "../packages/chaff/src/plugin.ts";
 import { severityAt } from "../packages/chaff/src/levels.ts";
 import { loadGenres } from "../packages/chaff/src/genre-load.ts";
@@ -68,7 +68,7 @@ export const measuredOffOn = (genre: string): Settings => {
   const group = genre.split("/")[0];
   return Object.fromEntries(
     measuredOffsAtStart()
-      .filter((off) => off.group === group && own[off.rule] === undefined)
+      .filter((off) => offTargetOf(off.group).id === group && own[off.rule] === undefined)
       .map((off) => [off.rule, "normal"] as const),
   );
 };

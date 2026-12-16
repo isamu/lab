@@ -95,7 +95,7 @@ const now = (rule: RuleDefinition, config: Config, limits: Limits, genre: string
 
 /** The level a rule runs at now, and why it is off when it is: what `chaff rules` shows in its table. */
 export const nowFor = (rule: RuleDefinition, config: Config, language: string, genre: string): Record<string, unknown> =>
-  now(rule, config, limitsFor(config, language), genre, presetLevels(genre), language);
+  now(rule, config, limitsFor(config, language), genre, presetLevels(genre, language), language);
 
 /** What a level does to a rule: the limit it counts to, or, with nothing to count, the severity of its findings. */
 const effectAt = (rule: RuleDefinition, level: Exclude<Level, "off">, genre: string): Record<string, unknown> =>
@@ -146,19 +146,19 @@ const readableInEvery = (rule: RuleDefinition, field: Localized): Localized =>
 
 const READER_LANGUAGES = ["ja", "en"];
 
-/** How the rule stands in every genre with no chaff.yaml, so an AI can pick a genre before it picks levels. */
-const genresOf = (rule: RuleDefinition): Record<string, Record<string, string>> => {
+/** How the rule stands in every genre with no chaff.yaml for a document in `language`, so an AI can pick a genre before it picks levels. */
+const genresOf = (rule: RuleDefinition, language: string): Record<string, Record<string, string>> => {
   const data = loadGenres();
   return Object.fromEntries(
     data.genres.map((genre) => {
-      const standing = standingIn(rule, genre.id, presetLevelsOf(data, genre.id));
+      const standing = standingIn(rule, genre.id, presetLevelsOf(data, genre.id, language));
       return [genre.id, standing.kind === "on" ? { runs: "on", level: standing.level } : { runs: standing.kind }];
     }),
   );
 };
 
 /** The plain-language part of the rule file: what it finds, an example, what it leaves alone, what a level means. */
-const guideOf = (rule: RuleDefinition): Record<string, unknown> => ({
+const guideOf = (rule: RuleDefinition, language: string): Record<string, unknown> => ({
   group: rule.guide?.group ?? null,
   summary: rule.guide?.summary ?? {},
   example: rule.guide?.examples ?? {},
@@ -168,7 +168,7 @@ const guideOf = (rule: RuleDefinition): Record<string, unknown> => ({
   rewrite_depth: rule.guide?.rewriteDepth ?? DEFAULT_DEPTH,
   languages: rule.languages ?? READER_LANGUAGES,
   requires: rule.requires,
-  genres: genresOf(rule),
+  genres: genresOf(rule, language),
 });
 
 /** Each rewrite depth with what it means, shallowest first: the values of rules[].rewrite_depth and of fix_plan.depth. */
@@ -205,7 +205,7 @@ export const rulesJson = (
   guide?: ReportedGuide,
 ): string => {
   const text = TEXT[uiLanguageOf(language)];
-  const preset = presetLevels(genre);
+  const preset = presetLevels(genre, language);
   const limits = limitsFor(config, language);
   return JSON.stringify(
     {
@@ -240,7 +240,7 @@ export const rulesJson = (
         ...(rule.custom === undefined
           ? {}
           : { defined_in: rule.plugin === undefined ? "chaff.yaml custom_rules" : `plugin ${rule.plugin}`, custom: rule.custom }),
-        ...guideOf(rule),
+        ...guideOf(rule, language),
       })),
       how_to_write_settings_from_a_style_note: text.fromStyleNote,
       how_to_change: {
