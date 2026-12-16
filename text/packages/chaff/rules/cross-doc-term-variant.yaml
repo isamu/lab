@@ -37,8 +37,6 @@ levels: { strict: warning, normal: info, relaxed: info }
 use_for: [business, technical, blog, legal, docs, academic, literature, speech]
 off_for:
   business (en): measured by yarn rules:measure
-  docs (en): measured by yarn rules:measure
-  legal (en): measured by yarn rules:measure
   literature: measured by yarn rules:measure
 
 group: consistency

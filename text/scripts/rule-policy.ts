@@ -14,6 +14,12 @@ export const NORMAL_MAX_SHARE = 0.1;
 export const OFF_MIN_SHARE = 0.5;
 /** Fewer documents than this in a group, and one document moves the share past either line: the group does not decide. */
 export const MIN_DOCUMENTS = 10;
+/**
+ * A language decides an off on its own only with this many documents in the group: twice the whole-group minimum. A
+ * language-only off overrules the group's combined share, so it needs more than the least a group needs, and at this many
+ * documents one more firing moves the share half as far as at the group minimum.
+ */
+export const LANGUAGE_MIN_DOCUMENTS = 2 * MIN_DOCUMENTS;
 /** Every finding a rule gives in the bench and the AI-shape bench must be right for it to run at its own level. */
 export const BENCH_MIN_PRECISION = 1;
 /** A rule whose judged findings in a group are right this often or less is off for that group (yarn rules:precision). */
@@ -78,12 +84,12 @@ const decidingShares = (measure: RuleMeasure): (readonly [string, number])[] =>
 
 /**
  * The groups a rule reports on most human documents of in one language only, as off_for keys ("legal (ja)"). A group
- * already off in every language is left out, and a language with too few documents in the group does not decide.
+ * already off in every language is left out, and a language with fewer than LANGUAGE_MIN_DOCUMENTS there does not decide.
  */
 export const languageOffs = (languages: LanguageShares | undefined, groupOffs: readonly string[]): string[] =>
   Object.entries(languages ?? {}).flatMap(([language, groups]) =>
     Object.entries(groups)
-      .filter(([group, share]) => !groupOffs.includes(group) && share.documents >= MIN_DOCUMENTS && shareOf(share) > OFF_MIN_SHARE)
+      .filter(([group, share]) => !groupOffs.includes(group) && share.documents >= LANGUAGE_MIN_DOCUMENTS && shareOf(share) > OFF_MIN_SHARE)
       .map(([group]) => offKeyOf(group, language)),
   );
 

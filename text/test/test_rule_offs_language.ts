@@ -5,7 +5,7 @@ import { offKeyOf, offTargetOf } from "../packages/chaff/src/rule-offs.ts";
 import { buildDocument } from "../packages/chaff/src/document.ts";
 import { loadRules } from "../packages/chaff/src/rule-load.ts";
 import { runRules } from "../packages/chaff/src/run.ts";
-import { MIN_DOCUMENTS, handOffGroups, languageOffs, standingOf } from "../scripts/rule-policy.ts";
+import { LANGUAGE_MIN_DOCUMENTS, MIN_DOCUMENTS, handOffGroups, languageOffs, standingOf } from "../scripts/rule-policy.ts";
 import { languageShares, type RuleMeasure } from "../scripts/rules-measure-score.ts";
 import { MEASURED, measuredOffsOf, withMeasuredOffs } from "../scripts/rules-apply.ts";
 import { adapter as ja } from "../packages/lang-ja/src/index.ts";
@@ -82,7 +82,9 @@ describe("languageOffs", () => {
   it("names nothing at half or below, for a group already off, or for a language with too few documents", () => {
     assert.deepEqual(languageOffs({ ja: { legal: share(10) }, en: { legal: share(0) } }, []), []);
     assert.deepEqual(languageOffs({ ja: { legal: share(20) }, en: { legal: share(20) } }, ["legal"]), []);
-    assert.deepEqual(languageOffs({ ja: { legal: share(MIN_DOCUMENTS - 1, MIN_DOCUMENTS - 1) } }, []), []);
+    assert.deepEqual(languageOffs({ ja: { legal: share(LANGUAGE_MIN_DOCUMENTS - 1, LANGUAGE_MIN_DOCUMENTS - 1) } }, []), []);
+    assert.deepEqual(languageOffs({ en: { docs: share(7, MIN_DOCUMENTS + 1) } }, []), []);
+    assert.deepEqual(languageOffs({ ja: { legal: share(LANGUAGE_MIN_DOCUMENTS, LANGUAGE_MIN_DOCUMENTS) } }, []), ["legal (ja)"]);
     assert.deepEqual(languageOffs(undefined, []), []);
     assert.deepEqual(languageOffs({}, []), []);
   });
