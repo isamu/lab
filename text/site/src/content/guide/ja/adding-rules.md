@@ -305,7 +305,14 @@ off_for:
 先に `yarn corpus:fetch` を走らせます。固定した文書が欠けていると止まり、取ってきた文書でも固定していないものは使いません。
 人の文書にどれだけ指摘が出るかから、ルールの `status` と `severity` を書きます。
 測って止めた group は、`off_for` に `measured by yarn rules:measure` と書かれます。
-両方の言語で指摘を出すルールは、言語ごとにも測ります。片方の言語でだけ文書の過半に出る group は、その言語を括弧に入れて（`legal (ja): measured by yarn rules:measure`）書かれ、もう一方の言語ではその group でも動きます。
+両方の言語で指摘を出すルールは、言語ごとにも測ります。片方の言語でだけ文書のはっきりした過半に出る group は、その言語を括弧に入れて（`legal (ja): measured by yarn rules:measure`）書かれ、もう一方の言語ではその group でも動きます。
+一つの言語だけで決めるのは、group に要る文書の倍があり、半分をいくらか超えたときだけです（`scripts/rule-policy.ts` の `LANGUAGE_MIN_DOCUMENTS` と `LANGUAGE_OFF_MIN_SHARE`）。group 全体の割合を退けて止めるので、一つの文書で入れ替わる過半では足りません。
+測った結果が止めるところでもルールを動かしておくときは、その group か、言語つきの group を `keep_on` に理由と一緒に書きます。`--apply` はそこに止めを書きません。
+
+```yaml
+keep_on:
+  technical (en): "Sentence length is a core readability check, and English technical prose is where long sentences cost the reader most."
+```
 手で同じ形に書いても、その言語でだけ止まります。
 要るもの（送ったメールのヘッダー、見出し、二つ目のファイル）が無くてルールが動かなかった文書は数えません。そのため文書が足りる group が無くなったときは、ルールの `status` はそのままで、`corpus/rules-measure.json` の `skipped` に、動かなかった文書の数と理由が書かれます。
 ルールの置き場所が `corpus/rules-measure.json` の測った結果と合わなくなると、`yarn test` が止まります。

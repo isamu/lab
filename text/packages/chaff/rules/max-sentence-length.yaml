@@ -84,7 +84,8 @@ off_for:
   speech/transcript: "A transcript records what was said: its sentences, repeats and register are the speaker's, not the writer's to fix."
   academic: measured by yarn rules:measure
   legal: measured by yarn rules:measure
-  technical (en): measured by yarn rules:measure
+keep_on:
+  technical (en): "Sentence length is a core readability check, and English technical prose is where long sentences cost the reader most: a long instruction or explanation is the one most often misread."
 sources: [shibasaki-tamaoka-2010, yasashii-nihongo-2020, koyobun-2022, gov-uk-clear-language]
 
 group: readability

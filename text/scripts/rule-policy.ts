@@ -5,6 +5,7 @@ import type { GenreData } from "../packages/chaff/src/genre-parse.ts";
 import { presetLevelsOf } from "../packages/chaff/src/genre-parse.ts";
 import { severityAt } from "../packages/chaff/src/levels.ts";
 import { offKeyOf, offTargetOf } from "../packages/chaff/src/rule-offs.ts";
+import { isKeptOn } from "./keep-on.ts";
 import { benchPrecision, shareOf, type LanguageShares, type RuleMeasure } from "./rules-measure-score.ts";
 import { precisionOf, type GroupPrecision, type LanguagePrecision } from "./rules-precision-score.ts";
 
@@ -20,6 +21,11 @@ export const MIN_DOCUMENTS = 10;
  * documents one more firing moves the share half as far as at the group minimum.
  */
 export const LANGUAGE_MIN_DOCUMENTS = 2 * MIN_DOCUMENTS;
+/**
+ * A language turns a group off on its own only when the rule reports on at least this share of its documents there. It
+ * sets aside the share of the whole group, so a bare majority, which one document either way can flip, is not enough.
+ */
+export const LANGUAGE_OFF_MIN_SHARE = 0.55;
 /** Every finding a rule gives in the bench and the AI-shape bench must be right for it to run at its own level. */
 export const BENCH_MIN_PRECISION = 1;
 /** A rule whose judged findings in a group are right this often or less is off for that group (yarn rules:precision). */
@@ -83,13 +89,14 @@ const decidingShares = (measure: RuleMeasure): (readonly [string, number])[] =>
     .map(([group, share]) => [group, shareOf(share)] as const);
 
 /**
- * The groups a rule reports on most human documents of in one language only, as off_for keys ("legal (ja)"). A group
- * already off in every language is left out, and a language with fewer than LANGUAGE_MIN_DOCUMENTS there does not decide.
+ * The groups a rule reports on a clear majority (LANGUAGE_OFF_MIN_SHARE) of human documents of in one language only, as
+ * off_for keys ("legal (ja)"). A group already off in every language is left out, and a language with fewer than
+ * LANGUAGE_MIN_DOCUMENTS there does not decide.
  */
 export const languageOffs = (languages: LanguageShares | undefined, groupOffs: readonly string[]): string[] =>
   Object.entries(languages ?? {}).flatMap(([language, groups]) =>
     Object.entries(groups)
-      .filter(([group, share]) => !groupOffs.includes(group) && share.documents >= LANGUAGE_MIN_DOCUMENTS && shareOf(share) > OFF_MIN_SHARE)
+      .filter(([group, share]) => !groupOffs.includes(group) && share.documents >= LANGUAGE_MIN_DOCUMENTS && shareOf(share) >= LANGUAGE_OFF_MIN_SHARE)
       .map(([group]) => offKeyOf(group, language)),
   );
 
@@ -129,8 +136,15 @@ export const keptBySkips = (measure: Pick<RuleMeasure, "groups" | "skipped">): s
 /**
  * handOff: the groups the rule's off_for already turns it off for (a written reason, not a measurement), as off_for keys.
  * lowPrecision: the groups lowPrecisionGroups names for the rule.
+ * keepOn: the off_for keys the rule file's keep_on keeps it on for, with a written reason; no off is written for them.
  */
-export const standingOf = (rule: RuleFacts, measure: RuleMeasure | undefined, handOff: ReadonlySet<string>, lowPrecision: readonly string[] = []): Standing => {
+export const standingOf = (
+  rule: RuleFacts,
+  measure: RuleMeasure | undefined,
+  handOff: ReadonlySet<string>,
+  lowPrecision: readonly string[] = [],
+  keepOn: readonly string[] = [],
+): Standing => {
   if (rule.layer === "L4") return { kind: "judge" };
   const kept = measure === undefined ? undefined : keptBySkips(measure);
   if (kept !== undefined) return { kind: "kept", why: kept };
@@ -138,7 +152,7 @@ export const standingOf = (rule: RuleFacts, measure: RuleMeasure | undefined, ha
   if (measure === undefined || shares.length === 0) return { kind: "experimental" };
   const crowded = shares.filter(([, share]) => share > OFF_MIN_SHARE).map(([group]) => group);
   const groupOffs = [...crowded, ...lowPrecision.filter((group) => !crowded.includes(group))];
-  const off = [...groupOffs, ...languageOffs(measure.languages, groupOffs)];
+  const off = [...groupOffs, ...languageOffs(measure.languages, groupOffs)].filter((key) => !isKeptOn(key, keepOn));
   const worst = Math.max(0, ...runningShares(measure, [...off, ...handOff]));
   return { kind: worst <= NORMAL_MAX_SHARE && benchPasses(measure) ? "normal" : "info", off };
 };

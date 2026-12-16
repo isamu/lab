@@ -6,6 +6,8 @@ import { buildDocument } from "../packages/chaff/src/document.ts";
 import { loadRules } from "../packages/chaff/src/rule-load.ts";
 import { runRules } from "../packages/chaff/src/run.ts";
 import { LANGUAGE_MIN_DOCUMENTS, MIN_DOCUMENTS, handOffGroups, languageOffs, standingOf } from "../scripts/rule-policy.ts";
+import { isKeptOn, keepOnOf } from "../scripts/keep-on.ts";
+import { genreDataOf, keepOn, readGenresText } from "../scripts/rules-measure-files.ts";
 import { languageShares, type RuleMeasure } from "../scripts/rules-measure-score.ts";
 import { MEASURED, measuredOffsOf, withMeasuredOffs } from "../scripts/rules-apply.ts";
 import { adapter as ja } from "../packages/lang-ja/src/index.ts";
@@ -84,6 +86,8 @@ describe("languageOffs", () => {
     assert.deepEqual(languageOffs({ ja: { legal: share(20) }, en: { legal: share(20) } }, ["legal"]), []);
     assert.deepEqual(languageOffs({ ja: { legal: share(LANGUAGE_MIN_DOCUMENTS - 1, LANGUAGE_MIN_DOCUMENTS - 1) } }, []), []);
     assert.deepEqual(languageOffs({ en: { docs: share(7, MIN_DOCUMENTS + 1) } }, []), []);
+    assert.deepEqual(languageOffs({ ja: { legal: share(11, 21) } }, []), []);
+    assert.deepEqual(languageOffs({ ja: { legal: share(12, 21) } }, []), ["legal (ja)"]);
     assert.deepEqual(languageOffs({ ja: { legal: share(LANGUAGE_MIN_DOCUMENTS, LANGUAGE_MIN_DOCUMENTS) } }, []), ["legal (ja)"]);
     assert.deepEqual(languageOffs(undefined, []), []);
     assert.deepEqual(languageOffs({}, []), []);
@@ -112,6 +116,41 @@ describe("standingOf with shares per language", () => {
 
   it("decides as before for a rule measured in one language", () => {
     assert.deepEqual(standingOf(RULE, { groups: legal.groups }, NONE), { kind: "info", off: [] });
+  });
+});
+
+describe("keep_on", () => {
+  const GROUPS = ["legal", "technical"];
+
+  it("names a group, or a group in one language, the rule stays on for", () => {
+    assert.deepEqual(keepOnOf("x", { "technical (en)": "Why.", legal: "Why." }, GROUPS), ["technical (en)", "legal"]);
+    assert.deepEqual(keepOnOf("x", undefined, GROUPS), []);
+    assert.deepEqual(keepOnOf("x", {}, GROUPS), []);
+  });
+
+  it("refuses a key without a reason, an unknown group or language, and a list", () => {
+    assert.throws(() => keepOnOf("x", { legal: " " }, GROUPS), /keep_on\.legal needs a reason/u);
+    assert.throws(() => keepOnOf("x", { poetry: "why" }, GROUPS), /names poetry, which is no group/u);
+    assert.throws(() => keepOnOf("x", { "legal (fr)": "why" }, GROUPS), /in a language chaff does not read/u);
+    assert.throws(() => keepOnOf("x", ["legal"], GROUPS), /must map a group/u);
+  });
+
+  it("keeps a key it names and every language of a group it names, and nothing else", () => {
+    assert.equal(isKeptOn("technical (en)", ["technical (en)"]), true);
+    assert.equal(isKeptOn("technical (ja)", ["technical"]), true);
+    assert.equal(isKeptOn("technical (ja)", ["technical (en)"]), false);
+    assert.equal(isKeptOn("technical", ["technical (en)"]), false);
+    assert.equal(isKeptOn("legal (en)", []), false);
+  });
+
+  it("keeps the measurement from writing the off it names", () => {
+    const technical: RuleMeasure = { groups: { technical: share(17, 49) }, languages: { ja: { technical: share(1, 22) }, en: { technical: share(16, 27) } } };
+    assert.deepEqual(standingOf(RULE, technical, NONE), { kind: "normal", off: ["technical (en)"] });
+    assert.deepEqual(standingOf(RULE, technical, NONE, [], ["technical (en)"]), { kind: "info", off: [] });
+  });
+
+  it("reads the committed keep_on of every rule file", () => {
+    assert.deepEqual(keepOn(genreDataOf(readGenresText()), "max-sentence-length"), ["technical (en)"]);
   });
 });
 

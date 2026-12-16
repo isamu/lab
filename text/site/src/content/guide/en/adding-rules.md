@@ -308,7 +308,14 @@ Run `yarn corpus:fetch` first: a pinned document that is missing stops the run, 
 
 From how often the rule reports on those human documents, it sets the rule's `status` and `severity`.
 It also writes a group it measured the rule off for into `off_for` as `measured by yarn rules:measure`.
-For a rule that reports in both languages it also measures each language on its own: a group the rule reports on most documents of in one language only is written with that language in brackets (`legal (ja): measured by yarn rules:measure`), and the rule stays on there for the other language.
+For a rule that reports in both languages it also measures each language on its own: a group the rule reports on a clear majority of documents of in one language only is written with that language in brackets (`legal (ja): measured by yarn rules:measure`), and the rule stays on there for the other language.
+One language decides this alone only with twice the documents a group needs, and only past a margin over half (`LANGUAGE_MIN_DOCUMENTS` and `LANGUAGE_OFF_MIN_SHARE` in `scripts/rule-policy.ts`): it sets aside the share of the whole group, so a majority one document can flip is not enough.
+To keep a rule on where the measurement would turn it off, name the group, or the group in one language, under `keep_on` with why; `--apply` then writes no off for it:
+
+```yaml
+keep_on:
+  technical (en): "Sentence length is a core readability check, and English technical prose is where long sentences cost the reader most."
+```
 A key written that way by hand turns a rule off in that language only, too.
 A document the rule did not run on because what it needs was not there (a sent message, headings, a second file) is not counted. When that leaves no group with enough documents, the rule keeps its status, and `corpus/rules-measure.json` records under `skipped` how many documents it was skipped on and why.
 `yarn test` stops when a rule's placement no longer matches the measurement in `corpus/rules-measure.json`.

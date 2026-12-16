@@ -1962,7 +1962,7 @@ rule を既定で動かすかどうかは、**人の書いた文書で測った�
 | 既定で動く | 動くどの group でも、出る文書が 10% 以下。bench の指摘がすべて正しく、見逃しも無い | `status: stable`、自分の段で |
 | 既定で info として動く | 上のどちらかを満たさない | `status: stable`、normal の重さが info |
 | ジャンルで止める | その group の文書の過半（50% を超える）に出る | rule のファイルの `off_for` に `<group>: measured by yarn rules:measure` |
-| 一つの言語でだけジャンルで止める | 両方の言語で動く rule が、group 全体では過半に届かず、ある言語の文書（10 件以上）の過半に出る | `off_for` に `<group> (<言語>): measured by yarn rules:measure`。もう一方の言語では動く |
+| 一つの言語でだけジャンルで止める | 両方の言語で動く rule が、group 全体では過半に届かず、ある言語の文書（20 件以上）の 55% 以上に出る | `off_for` に `<group> (<言語>): measured by yarn rules:measure`。もう一方の言語では動く。rule のファイルの `keep_on` に理由つきで書いた group（言語つきも可）には止めを書かない |
 | experimental のまま | 文書が 10 件以上ある group で一度も動いていない（新しい rule） | `--experimental` か chaff.yaml で動く |
 
 - **10% の理由。** 判断に使う group は文書が 10 件以上ある。10 件の group では、1 件に出るだけで 10% になる。
