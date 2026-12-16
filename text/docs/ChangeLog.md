@@ -2,6 +2,52 @@
 
 Newest first.
 
+## 1.5.0 — 2026-12-16
+
+Three new checks on figures (a part's share, a difference or multiple, a company's anniversary), one on Japanese
+honorifics, and max-ten now counts English commas. A rule can be turned off for one language of a document group, so
+English documents no longer decide where a rule runs on Japanese ones. Many false positives and misses on AI-written
+text are fixed. Both language packages move: @chaffjs/lang-ja 0.58.0 and @chaffjs/lang-en 0.55.0.
+
+📦 [`chaffjs@1.5.0`](https://www.npmjs.com/package/chaffjs/v/1.5.0) ·
+[`@chaffjs/lang-ja@0.58.0`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.58.0) ·
+[`@chaffjs/lang-en@0.55.0`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.55.0)
+
+### New rules
+
+- part-share-mismatch reports a part's share that its part and whole do not give (#3206).
+- derived-figure-mismatch reports a difference or a multiple that its two values do not give (#3210).
+- honorific-for-own-side reports an honorific used for the writer's own side (弊社の担当者がお越しになります) (#3204).
+- bold-label-list reports bold-statement paragraphs beside a labelled list (#3205).
+
+### Rules that check more
+
+- max-ten counts the commas of an English sentence; the commas of a series, of listed nouns and inside quotations or
+  brackets are not counted (#3223).
+- elapsed-years-mismatch counts the writer's own anniversary from the founding year (#3211).
+- unfilled-placeholder reads a blank left in a mail's subject line (#3213).
+- contrast-framing counts reframes written without "not" (#3212).
+- closing-exhortation counts one cheering line in a blog post's last paragraph (#3207).
+- email-stock-courtesy counts "I hope you are well" and the valued-customer close (#3208).
+- honesty-marker counts は正直 before the predicate it qualifies (#3219).
+
+### Fewer false positives
+
+- agentless-passive leaves English conditional clauses and comparisons after an adjective (#3203), state participles
+  and 's for has (#3215).
+- total-mismatch reads a total's percentage within the rows as a ratio, not a sum (#3214).
+- date-format-consistency compares repeated timestamps apart from prose dates (#3218).
+- section-length-uniformity counts a section's code listings toward its length (#3220).
+- concrete-evidence-density counts numbers written out in words (#3221) and reads an instruction after an opening
+  phrase (#3222).
+
+### Placement
+
+- off_for can name a language (`legal (ja)`), and `yarn rules:measure` decides a language on its own only with enough
+  documents and a clear majority; `keep_on` keeps a group on with a written reason. Japanese legal documents keep
+  max-ten off; English technical writing keeps max-sentence-length on (#3224).
+- Rules re-measured on current main; a rule skipped documents leave unmeasured keeps its status (#3209).
+
 ## 1.4.0 — 2026-12-13
 
 Japanese AI-sounding text, second batch: two new rules on the shape of the text (an emoji at the head of a list item, and
