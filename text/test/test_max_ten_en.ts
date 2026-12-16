@@ -83,6 +83,9 @@ describe("max-ten: English commas in one sentence", () => {
     const items =
       "The tenant shall (i) pay, on the first day, the rent, in cash; (ii) keep, at its own cost, the rooms, the hall, clean; (b) repair, within a week, any damage; (3) return, at the end, the keys.\n";
     assert.deepEqual(findingsOf(items), []);
+    const joined =
+      "The tenant shall (i) pay, on the first day, the rent, in cash; (ii) keep, at its own cost, every day, the rooms clean; and (iii) repair, within a week, at once, any damage, however caused.\n";
+    assert.deepEqual(findingsOf(joined, "strict"), []);
     const long =
       "The tenant shall (i) pay the rent; (ii) keep, at its own cost, and, if asked, with care, the rooms, the hall, and, where it can, the yard, clean.\n";
     assert.deepEqual(findingsOf(long), ["8 commas in one sentence (limit 6)"]);
