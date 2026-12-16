@@ -31,8 +31,9 @@ const experimental = new Set(rules.filter((rule) => rule.status === "experimenta
 const order = rules.map((rule) => rule.id);
 const inRuleOrder = (ids: readonly string[]): string[] => ids.toSorted((left, right) => order.indexOf(left) - order.indexOf(right));
 
-const entryOf = (genre: (typeof data.genres)[number]): GenreEntry => {
-  const levels = Object.entries(presetLevelsOf(data, genre.id));
+/** A genre as a document in `language` meets it: an off written for one language shows on that language's page. */
+const entryOf = (genre: (typeof data.genres)[number], language: string): GenreEntry => {
+  const levels = Object.entries(presetLevelsOf(data, genre.id, language));
   return {
     id: genre.id,
     name: both(genre.name),
@@ -43,24 +44,25 @@ const entryOf = (genre: (typeof data.genres)[number]): GenreEntry => {
   };
 };
 
-export const genreGroups: readonly GenreGroupEntry[] = data.groups
-  .map((group) => ({
-    id: group.id,
-    name: both(group.name),
-    genres: data.genres.filter((genre) => genre.id.startsWith(`${group.id}/`)).map(entryOf),
-  }))
-  .filter((group) => group.genres.length > 0);
+export const genreGroupsIn = (language: string): readonly GenreGroupEntry[] =>
+  data.groups
+    .map((group) => ({
+      id: group.id,
+      name: both(group.name),
+      genres: data.genres.filter((genre) => genre.id.startsWith(`${group.id}/`)).map((genre) => entryOf(genre, language)),
+    }))
+    .filter((group) => group.genres.length > 0);
 
 export type RuleInGenre = { readonly genre: string; readonly name: Localized; readonly standing: GenreStanding };
 
-/** How one rule stands in every genre, in the order chaff genres lists them. */
-export const standingsOf = (rule: Pick<Rule, "id" | "status" | "useFor" | "optIn">): readonly RuleInGenre[] =>
+/** How one rule stands in every genre for a document in `language`, in the order chaff genres lists them. */
+export const standingsOf = (rule: Pick<Rule, "id" | "status" | "useFor" | "optIn">, language: string): readonly RuleInGenre[] =>
   data.genres.map((genre) => ({
     genre: genre.id,
     name: both(genre.name),
     standing: standingIn(
       { id: rule.id, status: rule.status, use_for: rule.useFor, ...(rule.optIn ? { opt_in: true } : {}) },
       genre.id,
-      presetLevelsOf(data, genre.id),
+      presetLevelsOf(data, genre.id, language),
     ),
   }));

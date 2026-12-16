@@ -28,13 +28,17 @@ const walk = (dir: string): string[] =>
     return statSync(path).isDirectory() ? walk(path) : [path];
   });
 
-/** A document under docs/: its text (or its .yaml when the text is not committed), relative to the corpus root, and its genre. */
-type DocumentPlace = { readonly path: string; readonly genre: string | undefined };
+/** A document under docs/: its text (or its .yaml when the text is not committed), relative to the corpus root, its genre and language. */
+type DocumentPlace = { readonly path: string; readonly genre: string | undefined; readonly language: string | undefined };
 
-const genreOfMeta = (meta: string): string | undefined => {
+/** The genre and language a document's .yaml names. */
+const metaOf = (meta: string): Pick<DocumentPlace, "genre" | "language"> => {
   const raw: unknown = parse(readFileSync(meta, "utf8"));
-  const genre: unknown = typeof raw === "object" && raw !== null && "genre" in raw ? raw.genre : undefined;
-  return typeof genre === "string" ? genre : undefined;
+  const field = (key: string): string | undefined => {
+    const value: unknown = typeof raw === "object" && raw !== null && key in raw ? Reflect.get(raw, key) : undefined;
+    return typeof value === "string" ? value : undefined;
+  };
+  return { genre: field("genre"), language: field("language") };
 };
 
 /** Each document id under docs/, with where it is and its genre. */
@@ -48,7 +52,7 @@ const documentPlaces = (corpus: string): Map<string, DocumentPlace> => {
       const path = relative(corpus, text ?? meta)
         .split(sep)
         .join("/");
-      return [id, { path, genre: genreOfMeta(meta) }];
+      return [id, { path, ...metaOf(meta) }];
     }),
   );
 };
@@ -62,7 +66,7 @@ const caseOf = (corpus: string, file: string, documents: ReadonlyMap<string, Doc
     const document = documents.get(id);
     const corpusCase = openCaseOf(parse(readFileSync(join(corpus, "expected", file), "utf8")), id, document?.path);
     if ("problem" in corpusCase || document?.genre === undefined) return corpusCase;
-    return withoutOffInGenre(corpusCase, document.genre, offRulesOf(presetLevelsOf(genres, document.genre)));
+    return withoutOffInGenre(corpusCase, document.genre, offRulesOf(presetLevelsOf(genres, document.genre, document.language)));
   } catch (error) {
     return { id, problem: `cannot read it: ${error instanceof Error ? error.message : String(error)}` };
   }

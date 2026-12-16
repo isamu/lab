@@ -189,7 +189,7 @@ export const wantsTags = (rule: RuleDefinition): boolean => [...rule.requires, .
  */
 export const neededBy = (rules: readonly RuleDefinition[], settings: Settings, experimental: boolean, genre: string, language: string): AdapterNeeds => {
   const running = forGenre(rules, genre)
-    .filter((rule) => rule.layer !== "L4" && levelFor(rule, settings, experimental, presetLevels(genre)) !== "off")
+    .filter((rule) => rule.layer !== "L4" && levelFor(rule, settings, experimental, presetLevels(genre, language)) !== "off")
     .filter((rule) => rule.languages === undefined || rule.languages.includes(language));
   return { pos: running.some(wantsTags), features: tokenFeaturesOf(running) };
 };
@@ -309,7 +309,7 @@ export const runRules = (
 
 export const runRulesWith = (doc: ProseDocument, rules: readonly RuleDefinition[], context: RunContext): RunResult => {
   const { settings, experimental, genre, limits = {}, optionLayers = [], detectors = {} } = context;
-  const preset = presetLevels(genre);
+  const preset = presetLevels(genre, doc.language);
   const starts = lineStarts(doc.source);
   const applicable = forGenre(rules, genre);
   const embedded = embeddedLanguagesOf(doc);

@@ -25,7 +25,7 @@ const LENGTH_UNITS: Readonly<Record<string, "char" | "word">> = { ja: ja.capabil
 const RULES: ReadonlyMap<string, readonly RuleDefinition[]> = new Map(["ja", "en"].map((language) => [language, loadRules(language)]));
 
 /** The genre's levels with the rules measured off back at normal: the bench reads whether a detector finds a mistake, not whether it runs by default. */
-const benchPreset = (genre: string): PresetLevels => ({ ...presetLevels(genre), ...measuredOffOn(genre) });
+const benchPreset = (genre: string, language: string): PresetLevels => ({ ...presetLevels(genre, language), ...measuredOffOn(genre) });
 
 const rulesOf = (language: string): readonly RuleDefinition[] => RULES.get(language) ?? loadRules(language);
 
@@ -48,7 +48,7 @@ export const samplesOf = (language: string): Sample[] =>
 
 export const contextOf = (sample: Sample): PlantContext => ({
   limits: Object.fromEntries(
-    rulesOf(sample.language).map((rule) => [rule.id, resolve(rule, benchLevelOf(rule.id, benchPreset(sample.genre)), sample.genre).limit]),
+    rulesOf(sample.language).map((rule) => [rule.id, resolve(rule, benchLevelOf(rule.id, benchPreset(sample.genre, sample.language)), sample.genre).limit]),
   ),
   lengthUnit: LENGTH_UNITS[sample.language],
   fullSentences: Object.fromEntries(rulesOf(sample.language).flatMap((rule) => (rule.full_sentence === undefined ? [] : [[rule.id, rule.full_sentence]]))),
@@ -58,7 +58,7 @@ export const contextOf = (sample: Sample): PlantContext => ({
 
 /** Whether chaff runs the rule on this sample at all: its languages, a genre in its use_for, and not off in the genre's preset. */
 export const runsOn = (sample: Pick<Sample, "language" | "genre">, id: string): boolean =>
-  rulesOf(sample.language).some((rule) => rule.id === id && runsInBench(rule, sample.genre, benchPreset(sample.genre)));
+  rulesOf(sample.language).some((rule) => rule.id === id && runsInBench(rule, sample.genre, benchPreset(sample.genre, sample.language)));
 
 export const teamOf = (sample: Sample): TeamWords => ({
   jargon: TEAM_JARGON,

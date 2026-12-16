@@ -25,7 +25,7 @@ export const keyRulesOf = (
   language: string,
   settings: Readonly<Record<string, Level>>,
 ): string[] => {
-  const preset = presetLevelsOf(data, genre);
+  const preset = presetLevelsOf(data, genre, language);
   const matters = (rule: RuleFacts): boolean => {
     const standing = standingIn(rule, genre, preset);
     return standing.kind === "on" && (standing.byPreset || isRare(rule, data));

@@ -30,7 +30,7 @@ const isOn = (level: Level): level is Exclude<Level, "off"> => level !== "off";
 
 /** The rule's level for this document. A rule set aside was not off, so off does not come back here; it reads as normal. */
 const levelOf = (input: CrossInput, rule: RuleDefinition): Exclude<Level, "off"> => {
-  const level = levelFor(rule, input.context.settings, input.context.experimental, presetLevels(input.context.genre));
+  const level = levelFor(rule, input.context.settings, input.context.experimental, presetLevels(input.context.genre, input.doc.language));
   return isOn(level) ? level : "normal";
 };
 

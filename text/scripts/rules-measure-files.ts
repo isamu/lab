@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { parse } from "yaml";
 import { loadRules } from "../packages/chaff/src/rule-load.ts";
 import { parseGenres, withRuleOffs, type GenreData } from "../packages/chaff/src/genre-parse.ts";
-import { loadRuleOffs } from "../packages/chaff/src/rule-offs.ts";
+import { loadRuleOffs, offTargetOf } from "../packages/chaff/src/rule-offs.ts";
 import type { RuleDefinition } from "../packages/chaff/src/plugin.ts";
 import { severityAt } from "../packages/chaff/src/levels.ts";
 import { loadGenres } from "../packages/chaff/src/genre-load.ts";
@@ -14,6 +14,7 @@ import { MEASURED, measuredOffsOf, withInfoAtNormal, withMeasuredOffs, withStatu
 import { isMeasurement, type Measurement } from "./rules-measure-score.ts";
 import { isPrecisionMeasurement, type PrecisionMeasurement } from "./rules-precision-score.ts";
 import { precisionHoldsOf } from "./precision-holds.ts";
+import { keepOnOf } from "./keep-on.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 export const MEASURE_FILE = join(ROOT, "corpus", "rules-measure.json");
@@ -68,7 +69,7 @@ export const measuredOffOn = (genre: string): Settings => {
   const group = genre.split("/")[0];
   return Object.fromEntries(
     measuredOffsAtStart()
-      .filter((off) => off.group === group && own[off.rule] === undefined)
+      .filter((off) => offTargetOf(off.group).id === group && own[off.rule] === undefined)
       .map((off) => [off.rule, "normal"] as const),
   );
 };
@@ -90,21 +91,35 @@ export const standingsOf = (
       .toSorted((left, right) => left.id.localeCompare(right.id, "en"))
       .map(
         (rule) =>
-          [rule.id, standingOf(rule, measurement.rules[rule.id], handOffGroups(data, rule.id, marks), precisionOffs(data, rule.id, precision))] as const,
+          [
+            rule.id,
+            standingOf(rule, measurement.rules[rule.id], handOffGroups(data, rule.id, marks), precisionOffs(data, rule.id, precision), keepOn(data, rule.id)),
+          ] as const,
       ),
   );
 
-/** The groups the rule file's precision_hold keeps the rule on in, whatever its judged precision there. */
-export const precisionHolds = (data: GenreData, rule: string): string[] => {
+/** One top-level field of a rule file, as written; undefined when the file or the field is not there. */
+const ruleField = (rule: string, field: string): unknown => {
   const path = rulePath(rule);
   const parsed: unknown = existsSync(path) ? parse(readFileSync(path, "utf8")) : undefined;
-  const raw = typeof parsed === "object" && parsed !== null && "precision_hold" in parsed ? parsed.precision_hold : undefined;
-  return precisionHoldsOf(
+  return typeof parsed === "object" && parsed !== null && field in parsed ? Reflect.get(parsed, field) : undefined;
+};
+
+/** The groups the rule file's precision_hold keeps the rule on in, whatever its judged precision there. */
+export const precisionHolds = (data: GenreData, rule: string): string[] =>
+  precisionHoldsOf(
     rule,
-    raw,
+    ruleField(rule, "precision_hold"),
     data.groups.map((group) => group.id),
   );
-};
+
+/** The off_for keys the rule file's keep_on keeps the rule on for, whatever the measurement says there. */
+export const keepOn = (data: GenreData, rule: string): string[] =>
+  keepOnOf(
+    rule,
+    ruleField(rule, "keep_on"),
+    data.groups.map((group) => group.id),
+  );
 
 /**
  * The groups the judged precision turns the rule off for: low there, no genre of the group turns it on by hand, and its

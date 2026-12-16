@@ -231,7 +231,7 @@ const explain = (config: Config, ruleId: string | undefined, genreFlag: string |
     console.error(text.unknownRuleWithList(ruleId ?? text.unnamed, list));
     return 1;
   }
-  const preset = genre === undefined ? {} : presetLevels(genre);
+  const preset = genre === undefined ? {} : presetLevels(genre, language);
   const current = levelFor(rule, config.rules, config.experimental, preset);
   const alone = offOnlyAsExperimental(rule, config, genre ?? DEFAULT_GENRE, preset, language);
   const stop = genre === undefined ? undefined : genreStop(rule, config.rules, preset, genre, REASONS[uiLanguageOf(language)]);

@@ -23,6 +23,7 @@ import {
   aiBenchRows,
   benchRowOf,
   groupShares,
+  languageShares,
   overallShares,
   ruleSkips,
   withoutBaseline,
@@ -60,9 +61,9 @@ const argValue = (name: string): string | undefined => {
 
 /** Each rule at its genre's level, and at normal where the genre turns it off: the share is measured either way. */
 const measuredLevels =
-  (genre: string) =>
+  (genre: string, language: string) =>
   (rules: readonly RuleDefinition[]): Record<string, Level> =>
-    measuredLevelsOf(rules, presetLevels(genre));
+    measuredLevelsOf(rules, presetLevels(genre, language));
 
 /** A document to measure. set: the documents it runs with (scripts/rules-measure-sets.ts), all of one language. */
 type Input = { readonly file: string; readonly readAs: string; readonly language: string; readonly genre: string; readonly set: string };
@@ -102,13 +103,24 @@ const documentRunOf = (input: Input, result: RunResult): DocumentRun => {
   const notRun = result.skipped.filter((skip) => !NO_TEAM_LIST.has(skip.why));
   const skipped = new Map(notRun.filter((skip) => !NOT_THE_DOCUMENT.has(skip.why)).map((skip) => [skip.rule, skip.why]));
   const ran = new Set((ruleIds.get(input.language) ?? []).filter((rule) => !notRun.some((skip) => skip.rule === rule)));
-  return { group: input.genre.split("/")[0] ?? input.genre, ran, fired: new Set(result.findings.map((finding) => finding.rule)), skipped };
+  return {
+    group: input.genre.split("/")[0] ?? input.genre,
+    language: input.language,
+    ran,
+    fired: new Set(result.findings.map((finding) => finding.rule)),
+    skipped,
+  };
 };
 
 const runSet = async (set: readonly Input[]): Promise<DocumentRun[]> => {
   const [first] = set;
   if (first === undefined) return [];
-  const files = set.map((input) => ({ path: input.readAs, source: readFileSync(input.file, "utf8"), genre: input.genre, levels: measuredLevels(input.genre) }));
+  const files = set.map((input) => ({
+    path: input.readAs,
+    source: readFileSync(input.file, "utf8"),
+    genre: input.genre,
+    levels: measuredLevels(input.genre, input.language),
+  }));
   const results = await runSetAtLevels(files, first.language);
   return set.flatMap((input, index) => {
     const result = results[index];
@@ -177,6 +189,7 @@ const benchOf = (rule: string): RuleMeasure["bench"] => {
 
 const measurementOf = (runs: readonly DocumentRun[], baseline: Record<string, GroupShare> | undefined): Measurement => {
   const shares = groupShares(runs);
+  const languages = languageShares(runs);
   const skips = ruleSkips(runs);
   const ai = aiBenchRows(readFileSync(AI_EXPECTED, "utf8"));
   const ids = [...new Set([...ruleIds.values()].flat())].toSorted((left, right) => left.localeCompare(right, "en"));
@@ -184,6 +197,7 @@ const measurementOf = (runs: readonly DocumentRun[], baseline: Record<string, Gr
     const bench = benchOf(rule);
     const measure: RuleMeasure = {
       groups: shares[rule] ?? {},
+      ...(languages[rule] === undefined ? {} : { languages: languages[rule] }),
       ...(skips[rule] === undefined ? {} : { skipped: skips[rule] }),
       ...(bench === undefined ? {} : { bench }),
       ...(ai[rule] === undefined ? {} : { aiBench: ai[rule] }),
