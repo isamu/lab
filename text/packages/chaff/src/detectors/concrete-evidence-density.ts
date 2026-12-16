@@ -38,11 +38,18 @@ const openingOf = (sentence: Sentence | undefined, unit: ProseDocument["lengthUn
   return pieces.length <= OPENING[unit] ? pieces.join(joiner) : `${pieces.slice(0, OPENING[unit]).join(joiner)}…`;
 };
 
-const hasNumeralIn = (section: Section): boolean => section.sentences.some((sentence) => hasNumeral(sentence.tokens ?? []));
+/** 数を書き表す語（twenty, hundred）。and や percent のような、数の語をつなぐ語・単位は除く。 */
+const NUMBER_GROUPS = new Set(["digit", "place", "scale"]);
+
+const numberWordsOf = (doc: ProseDocument): ReadonlySet<string> =>
+  new Set((doc.lexicons["number-word"] ?? []).filter((entry) => NUMBER_GROUPS.has(entry.group ?? "")).map((entry) => entry.pattern.toLowerCase()));
+
+const hasNumeralIn = (section: Section, numberWords: ReadonlySet<string>): boolean =>
+  section.sentences.some((sentence) => hasNumeral(sentence.tokens ?? [], numberWords));
 
 /** 数字・コード・リンク・ドメイン名が書かれているか、数の語があるか。 */
-const concreteIn = (doc: ProseDocument, section: Section): boolean =>
-  CONCRETE.test(doc.source.slice(section.span.start, section.span.end)) || hasNumeralIn(section) || startsWithin(section.span, doc.links);
+const concreteIn = (doc: ProseDocument, section: Section, numberWords: ReadonlySet<string>): boolean =>
+  CONCRETE.test(doc.source.slice(section.span.start, section.span.end)) || hasNumeralIn(section, numberWords) || startsWithin(section.span, doc.links);
 
 /** これより短い節は、具体物があるべきか判断できない。 */
 const MIN_SENTENCES = 3;
@@ -87,7 +94,8 @@ export const concreteEvidence: Detector = (doc, options): Finding[] => {
   });
   const families = new Map(sections.map((section) => [section, familyWithSlots(doc.sections, section)]));
   const familyOf = (section: Section): Section[] => families.get(section) ?? [section];
-  const bare = sections.filter((section) => familyOf(section).every((member) => !concreteIn(doc, member)));
+  const numberWords = numberWordsOf(doc);
+  const bare = sections.filter((section) => familyOf(section).every((member) => !concreteIn(doc, member, numberWords)));
   // 構造の木と名前は求めるのに手間がかかる。指摘に届かない文書では求めない。
   const spans =
     bare.length < options.limit

@@ -50,6 +50,7 @@ const token = (surface: string, start: number, pos: string, features?: Readonly<
 });
 
 const PLURAL = { Number: "Plur" };
+const NUMBER_WORDS: ReadonlySet<string> = new Set(["forty", "fifteen", "twenty", "five", "one"]);
 
 describe("hasNumeral", () => {
   it("数と読んだ語（NumType=Card）は数える", () => {
@@ -92,6 +93,31 @@ describe("hasNumeral", () => {
 
   it("品詞が無ければ何も言わない", () => {
     assert.equal(hasNumeral([]), false);
+  });
+
+  it("解析器が名詞と読んだ数の語（forty）も、語彙表 number-word にあれば数える（forty minutes）", () => {
+    const forty = [token("forty", 0, "NOUN", { Guess: "Yes" }), token("minutes", 6, "NOUN", PLURAL)];
+    assert.equal(hasNumeral(forty), false);
+    assert.equal(hasNumeral(forty, NUMBER_WORDS), true);
+    assert.equal(hasNumeral([token("Fifteen", 0, "ADJ"), token("hours", 8, "NOUN", PLURAL)], NUMBER_WORDS), true);
+  });
+
+  it("語彙表の語でも、後ろが複数形の名詞でなければ数えない（twenty of them）", () => {
+    assert.equal(hasNumeral([token("twenty", 0, "NOUN"), token("of", 7, "ADP")], NUMBER_WORDS), false);
+  });
+
+  it("ハイフンでつないだ数（forty-five minutes）は数える。前の語が数の語でなければ部品のまま", () => {
+    const fortyFive = [token("forty", 0, "NOUN"), token("-", 5, "X"), token("five", 6, "NUM"), token("minutes", 11, "NOUN", PLURAL)];
+    assert.equal(hasNumeral(fortyFive, NUMBER_WORDS), true);
+    const oneOnOne = [
+      token("one", 0, "NUM"),
+      token("-", 3, "X"),
+      token("on", 4, "ADP"),
+      token("-", 6, "X"),
+      token("one", 7, "NUM"),
+      token("meetings", 11, "NOUN", PLURAL),
+    ];
+    assert.equal(hasNumeral(oneOnOne, NUMBER_WORDS), false);
   });
 });
 
@@ -177,9 +203,12 @@ describe("concrete-evidence-density: 英語の数の語", () => {
   });
 
   it("valid: 綴りで書いた数が複数形の名詞を数えていれば具体的な数", () => {
-    ["The break lasted five minutes. We value openness. We act with care.", "It spans more than two days. We value openness. We act with care."].forEach(
-      (last) => assert.deepEqual(flaggedIn(englishWith(last), en), OTHERS_EN, last),
-    );
+    [
+      "The break lasted five minutes. We value openness. We act with care.",
+      "It spans more than two days. We value openness. We act with care.",
+      "For forty minutes or so, I was thinking about nothing else. We value openness. We act with care.",
+      "It took twenty-five years to build. We value openness. We act with care.",
+    ].forEach((last) => assert.deepEqual(flaggedIn(englishWith(last), en), OTHERS_EN, last));
   });
 
   it("invalid: one of・two-way・one-on-one は量ではない", () => {
@@ -463,6 +492,26 @@ describe("concrete-evidence-density: 問いと指示の節", () => {
       "Keep freezers and refrigerators closed.",
     ].join(" ");
     assert.deepEqual(flaggedIn(englishWith(last), en), OTHERS_EN);
+  });
+
+  it("valid: 前置き（If 〜, / In the evening,）の後ろが動詞で始まる文も指示", () => {
+    const last = [
+      "If you cannot move your desk, close the curtains behind you.",
+      "In the evening, put a lamp behind your laptop.",
+      "If you need help, contact the front desk.",
+      "Lamps are cheap.",
+    ].join(" ");
+    assert.deepEqual(flaggedIn(englishWith(last), en), OTHERS_EN);
+  });
+
+  it("invalid: 前置きの後ろに主語がある文、be が続く文は述べる文のまま", () => {
+    const last = [
+      "In the evening, the office gets quiet.",
+      "As a result, close cooperation is needed.",
+      "If you need help, the front desk answers.",
+      "Lamps are cheap.",
+    ].join(" ");
+    assert.ok(flaggedIn(englishWith(last), en).includes("Last"));
   });
 
   it("valid: 日本語でも、〜ましょう・〜ください で終わる節は見ない", () => {

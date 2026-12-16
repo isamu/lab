@@ -6,6 +6,8 @@ import { runRules } from "../packages/chaff/src/run.ts";
 import { adapter as ja } from "../packages/lang-ja/src/index.ts";
 import { adapter as en } from "../packages/lang-en/src/index.ts";
 import { sectionLevels } from "../packages/chaff/src/section-levels.ts";
+import { LISTING_MIN_LINES, listingChars } from "../packages/chaff/src/section-listing.ts";
+import type { CodeFence } from "../packages/chaff/src/detectors/code-fences.ts";
 import type { LanguageAdapter, Section } from "../packages/chaff/src/plugin.ts";
 
 const RULE = "section-length-uniformity";
@@ -184,5 +186,106 @@ describe("sectionLevels", () => {
       sectionLevels(sections, size).map((level) => level.lengths),
       [[10, 7]],
     );
+  });
+});
+
+// Self-written: two-sentence sections around an example section (a compose file and three bold-led paragraphs).
+// Measured by their sentences alone, the sections look of one size.
+const GUIDE = `# Compose for local work
+
+Once one container runs, the next thing you need is a database. Then a cache, and soon a queue as well. Typing a long run command for each of them every morning wears thin. Compose lets you write the whole setup down in one file, and this post walks through the parts you will use first.
+
+## What it does
+
+Compose reads one file that lists your services, such as an app, a database and a cache. It puts them on one network, starts them in order and stops them all with one command. Nothing else needs to be installed on the machine.
+
+## An example
+
+Here is a file for a small web app and its database:
+
+\`\`\`yaml
+services:
+  web:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: postgres://app:pw@db:5432/app
+    depends_on:
+      - db
+  db:
+    image: postgres:16
+    volumes:
+      - data:/var/lib/postgresql/data
+volumes:
+  data:
+\`\`\`
+
+Run it with one command. A few things stand out.
+
+**Services find each other by name.** The app talks to \`db\`, not to the local host, because each name resolves on the shared network.
+
+**A bind mount gives you live reload.** Your source folder is mapped into the container, so an edit shows up at once.
+
+**A named volume keeps the data.** Without it, the database would be gone every time the container is removed.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| \`up -d\` | Start everything in the background |
+| \`logs -f web\` | Follow the logs of one service |
+| \`exec db psql\` | Open a shell in a running service |
+| \`down\` | Stop and remove the containers |
+| \`down -v\` | The same, and delete the volumes |
+
+## Pitfalls
+
+- Start order is not readiness. If the app starts before the database accepts connections, add a health check and wait for it.
+- Keep real passwords out of the file. Put them in an env file that git ignores.
+- After changing a build file, rebuild the image, or the old one keeps running.
+
+## Next steps
+
+Compose fits local work and small setups. For rolling updates over many machines you will want an orchestrator, but for getting a new teammate going in minutes it is hard to beat. Start small and add services as you need them.
+`;
+
+const CODE_BLOCK = /```yaml[\s\S]*?```\n\n/u;
+const ONE_LINE_COMMAND = "```\ndocker compose up\n```\n\n";
+
+describe("section-length-uniformity: code listings", () => {
+  it("valid: a section filled out by a config file is not of one size with the two-sentence sections", () => {
+    assert.equal(flagged(GUIDE, en), false);
+  });
+
+  it("invalid: the same sections without the config file are still reported", () => {
+    assert.equal(flagged(GUIDE.replace(CODE_BLOCK, ""), en), true);
+  });
+
+  it("invalid: a one-line command in place of the config file reads as a line of text and is still reported", () => {
+    assert.equal(flagged(GUIDE.replace(CODE_BLOCK, ONE_LINE_COMMAND), en), true);
+  });
+});
+
+const fence = (start: number, lines: readonly string[]): CodeFence => ({ start, language: "", lines, end: start + 1 });
+
+describe("listingChars", () => {
+  const span = { start: 10, end: 100 };
+  const listing = ["a: 1", "b:", "  c: 2", "", "d: 3"];
+
+  it("counts a listing of LISTING_MIN_LINES lines or more, blanks left out", () => {
+    assert.equal(listing.length, LISTING_MIN_LINES);
+    assert.equal(listingChars([fence(20, listing)], span), "a:1b:c:2d:3".length);
+  });
+
+  it("counts nothing for a shorter code block, an empty one, or no code at all", () => {
+    assert.equal(listingChars([fence(20, listing.slice(0, LISTING_MIN_LINES - 1))], span), 0);
+    assert.equal(listingChars([fence(20, [""])], span), 0);
+    assert.equal(listingChars([], span), 0);
+  });
+
+  it("counts only the listings that open inside the section", () => {
+    assert.equal(listingChars([fence(9, listing), fence(100, listing)], span), 0);
+    assert.equal(listingChars([fence(10, listing), fence(99, listing)], span), 2 * "a:1b:c:2d:3".length);
   });
 });

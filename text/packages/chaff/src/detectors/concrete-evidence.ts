@@ -10,18 +10,24 @@ const isCardinal = (token: Token): boolean => token.features?.["NumType"] === "C
 
 const HYPHEN = /^[-‐‑]$/u;
 
-/** ハイフンで前の語に続く数（one-on-one の後ろの one）は、合成語の部品。 */
-const isCompoundPart = (token: Token, previous: Token | undefined): boolean =>
-  previous !== undefined && previous.span.end === token.span.start && HYPHEN.test(previous.surface);
+/** 数の語。解析器が名詞や形容詞と読んだもの（forty, fifteen）も、語彙表 number-word にあれば数の語。 */
+const isNumberWord = (token: Token | undefined, numberWords: ReadonlySet<string>): boolean =>
+  token !== undefined && (token.pos === "NUM" || numberWords.has(token.surface.toLowerCase()));
 
-/** 数の語（UPOS の NUM）が、すぐ後ろの複数形の名詞を数えている（five minutes）。one of や two-way は量ではない。 */
-const countsPlural = (tokens: readonly Token[], index: number): boolean => {
-  const token = tokens[index];
-  return token?.pos === "NUM" && tokens[index + 1]?.features?.["Number"] === "Plur" && !isCompoundPart(token, tokens[index - 1]);
+/** ハイフンで前の語に続く数（one-on-one の後ろの one）は、合成語の部品。前も数の語なら一つの数（forty-five）。 */
+const isCompoundPart = (tokens: readonly Token[], index: number, numberWords: ReadonlySet<string>): boolean => {
+  const [token, hyphen] = [tokens[index], tokens[index - 1]];
+  if (token === undefined || hyphen === undefined || hyphen.span.end !== token.span.start || !HYPHEN.test(hyphen.surface)) return false;
+  return !isNumberWord(tokens[index - 2], numberWords);
 };
 
-/** 品詞が無ければ何も言わない。数字そのものは呼ぶ側が文字で見る。 */
-export const hasNumeral = (tokens: readonly Token[]): boolean => tokens.some((token, index) => isCardinal(token) || countsPlural(tokens, index));
+/** 数の語が、すぐ後ろの複数形の名詞を数えている（five minutes）。one of や two-way は量ではない。 */
+const countsPlural = (tokens: readonly Token[], index: number, numberWords: ReadonlySet<string>): boolean =>
+  isNumberWord(tokens[index], numberWords) && tokens[index + 1]?.features?.["Number"] === "Plur" && !isCompoundPart(tokens, index, numberWords);
+
+/** 品詞が無ければ何も言わない。数字そのものは呼ぶ側が文字で見る。numberWords は小文字の数の語（語彙表 number-word）。 */
+export const hasNumeral = (tokens: readonly Token[], numberWords: ReadonlySet<string> = new Set()): boolean =>
+  tokens.some((token, index) => isCardinal(token) || countsPlural(tokens, index, numberWords));
 
 /** 節の中で始まるものがある。節は見出しの直後から次の見出しの前まで。 */
 export const startsWithin = (section: Span, spans: readonly Span[]): boolean => spans.some((span) => span.start >= section.start && span.start < section.end);
@@ -90,12 +96,29 @@ const standsAlone = (tokens: readonly Token[], head: Token): boolean => {
 
 /**
  * 動詞で始まる英語の文（Keep freezers closed）は指示。すぐ後ろがコロンなら見出し語（Release: none）で、主語のある文は述べる文。
- * 日本語は動詞が文末に来るので、品詞では読まない。
  */
-const opensWithVerb = (tokens: readonly Token[], language: string): boolean => {
+const startsWithVerb = (tokens: readonly Token[]): boolean => {
   const [head, next] = tokens.filter((token) => !SKIPPED.has(token.pos) || token.surface === ":");
-  return language === "en" && head !== undefined && isBaseVerb(head, next) && standsAlone(tokens, head) && next?.surface !== ":" && !isStatement(tokens);
+  return head !== undefined && isBaseVerb(head, next) && standsAlone(tokens, head) && next?.surface !== ":" && !isStatement(tokens);
 };
+
+/** 前置詞・従属接続詞で始まる前置き（If you can't move your desk, / In the evening,）。 */
+const OPENING_HEAD = new Set(["ADP", "SCONJ"]);
+
+/** 動詞に読まれた語の後ろに be が来れば、その語は主語の頭（As a result, close cooperation is needed）。 */
+const hasBe = (tokens: readonly Token[]): boolean => tokens.some((token) => token.lemma?.toLowerCase() === "be");
+
+/** 前置きの読点の後ろ。前置きで始まらない文、読点の無い文、後ろに be のある文は空。 */
+const afterOpening = (tokens: readonly Token[]): readonly Token[] => {
+  const head = tokens.find((token) => !SKIPPED.has(token.pos));
+  const comma = tokens.findIndex((token) => token.surface === ",");
+  const rest = comma === -1 ? [] : tokens.slice(comma + 1);
+  return head !== undefined && OPENING_HEAD.has(head.pos) && !hasBe(rest) ? rest : [];
+};
+
+/** 前置きの後ろが動詞で始まる文（In the evening, put a lamp …）も指示。日本語は動詞が文末に来るので、品詞では読まない。 */
+const opensWithVerb = (tokens: readonly Token[], language: string): boolean =>
+  language === "en" && (startsWithVerb(tokens) || startsWithVerb(afterOpening(tokens)));
 
 /**
  * 読み手が裏づけを求められることを述べた文。問い（情報提供の依頼に並ぶ質問）と指示（安全の手引き）は主張ではなく、
