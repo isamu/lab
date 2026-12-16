@@ -67,6 +67,9 @@ Sentence length is counted in characters in Japanese and in words in English.
 
 `agentless-passive`, which finds a passive that never says who did it, reads parts of speech and works in both languages.
 
+`max-ten`, which finds a sentence cut by many commas, works in both languages too: it counts 、 in Japanese and the comma in English.
+Commas between listed items, and those of an English series closed by and or or (A, B, and C), are not counted.
+
 The rule on intensifiers that stress without saying what matters is shared too.
 There is one detector, and only the word lists are per language.
 Adding a language takes more than a word list, though: it needs a language package that knows how sentences end (see "Adding another language" below).

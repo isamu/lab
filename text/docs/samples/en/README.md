@@ -11,7 +11,7 @@ Or paste a draft into the [playground](https://isamu.github.io/lab/en/playground
 
 日本語の見本: [../ja/README.md](../ja/README.md)
 
-Rules with a sample: 276 / 276
+Rules with a sample: 277 / 277
 
 ## Readability
 
@@ -30,6 +30,7 @@ Sentences that run too long, packed paragraphs, and other places a reader stumbl
 | [Heading echoed](heading-echo.md) (`heading-echo`) | A first sentence that only repeats the heading above it |
 | [Paragraph too long](max-paragraph-length.md) (`max-paragraph-length`) | A paragraph packed with so many sentences that the reader has nowhere to pause |
 | [Sentence too long](max-sentence-length.md) (`max-sentence-length`) | A sentence so long that the reader loses the subject before the verb |
+| [Too many commas in one sentence](max-ten.md) (`max-ten`) | A sentence cut by many commas |
 | [Repeated phrasing](ngram-repetition.md) (`ngram-repetition`) | The same phrase used over and over, so nothing new seems to be said |
 | [Run of one-sentence paragraphs](one-sentence-paragraph-run.md) (`one-sentence-paragraph-run`) | Paragraph after paragraph of a single sentence, so nothing is grouped |
 | [A paragraph that only restates the one before](paragraph-restatement.md) (`paragraph-restatement`) | A paragraph opening "In other words" that mostly repeats the one before |

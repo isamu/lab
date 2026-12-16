@@ -1,0 +1,76 @@
+# Words max-ten reads to tell the commas of a list from the commas that cut a sentence into clauses.
+# No group: a word that may open a listed item before its noun ("apples, the pears, and some plums"). A comma from a noun to
+# the next item's noun is not counted, read past these words and the adjectives after them.
+# group: conjunction closes a series ("A, B, and C"; "A, B or C"), whose commas are not counted.
+# group: clause opens a clause, not an item ("the guard, who had been waiting,"), so a series never runs across it.
+# group: list-colon hands over to a list or an explanation; the commas after it are not counted ("three stages: a, b, c").
+# group: aside-open and aside-close hold a bracketed aside; the commas inside are not counted ("((1) Univ. A, (2) Univ. B)"),
+# nor a comma between a closing and an opening bracket ("§2(g)(1), (3), (4)").
+# group: quote marks someone else's words; the commas inside and right after a quotation are not counted
+# ("substituted "A" for "B", "C" for "D"").
+id: list-item-word
+language: en
+entries:
+  - pattern: and
+    group: conjunction
+  - pattern: or
+    group: conjunction
+  - pattern: nor
+    group: conjunction
+  - pattern: the
+  - pattern: a
+  - pattern: an
+  - pattern: its
+  - pattern: their
+  - pattern: our
+  - pattern: his
+  - pattern: her
+  - pattern: your
+  - pattern: my
+  - pattern: each
+  - pattern: every
+  - pattern: some
+  - pattern: all
+  - pattern: both
+  - pattern: who
+    group: clause
+  - pattern: whom
+    group: clause
+  - pattern: whose
+    group: clause
+  - pattern: which
+    group: clause
+  - pattern: where
+    group: clause
+  - pattern: when
+    group: clause
+  - pattern: while
+    group: clause
+  - pattern: although
+    group: clause
+  - pattern: though
+    group: clause
+  - pattern: because
+    group: clause
+  - pattern: since
+    group: clause
+  - pattern: unless
+    group: clause
+  - pattern: if
+    group: clause
+  - pattern: ":"
+    group: list-colon
+  - pattern: "("
+    group: aside-open
+  - pattern: "["
+    group: aside-open
+  - pattern: ")"
+    group: aside-close
+  - pattern: "]"
+    group: aside-close
+  - pattern: '"'
+    group: quote
+  - pattern: "\u201C"
+    group: quote
+  - pattern: "\u201D"
+    group: quote
