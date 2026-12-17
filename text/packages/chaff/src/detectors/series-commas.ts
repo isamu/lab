@@ -1,5 +1,6 @@
 import type { Token } from "../plugin.ts";
 import { isWord, itemsOf, type Item } from "./bare-word-list.ts";
+import { parallelSeriesCommas } from "./series-parallel.ts";
 
 /** A middle item longer than this, in words, is a clause of its own, not one item of a series. */
 const SERIES_ITEM_MAX_WORDS = 6;
@@ -86,7 +87,7 @@ export const seriesCommas = (tokens: readonly Token[], isComma: (token: Token) =
   if (words.joiners.size === 0) return new Set();
   const items = itemsOf(tokens, isComma);
   const closed = items.flatMap((item, at) => (at > 1 && closesSeries(item, words.joiners) ? commasOfSeries(items, at, words) : []));
-  return new Set([...closed, ...openListCommas(items, words.leads)]);
+  return new Set([...closed, ...openListCommas(items, words.leads), ...parallelSeriesCommas(items, words.joiners)]);
 };
 
 /** The commas next to an item with no word: what stood there was taken out (code, a link), so the comma cuts nothing. */
