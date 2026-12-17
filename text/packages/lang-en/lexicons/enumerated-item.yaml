@@ -1,0 +1,11 @@
+# The brackets around the label of an item in a list written inside a sentence ("... (i) X, (ii) Y, and (iii) Z").
+# max-ten counts each item's commas on its own where the labels run on, one up, in one numbering (1, 2, 3; a, b, c;
+# i, ii, iii); a lone label ("clause (iv)") is a reference and cuts nothing.
+# group: open and close are the opening and the closing bracket.
+id: enumerated-item
+language: en
+entries:
+  - pattern: "("
+    group: open
+  - pattern: ")"
+    group: close

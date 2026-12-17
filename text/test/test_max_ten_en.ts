@@ -91,6 +91,24 @@ describe("max-ten: English commas in one sentence", () => {
     assert.deepEqual(findingsOf(long), ["8 commas in one sentence (limit 6)"]);
   });
 
+  it("counts each item of a list numbered inside the sentence on its own, when the labels run on", () => {
+    const items =
+      "The seller shall give the buyer such help as it asks for, including (i) sending, within ten days, the records it holds, (ii) meeting, when asked, with its lenders, (iii) answering, in writing, each question it raises, and (iv) signing, before the closing, the papers it needs.\n";
+    assert.deepEqual(findingsOf(items), []);
+    const notRunning =
+      "The seller shall give the buyer such help as it asks for, including (i) sending, within ten days, the records it holds, (iii) meeting, when asked, with its lenders, (v) answering, in writing, each question it raises, and signing, before the closing, the papers it needs.\n";
+    assert.deepEqual(findingsOf(notRunning), ["7 commas in one sentence (limit 6)"]);
+  });
+
+  it("still reports the commas before a numbered list, and an item over the limit", () => {
+    const leadIn =
+      "When the train stopped, after a long delay, the guard, who had been waiting, stepped out, looked around, and, seeing nobody, checked (i) the doors and (ii) the lights.\n";
+    assert.deepEqual(findingsOf(leadIn), ["7 commas in one sentence (limit 6)"]);
+    const longItem =
+      "The log says (i) that the line was shut and (ii) that, when the train stopped, after a long delay, the guard, who had been waiting, stepped out, looked around, and, seeing nobody, waved us on.\n";
+    assert.deepEqual(findingsOf(longItem), ["8 commas in one sentence (limit 6)"]);
+  });
+
   it("counts each defined term after a semicolon on its own", () => {
     const terms =
       "In this Act “tenant” means, unless stated, the person who, in law, holds the lease; “landlord” means, in turn, the person who, as owner, grants it, or, if dead, his heir.\n";

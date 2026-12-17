@@ -1,0 +1,70 @@
+import type { Lexicon, Sentence } from "../plugin.ts";
+import { escapeRegExp } from "../orthography.ts";
+
+/** The lexicon naming the brackets around an item's label: group open and group close. */
+export const ENUMERATED_ITEM_LEXICON = "enumerated-item";
+
+/** The brackets that hold an item's label ("(" and ")" in "(ii) ..."). */
+export type LabelBrackets = { readonly open: string; readonly close: string };
+
+type Label = { readonly at: number; readonly text: string };
+
+type Numbering = (label: string) => number | undefined;
+
+const ROMAN_DIGITS: Readonly<Record<string, number>> = { i: 1, v: 5, x: 10, l: 50, c: 100 };
+const ROMAN = /^(?:c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})$/u;
+const ARABIC = /^\d{1,3}$/u;
+const LETTER_CODE_A = "a".charCodeAt(0) - 1;
+
+const romanValue = (lower: string): number | undefined => {
+  if (lower === "" || !ROMAN.test(lower)) return undefined;
+  const digits = [...lower].map((digit) => ROMAN_DIGITS[digit] ?? 0);
+  return digits.reduce((total, digit, at) => total + (digit < (digits[at + 1] ?? 0) ? -digit : digit), 0);
+};
+
+const ofCase =
+  (pattern: RegExp, value: (label: string) => number | undefined): Numbering =>
+  (label) =>
+    pattern.test(label) ? value(label.toLowerCase()) : undefined;
+
+/** The ways a label counts: one label may count in several ((i) is the ninth letter and the first Roman numeral). */
+const NUMBERINGS: readonly Numbering[] = [
+  (label) => (ARABIC.test(label) ? Number(label) : undefined),
+  ofCase(/^[a-z]$/u, (label) => label.charCodeAt(0) - LETTER_CODE_A),
+  ofCase(/^[A-Z]$/u, (label) => label.charCodeAt(0) - LETTER_CODE_A),
+  ofCase(/^[ivxlc]+$/u, romanValue),
+  ofCase(/^[IVXLC]+$/u, romanValue),
+];
+
+const MAX_LABEL_LENGTH = 6;
+
+/** The bracketed labels standing after a space or at the start: "Section 3.2(b)" and "((1)" refer, they do not open an item. */
+const labelsIn = (text: string, brackets: LabelBrackets): Label[] => {
+  const label = new RegExp(`(?<=^|\\s)${escapeRegExp(brackets.open)}([0-9A-Za-z]{1,${MAX_LABEL_LENGTH}})${escapeRegExp(brackets.close)}`, "gu");
+  return [...text.matchAll(label)].map((match) => ({ at: match.index, text: match[1] ?? "" }));
+};
+
+/** Whether the label continues a numbering: the label just before it in the same numbering stands earlier, or the one just after later. */
+const inRun = (label: Label, labels: readonly Label[], numbering: Numbering): boolean => {
+  const value = numbering(label.text);
+  if (value === undefined) return false;
+  return labels.some((other) => (other.at < label.at && numbering(other.text) === value - 1) || (other.at > label.at && numbering(other.text) === value + 1));
+};
+
+/**
+ * Where the items of a list written inside a sentence open ("... (i) X, (ii) Y, and (iii) Z"): each bracketed label that
+ * runs on from another, one up, in the same numbering. A lone label ("clause (iv)") or two that do not follow on
+ * ("clauses (i)–(v)") is a reference, not an item. Offsets are into `text`.
+ */
+export const enumeratedItemStarts = (text: string, brackets: LabelBrackets): number[] => {
+  const labels = labelsIn(text, brackets);
+  return labels.filter((label) => NUMBERINGS.some((numbering) => inRun(label, labels, numbering))).map((label) => label.at);
+};
+
+/** Where the sentence's enumerated items open, in the document's coordinates; none when the lexicon names no brackets. */
+export const enumeratedItemCuts = (sentence: Sentence, brackets: Lexicon): number[] => {
+  const open = brackets.find((entry) => entry.group === "open")?.pattern;
+  const close = brackets.find((entry) => entry.group === "close")?.pattern;
+  if (open === undefined || close === undefined) return [];
+  return enumeratedItemStarts(sentence.text, { open, close }).map((at) => sentence.span.start + at);
+};
