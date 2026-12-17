@@ -91,6 +91,24 @@ describe("max-ten: English commas in one sentence", () => {
     assert.deepEqual(findingsOf(long), ["8 commas in one sentence (limit 6)"]);
   });
 
+  it("does not count the commas between the items of a list numbered inside the sentence, when they are most of its commas", () => {
+    const list =
+      "The fund may, if the board agrees, (a) buy land that is offered, (b) sell what it has bought, (c) lend to those who have asked, (d) borrow when rates are low, (e) build where it is allowed, or (f) give to the town.\n";
+    assert.deepEqual(findingsOf(list), []);
+    const lettered =
+      "The records may be withheld, in part, only if their release (A) could be expected to harm an inquiry, (B) would deny a person a fair hearing, (C) could be expected to invade a person's privacy, (D) would reveal how inquiries are run, or (E) could put a life at risk.\n";
+    assert.deepEqual(findingsOf(lettered, "strict"), []);
+  });
+
+  it("counts every comma of a numbered list when clause and aside commas are the most, or the labels do not run on", () => {
+    const asides =
+      "The seller shall give the buyer such help as it asks for, including (i) sending, within ten days, the records it holds, (ii) meeting, when asked, with its lenders, (iii) answering, in writing, each question it raises, and (iv) signing, before the closing, the papers it needs.\n";
+    assert.deepEqual(findingsOf(asides), ["7 commas in one sentence (limit 6)"]);
+    const notRunning =
+      "The fund may, if the board agrees, (a) buy land that is offered, (c) sell what it has bought, (e) lend to those who have asked, (g) borrow when rates are low, (j) build where it is allowed, or (m) give to the town.\n";
+    assert.deepEqual(findingsOf(notRunning), ["7 commas in one sentence (limit 6)"]);
+  });
+
   it("counts each defined term after a semicolon on its own", () => {
     const terms =
       "In this Act “tenant” means, unless stated, the person who, in law, holds the lease; “landlord” means, in turn, the person who, as owner, grants it, or, if dead, his heir.\n";
