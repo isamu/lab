@@ -50,6 +50,8 @@ describe("exhortationIn", () => {
     [en, "Give it a try."],
     [en, "Why not give it a go this weekend?"],
     [en, "Start small today."],
+    [ja, "最初のうちは先輩に見てもらいながら、一度経験してみてください。"],
+    [ja, "週末に一度、体験してみてください。"],
   ];
   cheering.forEach(([adapter, text]) => {
     it(`finds 「${text}」`, () => assert.notEqual(exhortationIn(sentenceOf(adapter, text), lexiconOf(adapter)), undefined));
@@ -65,6 +67,8 @@ describe("exhortationIn", () => {
     [ja, "詳しくは公式の手引きをお試しください。"],
     [en, "Start the server before the tests."],
     [en, "We shipped it today."],
+    [ja, "複合機の初期設定が高い解像度になっていることもあるので、一度確認してみてください。"],
+    [ja, "画面が固まったら、一度ログアウトしてみてください。"],
   ];
   plain.forEach(([adapter, text]) => {
     it(`does not find 「${text}」`, () => assert.equal(exhortationIn(sentenceOf(adapter, text), lexiconOf(adapter)), undefined));
@@ -94,6 +98,10 @@ describe("closing-exhortation", () => {
     assert.equal(found[0]?.variant, "alone");
     const en1 = "# Indexes\n\nAn index makes reads faster.\n\n## Wrapping up\n\nAn index trades write speed for read speed. Give it a try on a small table.\n";
     assert.equal(findings(en1, en, undefined, "blog/tech").length, 1);
+    const invited = "# 衝突\n\n二人が同じ行を変えると衝突します。\n\n衝突はよくあることです。最初のうちは先輩と一緒に、一度経験してみてください。\n";
+    assert.equal(findings(invited, ja, undefined, "blog/tech")[0]?.variant, "alone");
+    const instructed = "# 圧縮\n\n解像度を下げると小さくなります。\n\n初期設定が高い解像度のこともあるので、一度確認してみてください。\n";
+    assert.deepEqual(findings(instructed, ja, undefined, "blog/tech"), []);
   });
 
   it("keeps two needed for one in the last paragraph outside blogs", () => {

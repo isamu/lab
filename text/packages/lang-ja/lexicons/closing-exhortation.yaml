@@ -5,6 +5,9 @@ language: ja
 entries:
   - pattern: てみてほしい
   - pattern: でみてほしい
+  # 経験・体験を勧める結び（一度経験してみてください）。操作の手順（一度確認してみてください）と違い、読み手に何かを味わわせようとする励まし。
+  - pattern: 経験してみてください
+  - pattern: 体験してみてください
   - pattern: ぜひ
     group: lead:zehi
   - pattern: てみてください
