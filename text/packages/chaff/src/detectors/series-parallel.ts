@@ -79,8 +79,9 @@ const commasOf = (items: readonly Item[]): number[] => items.flatMap((item) => (
 /**
  * The commas of a series of single words whose last item carries its object ("not solicit, induce, recruit or encourage any
  * staff to leave"). The first word may end the item before the row ("to renew, extend, refinance or refund any debt") when it
- * has the very tag of the closing word; otherwise the row itself must hold two words, so a clause before it ("If it fails,
- * stop or pause the work") keeps its comma.
+ * and the closing word are both tagged verbs; otherwise the row itself must hold two words, so a clause before it ("If it
+ * fails, stop or pause the work") keeps its comma. A closing word tagged as a noun ("sell, lease, license or transfer the
+ * shares") was measured to cost a finding judged correct when the item before the row was read as its first word.
  */
 const runOnSeriesCommas = (items: readonly Item[], last: number, joiners: ReadonlySet<string>): number[] => {
   const closing = items[last];
@@ -90,7 +91,8 @@ const runOnSeriesCommas = (items: readonly Item[], last: number, joiners: Readon
   const start = breaks + 1;
   const first = items[breaks];
   const firstTail = first === undefined ? undefined : unitsOf(first).at(-1);
-  const sharesTag = firstTail !== undefined && firstTail.pos !== "NOUN" && signatureOf(firstTail) === signature;
+  const headTag = unitsOf(closing)[0]?.pos;
+  const sharesTag = firstTail !== undefined && firstTail.pos !== "NOUN" && headTag !== "NOUN" && signatureOf(firstTail) === signature;
   if (sharesTag && last - start >= 1) return commasOf(items.slice(breaks, last));
   return last - start >= 2 ? commasOf(items.slice(start, last)) : [];
 };
