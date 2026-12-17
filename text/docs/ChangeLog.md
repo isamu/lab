@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 1.5.1 — 2026-12-17
+
+max-ten, which counts English commas since 1.5.0, counts each enumerated item on its own when a sentence joins items
+with semicolons, so contract and statute lists no longer read as one long sentence. @chaffjs/lang-en moves to 0.55.1;
+@chaffjs/lang-ja stays at 0.58.0.
+
+📦 [`chaffjs@1.5.1`](https://www.npmjs.com/package/chaffjs/v/1.5.1) ·
+[`@chaffjs/lang-en@0.55.1`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.55.1)
+
+### Fewer false positives
+
+- max-ten cuts an English sentence at a semicolon followed by an enumerator ((ii), (b), (3), optionally after and/or)
+  or by an opening quotation (a statute's definitions) and counts each piece; a proviso ("; provided, however, that")
+  is not cut (#3230).
+
 ## 1.5.0 — 2026-12-16
 
 Three new checks on figures (a part's share, a difference or multiple, a company's anniversary), one on Japanese
