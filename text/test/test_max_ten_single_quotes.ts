@@ -33,7 +33,14 @@ describe("max-ten: commas inside a quotation in straight single quotes", () => {
 
   it("does not count the commas of a quoted statement, but still counts the writer's own", () => {
     assert.deepEqual(findingsOf(STATEMENT), []);
-    assert.deepEqual(quotedCommasOf("He said, as we left, that 'we, the staff, agree,' and then, at noon, he went home."), ["we", "staff", "agree"]);
+    assert.deepEqual(quotedCommasOf("He said, as we left, that 'we, the staff, agree,' and then, at noon, he went home."), ["we", "staff"]);
+  });
+
+  it("counts the writer's comma that American punctuation puts inside the closing quote", () => {
+    const act =
+      "It has been already stated, that the act 'to amend the charter, and enlarge and improve the corporation of Dartmouth College,' increases the number of trustees to twenty-one, gives the appointment of the additional members to the executive of the state, and creates a board of overseers, to consist of twenty-five persons, of whom twenty-one are also appointed by the executive of New Hampshire, who have power to inspect and control the most important acts of the trustees.\n";
+    assert.deepEqual(findingsOf(act), ["7 commas in one sentence (limit 6)"]);
+    assert.deepEqual(quotedCommasOf("The code lists (1) 'hours,' (2) 'wages,' and 'general, labor,' 'fees.'"), ["hours", "general", "labor"]);
   });
 
   it("reads an apostrophe as no quotation: possessives and a plural possessive leave every comma counted", () => {

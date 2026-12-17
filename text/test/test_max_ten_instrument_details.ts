@@ -39,13 +39,15 @@ describe("max-ten: the details of a named agreement", () => {
   });
 
   it("reads a role only as a short noun phrase after a name, closed by a comma", () => {
-    assert.deepEqual(detailCommasOf("Northfield Bank, N.A., as administrative agent, and the Borrower, as borrower, signed."), [
+    assert.deepEqual(detailCommasOf("Northfield Bank, N.A., as administrative agent, and the Borrower, as borrower, and the Guarantor signed."), [
       ".",
       "agent",
       "Borrower",
       "borrower",
     ]);
     assert.deepEqual(detailCommasOf("The fee was paid, as it should be, and then, as agreed by the parties, the deal closed."), []);
+    assert.deepEqual(detailCommasOf("The acts of New Hampshire, as a government, be alone binding."), []);
+    assert.deepEqual(detailCommasOf("The winter sale, as last year, starts in the second week, and the flyers, as usual, go out early."), []);
     assert.deepEqual(detailCommasOf("The Agent, as the sole and exclusive administrative and collateral agent, signed."), []);
   });
 
@@ -54,9 +56,9 @@ describe("max-ten: the details of a named agreement", () => {
     assert.deepEqual(detailCommasOf("In May, 2017, the firm, which was small, grew."), []);
   });
 
-  it("still counts the commas of the clauses around the details", () => {
+  it("still counts the commas of the clauses around a date, and around a role that a verb follows", () => {
     const clauses =
       "When the Loan Agreement, dated as of August 4, 2017, was signed, the Borrower, as borrower, paid at once, although, as it happened, nobody asked, and then, slowly, it left, as it had planned, because, frankly, it was bored.\n";
-    assert.deepEqual(findingsOf(clauses), ["8 commas in one sentence (limit 6)"]);
+    assert.deepEqual(findingsOf(clauses), ["10 commas in one sentence (limit 6)"]);
   });
 });

@@ -21,6 +21,9 @@ const NOMINAL: ReadonlySet<string> = new Set(["NOUN", "PROPN"]);
 /** The parts of speech a role is written with: a noun with its determiner and modifiers ("as the administrative agent"). */
 const ROLE_POS: ReadonlySet<string> = new Set(["DET", "ADJ", "NOUN", "PROPN", "NUM"]);
 
+/** A verb right after the role's closing comma carries the sentence on ("New Hampshire, as a government, be alone"): an aside, not a detail. */
+const CLAUSE_GOES_ON: ReadonlySet<string> = new Set(["VERB", "AUX"]);
+
 const lower = (token: Token | undefined): string => token?.surface.toLowerCase() ?? "";
 
 const isStop = (token: Token | undefined): boolean => token?.surface === ".";
@@ -73,8 +76,11 @@ const pastRole = (tokens: readonly Token[], at: number): number => {
   return token !== undefined && (ROLE_POS.has(token.pos) || isStop(token)) ? pastRole(tokens, at + 1) : at;
 };
 
-/** Whether the token before the comma at `at` ends a name: a noun, or the period of an abbreviation (Bank of America, N.A.). */
-const endsName = (tokens: readonly Token[], at: number): boolean => NOMINAL.has(tokens[at - 1]?.pos ?? "") || isStop(tokens[at - 1]);
+/**
+ * Whether the token before the comma at `at` ends a party's name: a proper noun, or the period of an abbreviation (Bank of
+ * America, N.A.). A common noun is not a party ("The sale, as last year, starts"), so its aside stays counted.
+ */
+const endsName = (tokens: readonly Token[], at: number): boolean => tokens[at - 1]?.pos === "PROPN" || isStop(tokens[at - 1]);
 
 /** The commas around a role after a name, opened by the comma at `at` (", as administrative agent,"), when the role closes on a comma. */
 const roleDetail = (tokens: readonly Token[], at: number, words: DetailWords): number[] => {
@@ -83,7 +89,7 @@ const roleDetail = (tokens: readonly Token[], at: number, words: DetailWords): n
   const role = tokens.slice(at + 2, end).filter((token) => !isStop(token));
   const last = tokens.slice(at + 2, end).findLast((token) => !isStop(token));
   const fits = role.length > 0 && role.length <= ROLE_MAX_WORDS && NOMINAL.has(last?.pos ?? "");
-  return fits && isLatinComma(tokens[end]) ? [at, end] : [];
+  return fits && isLatinComma(tokens[end]) && !CLAUSE_GOES_ON.has(tokens[end + 1]?.pos ?? "") ? [at, end] : [];
 };
 
 /**
