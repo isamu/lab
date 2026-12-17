@@ -1,4 +1,4 @@
-import type { Lexicon, Sentence } from "../plugin.ts";
+import type { Lexicon, Sentence, Token } from "../plugin.ts";
 import { escapeRegExp } from "../orthography.ts";
 
 /** The lexicon naming the brackets around an item's label: group open and group close. */
@@ -61,10 +61,30 @@ export const enumeratedItemStarts = (text: string, brackets: LabelBrackets): num
   return labels.filter((label) => NUMBERINGS.some((numbering) => inRun(label, labels, numbering))).map((label) => label.at);
 };
 
-/** Where the sentence's enumerated items open, in the document's coordinates; none when the lexicon names no brackets. */
-export const enumeratedItemCuts = (sentence: Sentence, brackets: Lexicon): number[] => {
-  const open = brackets.find((entry) => entry.group === "open")?.pattern;
-  const close = brackets.find((entry) => entry.group === "close")?.pattern;
-  if (open === undefined || close === undefined) return [];
-  return enumeratedItemStarts(sentence.text, { open, close }).map((at) => sentence.span.start + at);
+/** A comma, then "and" or "or" or nothing, then the item: the comma hands over from one item to the next. */
+const SEPARATOR_GAP = /^\s*(?:(?:and|or)\s+)?$/u;
+
+/** The brackets the lexicon names, or none when it names no pair. */
+const bracketsOf = (lexicon: Lexicon): LabelBrackets | undefined => {
+  const open = lexicon.find((entry) => entry.group === "open")?.pattern;
+  const close = lexicon.find((entry) => entry.group === "close")?.pattern;
+  return open === undefined || close === undefined ? undefined : { open, close };
+};
+
+/** Whether the token is a comma handing over to one of the items opening at `starts` (offsets into the sentence). */
+const handsOver = (token: Token, sentence: Sentence, starts: readonly number[]): boolean => {
+  const after = token.span.end - sentence.span.start;
+  return starts.some((start) => start >= after && SEPARATOR_GAP.test(sentence.text.slice(after, start)));
+};
+
+/**
+ * The counted tokens left once the commas that hand over to an enumerated item ("..., (ii) ...",
+ * "..., and (iii) ...") are set aside, when they are most of the counted commas: the sentence is then a list. Where
+ * clause and aside commas are the most, the sentence is cut by them and every comma stays counted.
+ */
+export const withoutItemSeparators = (sentence: Sentence, counted: readonly Token[], lexicon: Lexicon): readonly Token[] => {
+  const brackets = bracketsOf(lexicon);
+  const starts = brackets === undefined ? [] : enumeratedItemStarts(sentence.text, brackets);
+  const kept = counted.filter((token) => !handsOver(token, sentence, starts));
+  return (counted.length - kept.length) * 2 > counted.length ? kept : counted;
 };

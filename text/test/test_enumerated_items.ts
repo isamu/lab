@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { enumeratedItemStarts } from "../packages/chaff/src/detectors/enumerated-items.ts";
+import { enumeratedItemStarts, withoutItemSeparators } from "../packages/chaff/src/detectors/enumerated-items.ts";
+import type { Lexicon, Sentence, Token } from "../packages/chaff/src/plugin.ts";
 
 // Where the items of a list written inside a sentence open: bracketed labels that run on, one up, in one numbering.
 
@@ -50,5 +51,48 @@ describe("enumeratedItemStarts", () => {
   it("does not read a word in brackets as a Roman numeral it is not", () => {
     assert.deepEqual(labelsAt("Tick (iiii) or (iiiii) boxes."), []);
     assert.deepEqual(labelsAt("Pick (vv) or (vvi)."), []);
+  });
+});
+
+const BRACKETS: Lexicon = [
+  { pattern: "(", group: "open" },
+  { pattern: ")", group: "close" },
+];
+
+/** A sentence at `offset` in its document, with a token for each comma. */
+const sentenceOf = (text: string, offset = 10): { sentence: Sentence; commas: Token[] } => {
+  const commas = [...text.matchAll(/,/gu)].map((match) => ({
+    span: { start: offset + match.index, end: offset + match.index + 1 },
+    surface: ",",
+    pos: "PUNCT",
+  }));
+  return { sentence: { span: { start: offset, end: offset + text.length }, text, tokens: commas }, commas };
+};
+
+const keptCount = (text: string, lexicon: Lexicon = BRACKETS): number => {
+  const { sentence, commas } = sentenceOf(text);
+  return withoutItemSeparators(sentence, commas, lexicon).length;
+};
+
+describe("withoutItemSeparators", () => {
+  it("sets aside the commas handing over to the next item, after and or or too, when they are most of the commas", () => {
+    assert.equal(keptCount("It may, if asked, (a) buy, (b) sell, (c) lend, (d) borrow, or (e) give."), 1);
+    assert.equal(keptCount("It holds (1) one, and (2) two, and (3) three."), 0);
+  });
+
+  it("keeps every comma when the item commas are half or fewer", () => {
+    assert.equal(keptCount("It may, if asked, (a) buy, and, if told, (b) sell."), 5);
+    assert.equal(keptCount("It may, if asked, and, if told, (a) buy, (b) sell."), 5);
+  });
+
+  it("keeps a comma that does not stand right before an item", () => {
+    assert.equal(keptCount("It may (a) buy, sell, (b) lend, (c) borrow, or (d) give."), 1);
+  });
+
+  it("keeps every comma with no run of labels, an empty sentence, or a lexicon without brackets", () => {
+    assert.equal(keptCount("It may (a) buy, sell, lend, give."), 3);
+    assert.equal(keptCount(""), 0);
+    assert.equal(keptCount("It may, (a) buy, (b) sell, (c) lend.", []), 3);
+    assert.equal(keptCount("It may, (a) buy, (b) sell, (c) lend.", [{ pattern: "(", group: "open" }]), 3);
   });
 });
