@@ -9,6 +9,7 @@ import { bareListCommas } from "./bare-word-list.ts";
 import { asideCommas, emptyItemCommas, seriesCommas } from "./series-commas.ts";
 import { itemSemicolons, largestPiece } from "./sentence-pieces.ts";
 import { singleQuotedCommas } from "./single-quoted-commas.ts";
+import { instrumentDetailCommas } from "./instrument-detail-commas.ts";
 import { ENUMERATED_ITEM_LEXICON, withoutItemSeparators } from "./enumerated-items.ts";
 import { definedTerms } from "../structure/definition-use.ts";
 
@@ -199,6 +200,13 @@ export const sentenceCommaCount: Detector = (doc, options): Finding[] => {
   const leads = new Set([...wordsOf(itemWords.filter((entry) => entry.group === undefined)), ...ofGroup("conjunction")]);
   const series = { joiners: ofGroup("conjunction"), clauseOpeners: ofGroup("clause"), leads };
   const asides = { colons: ofGroup("list-colon"), opens: ofGroup("aside-open"), closes: ofGroup("aside-close"), quotes: ofGroup("quote") };
+  const detailOf = (group: string): ReadonlySet<string> => wordsOf((doc.lexicons["instrument-detail-word"] ?? []).filter((entry) => entry.group === group));
+  const details = {
+    dated: detailOf("dated"),
+    dateFillers: detailOf("date-filler"),
+    roleLeads: detailOf("role-lead"),
+    months: wordsOf(doc.lexicons["month-name"]),
+  };
   const listed = new WeakMap<readonly Token[], ReadonlySet<number>>();
   const listedIn = (tokens: readonly Token[]): ReadonlySet<number> => {
     const known =
@@ -209,6 +217,7 @@ export const sentenceCommaCount: Detector = (doc, options): Finding[] => {
         ...emptyItemCommas(tokens, isComma),
         ...asideCommas(tokens, isComma, asides),
         ...singleQuotedCommas(tokens, isComma),
+        ...instrumentDetailCommas(tokens, isComma, details),
       ]);
     listed.set(tokens, known);
     return known;

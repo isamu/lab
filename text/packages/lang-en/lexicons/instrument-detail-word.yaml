@@ -1,0 +1,16 @@
+# Words max-ten reads to find the details an agreement or a citation sets off by commas after a name, which belong to that
+# name and do not cut the sentence ("the Credit Agreement, dated as of August 4, 2017, among the Company, as borrower, and").
+# group: dated opens a date detail; the date after it is read with month-name.
+# group: date-filler may stand between that word and the date ("dated as of").
+# group: role-lead opens a party's role, a short noun phrase closed by a comma (", as administrative agent,").
+id: instrument-detail-word
+language: en
+entries:
+  - pattern: dated
+    group: dated
+  - pattern: as
+    group: date-filler
+  - pattern: of
+    group: date-filler
+  - pattern: as
+    group: role-lead
