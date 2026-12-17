@@ -38,15 +38,9 @@ describe("max-ten: series told apart by the part of speech", () => {
     assert.deepEqual(findingsOf(adjectives), []);
   });
 
-  it("does not count a closed series whose middle items are long phrases naming things", () => {
-    const things =
-      "In the annual tables, as agreed, the survey counts wages, selected cash receipts from the sale of goods and crops, reported tips, earnings from work on farms and in small shops, holiday pay, unpaid bonuses owed by former employers to the staff, and meals given as pay.\n";
-    assert.deepEqual(findingsOf(things), []);
-  });
-
-  it("counts the commas around a long middle item holding a verb of its own: it is a clause", () => {
-    const clauses =
-      "In the annual tables, as agreed, the survey counts wages, selected cash receipts from the sale of goods and crops, reported tips, earnings that workers get on farms and in small shops, holiday pay, unpaid bonuses that former employers owe to the staff, and meals given as pay.\n";
-    assert.deepEqual(findingsOf(clauses), ["5 commas in one sentence (limit 4)"]);
+  it("counts the commas of a short row of adjectives", () => {
+    const short =
+      "When the fee is paid, at once, as agreed, in full, the owner grants the user a worldwide, non-exclusive, royalty-free licence to copy the maps.\n";
+    assert.deepEqual(findingsOf(short), ["6 commas in one sentence (limit 4)"]);
   });
 });

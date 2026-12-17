@@ -39,8 +39,11 @@ const signatureOf = (unit: Unit): string => {
   return kind === "VERB" ? `${kind}:${formOf(unit)}` : kind;
 };
 
-/** The kinds a series of single words is made of: verbs (sell, lease, license), adjectives (surplus, obsolete), adverbs. */
-const SERIES_KINDS: ReadonlySet<string> = new Set(["VERB", "ADJ", "ADV"]);
+/**
+ * A row of single words closed inside a long item is read only for verbs (sell, lease, license or transfer the shares):
+ * the same row of adjectives ("in electronic, tangible, oral or visual form") was measured to cost findings the corpus judged correct.
+ */
+const SERIES_KIND = "VERB";
 
 /** A word that may stand between the head of a series item and its joining word: the particle of a phrasal verb (enter into). */
 const PARTICLE_POS: ReadonlySet<string> = new Set(["ADP", "PART"]);
@@ -62,7 +65,7 @@ const closingSignature = (item: Item, joiners: ReadonlySet<string>): string | un
   if (joiner === 2 && !PARTICLE_POS.has(units[1]?.pos ?? "")) return undefined;
   const next = units.slice(joiner + 1).find((unit) => !isModifier(unit));
   const signature = signatureOf(head);
-  return SERIES_KINDS.has(kindOf(head)) && next !== undefined && signatureOf(next) === signature ? signature : undefined;
+  return kindOf(head) === SERIES_KIND && next !== undefined && signatureOf(next) === signature ? signature : undefined;
 };
 
 /** An item that is one word of the given signature: one middle item of a series of single words. */
@@ -100,6 +103,9 @@ const opensAdjectives = (item: Item): boolean => {
   return units.at(-1)?.pos === "ADJ" && units.at(-2)?.pos === ARTICLE_POS;
 };
 
+/** Fewer middle adjectives than this, between the article's and the noun's, leave the row counted. */
+const MIN_MIDDLE_ADJECTIVES = 2;
+
 /** At most this many words in a middle adjective of the row ("worldwide royalty-free"). */
 const ADJECTIVE_ITEM_MAX_UNITS = 2;
 
@@ -110,15 +116,15 @@ const isAdjectiveItem = (item: Item): boolean => {
 
 /**
  * The commas of a row of coordinate adjectives before one noun, with no joining word ("a perpetual, irrevocable, worldwide,
- * royalty-free licence"): from the article's adjective through each short adjective item after it. One adjective after the
- * first is needed, so "a red, cold day" stays as it is.
+ * royalty-free licence"): from the article's adjective through each short adjective item after it. A shorter row
+ * ("a worldwide, non-exclusive licence") was measured to cost findings the corpus judged correct, so it stays counted.
  */
 const adjectiveRowCommas = (items: readonly Item[]): number[] =>
   items.flatMap((item, at) => {
     if (!opensAdjectives(item)) return [];
     const end = items.findIndex((next, index) => index > at && !isAdjectiveItem(next));
     const stop = end === -1 ? items.length - 1 : end;
-    return stop - at >= 2 ? commasOf(items.slice(at, stop)) : [];
+    return stop - at > MIN_MIDDLE_ADJECTIVES ? commasOf(items.slice(at, stop)) : [];
   });
 
 /** The commas of the series that the part of speech tells apart: a row of single words closed inside a long item, and coordinate adjectives. */
