@@ -8,6 +8,7 @@ import { isFlattenedTable } from "./sentence-parts.ts";
 import { bareListCommas } from "./bare-word-list.ts";
 import { asideCommas, emptyItemCommas, seriesCommas } from "./series-commas.ts";
 import { itemSemicolons, largestPiece } from "./sentence-pieces.ts";
+import { singleQuotedCommas } from "./single-quoted-commas.ts";
 import { definedTerms } from "../structure/definition-use.ts";
 
 type TokenTest = (token: Token, at: number, tokens: readonly Token[]) => boolean;
@@ -206,6 +207,7 @@ export const sentenceCommaCount: Detector = (doc, options): Finding[] => {
         ...seriesCommas(tokens, isComma, series),
         ...emptyItemCommas(tokens, isComma),
         ...asideCommas(tokens, isComma, asides),
+        ...singleQuotedCommas(tokens, isComma),
       ]);
     listed.set(tokens, known);
     return known;
