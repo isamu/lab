@@ -1,0 +1,12 @@
+# Words that open a place in a text right after a participle: "outlined in the handbook", "listed below", "found on our
+# page". agentless-passive reads "is listed below" as a pointer for the reader, not an act.
+id: text-place
+language: en
+entries:
+  - pattern: in
+  - pattern: "on"
+  - pattern: at
+  - pattern: under
+  - pattern: below
+  - pattern: above
+  - pattern: here
