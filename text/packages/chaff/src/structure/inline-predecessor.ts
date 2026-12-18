@@ -1,5 +1,5 @@
 // A number whose own predecessor is written where the tree does not read it, inside a line: "… in cash. 2.3 Notwithstanding …",
-// "Section 4.12. Compliance. (a) The Company …". The numbers the tree did read are then not next to each other. Pure.
+// "Section 7.3. Fees. (a) The club …". The numbers the tree did read are then not next to each other. Pure.
 import { relabel, type LabelSpan } from "./unread-label.ts";
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
