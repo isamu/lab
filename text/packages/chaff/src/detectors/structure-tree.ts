@@ -52,7 +52,7 @@ export const findingsOf =
 
 export const danglingReference: Detector = (doc, options) =>
   findingsOf("dangling-reference", (tree, source) =>
-    danglingReferences(tree, source, patternsOf(doc, "section-name-noun"), patternsOf(doc, "reference-list-heading")),
+    danglingReferences(tree, source, patternsOf(doc, "section-name-noun"), patternsOf(doc, "reference-list-heading"), patternsOf(doc, "reference-coordinator")),
   )(doc, options);
 /** Markdown の HTML ブロックの中の条は木に入らない。そこを挟んだ抜けは、見えなかった番号かもしれない。 */
 const structureNumberingGap: Detector = (doc, options) =>

@@ -45,8 +45,8 @@ example:
       本日は資料を配ります。続いて内容を説明します。そのあと質問に答えます。最後に日程を確認します。
 
 not_flagged:
-  ja: 上限の回数までは、丁寧な言い方として指しません。
-  en: Up to the limit, the form reads as politeness and is not reported.
+  ja: 上限の回数までは、丁寧な言い方として指しません。「○事務局」のように話し手の名前を立てて発言をそのまま記した議事録や対談では、発言の中のものを数えません。話した人の言葉で、書き手が直すものではないためです。
+  en: Up to the limit, the form reads as politeness and is not reported. In minutes or an interview that records each speech under the speaker's name (○事務局), what is said is not counted, since the words are the speaker's, not the writer's to fix.
 level_meaning:
   ja: 文書の中で {limit} 回まで
   en: up to {limit} {limit|time|times} in a document

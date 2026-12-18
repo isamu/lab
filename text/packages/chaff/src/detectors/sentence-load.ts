@@ -4,6 +4,7 @@ import { quotedSpans } from "../quoted-span.ts";
 import { literalCues, withoutLiteralQuotes } from "../literal-quote.ts";
 import { bracketDepth, clauseCount } from "../sentence-load.ts";
 import { withoutWordBrackets } from "../bracket-annotation.ts";
+import { withoutQuotedOpeners } from "../quoted-opener.ts";
 import { withoutCitedTitles } from "../cited-title.ts";
 
 const findingOf = (sentence: Sentence, count: number, limit: number): Finding => ({
@@ -49,7 +50,7 @@ export const bracketNesting: Detector = (doc, options) => {
   const annotations = (doc.lexicons["bracket-annotation"] ?? []).map((entry) => entry.pattern);
   const ownBrackets = (sentence: Sentence): string => {
     const text = withoutCitedTitles(sentence.text, doc.source.slice(sentence.span.start, sentence.span.end));
-    return withoutWordBrackets(withoutLiteralQuotes(text, cues), annotations);
+    return withoutWordBrackets(withoutLiteralQuotes(withoutQuotedOpeners(text), cues), annotations);
   };
   return overLimit((sentence) => bracketDepth(ownBrackets(sentence)))(doc, options);
 };
