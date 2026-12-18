@@ -77,9 +77,9 @@ const eventPastFollows = (morphemes: readonly Morpheme[], at: number): boolean =
  */
 const verbReadsOtherwise = (morphemes: readonly Morpheme[], at: number, verb: Morpheme, vocabulary: PassiveVocabulary): boolean =>
   (vocabulary.spontaneous.has(verb.basic_form) && !pastFollows(morphemes, at)) ||
-  lemmasBefore(morphemes, at).some((lemma) => vocabulary.neverPassive.has(lemma)) ||
   statesSomething(morphemes, at, vocabulary) ||
   namesSomething(morphemes, at, verb, vocabulary) ||
+  lemmasBefore(morphemes, at).some((lemma) => vocabulary.neverPassive.has(lemma)) ||
   withoutRa(verb, morphemes[at]) ||
   cannotBeDone(morphemes, at, verb);
 
