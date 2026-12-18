@@ -1,0 +1,8 @@
+# 年と番号で引く英国の法令の続き物（SI 2013/3134）。日本語の文書も英文の引用をそのまま写すので、英語と同じ語を置く。この形の中でだけ
+# undefined-acronym は指さない。SI だけなら単位系のこともあり、略語のまま。字面どおりに照らす。
+id: numbered-instrument
+language: ja
+entries:
+  - pattern: "SI"
+  - pattern: "SR"
+  - pattern: "SSI"

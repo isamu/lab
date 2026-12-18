@@ -1,0 +1,8 @@
+# 年の後ろに書く紀元（312 BC）。日本語の文書も英文の書き方をそのまま写すので、英語と同じ語を置く。年の後ろでだけ undefined-acronym は
+# 指さない。AD だけなら広告のこともあり、略語のまま。字面どおりに照らす。
+id: era
+language: ja
+entries:
+  - pattern: "AD"
+  - pattern: "BC"
+  - pattern: "BCE"

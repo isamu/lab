@@ -10,6 +10,8 @@ entries:
   - pattern: hereafter
   - pattern: referred to as
   - pattern: referred to herein as
+  - pattern: commonly referred to as
+  - pattern: commonly known as
   - pattern: called
   - pattern: aka
   - pattern: a.k.a.
