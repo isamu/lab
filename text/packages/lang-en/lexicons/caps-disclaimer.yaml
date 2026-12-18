@@ -1,0 +1,12 @@
+# Words that only a disclaimer of warranty or of liability writes in capitals. The law asks such a disclaimer to be
+# conspicuous, so the passage in capitals that holds one is set that way by rule and is not shouting (all-caps-shouting).
+id: caps-disclaimer
+language: en
+entries:
+  - pattern: MERCHANTABILITY
+  - pattern: DISCLAIM ALL WARRANTIES
+  - pattern: DISCLAIMS ALL WARRANTIES
+  - pattern: WARRANTIES, EXPRESS OR IMPLIED
+  - pattern: WARRANTY OF ANY KIND
+  - pattern: WARRANTIES OF ANY KIND
+  - pattern: CONSEQUENTIAL DAMAGES

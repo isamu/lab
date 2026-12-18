@@ -1,6 +1,7 @@
 import type { Detector, Finding, Lexicon, ProseDocument, Sentence } from "../plugin.ts";
 import { escapeRegExp } from "../orthography.ts";
 import { isConventionalPhrase } from "./caps-phrase.ts";
+import { disclaimerSpans, isNameList, isSymbol } from "./caps-names.ts";
 import { namesScreenLabel } from "./caps-screen-label.ts";
 import { minorityReport } from "../spacing-minority.ts";
 import { externalLinkTitleSpans } from "../link-title.ts";
@@ -406,20 +407,21 @@ export const lowerCaseWords = (source: string): ReadonlySet<string> =>
 /**
  * Whether more than half the words of a capital run are also written elsewhere in lower case. Words the lexicon lists as
  * written in capitals by convention (MUST NOT in a specification) count like acronyms, and a run made of its phrases
- * (NOW, THEREFORE, BE IT RESOLVED) is not shouting.
+ * (NOW, THEREFORE, BE IT RESOLVED) or of names set off by commas (OPEN, SEND, CLOSE) is not shouting.
  */
 export const isShouting = (run: string, known: ReadonlySet<string>, conventional: ReadonlySet<string>): boolean => {
-  if (isConventionalPhrase(run, conventional)) return false;
+  if (isConventionalPhrase(run, conventional) || isNameList(run, (item) => isConventionalPhrase(item, conventional))) return false;
   const words = run.split(/,? /u);
   const ordinary = words.filter((word) => !conventional.has(word) && known.has(word.toLowerCase()));
-  const long = words.filter((word) => word.length > 1);
+  const long = words.filter((word) => !isSymbol(word));
   return long.length >= MIN_LONG_WORDS && ordinary.length * 2 > words.length;
 };
 
 /**
  * Runs of three or more all-capital words that are ordinary words, not acronyms ("DO NOT DELETE THIS"), and not a
  * caption, a mention of one, a paragraph of capital lines that ends no sentence (a letterhead, a heading), a roster name, a
- * placeholder in square brackets, a whole quotation, or a label a sentence names as on a screen ("in SUBMIT TO APPROVER status").
+ * placeholder in square brackets, a whole quotation, or a label a sentence names as on a screen ("in SUBMIT TO APPROVER status"),
+ * nor part of a paragraph that disclaims a warranty in capitals.
  */
 export const capsShouting: Detector = (doc, options): Finding[] => {
   const known = lowerCaseWords(doc.prose ?? doc.source);
@@ -427,6 +429,10 @@ export const capsShouting: Detector = (doc, options): Finding[] => {
   const captions = captionsOf(doc.source);
   const capitalLines = capitalLineSpans(doc.source);
   const placeholders = bracketPlaceholderSpans(doc.source);
+  const disclaimers = disclaimerSpans(
+    doc.source,
+    (doc.lexicons["caps-disclaimer"] ?? []).map((entry) => entry.pattern),
+  );
   const screenNouns = new Set((doc.lexicons["screen-label-noun"] ?? []).map((entry) => entry.pattern));
   const isCaptionOrLetterhead = (hit: Hit): boolean => {
     const span = { start: hit.offset, end: hit.offset + hit.matched.length };
@@ -435,6 +441,7 @@ export const capsShouting: Detector = (doc, options): Finding[] => {
       isCaptionAt(doc.source, span.start, span.end) ||
       isWithinSorted(capitalLines, span) ||
       isWithinAny(placeholders, span) ||
+      isWithinSorted(disclaimers, span) ||
       isWholeQuotation(doc.source, span.start, span.end) ||
       namesScreenLabel(doc.source, span.start, span.end, screenNouns)
     );

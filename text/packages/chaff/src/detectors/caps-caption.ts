@@ -23,9 +23,12 @@ const opensParagraph = (source: string, lineStart: number): boolean => {
   return above === undefined || BLANK_LINE.test(above);
 };
 
+/** A year or a number, with more capitals, up to the colon (NOTES FOR THE MAY 2023 REPORT:). */
+const NUMBER_THEN_COLON = /^ \d+(?: [A-Z0-9']+)*:/u;
+
 /** Whether the text after a run ends the caption: a colon, or the end of a paragraph. */
 const endsCaption = (rest: string): boolean => {
-  if (rest.startsWith(":")) return true;
+  if (rest.startsWith(":") || NUMBER_THEN_COLON.test(rest)) return true;
   if (!LINE_END.test(rest)) return false;
   const next = rest.slice(rest.indexOf("\n") + 1).split("\n", 1)[0] ?? "";
   return !rest.includes("\n") || BLANK_LINE.test(next);
