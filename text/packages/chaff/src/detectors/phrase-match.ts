@@ -6,6 +6,7 @@ import { mentionCuesOf, onlyInTitles, onlyMentioned } from "./mentioned-phrase.t
 import { inFigurativeContext, phraseContextsOf } from "./phrase-context.ts";
 import { closingSentences } from "../closing-paragraph.ts";
 import { quotedPattern } from "./quoted-pattern.ts";
+import { spokenTurns } from "../spoken-turns.ts";
 
 /** 冒頭は先頭 2 段落ぶん。「どの記事にも当てはまる書き出し」は冒頭にあるときだけ問題。 */
 const OPENING_SENTENCES = 4;
@@ -114,10 +115,15 @@ const usesIn = (sentence: Sentence, lexicon: Lexicon): Uses | undefined => {
 /**
  * 回数に上限がある語。数えるのは文ではなく出現で、一文に二度あれば二回。limit は許す回数で、それを超えたときだけ言う。
  * message の「N 回まで」と同じ向き。指摘は出現のある文ごとに一つ。
+ * 話し手の名前を立てた議事録や対談の発言は、話した人の言葉の記録なので数えない。
  */
 export const phraseCount: Detector = (doc, options): Finding[] => {
   const lexicon = options.lexicon ?? [];
-  const uses = inScope(doc, options.where).flatMap((sentence) => usesIn(sentence, lexicon) ?? []);
+  const turns = spokenTurns(doc.source);
+  const isSpoken = (sentence: Sentence): boolean => turns.some((turn) => turn.start <= sentence.span.start && sentence.span.start < turn.end);
+  const uses = inScope(doc, options.where)
+    .flatMap((sentence) => usesIn(sentence, lexicon) ?? [])
+    .filter((use) => !isSpoken(use.sentence));
   const total = uses.reduce((sum, use) => sum + use.count, 0);
   if (total <= options.limit) return [];
   return findingsOf(uses, options.limit, total);
