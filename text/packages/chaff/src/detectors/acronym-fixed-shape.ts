@@ -9,7 +9,7 @@ export type FixedShapeWords = {
   readonly instruments: readonly string[];
   /** Labels followed by letters alone (Regulation CC). */
   readonly letteredLabels: readonly string[];
-  /** Eras beside a year (5623 AD). */
+  /** Eras beside a year (312 BC). */
   readonly eras: readonly string[];
   /** Operators between the terms of a search string. */
   readonly operators: readonly string[];
