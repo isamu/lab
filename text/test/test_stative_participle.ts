@@ -59,6 +59,13 @@ describe("isStativeParticiple: 状態を表す過去分詞", () => {
     assert.equal(stative("It/PRP was/VBD very/RB quickly/RB approved/VBN"), false);
   });
 
+  it("{gerund} は -ing 形ならどれにも一致し、ほかの語や文の端には一致しない", () => {
+    const gerund = stativeVocabulary({ "stative-participle": lexiconOf("committed to {gerund}") });
+    assert.equal(stative("We/PRP are/VBP committed/VBN to/TO improving/VBG it/PRP", gerund), true);
+    assert.equal(stative("It/PRP was/VBD committed/VBN to/TO the/DT repository/NN", gerund), false);
+    assert.equal(stative("It/PRP was/VBD committed/VBN to/TO", gerund), false);
+  });
+
   it("語彙表に無い語は受動のまま", () => {
     assert.equal(stative("The/DT report/NN was/VBD approved/VBN"), false);
     assert.equal(stative("Receipts/NNS are/VBP required/VBN"), false);
@@ -118,6 +125,18 @@ describe("agentless-passive（英語）: 状態を表す過去分詞", () => {
     "Spare parts are not included in this offer.",
     "The drop was concentrated in September.",
     "Most of the growth is concentrated on mobile.",
+    "The trial is designed to find this early.",
+    "The course is intended for new staff.",
+    "The crew is scheduled to leave at nine.",
+    "The tool is now known as Atlas.",
+    "Our engineers are known for their patience.",
+    "The cloud is made up of remote servers.",
+    "The whole team is convinced that you are the right person.",
+    "I am disappointed that the parcel is late.",
+    "His work permit is expired.",
+    "The servers are overloaded.",
+    "The feed will be uninterrupted until noon.",
+    "We are committed to improving the service.",
   ].forEach((source) => {
     it(`valid: ${source}`, () => {
       assert.deepEqual(passivesIn(source), []);
@@ -141,6 +160,12 @@ describe("agentless-passive（英語）: 状態を表す過去分詞", () => {
     ["The ticket was closed.", ["closed"]],
     ["Staff are expected to attend.", ["expected"]],
     ["The boxes were tied with string.", ["tied"]],
+    ["The page was designed in a week.", ["designed"]],
+    ["The meeting was scheduled yesterday.", ["scheduled"]],
+    ["The customer was referred to another office.", ["referred"]],
+    ["The scope was defined in March.", ["defined"]],
+    ["The money was committed to the new office.", ["committed"]],
+    ["Nothing about the delay was known.", ["known"]],
   ];
 
   realPassives.forEach(([source, expected]) => {
