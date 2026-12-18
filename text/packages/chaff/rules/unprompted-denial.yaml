@@ -14,7 +14,7 @@ name:
 
 why:
   ja: 「〜の話ではありません」「〜の材料になりません」で終わる文は、読み手が持っていない思い込みを打ち消します。言いたいこと（何であるか）は書かれないまま残ります。1 つ 2 つなら論の運びですが、重なると生成文によくある書き方に見えます。
-  en: '"This isn''t about tooling." "That''s not the point." Such a sentence knocks down a belief the reader never held, and what the thing is goes unsaid. One or two move an argument along; piled up, they read like generated text.'
+  en: '"This isn''t about tooling." "That''s not the point." Such a sentence knocks down a belief the reader never held, and what the thing is goes unsaid. One moves an argument along; piled up, they read like generated text.'
 
 message:
   ja: 「{matched}」など、誰も言っていない前提を打ち消して終わる文が {share}% あります（{limit}% まで）
@@ -24,7 +24,7 @@ how_to_fix:
   ja: 打ち消しをやめて、それが何であるかを直接書いてください（「パラメータは、モデルの中にある重みの数です」）。
   en: Drop the denial and say what the thing is ("Parameters are the number of weights inside the model.").
 
-# 文書の文のうち、前提を打ち消して終わる文の割合（%）。そういう文が三つ以上ある文書だけを測る。
+# 文書の文のうち、前提を打ち消して終わる文の割合（%）。そういう文が三つ以上（英語は二つ以上）ある文書だけを測る。
 levels: { strict: 2, normal: 3, relaxed: 5 }
 
 use_for: [technical/readme, blog, business, legal, docs, academic, literature, speech]
@@ -54,7 +54,7 @@ example:
 
 not_flagged:
   ja: 一つ二つの打ち消し、理由を添えた打ち消し（「〜のため、対象ではありません」）、前の文の問いや「〜と思うかもしれません」に答える打ち消し、「だけではない」「すべきではない」「簡単ではない」、言い直しが隣にある対比の枠（contrast-framing が数えます）は指しません。短い文書は測りません。
-  en: One or two denials, a denial with its reason ("because ..."), a denial answering the previous sentence's question or "You might think ...", a negated fact ("It's not ready."), and a denial answered by its restatement (contrast-framing counts those) are not reported. Short documents are not measured.
+  en: A single denial, a denial with its reason ("because ..."), a denial answering the previous sentence's question or "You might think ...", a negated fact ("It's not ready."), and a denial answered by its restatement (contrast-framing counts those) are not reported. Short documents are not measured.
 level_meaning:
   ja: 前提を打ち消して終わる文が {limit}% まで
   en: up to {limit}% of sentences deny a premise nobody stated

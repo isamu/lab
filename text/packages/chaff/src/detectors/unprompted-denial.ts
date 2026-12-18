@@ -1,4 +1,4 @@
-import type { Detector, Finding, Lexicon, LexiconEntry, ProseDocument, Sentence } from "../plugin.ts";
+import type { Detector, Finding, LengthUnit, Lexicon, LexiconEntry, ProseDocument, Sentence } from "../plugin.ts";
 import { wordsOf } from "./structure.ts";
 import { MIN_DOCUMENT_LENGTH } from "./signals.ts";
 import { comparableText, comparableWords, entryCloses, entryIn, entryOpens, entryRanges } from "./lexicon-match.ts";
@@ -106,8 +106,11 @@ export const unpromptedDenials = (sentences: readonly Sentence[], words: DenialW
   });
 };
 
-/** 一つ二つの打ち消しは論の運び。三つ目から数える。 */
-const MIN_DENIALS = 3;
+/**
+ * 一つの打ち消しは論の運び。日本語の人のエッセイは二つまでなら短い文章でも書くので三つ目から、英語の人のエッセイは
+ * 短い文章に二つ重ねないので二つ目から数える（割合の上限が、長い文書の二つを落とす）。
+ */
+const MIN_DENIALS: Readonly<Record<LengthUnit, number>> = { word: 2, char: 3 };
 
 const contrastWordsOf = (doc: ProseDocument): ContrastWords => ({
   frames: doc.lexicons["contrast-frame"] ?? [],
@@ -119,7 +122,7 @@ const contrastWordsOf = (doc: ProseDocument): ContrastWords => ({
 export const unpromptedDenial: Detector = (doc, options): Finding[] => {
   const own = doc.sentences.filter((sentence) => sentence.embeddedLanguage === undefined);
   const hits = unpromptedDenials(own, denialWords(options.lexicon ?? []), contrastWordsOf(doc));
-  if (hits.length < MIN_DENIALS || wordsOf(doc) < MIN_DOCUMENT_LENGTH[doc.lengthUnit]) return [];
+  if (hits.length < MIN_DENIALS[doc.lengthUnit] || wordsOf(doc) < MIN_DOCUMENT_LENGTH[doc.lengthUnit]) return [];
   const share = contrastShare(doc, hits.length);
   if (share <= options.limit) return [];
   return hits.map((hit) => ({

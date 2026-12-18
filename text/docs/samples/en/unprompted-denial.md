@@ -47,7 +47,7 @@ post.md   blog/tech · English   genre from --genre
   ·  Too many denials of a premise nobody stated
 
      "this isn't" and other denials of a premise nobody stated: 21.4% of sentences (limit 3%)
-     "This isn't about tooling." "That's not the point." Such a sentence knocks down a belief the reader never held, and what the thing is goes unsaid. One or two move an argument along; piled up, they read like generated text.
+     "This isn't about tooling." "That's not the point." Such a sentence knocks down a belief the reader never held, and what the thing is goes unsaid. One moves an argument along; piled up, they read like generated text.
 
      → Drop the denial and say what the thing is ("Parameters are the number of weights inside the model.").
 
@@ -61,7 +61,7 @@ post.md   blog/tech · English   genre from --genre
   ·  Too many denials of a premise nobody stated
 
      "that's not" and other denials of a premise nobody stated: 21.4% of sentences (limit 3%)
-     "This isn't about tooling." "That's not the point." Such a sentence knocks down a belief the reader never held, and what the thing is goes unsaid. One or two move an argument along; piled up, they read like generated text.
+     "This isn't about tooling." "That's not the point." Such a sentence knocks down a belief the reader never held, and what the thing is goes unsaid. One moves an argument along; piled up, they read like generated text.
 
      → Drop the denial and say what the thing is ("Parameters are the number of weights inside the model.").
 
@@ -75,7 +75,7 @@ post.md   blog/tech · English   genre from --genre
   ·  Too many denials of a premise nobody stated
 
      "it's not" and other denials of a premise nobody stated: 21.4% of sentences (limit 3%)
-     "This isn't about tooling." "That's not the point." Such a sentence knocks down a belief the reader never held, and what the thing is goes unsaid. One or two move an argument along; piled up, they read like generated text.
+     "This isn't about tooling." "That's not the point." Such a sentence knocks down a belief the reader never held, and what the thing is goes unsaid. One moves an argument along; piled up, they read like generated text.
 
      → Drop the denial and say what the thing is ("Parameters are the number of weights inside the model.").
 
@@ -129,14 +129,14 @@ rules:
   unprompted-denial: relaxed
 ```
 
-One or two denials, a denial with its reason ("because …"), a denial that answers the previous sentence's question, and a plain negated fact ("It's not ready.") are not counted. Short documents are not measured, and the rule does not run on legal, documentation, literature or speech genres.
+A single denial, a denial with its reason ("because …"), a denial that answers the previous sentence's question, and a plain negated fact ("It's not ready.") are not counted. Short documents are not measured, and the rule does not run on legal, documentation, literature or speech genres.
 
 ```text chaff-explain
 $ npx chaffjs explain unprompted-denial --genre blog/tech
 
   Too many denials of a premise nobody stated   (unprompted-denial)
 
-  "This isn't about tooling." "That's not the point." Such a sentence knocks down a belief the reader never held, and what the thing is goes unsaid. One or two move an argument along; piled up, they read like generated text.
+  "This isn't about tooling." "That's not the point." Such a sentence knocks down a belief the reader never held, and what the thing is goes unsaid. One moves an argument along; piled up, they read like generated text.
 
   How to fix: Drop the denial and say what the thing is ("Parameters are the number of weights inside the model.").
 
