@@ -28,7 +28,9 @@ describe("agentless-passive (en): どこで読めるかを言う受動", () => {
     "The steps are now described in the handbook.",
     "More details can be found on our hiring page.",
     "Examples may be found below.",
-  ].forEach((text) => it(`指さない: ${text}`, () => assert.equal(reported(text), false)));
+  ].forEach((text) => {
+    it(`指さない: ${text}`, () => assert.equal(reported(text), false));
+  });
 
   [
     "The plan was outlined in the meeting.",
@@ -39,7 +41,9 @@ describe("agentless-passive (en): どこで読めるかを言う受動", () => {
     "Two errors were found in the report.",
     "The missing file was found.",
     "The budget is approved in March.",
-  ].forEach((text) => it(`指す: ${text}`, () => assert.equal(reported(text), true)));
+  ].forEach((text) => {
+    it(`指す: ${text}`, () => assert.equal(reported(text), true));
+  });
 });
 
 describe("saysWhereToRead", () => {
