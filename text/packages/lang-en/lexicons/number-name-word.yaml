@@ -13,6 +13,8 @@ entries:
   - pattern: Bus
   - pattern: Platform
   - pattern: Level
+  - pattern: Category
+  - pattern: Hour
   - pattern: Floor
   - pattern: Chapter
   - pattern: Section
