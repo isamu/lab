@@ -9,7 +9,7 @@ import { isSpacedLocationPart, type FloorWords } from "../location-part.ts";
 import { isFieldSeparator, isNameSeparator, type OrganizationWords } from "../name-separator.ts";
 import { addressSpans, clockTimeSpans, identifierSpans, isInsideSpan } from "../spacing-code.ts";
 import { followsHandle, isBoundSuffix, isJoinerSpace, isLoneLetter } from "../latin-word-boundary.ts";
-import { licenceNoticeSentences } from "./licence-notice.ts";
+import { licenceNameSpans, licenceNoticeSentences } from "./licence-notice.ts";
 import { followsCaptionLabel, isCitedEntryLine, isNumberTableBoundary, lineAt } from "../latin-spacing-source.ts";
 import { scopedSentencesOf } from "../scoped-sentences.ts";
 import { inScope } from "../text-scope.ts";
@@ -174,10 +174,10 @@ const labelsAt = (doc: ProseDocument, position: "before" | "after"): ReadonlySet
 const isQuoted = (quoted: readonly Span[], boundary: Boundary): boolean => isWithinAny(quoted, { start: boundary.offset, end: boundary.offset });
 
 /**
- * リンクの文字の中の境目。リンクの文字は引いた記事や資料の題であることが多く、空け方は元のものなので、鉤括弧の中と同じに数えない。
- * リンクの外側の端（「を [記事]」の空白）は書き手の空け方なので数える。at は文書全体の位置。
+ * リンクの文字や利用許諾の正式な名前の中の境目。リンクの文字は引いた記事や資料の題であることが多く、空け方は元のものなので、鉤括弧の中と同じに数えない。
+ * 外側の端（「を [記事]」の空白）は書き手の空け方なので数える。at と spans は同じ座標の位置。
  */
-const isInsideLink = (links: readonly Span[], at: number): boolean => links.some((link) => link.start < at && at < link.end);
+const isBetweenEnds = (spans: readonly Span[], at: number): boolean => spans.some((span) => span.start < at && at < span.end);
 
 const findingAt = (entry: Located, values: Finding["values"], variant?: string): Finding => ({
   rule: "",
@@ -230,11 +230,13 @@ export const latinSpacing: Detector = (doc, options): Finding[] => {
   };
   // 文書の最後の利用条件の断り書き（クリエイティブ・コモンズ 表示 4.0 国際）は、掲載先の書き方で書き手の空け方ではない。
   const licence = licenceNoticeSentences(doc, doc.lexicons["licence-word"] ?? []);
+  const licenceNames = doc.lexicons["licence-name"] ?? [];
   const accessLabels = patternList(doc, "access-date-label");
   const located: Located[] = doc.sentences.flatMap((sentence) => {
     if (licence.has(sentence)) return [];
     // 「」『』のほか、“”で引いた題名（“パブリック・ドメイン・マーク 1.0 全世界コモンズ証”）も元の書き方。
     const quoted = quotedSpans(sentence.text, QUOTATION_MARKS);
+    const named = licenceNameSpans(sentence.text, licenceNames);
     const codes = {
       calendar: calendarStarts(sentence, context.calendar),
       clockTimes: clockTimeSpans(sentence.text),
@@ -243,7 +245,8 @@ export const latinSpacing: Detector = (doc, options): Finding[] => {
     };
     return (
       latinBoundaries(sentence.text, doc.source.slice(sentence.span.start, sentence.span.end))
-        .filter((boundary) => !isQuoted(quoted, boundary) && !isInsideLink(doc.links, sentence.span.start + boundary.offset))
+        .filter((boundary) => !isQuoted(quoted, boundary) && !isBetweenEnds(doc.links, sentence.span.start + boundary.offset))
+        .filter((boundary) => !isBetweenEnds(named, boundary.offset))
         .filter((boundary) => !isCitedEntryLine(lineAt(doc.source, sentence.span.start + boundary.offset), accessLabels))
         // 変換で一続きになった数の表の、升の区切りの空白。
         .filter((boundary) => !isNumberTableBoundary(sentence.text, boundary))
