@@ -26,8 +26,14 @@ export const stativeVocabulary = (lexicons: Readonly<Record<string, Lexicon>>): 
 
 const wordAt = (tagged: readonly TaggedWord[], at: number): string | undefined => tagged[at]?.value.toLowerCase();
 
+/** 句の中で、どの -ing 形にも一致する語。committed to {gerund} は「〜することに取り組む」と言う書き手の姿勢。 */
+const GERUND = "{gerund}";
+
+const matchesWord = (tagged: readonly TaggedWord[], at: number, word: string): boolean =>
+  word === GERUND ? tagged[at]?.pos === "VBG" : wordAt(tagged, at) === word;
+
 const startsPhrase = (tagged: readonly TaggedWord[], at: number, phrase: readonly string[]): boolean =>
-  phrase.every((word, offset) => wordAt(tagged, at + offset) === word);
+  phrase.every((word, offset) => matchesWord(tagged, at + offset, word));
 
 /** very は段階のある形容詞にしか付かない。very surprised は言えても very approved は言えない。 */
 const afterDegreeAdverb = (tagged: readonly TaggedWord[], at: number, vocabulary: StativeVocabulary): boolean => {

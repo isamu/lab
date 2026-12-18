@@ -2,11 +2,14 @@
 # "The report is based on a survey", "you are entitled to". There is no hidden actor to name, so agentless-passive
 # leaves them alone. A pattern of several words matches only that phrase: "logged in to" and "located in" are states,
 # "Errors are logged in the console" and "The missing file was located" are passives. Words that are passives in
-# business text as often as states are left out: committed ("an offence was committed"), linked ("documents are
+# business text as often as states are left out: committed alone ("an offence was committed"), linked ("documents are
 # linked throughout"), required ("Receipts are required"), expected ("Staff are expected to attend": the same
 # demand as required to). Where a word is a state with one preposition only, the entry names it: "included in" (what a
 # price or a recall covers), "tied to", "concentrated in" (where a change falls); "closed" and "fixed" are left out, since
-# "The ticket was closed" is an act. "interested" needs no entry: the tagger already reads it as an adjective.
+# "The ticket was closed" is an act. {gerund} stands for any -ing form: "We are committed to improving the service" states
+# our own intent, "The changes were committed to the repository" is an act. A purpose (designed to, intended for), a plan
+# (scheduled to) and a name (known as) are states too; "The page was designed in a week" and "The meeting was
+# scheduled" are acts. "interested" needs no entry: the tagger already reads it as an adjective.
 id: stative-participle
 language: en
 entries:
@@ -34,3 +37,15 @@ entries:
   - pattern: concentrated in
   - pattern: concentrated on
   - pattern: concentrated among
+  - pattern: designed to
+  - pattern: intended for
+  - pattern: scheduled to
+  - pattern: known as
+  - pattern: known for
+  - pattern: made up of
+  - pattern: convinced
+  - pattern: disappointed
+  - pattern: expired
+  - pattern: overloaded
+  - pattern: uninterrupted
+  - pattern: "committed to {gerund}"
