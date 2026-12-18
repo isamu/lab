@@ -2,6 +2,9 @@
 #   open:   the first, short sentence opens with it (You want to ...)
 #   echo:   it stands right before a quote that repeats a word of the previous sentence (That 'almost')
 #   teaser: it makes the task look easy before announcing the hard part (Sounds simple.)
+#   guess-open / guess-turn: the first sentence guesses what the reader has met (If you have ever ..., you have probably ...).
+#          The turn counts only after the condition's comma. "you may have" is listed with its verb, so an instruction
+#          ("you may have to bring two photos") does not count.
 id: cold-open
 language: en
 entries:
@@ -28,3 +31,36 @@ entries:
   - { pattern: harder than it sounds, group: teaser }
   - { pattern: harder than it looks, group: teaser }
   - { pattern: the hardest part, group: teaser }
+  - { pattern: "If you", group: guess-open }
+  - { pattern: "If your", group: guess-open }
+  - { pattern: "If you've", group: guess-open }
+  - { pattern: "If you're", group: guess-open }
+  - { pattern: "you have probably", group: guess-turn }
+  - { pattern: "you've probably", group: guess-turn }
+  - { pattern: "you probably", group: guess-turn }
+  - { pattern: "you have likely", group: guess-turn }
+  - { pattern: "you've likely", group: guess-turn }
+  - { pattern: "you're not alone", group: guess-turn }
+  - { pattern: "you are not alone", group: guess-turn }
+  - { pattern: "there's a good chance you", group: guess-turn }
+  - { pattern: "there is a good chance you", group: guess-turn }
+  - { pattern: "chances are you", group: guess-turn }
+  - { pattern: "chances are, you", group: guess-turn }
+  - { pattern: "you may have noticed", group: guess-turn }
+  - { pattern: "you may have heard", group: guess-turn }
+  - { pattern: "you may have seen", group: guess-turn }
+  - { pattern: "you may have wondered", group: guess-turn }
+  - { pattern: "you may have decided", group: guess-turn }
+  - { pattern: "you may have found", group: guess-turn }
+  - { pattern: "you may have felt", group: guess-turn }
+  - { pattern: "you may have run into", group: guess-turn }
+  - { pattern: "you may have come across", group: guess-turn }
+  - { pattern: "you might have noticed", group: guess-turn }
+  - { pattern: "you might have heard", group: guess-turn }
+  - { pattern: "you might have seen", group: guess-turn }
+  - { pattern: "you might have wondered", group: guess-turn }
+  - { pattern: "you might have decided", group: guess-turn }
+  - { pattern: "you might have found", group: guess-turn }
+  - { pattern: "you might have felt", group: guess-turn }
+  - { pattern: "you might have run into", group: guess-turn }
+  - { pattern: "you might have come across", group: guess-turn }

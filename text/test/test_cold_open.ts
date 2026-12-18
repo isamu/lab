@@ -169,3 +169,61 @@ describe("cold-open: the edges of each shape", () => {
 
   it("does not run in legal documents", () => assert.ok(!fires(en, EN_COLD, "legal/contract")));
 });
+
+const JA_GUESSES = [
+  "ブログを書き始めると、題名の付け方で手が止まることがよくあります。",
+  "表計算ソフトを使っていると、数式がどこで壊れたのか迷うことがあります。",
+  "倉庫の仕事を始めると、ほぼ必ず出会うのが「先入れ先出し」です。",
+  "発注を任されるようになると、どこかで「安全在庫」という言葉に出会います。",
+];
+
+const EN_GUESSES = [
+  "If you have ever shared a spreadsheet with ten people, you have probably watched a formula break.",
+  "If you've added a second warehouse, you may have noticed that the counts never agree.",
+  "If your calendar is full by Tuesday, you're not alone.",
+  "If you run a small shop, there's a good chance you count stock by hand.",
+];
+
+const REST = { ja: "\n\n棚は週に一度数えます。\n", en: "\n\nWe count the shelves once a week.\n" };
+
+describe("cold-open: an opening that guesses what the reader has met", () => {
+  for (const guess of JA_GUESSES) it(`reports ${guess} alone in a blog`, () => assert.ok(fires(ja, `# 棚卸し\n\n${guess}${REST.ja}`)));
+  for (const guess of EN_GUESSES) it(`reports ${guess} alone in a blog`, () => assert.ok(fires(en, `# Stock\n\n${guess}${REST.en}`)));
+
+  it("quotes the opening sentence and says it is a guess", () => {
+    const guess = EN_GUESSES[0] ?? "";
+    const doc = buildDocument("t.md", `# Stock\n\n${guess}${REST.en}`, en);
+    const findings = coldOpen(doc, { limit: 2, lexicon: doc.lexicons[RULE], genre: "blog/tech", settings: { guess_alone_genres: ["blog"] } });
+    assert.deepEqual(
+      findings.map(({ quote, variant }) => ({ quote, variant })),
+      [{ quote: guess, variant: "guess" }],
+    );
+  });
+
+  it("does not report a guess alone outside a blog", () => {
+    assert.ok(!fires(ja, `# 棚卸し\n\n${JA_GUESSES[0] ?? ""}${REST.ja}`, "business/report"));
+    assert.ok(!fires(en, `# Stock\n\n${EN_GUESSES[0] ?? ""}${REST.en}`, "business/report"));
+  });
+
+  it("does not count a guess that is not the first sentence", () => {
+    assert.deepEqual(shapesOf(ja, `# 棚卸し\n\n棚は週に一度数えます。${JA_GUESSES[1] ?? ""}\n`), []);
+    assert.deepEqual(shapesOf(en, `# Stock\n\nWe count the shelves weekly. ${EN_GUESSES[0] ?? ""}\n`), []);
+  });
+
+  it("does not count a condition that an instruction or a fact answers", () => {
+    const en_plain = [
+      "If you want to count stock by hand, print the sheet first.",
+      "If you are renewing a permit, you may have to bring two photos.",
+      "If you think you may have noticed a leak, call the front desk.",
+      "We know that if you run a shop, you probably count by hand.",
+    ];
+    for (const sentence of en_plain) assert.deepEqual(shapesOf(en, `# Stock\n\n${sentence}${REST.en}`), [], sentence);
+    const ja_plain = [
+      "棚を数えていると、地震が来ました。",
+      "倉庫では、箱の数が合わないことがあります。",
+      "棚卸しを始めると、倉庫の扉を閉めます。",
+      "先月、棚を数えていたら、知らない箱が出てきた。",
+    ];
+    for (const sentence of ja_plain) assert.deepEqual(shapesOf(ja, `# 棚卸し\n\n${sentence}${REST.ja}`), [], sentence);
+  });
+});
