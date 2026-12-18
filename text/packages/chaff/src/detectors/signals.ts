@@ -5,6 +5,7 @@ import { titledCodeSpans } from "./titled-code-citation.ts";
 import { abbreviates, expansionAt, termEntryAcronyms, type DefinitionWords, type ExpandedAt } from "./acronym-expansion.ts";
 import { parentItemAcronyms } from "./acronym-parent-item.ts";
 import { nameHeadAcronyms } from "./acronym-name-head.ts";
+import { bracketFormAcronyms } from "./acronym-bracket-forms.ts";
 import { isExplained } from "./acronym-compound.ts";
 import { statedAcronyms } from "./acronym-definition.ts";
 import { statedAt } from "./acronym-statement.ts";
@@ -15,7 +16,7 @@ import { headingSeries } from "./acronym-series.ts";
 import { citationSpans } from "./acronym-name.ts";
 import { referenceEntryLabels } from "./reference-entry.ts";
 import { designationSpans } from "./designation.ts";
-import { caseVariantsIn, spelledOutAcronyms, writtenAsWordIn } from "./acronym-mention.ts";
+import { caseVariantsIn, spelledOutAcronyms, writtenAsLetterAndWordIn, writtenAsWordIn } from "./acronym-mention.ts";
 import { conjugatedForms } from "./conjugated-form.ts";
 import { knownByDocument } from "./acronym-known.ts";
 import { explainedInText, headingsSpellingOut, namesWrittenOut, paragraphPassages } from "./acronym-gloss.ts";
@@ -300,6 +301,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
     ...termEntryAcronyms(doc.source, patternsOf(doc, "cross-reference-lead")),
     ...parentItemAcronyms(doc.source),
     ...nameHeadAcronyms(body),
+    ...bracketFormAcronyms(body),
     ...stated,
     ...linkedListTerms(doc.source),
     ...layoutAcronyms(doc.source),
@@ -322,7 +324,11 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   const explained = new Map<string, boolean>();
   const explainedAlone = (word: string): boolean => {
     const known =
-      explained.get(word) ?? (explainedAsWritten(word) || writtenAsWordIn(wholeText, word) || caseVariantsIn(wholeText, word).some(explainedAsWritten));
+      explained.get(word) ??
+      (explainedAsWritten(word) ||
+        writtenAsWordIn(wholeText, word) ||
+        writtenAsLetterAndWordIn(wholeText, word) ||
+        caseVariantsIn(wholeText, word).some(explainedAsWritten));
     explained.set(word, known);
     return known;
   };
