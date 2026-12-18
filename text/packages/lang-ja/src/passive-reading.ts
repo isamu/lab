@@ -8,6 +8,8 @@ import type { Morpheme } from "./counter-tsu.ts";
 export type PassiveVocabulary = {
   /** 自発に読む動詞の原形（考える・思う）。 */
   readonly spontaneous: ReadonlySet<string>;
+  /** 「される」で書き手のいまの見通しを言うサ変名詞（予想）。 */
+  readonly spontaneousNouns: ReadonlySet<string>;
   /** 状態・決まり・文書の中身を言う動詞の原形とサ変名詞（含む・定める・適用・記載）。 */
   readonly stative: ReadonlySet<string>;
   /** 尊敬の決まり文句（におかれましては）。 */
@@ -24,6 +26,7 @@ const patternsOf = (lexicon: Lexicon | undefined): string[] => (lexicon ?? []).m
 
 export const passiveVocabulary = (lexicons: Readonly<Record<string, Lexicon>>): PassiveVocabulary => ({
   spontaneous: new Set(patternsOf(lexicons["spontaneous-verb"])),
+  spontaneousNouns: new Set(patternsOf(lexicons["spontaneous-noun"])),
   stative: new Set(patternsOf(lexicons["stative-passive-verb"])),
   formulas: patternsOf(lexicons["honorific-formula"]),
   intransitive: new Set(patternsOf(lexicons["intransitive-verb"])),
@@ -77,6 +80,7 @@ const eventPastFollows = (morphemes: readonly Morpheme[], at: number): boolean =
  */
 const verbReadsOtherwise = (morphemes: readonly Morpheme[], at: number, verb: Morpheme, vocabulary: PassiveVocabulary): boolean =>
   (vocabulary.spontaneous.has(verb.basic_form) && !pastFollows(morphemes, at)) ||
+  forecastsNow(morphemes, at, vocabulary) ||
   statesSomething(morphemes, at, vocabulary) ||
   namesSomething(morphemes, at, verb, vocabulary) ||
   lemmasBefore(morphemes, at).some((lemma) => vocabulary.neverPassive.has(lemma)) ||
@@ -89,6 +93,11 @@ const verbReadsOtherwise = (morphemes: readonly Morpheme[], at: number, verb: Mo
  */
 const statesSomething = (morphemes: readonly Morpheme[], at: number, vocabulary: PassiveVocabulary): boolean =>
   lemmasBefore(morphemes, at).some((lemma) => vocabulary.stative.has(lemma)) && !eventPastFollows(morphemes, at);
+
+/** 「混雑が予想されます」は書き手のいまの見通し。「予想された」「予想されている」は、ほかの誰かの予想を言う受動として残す。 */
+const forecastsNow = (morphemes: readonly Morpheme[], at: number, vocabulary: PassiveVocabulary): boolean =>
+  lemmasBefore(morphemes, at).some((lemma) => vocabulary.spontaneousNouns.has(lemma)) &&
+  !predicateAfter(morphemes, at).some((morpheme) => isPast(morpheme) || isAspect(morpheme));
 
 const isSuru = (morpheme: Morpheme | undefined): boolean => morpheme?.pos === "動詞" && morpheme.basic_form === "する";
 
