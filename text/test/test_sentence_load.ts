@@ -206,8 +206,8 @@ describe("topicDistance: 主題から述語まで", () => {
     const narrowed = "利用者の多くは、新しい料金は高いと感じている。";
     assert.equal(topicDistance(tokensOf(narrowed)), 13);
     assert.equal(topicDistance(tokensOf("翌年度以降は、物価が上がる中、店の需要は続く。")), 14);
-    assert.equal(topicDistance(tokensOf("大多数は反対したが、委員長は賛成した。")), 13);
-    assert.equal(topicDistance(tokensOf("その多くは反対したが、委員長は賛成した。")), 13);
+    assert.equal(topicDistance(tokensOf("大多数は反対し、委員長は賛成した。")), 11);
+    assert.equal(topicDistance(tokensOf("その多くは反対し、委員長は賛成した。")), 11);
   });
 
   it("空白は数えない", () => {

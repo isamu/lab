@@ -95,3 +95,38 @@ entries:
     group: end:pledge
   - pattern: 尽力してまいります
     group: end:pledge
+  # まとめの最初の文が、題をもう一度定義する形（在庫表は、棚の数を確かめるための道具です）。主題の助詞（parallel-definition の topic）の前が名詞の文だけ。
+  # 「作ったものです」は来歴、「難しいものです」は判断なので、動詞の言い切りに続く「もの」だけを数える。
+  - pattern: ための道具です
+    group: redefines
+    genres: [blog]
+  - pattern: ための仕組みです
+    group: redefines
+    genres: [blog]
+  - pattern: ためのものです
+    group: redefines
+    genres: [blog]
+  - pattern: るものです
+    group: redefines
+    genres: [blog]
+  - pattern: うものです
+    group: redefines
+    genres: [blog]
+  - pattern: くものです
+    group: redefines
+    genres: [blog]
+  - pattern: すものです
+    group: redefines
+    genres: [blog]
+  - pattern: つものです
+    group: redefines
+    genres: [blog]
+  - pattern: むものです
+    group: redefines
+    genres: [blog]
+  - pattern: ぶものです
+    group: redefines
+    genres: [blog]
+  - pattern: ぐものです
+    group: redefines
+    genres: [blog]
