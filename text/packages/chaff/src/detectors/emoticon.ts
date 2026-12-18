@@ -19,3 +19,14 @@ export const isEmoticonMouth = (text: string, offset: number): boolean => {
   if (mark !== "(" && mark !== ")") return false;
   return FACE_BEFORE.test(text.slice(Math.max(0, offset - LOOK_AROUND), offset)) && FACE_AFTER.test(text.slice(offset + 1, offset + 2));
 };
+
+/**
+ * A kaomoji written with its face open at the end: "(^^;", "（＾＾；". Two ^ eyes, an optional mouth, and a drop of sweat. A
+ * closed face ("(^_^)") pairs as any bracket does.
+ */
+const OPEN_KAOMOJI = /^[(（][\^＾][_＿ー\-.o]?[\^＾][;；]+(?![)）])/u;
+
+const KAOMOJI_LENGTH = 8;
+
+/** Whether the opening bracket at offset starts a kaomoji that is never closed. */
+export const isOpenKaomoji = (text: string, offset: number): boolean => OPEN_KAOMOJI.test(text.slice(offset, offset + KAOMOJI_LENGTH));

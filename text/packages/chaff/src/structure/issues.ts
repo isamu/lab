@@ -8,6 +8,7 @@ import { namesAbsentUnit, withinAbsentUnit } from "./unit-word.ts";
 import { isListedParagraph, listedParagraphsByArticle } from "./listed-paragraph.ts";
 import { referencesInCitedDocuments } from "./cited-document-section.ts";
 import { citedElsewhereReader } from "./cited-elsewhere.ts";
+import { namesAbsentChapter, otherDocumentReferences } from "./other-document-reference.ts";
 import { referenceListSpans } from "../reference-lists.ts";
 
 // 木だけで決まる誤り。参照先が無い、番号が飛ぶ・重なる、同じ語を二度定義する。
@@ -143,6 +144,7 @@ export const danglingReferences = (
   source: string,
   nameNouns: readonly string[] = [],
   referenceListHeadings: readonly string[] = [],
+  coordinators: readonly string[] = [],
 ): StructureIssue[] => {
   const nodes = inDocumentOrder(tree);
   // 参照は条を指す。条を一つも持たない文書（契約書に付ける承諾書のひな形など）の「契約書第6条」は、別の文書の条。
@@ -175,7 +177,10 @@ export const danglingReferences = (
   const writtenAddresses = new Set(written?.addresses);
   // 文献一覧の項目は他の著作を引く。そこの "pp. Article 81" は雑誌の論文番号で、この文書の条ではない。
   const lists = unresolved.length === 0 ? [] : referenceListSpans(source, referenceListHeadings);
+  const others = unresolved.length === 0 ? new Set() : otherDocumentReferences(references, source, citesOther, coordinators);
+  const absentChapter = namesAbsentChapter(tree, chapters.addresses.length > 0);
   return unresolved
+    .filter((node) => !others.has(node) && !absentChapter(node))
     .filter((node) => !lists.some((span) => span.start <= node.span.start && node.span.start < span.end))
     .filter((node) => !isListedParagraph(textOf(node, "target"), listed))
     .filter((node) => !writtenAddresses.has(textOf(node, "target")) && written?.subdivision(node) !== true)
