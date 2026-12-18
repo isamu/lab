@@ -30,3 +30,10 @@ entries:
   - pattern: 白書
   - pattern: 法律
   - pattern: 感謝状
+  # 法令で作る団体（国民健康保険団体連合会、後期高齢者医療広域連合、投資事業有限責任組合）、国の会計、国の官職（国際防災協力担当大臣）。
+  - pattern: 連合会
+  - pattern: 広域連合
+  - pattern: 特別会計
+  - pattern: 担当大臣
+  - pattern: 参事官
+  - pattern: 有限責任組合

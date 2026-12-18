@@ -51,12 +51,13 @@ export const followsForm = (before: string, forms: readonly string[]): boolean =
 
 /** 組織の語の前に要る字数（organisation-run と同じ）。1 字なら普通の語の一部（本部、外部）。 */
 const MIN_UNIT_BODY_LENGTH = 2;
-const KANJI_CHAR = /^[一-鿿]$/u;
+/** 名前に使う字。片仮名の名前の大学（ミドリ大学）も組織の区切り。 */
+const NAME_CHAR = /^[一-鿿ァ-ヶー]$/u;
 
-/** text の尻の漢字の一続き。 */
-const lastKanjiRun = (text: string): string => {
+/** text の尻の、名前の字の一続き。 */
+const lastNameRun = (text: string): string => {
   const chars = [...text];
-  const start = chars.findLastIndex((char) => !KANJI_CHAR.test(char)) + 1;
+  const start = chars.findLastIndex((char) => !NAME_CHAR.test(char)) + 1;
   return chars.slice(start).join("");
 };
 
@@ -66,7 +67,7 @@ const lastKanjiRun = (text: string): string => {
  */
 export const followsUnit = (before: string, units: readonly string[]): boolean => {
   const trimmed = before.trimEnd();
-  const last = trimmed === before ? "" : lastKanjiRun(trimmed);
+  const last = trimmed === before ? "" : lastNameRun(trimmed);
   return last !== "" && units.some((unit) => last.endsWith(unit) && [...last].length - [...unit].length >= MIN_UNIT_BODY_LENGTH);
 };
 
