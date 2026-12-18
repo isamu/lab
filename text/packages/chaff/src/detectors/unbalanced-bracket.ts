@@ -7,7 +7,8 @@ import { firstEndingAfter } from "../soft-break.ts";
 import { isLabelClose, isLabelInAside } from "./bracket-label.ts";
 import { isTitleDateOpen } from "./bracket-title-date.ts";
 import { isInchMark } from "./inch-mark.ts";
-import { isEmoticonMouth } from "./emoticon.ts";
+import { isEmoticonMouth, isOpenKaomoji } from "./emoticon.ts";
+import { quotedOpeners } from "../quoted-opener.ts";
 
 /**
  * 括弧の組。どの言語でも同じ字の決まりなので、語彙表ではなくここに置く。family は形（丸・角）で、全角と半角は同じ形の別の幅。
@@ -135,7 +136,9 @@ const openWith = (scan: Scan, text: string, bracket: Bracket, offset: number, he
 export const bracketProblems = (text: string): BracketProblem[] => {
   const scan: Scan = { open: [], problems: [] };
   const heads: Heads = { paragraphs: paragraphHeads(text), lines: lineHeads(text) };
+  const quoted = quotedOpeners(text);
   [...text.matchAll(MARKS)].forEach((match) => {
+    if (quoted.has(match.index) || isOpenKaomoji(text, match.index)) return;
     const quoteOpen = scan.open.some((entry) => entry.bracket.family === "quote");
     if (isInchMark(text, match.index, quoteOpen) || isEmoticonMouth(text, match.index)) return;
     const opening = BY_OPEN.get(match[0]);
