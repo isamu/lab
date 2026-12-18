@@ -77,12 +77,17 @@ describe("determinerParticles", () => {
   it("語のすぐ後ろの数える助詞だけ", () => {
     const tokens = tokensOf(["他"], ["の"], ["項目"], ["の"], ["代わり"]);
     assert.deepEqual([...determinerParticles(tokens, ["の"], ["他"])], [tokens[1]]);
+    const said = tokensOf(["当該"], ["他"], ["の"], ["項目"]);
+    assert.deepEqual([...determinerParticles(said, ["の"], ["他"])], [said[2]]);
+    const apart = tokensOf(["別"], ["の"], ["項目"]);
+    assert.deepEqual([...determinerParticles(apart, ["の"], [], ["別"])], [apart[1]]);
   });
 
   it("ほかの語、数えない助詞、文の頭の助詞、空の文は数えたまま", () => {
     assert.equal(determinerParticles(tokensOf(["全て"], ["の"], ["項目"]), ["の"], ["他"]).size, 0);
     assert.equal(determinerParticles(tokensOf(["他"], ["が", "ADP"]), ["の"], ["他"]).size, 0);
     assert.equal(determinerParticles(tokensOf(["の"], ["項目"]), ["の"], ["他"]).size, 0);
+    assert.equal(determinerParticles(tokensOf(["年齢"], ["別"], ["の"], ["人数"]), ["の"], [], ["別"]).size, 0);
     assert.equal(determinerParticles([], ["の"], ["他"]).size, 0);
   });
 });
@@ -106,6 +111,12 @@ describe("no-doubled-joshi: 節の主語の「の」、「との間」、「他�
 
   it("「他の」の「の」を連なりに数えない", () => {
     assert.deepEqual(chains("他のすべての項目の代わりになります。"), []);
+  });
+
+  it("「別の」の「の」を連なりに数えない。語の一部の「別」の後ろの「の」は数える", () => {
+    assert.deepEqual(chains("別の部署の担当者の連絡先です。"), []);
+    assert.equal(chains("別の部署の担当者の席の電話です。").length, 1);
+    assert.equal(chains("年齢別の利用者の人数の推移です。").length, 1);
   });
 
   it("「の」一つの「である」の節の前と後ろが、どちらも上限までなら言わない", () => {
