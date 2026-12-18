@@ -1,0 +1,9 @@
+# 公開の利用許諾の名前。この名前と版の番号（4.0）を licence-word の語と同じ文に書いた最後の短い段落は、条件の本文への URL が
+# 無くても利用条件の断り書きと読む（no-mixed-desumasu）。名前から版までのひと続きの中の空白は、利用許諾を出した団体の書き方なので
+# 書き手の空け方に数えない（latin-spacing）。版の無い文は、利用許諾について書いた本文なので読まない。
+id: licence-name
+language: ja
+entries:
+  - pattern: クリエイティブ・コモンズ
+  - pattern: クリエイティブ・コモンズ・ライセンス
+  - pattern: Creative Commons

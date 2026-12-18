@@ -120,7 +120,7 @@ export const judgedSentences = (doc: ProseDocument, polite: readonly LexiconEntr
     ...recordingCaptionSentences(doc.sections),
     ...profileSentences(doc.sections, doc.lexicons["person-suffix"] ?? []),
   ]);
-  const licence = licenceNoticeSentences(doc, doc.lexicons["licence-word"] ?? []);
+  const licence = licenceNoticeSentences(doc, doc.lexicons["licence-word"] ?? [], doc.lexicons["licence-name"] ?? []);
   const quoted = labelledQuoteSentences(doc.paragraphs, doc.source, doc.lexicons["quote-label"] ?? []);
   const fields = fieldValueSentences(doc.sentences, doc.source);
   const contact = contactBlockSentences(doc.sentences, doc.source, doc.lexicons["contact-line-opener"] ?? []);
