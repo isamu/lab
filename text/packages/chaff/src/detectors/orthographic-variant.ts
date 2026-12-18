@@ -294,8 +294,8 @@ const findingOf = (words: readonly Placed[], odd: OddSpelling<Placed>): Finding 
 const DATA_KEY_CELL = /^\p{Ll}[A-Za-z0-9]*$/u;
 
 /**
- * A sentence, a heading or a table cell, where its words are the writer's, whether its Latin and its Japanese words are
- * read, and its cited works.
+ * A sentence, a heading or a table cell, where its words are the writer's, whether its Latin words and its Japanese words'
+ * readings are read, and its cited works.
  */
 type Place = {
   readonly sentence: Sentence;
@@ -325,9 +325,9 @@ const cellPlace = (cell: TableCell, names: Names): Place => {
 };
 
 /**
- * A body sentence, read whole; or a heading, read for its Latin words only. An English heading spells its words as the
- * body does (e-mail, email); a Japanese heading is a label, whose compound nouns drop okurigana (申込受付期間 beside 申込み)
- * and whose category word (コーヒー) stands beside names in the body (大坊珈琲店).
+ * A body sentence, read whole; or a heading, read for its Latin and its katakana spellings only. A heading spells those as
+ * the body does (e-mail, email; パラメータ, パラメタ); its Japanese words are a label's, whose compound nouns drop okurigana
+ * (申込受付期間 beside 申込み) and whose category word (コーヒー) stands beside names in the body (大坊珈琲店).
  */
 const textPlace = (written: Sentence, names: Names, heading: boolean): Place => {
   const sentence = heading ? withoutInlineCode(written) : written;
@@ -340,8 +340,8 @@ const findingsIn = (placed: readonly Place[], skips: Skips, readWith: Reading, l
   const reading = byKanji(
     withTeFormFullVerbs(japanese.flatMap(({ sentence, isOpen }) => readingWords(withCutNounsJoined(sentence, skips.nouns), isOpen, skips))),
   );
-  const katakana = japanese.flatMap(({ sentence, isOpen }) => katakanaWords(sentence, isOpen));
-  const runs = japanese.flatMap(({ sentence, isOpen }) => katakanaRunWords(sentence, isOpen));
+  const katakana = placed.flatMap(({ sentence, isOpen }) => katakanaWords(sentence, isOpen));
+  const runs = placed.flatMap(({ sentence, isOpen }) => katakanaRunWords(sentence, isOpen));
   const latin = withoutQuotedSpellings(
     withoutCoinedNames(
       placed.flatMap((place) => (place.readsLatin ? latinWords(place, skips.skip, readWith) : [])),
