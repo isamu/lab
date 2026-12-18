@@ -328,7 +328,7 @@ English samples: [../en/README.md](../en/README.md)
 | [見出しの言葉をまるごと太字にしている](bold-heading.md)（`bold-heading`） | 「## **重要なお知らせ**」のように、見出しの言葉がまるごと太字の所 |
 | [太字の札で始まる箇条書きが多い](bold-label-list.md)（`bold-label-list`） | 太字の札（**速さ**：）や太字の一文で始まる項目が続く箇条書き |
 | [結びで励ます・請け合う文が重なる](closing-exhortation.md)（`closing-exhortation`） | 「ぜひ〜してみてください」「きっと〜はず」のように、結びで読み手を励ます文が重なった所 |
-| [状況も例もなく始まる書き出し](cold-open.md)（`cold-open`） | 短い願い・語の引き直し・難所の予告が重なる書き出し |
+| [状況も例もなく始まる書き出し](cold-open.md)（`cold-open`） | 短い願い・引き直し・予告が重なるか、読み手の経験を言い当てる書き出し |
 | [コロンで箇条書きへ渡す文が多い](colon-lead-in.md)（`colon-lead-in`） | 「以下の通りです：」のように、コロンで終わる文から箇条書きへ渡す形が続き、説明が箇条書きの前置きだけになっている所 |
 | [対比の枠が多い](contrast-framing.md)（`contrast-framing`） | 「単なる X ではなく Y」のような対比が重なり、誰も言っていない X を打ち消し続ける所 |
 | [箇条書きの頭に絵文字を置いている](emoji-bullet.md)（`emoji-bullet`） | 「- ✅ 準備が早い」のように、箇条書きの頭に絵文字を置いている所 |
