@@ -1,0 +1,21 @@
+# Past participles that, in the present tense and before a place in a text, say where the reader finds something:
+# "The steps are outlined in the handbook", "Definitions are listed below", "More details can be found on our page".
+# There is no act to name an actor for, so agentless-passive leaves them alone (the English side of the Japanese
+# 「ガイドラインに記載されている」). An entry with group: findable counts only after "can be" or "may be": "Errors were found in
+# the report" is an act. The past ("The plan was outlined in the meeting"), "being", an instruction ("must be listed in")
+# and a participle with no place after it stay passives.
+id: where-to-read-participle
+language: en
+entries:
+  - pattern: outlined
+  - pattern: detailed
+  - pattern: described
+  - pattern: listed
+  - pattern: documented
+  - pattern: defined
+  - pattern: explained
+  - pattern: shown
+  - pattern: summarized
+  - pattern: summarised
+  - pattern: found
+    group: findable
