@@ -2,6 +2,30 @@
 
 Newest first.
 
+## 1.5.3 — 2026-12-18
+
+max-ten reads longer English lists as lists: numbered items joined by semicolons, and series whose items run on past a
+few words. unprompted-denial reports two denials in a short English text. @chaffjs/lang-en moves to 0.55.3;
+@chaffjs/lang-ja stays at 0.58.1.
+
+📦 [`chaffjs@1.5.3`](https://www.npmjs.com/package/chaffjs/v/1.5.3) ·
+[`@chaffjs/lang-en@0.55.3`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.55.3)
+
+### Fewer false positives
+
+- max-ten counts each part of a numbered list joined by semicolons on its own: the words that lead into the list, the
+  first item, and what follows a semicolon inside an item ("; unless ..."). In running prose a semicolon before a
+  proviso still does not cut the sentence (#3238).
+- max-ten does not count the commas of a series whose items, or whose last item, run on ("insurance, medical, welfare,
+  fringe or other benefits of any kind"; "of appointing ..., of fixing ..., and of filling ..."; "shall not adopt any
+  rule, enter into any lease, or settle any claim"), where the commas that list are most of the sentence's. Nor does it
+  count those around an amendment detail (", as amended,") (#3239).
+
+### Fewer misses
+
+- unprompted-denial reports two denials in an English text where they pass the rule's share limit, not only three, and
+  reads "I am not a ..." and "I'm not a ..." as denials. Japanese still needs three (#3240).
+
 ## 1.5.2 — 2026-12-18
 
 max-ten reads more of an English sentence's commas as list or citation punctuation rather than clause commas:
