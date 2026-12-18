@@ -1,7 +1,7 @@
 // A word whose inner capitals spell out an acronym in the bracket after it: "axle (Axis-guided eXperience ELicitation)".
 // The writer capitalised those letters on purpose to show where the acronym comes from; the word is not a variant of the
-// same word written plainly elsewhere. The bracket may also hold the acronym: "Astrophysics with MachinE Learning Simulations
-// (CAMELS)". Pure.
+// same word written plainly elsewhere. The bracket may also hold the acronym: "Records of Boats with MachinE Sensors
+// (RBMES)". Pure.
 
 const INNER_CAPITAL = /^.\p{Ll}*\p{Lu}/u;
 const ACRONYM_BEFORE = /(?:^|[^\p{L}])(\p{L}{2,8})\s*\($/u;
