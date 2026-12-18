@@ -135,6 +135,9 @@ const SET_PHRASE_LEXICON = "particle-run-set-phrase";
 /** どれを指すかだけを言う語（他の）。直後の「の」は名詞を名詞の中に入れない。 */
 const DETERMINER_LEXICON = "particle-run-determiner";
 
+/** 名詞に付いて種類も言う語（別）の組。 */
+const SUFFIX_GROUP = "suffix";
+
 /** いつかだけを言う語（現在）。直後の「の」が連なりの最後の名詞に係るとき（アクターの現在の状態）は、その名詞と一つの名前に読む。 */
 const TIME_WORD_LEXICON = "particle-run-time-word";
 
@@ -143,15 +146,20 @@ type Phrases = {
   readonly boundWords: readonly string[];
   readonly setPhrases: readonly string[];
   readonly determiners: readonly string[];
+  readonly suffixDeterminers: readonly string[];
   readonly timeWords: readonly string[];
 };
 
 /** 数えない助詞（番号をつなぐ「の」、敬って呼ぶ語や置き場所を言う語の前の「の」、決まった言い回しの中の「の」、他の）を除いた語。 */
-const chainTokens = (tokens: readonly Token[], numbering: UncountedWords, { boundWords, setPhrases, determiners, timeWords }: Phrases): readonly Token[] => {
+const chainTokens = (
+  tokens: readonly Token[],
+  numbering: UncountedWords,
+  { boundWords, setPhrases, determiners, suffixDeterminers, timeWords }: Phrases,
+): readonly Token[] => {
   const uncounted = new Set([
     ...boundWordParticles(tokens, numbering.particles, boundWords),
     ...setPhraseParticles(tokens, numbering.particles, setPhrases),
-    ...determinerParticles(tokens, numbering.particles, determiners),
+    ...determinerParticles(tokens, numbering.particles, determiners, suffixDeterminers),
     ...timeWordParticles(tokens, numbering.particles, timeWords),
   ]);
   const counted = countedTokens(tokens, numbering);
@@ -165,10 +173,12 @@ export const doubledParticle: Detector = (doc, options): Finding[] => {
   const titles = [...externalLinkTitleSpans(doc.source, doc.links), ...referenceListSpans(doc.source, headings)];
   const breaks = (doc.lexicons[RUN_BREAK_LEXICON] ?? []).map((entry) => entry.pattern);
   const numbering = uncountedWordsOf(doc.lexicons, nesting);
+  const determinerWords = doc.lexicons[DETERMINER_LEXICON] ?? [];
   const phrases: Phrases = {
     boundWords: [HONORIFIC_GROUP_LEXICON, POSITION_LEXICON].flatMap((id) => (doc.lexicons[id] ?? []).map((entry) => entry.pattern)),
     setPhrases: (doc.lexicons[SET_PHRASE_LEXICON] ?? []).map((entry) => entry.pattern),
-    determiners: (doc.lexicons[DETERMINER_LEXICON] ?? []).map((entry) => entry.pattern),
+    determiners: determinerWords.filter((entry) => entry.group !== SUFFIX_GROUP).map((entry) => entry.pattern),
+    suffixDeterminers: determinerWords.filter((entry) => entry.group === SUFFIX_GROUP).map((entry) => entry.pattern),
     timeWords: (doc.lexicons[TIME_WORD_LEXICON] ?? []).map((entry) => entry.pattern),
   };
   const prose = doc.prose ?? doc.source;

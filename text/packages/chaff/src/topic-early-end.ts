@@ -1,0 +1,186 @@
+// More places a topic's (〜は) own clause ends before the sentence does, each read from one mark of form: the bracket the topic
+// stands in closes, the writer turns to a request, the same topic is said again. Pure: tokens in, yes or no out.
+import type { Token } from "./plugin.ts";
+import {
+  NOMINAL,
+  PREDICATE,
+  endsOnCopulaOrBeing,
+  finalGaAfter,
+  isCleftTopic,
+  isComma,
+  isCopulaContinuing,
+  isOwnNoun,
+  isParticle,
+  isPoliteGa,
+  newTopicAfter,
+  nextClause,
+  ownTopicAfter,
+  subjectBetween,
+} from "./topic-tokens.ts";
+
+const OPENING = /[([{（〔［【｛〈《]/gu;
+const CLOSING = /[)\]}）〕］】｝〉》]/gu;
+
+/** How many brackets these tokens leave open (negative: how many they close that were open before them). */
+const opened = (tokens: readonly Token[]): number =>
+  tokens.reduce((sum, { surface }) => sum + (surface.match(OPENING)?.length ?? 0) - (surface.match(CLOSING)?.length ?? 0), 0);
+
+/** The topic stands inside a bracket still open before it. A closing mark with no opening one (1) of a list item) opens nothing. */
+const isInBracket = (tokens: readonly Token[], topic: number): boolean =>
+  tokens.slice(0, topic).reduce((depth, token) => Math.max(0, depth + opened([token])), 0) > 0;
+
+/**
+ * （傷んだ本は別の棚に移します）, （去年の分は除く。）: a topic inside a note in brackets is said within them, up to the note's full
+ * stop or the closing bracket. A note with no predicate (係の人（休みの日は、当番の人）が…) is read past, as before.
+ */
+const closesWithItsBracket = (tokens: readonly Token[], topic: number, at: number): boolean => {
+  const next = tokens[at + 1];
+  if (next === undefined || (next.surface !== "。" && opened([next]) >= 0)) return false;
+  const inside = tokens.slice(topic + 1, at + 1);
+  const depths = inside.map((_, index) => opened(inside.slice(0, index + 1)));
+  if (depths.some((depth) => depth < 0) || (depths.at(-1) ?? 0) !== 0) return false;
+  return inside.some((token) => token.pos === "VERB" || token.pos === "AUX") && isInBracket(tokens, topic);
+};
+
+/** A noun and は straight after the comma (貸出は): the next topic of a row. */
+const nameTopicAt = (tokens: readonly Token[], comma: number): boolean => {
+  const end = tokens.findIndex((token, index) => index > comma && !isOwnNoun(token));
+  return end > comma + 1 && tokens[end] !== undefined && isParticle(tokens[end], "は");
+};
+
+/** The tokens outside brackets: 三千人（前の年は二千人） is 三千人. */
+const outsideBrackets = (tokens: readonly Token[]): readonly Token[] =>
+  tokens.filter((token, at) => opened([token]) === 0 && opened(tokens.slice(0, at)) === 0);
+
+/** 来館者は三千人（…）、貸出は四万冊、…となりました: a row of topics, each with its value straight after it. 私は今日、 names a time, not a value. */
+const closesWithItsValue = (tokens: readonly Token[], topic: number, at: number): boolean => {
+  if (!isComma(tokens[at + 1]) || !nameTopicAt(tokens, at + 1)) return false;
+  const value = outsideBrackets(tokens.slice(topic + 1, at + 1));
+  return value.length > 0 && value.every((token) => NOMINAL.has(token.pos) || token.pos === "NUM") && value.at(-1)?.features?.["Adverbial"] !== "Yes";
+};
+
+/** 春の来館者は三千人となり、…一年の来館者は一万人となりました: the topic becomes one thing, and a new topic becomes another at the end. */
+const closesBeforeOtherBecoming = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
+  tokens[at]?.surface === "なり" &&
+  tokens[at].lemma === "なる" &&
+  isComma(tokens[at + 1]) &&
+  !subjectBetween(tokens, topic, at) &&
+  ownTopicAfter(tokens, at + 1, last) &&
+  tokens.slice(Math.max(at, last - 3), last + 1).some((token) => token.pos === "VERB" && token.lemma === "なる");
+
+/** The verbs of a belief the passive reports (〜とされ, 〜と考えられ). */
+const BELIEVING = new Set(["する", "考える", "言う", "思う", "見る"]);
+
+/** 〜に広く住んでいるとされ、…群れの姿が報告されている: what is believed of the topic is said, and the final predicate has a subject of its own. */
+const closesWithBelief = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
+  tokens[at]?.features?.["Voice"] === "Pass" &&
+  tokens[at].pos === "AUX" &&
+  isComma(tokens[at + 1]) &&
+  BELIEVING.has(tokens[at - 1]?.lemma ?? "") &&
+  tokens[at - 2]?.surface === "と" &&
+  !subjectBetween(tokens, topic, at) &&
+  finalGaAfter(tokens, at, last);
+
+/** The words after a copula's では: ではない, ではありません, ではございません. */
+const NEGATED = new Set(["ない", "無い", "ある", "ござる"]);
+
+/** 北の倉庫では、 / 図書館では: the first は of the clause stands on a noun and で, with no predicate before it. 専門書ではありません is a copula. */
+const placeTopicFollows = (tokens: readonly Token[], comma: number, last: number): boolean => {
+  const clause = nextClause(tokens, comma, last);
+  const wa = clause.findIndex((token) => isParticle(token, "は"));
+  if (wa < 2 || clause[wa - 1]?.surface !== "で" || !isOwnNoun(clause[wa - 2])) return false;
+  const isCopula = NEGATED.has(clause[wa + 1]?.lemma ?? "");
+  return !isCopula && !clause.slice(0, wa - 1).some((token) => PREDICATE.has(token.pos));
+};
+
+/** A cleft's topic outside brackets after at (〜が重視されるのは、). */
+const cleftFollows = (tokens: readonly Token[], at: number, last: number): boolean =>
+  tokens.some((token, index) => index > at && index < last && isParticle(token, "は") && isCleftTopic(tokens, index) && opened(tokens.slice(at, index)) === 0);
+
+/** が of contrast and a comma. */
+const isGa = (tokens: readonly Token[], at: number): boolean => tokens[at]?.surface === "が" && tokens[at].pos === "SCONJ" && isComma(tokens[at + 1]);
+
+/**
+ * 〜であり、北の倉庫では、… / 〜に書き込まれるが、図書館では、… / 〜工夫であり、…大切にされるのは、…: another place, or a cleft, is the topic
+ * of the rest. 〜布であり、日の光との関係では…布である says two things of one topic.
+ */
+const closesBeforeOtherFrame = (tokens: readonly Token[], topic: number, at: number, last: number): boolean => {
+  const continues = isCopulaContinuing(tokens, at);
+  if ((!continues && (!isGa(tokens, at) || isPoliteGa(tokens, at))) || newTopicAfter(tokens, topic, at)) return false;
+  if (continues && cleftFollows(tokens, at, last)) return true;
+  return placeTopicFollows(tokens, at + 1, last) && !(continues && endsOnCopulaOrBeing(tokens, last));
+};
+
+const ACT_NOUNS = new Set(["こと", "事"]);
+
+/** 〜を使うことは考えていないと思うが、: what is said of an act made a noun ends at the contrast, as it does at a polite 〜ますが. */
+const closesActWithContrast = (tokens: readonly Token[], topic: number, at: number): boolean =>
+  ACT_NOUNS.has(tokens[topic - 1]?.surface ?? "") && PREDICATE.has(tokens[topic - 2]?.pos ?? "") && isGa(tokens, at) && !subjectBetween(tokens, topic, at);
+
+/** 〜ておりまして、: the polite 〜ており、, before a subject or a topic of its own. */
+const closesWithPoliteContinuing = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
+  tokens[at]?.surface === "て" &&
+  tokens[at - 1]?.surface === "まし" &&
+  tokens[at - 2]?.lemma === "おる" &&
+  isComma(tokens[at + 1]) &&
+  !newTopicAfter(tokens, topic, at) &&
+  (ownTopicAfter(tokens, at + 1, last) || finalGaAfter(tokens, at, last));
+
+/** 〜は、なぜかというと、 / 〜はどんな話だったのかというところを: the topic is asked about at once; a comma may stand straight after は. */
+const closesAsQuestion = (tokens: readonly Token[], topic: number, at: number): boolean => {
+  if (tokens[at]?.surface !== "か") return false;
+  const asks = tokens[at + 1]?.surface === "という" || (tokens[at + 1]?.surface === "と" && tokens[at + 2]?.lemma === "いう");
+  return asks && !tokens.slice(topic + 2, at).some(isComma) && !subjectBetween(tokens, topic, at);
+};
+
+const isWa = (token: Token | undefined): boolean => token !== undefined && isParticle(token, "は");
+
+/** Where the run of nouns before the は at topic starts. */
+const nameStart = (tokens: readonly Token[], topic: number): number => tokens.slice(0, topic).findLastIndex((token) => !NOMINAL.has(token.pos)) + 1;
+
+const nameAt = (tokens: readonly Token[], topic: number): string =>
+  tokens
+    .slice(nameStart(tokens, topic), topic)
+    .map((token) => token.surface)
+    .join("");
+
+/** 私は引っ越しが多いですから、…と聞いても、私は納得できない: the same name is the topic again after a comma, so its first clause ended at the last one before. */
+const closesBeforeRestatedTopic = (tokens: readonly Token[], topic: number, at: number, last: number): boolean => {
+  const endsAt = (index: number): boolean => PREDICATE.has(tokens[index]?.pos ?? "") && isComma(tokens[index + 1]);
+  if (!endsAt(at)) return false;
+  const name = nameAt(tokens, topic);
+  const isAgain = (index: number): boolean =>
+    index > at + 2 && index < last && isWa(tokens[index]) && nameAt(tokens, index) === name && isComma(tokens[nameStart(tokens, index) - 1]);
+  const again = tokens.findIndex((_, index) => isAgain(index));
+  return name !== "" && again !== -1 && !tokens.some((_, index) => index > at && index < again && endsAt(index));
+};
+
+const REASONS = new Set(["から", "ので"]);
+
+/** Enough of the sentence's last words to spell any request ending (お願い申し上げます). */
+const REQUEST_WORDS = 6;
+
+/** 日程は次のとおりですので、…お知らせください: a polite reason, and the rest asks the reader to do something. The comma may be left out. */
+const closesBeforeRequest = (tokens: readonly Token[], at: number, last: number, requests: readonly string[]): boolean => {
+  if (tokens[at]?.pos !== "SCONJ" || !REASONS.has(tokens[at].surface)) return false;
+  const before = tokens[at - 1];
+  if (before?.pos !== "AUX" || (before.lemma !== "ます" && before.lemma !== "です")) return false;
+  const ending = tokens
+    .slice(Math.max(at + 1, last - REQUEST_WORDS), last + 1)
+    .map((token) => token.surface)
+    .join("");
+  return requests.some((request) => ending.endsWith(request));
+};
+
+/** Whether the topic's own clause ends at at, by one of the marks above. requests: the endings of a request to the reader (the topic-request-ending lexicon). */
+export const closesEarly = (tokens: readonly Token[], topic: number, at: number, last: number, requests: readonly string[] = []): boolean =>
+  closesWithItsBracket(tokens, topic, at) ||
+  closesWithItsValue(tokens, topic, at) ||
+  closesBeforeOtherBecoming(tokens, topic, at, last) ||
+  closesWithBelief(tokens, topic, at, last) ||
+  closesBeforeOtherFrame(tokens, topic, at, last) ||
+  closesActWithContrast(tokens, topic, at) ||
+  closesWithPoliteContinuing(tokens, topic, at, last) ||
+  closesAsQuestion(tokens, topic, at) ||
+  closesBeforeRestatedTopic(tokens, topic, at, last) ||
+  closesBeforeRequest(tokens, at, last, requests);
