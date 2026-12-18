@@ -1,4 +1,4 @@
-// Words read by their letters though they are not all capitals: an initialism with a short tail (UUIDv7, SIAv2), a letter
+// Words read by their letters though they are not all capitals: an initialism with a short tail (UUIDv7, FTAv2), a letter
 // on its own (an n-1 cluster), the name of an enzyme no one can say as a word (MstII). Pure.
 
 const INITIALISM_WITH_TAIL = /^(\p{Lu}{3,})\p{Ll}{1,2}$/u;

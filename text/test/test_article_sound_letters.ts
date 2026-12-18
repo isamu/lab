@@ -15,7 +15,7 @@ before(async () => {
 describe("letter-read-word", () => {
   it("the head of an initialism with a short tail", () => {
     assert.equal(initialismHead("UUIDv"), "UUID");
-    assert.equal(initialismHead("SIAv"), "SIA");
+    assert.equal(initialismHead("FTAv"), "FTA");
     assert.equal(initialismHead("APIs"), "API");
     assert.equal(initialismHead("UUID"), undefined);
     assert.equal(initialismHead("IPv"), undefined);
@@ -39,7 +39,7 @@ describe("letter-read-word", () => {
 describe("article-sound: words read by their letters", () => {
   [
     "Make a UUIDv7 value here.",
-    "We run an SIAv2 service.",
+    "We run an FTAv2 service.",
     "It works with an n-1 cluster.",
     "Cut it with an MstII digest.",
     "Take the mean of the eight a indices.",
@@ -48,7 +48,7 @@ describe("article-sound: words read by their letters", () => {
       assert.equal(found(source), 0);
     });
   });
-  ["We run a SIAv2 service.", "It works with a n-1 cluster.", "We ate a apple today.", "We met an user today."].forEach((source) => {
+  ["We run a FTAv2 service.", "It works with a n-1 cluster.", "We ate a apple today.", "We met an user today."].forEach((source) => {
     it(`invalid: ${source}`, () => {
       assert.equal(found(source), 1);
     });
