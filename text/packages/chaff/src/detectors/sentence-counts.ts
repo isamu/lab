@@ -6,6 +6,7 @@ import { laterAlternatives, laterJoined } from "../alternative-words.ts";
 import { isContrastiveGa } from "./adversative-ga.ts";
 import { isFlattenedTable } from "./sentence-parts.ts";
 import { bareListCommas } from "./bare-word-list.ts";
+import { numberedListCommas } from "./numbered-list-commas.ts";
 import { asideCommas, emptyItemCommas, seriesCommas } from "./series-commas.ts";
 import { itemSemicolons, largestPiece } from "./sentence-pieces.ts";
 import { runOnSeriesCommas } from "./series-run-on.ts";
@@ -140,7 +141,7 @@ const itemEndBefore = (at: number, tokens: readonly Token[]): number => {
 /** The index of the token the next item starts with, past spaces. */
 const itemStartAfter = (at: number, tokens: readonly Token[]): number => tokens.findIndex((token, index) => index > at && !isSpace(token));
 
-/** A prefix bound to the noun after it (第I, 各部署) starts a noun. */
+/** A prefix bound to the noun after it (第I, 第 8 条, 各部署) starts a noun. */
 const isBoundPrefix = (token: Token | undefined): boolean => token?.features?.["Bound"] === "Yes" && token.pos === "ADJ";
 
 /** A dependent noun (こと, よう, ため) ends a clause, not a listed item, when a prefixed noun follows (取り組むよう、ご指示). */
@@ -159,7 +160,7 @@ const itemHeadAfter = (at: number, tokens: readonly Token[], leads: ReadonlySet<
 
 const startsNoun = (at: number, tokens: readonly Token[], itemEnd: Token | undefined, leads: ReadonlySet<string>): boolean => {
   const start = itemHeadAfter(at, tokens, leads);
-  return isNominal(tokens[start]) || (isBoundPrefix(tokens[start]) && isNominal(tokens[start + 1]) && !isDependentNoun(itemEnd));
+  return isNominal(tokens[start]) || (isBoundPrefix(tokens[start]) && isNominal(tokens[itemStartAfter(start, tokens)]) && !isDependentNoun(itemEnd));
 };
 
 const QUOTE_CLOSERS: ReadonlySet<string> = new Set(["」", "』"]);
@@ -216,6 +217,7 @@ export const sentenceCommaCount: Detector = (doc, options): Finding[] => {
       listed.get(tokens) ??
       new Set([
         ...bareListCommas(tokens, isComma),
+        ...numberedListCommas(tokens, isComma),
         ...seriesCommas(tokens, isComma, series),
         ...emptyItemCommas(tokens, isComma),
         ...asideCommas(tokens, isComma, asides),
