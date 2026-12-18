@@ -347,3 +347,27 @@ describe("unbalanced-bracket: a title's open bracket for its date", () => {
     assert.equal(findingsOf("[1861-62\n\nMore.\n", en, "a.txt").length, 1);
   });
 });
+
+describe("unbalanced-bracket: a table cell closes its own brackets", () => {
+  const table = (...rows: readonly string[]): string => ["| Week | Event |", "| --- | --- |", ...rows, ""].join("\n");
+
+  it("reports a bracket left open, one that closes nothing, and one closed at another width", () => {
+    assert.deepEqual(findingsOf(table("| 3 (August 4 | Harbour closes |"), en), ['"(" is never closed']);
+    assert.deepEqual(findingsOf(table("| 3 | Harbour closes] |"), en), ['"]" closes nothing that was opened']);
+    assert.deepEqual(findingsOf(table("| 3 | 港を閉める（予定) |")), ["「（」を「)」で閉じています（全角と半角が違います）"]);
+  });
+
+  it("does not pair a bracket across two cells", () => {
+    assert.deepEqual(findingsOf(table("| 3 (August 4 | Harbour closes) |"), en), ['"(" is never closed', '")" closes nothing that was opened']);
+  });
+
+  it("leaves whole pairs, labels, code, links and an escaped bar alone", () => {
+    const rows = ["| 3 (August 4) | 1) Harbour closes |", "| 4 | `close(` |", "| 5 | [the rota](https://example.com/a_(b)) |", "| 6 | (open \\| closed) |"];
+    assert.deepEqual(findingsOf(table(...rows), en), []);
+  });
+
+  it("does not read a table inside a code block or a quotation", () => {
+    assert.deepEqual(findingsOf(["```", table("| 3 (August 4 | Harbour closes |"), "```", ""].join("\n"), en), []);
+    assert.deepEqual(findingsOf("> | Week | Event |\n> | --- | --- |\n> | 3 (August 4 | Closed |\n", en), []);
+  });
+});
