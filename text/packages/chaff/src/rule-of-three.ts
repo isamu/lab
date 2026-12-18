@@ -7,6 +7,7 @@ import type { BulletList } from "./plugin.ts";
  * 2 つでも測る。生成文の報告書は「要因 3 つ」「提言 3 つ」の 2 つの箇条書きで終わることが多く、人の文書で 2 つとも 3 項目は少ない。
  * 本文の最初の文より前の箇条書き（題・日付・見出しのすぐ下の要点や概要）は数えない。項目の数はサイトの型が決めている。
  * どの項目も「札：数」の内訳も、どの項目も 3 文以上ある箇条書きも、ちょうど 3 項目とは数えない。
+ * 2 つしかないときは、どちらかが短い名前だけの箇条書き（選択肢、書誌の欄）なら報告しない。
  */
 export type ThreeShare = { readonly count: number; readonly total: number; readonly share: number; readonly first: BulletList };
 
@@ -85,6 +86,13 @@ export const isParagraphItems = (list: BulletList, sentenceStarts: readonly numb
   list.itemSpans.length > 0 &&
   list.itemSpans.every((item) => sentenceStarts.filter((start) => start >= item.start && start < item.end).length >= MIN_ITEM_SENTENCES);
 
+/**
+ * どの項目も札の長さに収まる箇条書き（選べる方法の名前、本の作者・発売日・体裁）。並べるものの数で項目の数が決まる。
+ * 2 つのうち 1 つがこれだと、癖を示す箇条書きは 1 つしか残らない。
+ */
+const isBareNames = (source: string, list: BulletList): boolean =>
+  list.itemSpans.length > 0 && list.itemSpans.every((item) => source.slice(item.start, item.end).replace(ITEM_MARKER, "").trim().length <= MAX_LABEL);
+
 const isExactlyThree = (source: string, list: BulletList, openWords: readonly string[], sentenceStarts: readonly number[]): boolean =>
   list.items.length === THREE && !continuesBeyond(source, list, openWords) && !isFigureBreakdown(source, list) && !isParagraphItems(list, sentenceStarts);
 
@@ -101,6 +109,7 @@ export const threeShare = (
   const threes = lists.filter((list) => isExactlyThree(source, list, openWords, sentenceStarts));
   const first = threes[0];
   if (lists.length < MIN_LISTS || first === undefined) return undefined;
+  if (lists.length === MIN_LISTS && lists.some((list) => isBareNames(source, list))) return undefined;
   const share = Math.round((threes.length / lists.length) * PERCENT);
   const reported = lists.length < MIN_LISTS_FOR_SHARE ? threes.length === lists.length : share > limit;
   return reported ? { count: threes.length, total: lists.length, share, first } : undefined;
