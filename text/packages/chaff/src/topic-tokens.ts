@@ -41,10 +41,10 @@ const isNarrowedPart = (tokens: readonly Token[], at: number): boolean =>
 /** The word before at heads a subject of its own: a noun (法律は), or a part a の phrase narrows (処理のほとんどは). */
 export const headsSubject = (tokens: readonly Token[], at: number): boolean => isOwnNoun(tokens[at - 1]) || isNarrowedPart(tokens, at - 1);
 
-/** は on a compound particle after a noun of its own (販売については, 販売に関しては): a topic of its own, as 販売は is. */
+/** は on a compound particle after a noun of its own (販売については, 販売に関しては) or a question (どう処理しているかについては): a topic of its own. */
 const isPhraseTopicAt = (tokens: readonly Token[], at: number, phraseParticles: readonly string[]): boolean => {
   const particle = tokens[at - 1];
-  return particle?.pos === "ADP" && phraseParticles.includes(particle.surface) && isOwnNoun(tokens[at - 2]);
+  return particle?.pos === "ADP" && phraseParticles.includes(particle.surface) && (isOwnNoun(tokens[at - 2]) || tokens[at - 2]?.surface === "か");
 };
 
 /** A subject of its own at at: は on its head anywhere, or が on its head when lastComma is before it (-1 to take every が). */

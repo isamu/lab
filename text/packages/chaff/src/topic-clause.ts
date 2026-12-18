@@ -24,6 +24,7 @@ import {
   copulaEndsBefore,
   isCleftTopic,
 } from "./topic-tokens.ts";
+import { closesFirstPredicate } from "./topic-first-predicate.ts";
 
 /** The nouns a restrictive であって leads to: 失業者であって、支援の必要がある者. */
 const RESTRICTED_HEADS = new Set(["者", "もの", "物", "方"]);
@@ -333,7 +334,8 @@ export const topicClauseEnd = (tokens: readonly Token[], topic: number, last: nu
     closesAfterPredicate(tokens, topic, at, words) ||
     closesWithItemMark(tokens, at) ||
     closesCleftInNounPhrase(tokens, topic, at, last) ||
-    closesTopicInNounClause(tokens, topic, at, last);
+    closesTopicInNounClause(tokens, topic, at, last) ||
+    closesFirstPredicate(tokens, topic, at, last);
   const end = tokens.findIndex((_, at) => at > topic && at < last && closes(at));
   return end === -1 ? undefined : end;
 };
