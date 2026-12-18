@@ -1,13 +1,6 @@
 import type { Detector, Finding, ProseDocument, StructureNode } from "../plugin.ts";
-import {
-  definedTerms,
-  unusedDefinitions,
-  usesBeforeDefinition,
-  type BodyText,
-  type DefinedTerm,
-  type IsTitle,
-  type Mentioned,
-} from "../structure/definition-use.ts";
+import type { BodyText } from "../structure/body-text.ts";
+import { definedTerms, unusedDefinitions, usesBeforeDefinition, type DefinedTerm, type IsTitle, type Mentioned } from "../structure/definition-use.ts";
 import { titleLineNumbers } from "../structure/title-lines.ts";
 import { contentsLineNumbers } from "../structure/contents-lines.ts";
 import { alertLineNumbers } from "../structure/alert-lines.ts";

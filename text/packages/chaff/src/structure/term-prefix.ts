@@ -1,4 +1,4 @@
-import type { BodyText } from "./definition-use.ts";
+import type { BodyText } from "./body-text.ts";
 
 /**
  * 定義した語の頭の語（本・本件）を、同じ組のほかの語に替えた形。「本業務」と定義して「本件業務」と書くと、

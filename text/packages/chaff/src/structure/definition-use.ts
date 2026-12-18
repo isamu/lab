@@ -2,6 +2,7 @@ import type { Span, StructureNode } from "../plugin.ts";
 import { escapeRegExp } from "../orthography.ts";
 import { inDocumentOrder } from "./issues.ts";
 import { isTitleWords } from "./contents-lines.ts";
+import { sentenceAt, type BodyText } from "./body-text.ts";
 import { verbFormsOf } from "./gerund-phrase.ts";
 import { pointsAhead, type ForwardReference } from "./forward-reference.ts";
 import { citesSourceBefore, sourcedInBracket, type SourceReading } from "./term-source.ts";
@@ -28,9 +29,6 @@ export type DefinedTerm = { readonly term: string; readonly span: Span; readonly
 export type Mentioned = (start: number, end: number) => boolean;
 
 const NEVER_MENTIONED: Mentioned = () => false;
-
-/** 本文の一続き（文）。start は文書の中の位置。 */
-export type BodyText = { readonly start: number; readonly text: string };
 
 export type TermUse = { readonly term: DefinedTerm; readonly offset: number };
 
@@ -141,21 +139,6 @@ export const unusedDefinitions = (
  */
 const quotesExamples = (groups: readonly TermGroup[], texts: readonly BodyText[], mentioned: Mentioned): boolean =>
   !groups.some((group) => group.first.bare === true && usesOf(group.first.term, texts, group.spans, "loose", mentioned).length > 0);
-
-/** offset を含む文。texts は start の昇順で、二分探索で引く。 */
-const sentenceAt = (texts: readonly BodyText[], offset: number): BodyText | undefined => {
-  let low = 0;
-  let high = texts.length - 1;
-  while (low <= high) {
-    const middle = (low + high) >> 1;
-    const body = texts[middle];
-    if (body === undefined) return undefined;
-    if (offset < body.start) high = middle - 1;
-    else if (offset >= body.start + body.text.length) low = middle + 1;
-    else return body;
-  }
-  return undefined;
-};
 
 /** 見出しの長さの上限。句点の無い長い行（箇条の項目）は見出しと読まない。 */
 const RUN_IN_HEADING_MAX = 40;

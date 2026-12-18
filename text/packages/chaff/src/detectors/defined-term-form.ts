@@ -2,7 +2,8 @@
 // definitions come from the document's structure tree (以下「甲」という, ("Seller")); which words may stand in a long
 // name is read from the tokens' parts of speech.
 import { inEntryOfTerm, opensEntryOfTerm } from "./term-mention-sentence.ts";
-import { definedTerms, usesOf, type BodyText, type DefinedTerm } from "../structure/definition-use.ts";
+import type { BodyText } from "../structure/body-text.ts";
+import { definedTerms, usesOf, type DefinedTerm } from "../structure/definition-use.ts";
 import { escapeRegExp } from "../orthography.ts";
 import { prefixGroupsOf, prefixVariants, variantUses } from "../structure/term-prefix.ts";
 import { quoteAt } from "./structure-tree.ts";

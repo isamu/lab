@@ -1,4 +1,5 @@
-import type { BodyText, DefinedTerm } from "./definition-use.ts";
+import type { BodyText } from "./body-text.ts";
+import type { DefinedTerm } from "./definition-use.ts";
 import { isGenericPlural, isPartitivePlural } from "./generic-role.ts";
 
 /**
