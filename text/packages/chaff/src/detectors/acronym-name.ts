@@ -159,6 +159,15 @@ export const postalAddressSpans = (text: string, suffixes: readonly string[], st
 export const capitalPhraseSpans = (text: string, phrases: readonly string[]): Span[] =>
   phrases.length === 0 ? [] : spansOf(text, new RegExp(`${EDGE_BEFORE}${oneOf(phrases)}${EDGE_AFTER}`, "gu"));
 
+/**
+ * 大文字で書いた見出しの語の前の、大文字の冠詞や限定の語（ARTICLE 2 THE HARBOUR の THE）。語をそのまま大きく書いただけで、略語
+ * ではない。後ろが 3 文字までの大文字（THE QPV）や小文字なら外さない。
+ */
+export const capitalDeterminerSpans = (text: string, determiners: readonly string[]): Span[] => {
+  const capitals = determiners.filter((word) => word.length > 1).map((word) => word.toUpperCase());
+  return spansOf(text, new RegExp(String.raw`${EDGE_BEFORE}${oneOf(capitals)}(?=\s+\p{Lu}{4,}${EDGE_AFTER})`, "gu"));
+};
+
 /** 大文字で終わる製品の名前（Adobe Acrobat Reader DC）。日本語の文では仮名が続く（Reader DCのダウンロード）ので、英字と数字だけを語の続きと見る。 */
 export const productNameSpans = (text: string, names: readonly string[]): Span[] =>
   names.length === 0 ? [] : spansOf(text, new RegExp(String.raw`(?<![A-Za-z0-9_&])${oneOf(names)}(?![A-Za-z0-9_&])`, "gu"));
@@ -169,6 +178,7 @@ export const nameSpansOf =
   (text: string): Span[] => [
     ...companyNameSpans(text, words.legalForms, words.determiners),
     ...japaneseCompanyNameSpans(text, words.companyForms),
+    ...capitalDeterminerSpans(text, words.determiners),
     ...currencySymbolSpans(text),
     ...trademarkSpans(text),
     ...citationSpans(text, words.citationSeries),

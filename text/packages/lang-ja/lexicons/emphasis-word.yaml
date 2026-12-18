@@ -7,3 +7,4 @@ entries:
   - pattern: "AND"
   - pattern: "ONLY"
   - pattern: "NEW"
+  - pattern: "LOGO"
