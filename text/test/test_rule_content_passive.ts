@@ -26,7 +26,9 @@ describe("agentless-passive (ja): 決まりの中身を言う受動", () => {
     "報告は月末までに行うこととされていた。",
     "改正した条例は来年4月1日に施行されます。",
     "新しい規則はすでに施行されている。",
-  ].forEach((text) => it(`指さない: ${text}`, () => assert.equal(reported(text), false)));
+  ].forEach((text) => {
+    it(`指さない: ${text}`, () => assert.equal(reported(text), false));
+  });
 
   [
     "会議の結果、作業を来月に延ばすこととされた。",
@@ -36,5 +38,7 @@ describe("agentless-passive (ja): 決まりの中身を言う受動", () => {
     "開始の日が見直された。",
     "新しい条例が施行された。",
     "新しい会員が登録された。",
-  ].forEach((text) => it(`指す: ${text}`, () => assert.equal(reported(text), true)));
+  ].forEach((text) => {
+    it(`指す: ${text}`, () => assert.equal(reported(text), true));
+  });
 });
