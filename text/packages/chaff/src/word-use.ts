@@ -139,9 +139,13 @@ const isMeansUse = (word: InContext, means: ReadonlySet<string>, unheld: Readonl
 const isLightVerbAfterQuotative = ({ token, previous }: InContext, lightVerbs: ReadonlySet<string>): boolean =>
   token.pos === "VERB" && lightVerbs.has(token.lemma ?? "") && previous?.pos === "ADP" && previous.surface === QUOTATIVE;
 
+/** A noun and the なく written onto it that close an adverbial phrase (欠かすことなく), not followed by て (ことなくて, the adjective's own form). */
+const isAdverbialNegation = ({ token, previous, following }: InContext, adverbials: ReadonlySet<string>): boolean =>
+  token.pos === "ADJ" && isTouching(previous, token) && adverbials.has(`${previous?.surface ?? ""}${token.surface}`) && !TE.has(following?.[0]?.surface ?? "");
+
 /**
  * The lexicons that set a word's use apart: idioms (気をつける), conjunctions (あわせて、), judging (〜とみられる), katakana
- * spellings that name a sense of their own (モノ for goods), 以て (〜でもって) and light verbs (〜といたします).
+ * spellings that name a sense of their own (モノ for goods), 以て (〜でもって), light verbs (〜といたします) and set adverbial endings (〜ことなく).
  */
 export type Uses = {
   readonly idioms: ReadonlySet<string>;
@@ -151,6 +155,7 @@ export type Uses = {
   readonly means: ReadonlySet<string>;
   readonly unheld: ReadonlySet<string>;
   readonly lightVerbs: ReadonlySet<string>;
+  readonly adverbials: ReadonlySet<string>;
 };
 
 /** A verb written straight onto the verb after it (出来上る, 書き込む): the head of a compound verb, which keeps the compound's spelling. */
@@ -202,10 +207,10 @@ const helperUseOf = (word: InContext, lightVerbs: ReadonlySet<string>): string =
  * The two uses are compared apart, so a document that follows that convention is consistent. A suffix (業務用, 全員ぶん) is a third use:
  * it is not the dependent noun of the same reading (このように). The verb of an idiom (気をつける) is a fourth, and a
  * conjunction (あわせて、, さらに、) a fifth, a verb of judging (〜とみられる) a sixth, a katakana spelling with a sense of its own (モノ)
- * a seventh, the head of a compound verb (出来上る) an eighth, its tail (貼り付ける) a ninth, 以て (〜でもって) a tenth and a verb's stem in a list of verbs (撤回し、取り消し、) an eleventh. A light verb
- * after と (議題といたします) is a helper.
+ * a seventh, the head of a compound verb (出来上る) an eighth, its tail (貼り付ける) a ninth, 以て (〜でもって) a tenth, a verb's stem in a
+ * list of verbs (撤回し、取り消し、) an eleventh and a set adverbial ending (〜ことなく) a twelfth. A light verb after と (議題といたします) is a helper.
  */
-export const useOf = (word: InContext, { idioms, conjunctions, judging, senses, means, unheld, lightVerbs }: Uses): string => {
+export const useOf = (word: InContext, { idioms, conjunctions, judging, senses, means, unheld, lightVerbs, adverbials }: Uses): string => {
   if (isIdiomVerb(word, idioms)) return "idiom";
   if (isMeansUse(word, means, unheld)) return "means";
   if (isConjunctionUse(word, conjunctions)) return "conjunction";
@@ -215,6 +220,7 @@ export const useOf = (word: InContext, { idioms, conjunctions, judging, senses, 
   if (isCompoundVerbTail(word)) return "compound-tail";
   if (isKanaSuffix(word)) return "suffix";
   if (isVerbInList(word)) return "verb-in-list";
+  if (isAdverbialNegation(word, adverbials)) return "adverbial";
   return helperUseOf(word, lightVerbs);
 };
 
