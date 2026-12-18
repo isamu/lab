@@ -3,6 +3,7 @@ layer: L1
 status: stable
 how_to_find: caps-shouting
 word_list: caps-convention
+extra_word_lists: [caps-disclaimer]
 languages: [en]
 severity: info
 

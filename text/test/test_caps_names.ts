@@ -20,14 +20,12 @@ describe("isNameList, isSymbol", () => {
     ["OPEN", false],
     ["", false],
   ];
-  lists.forEach(([run, expected]) =>
-    it(run, () =>
-      assert.equal(
-        isNameList(run, (item) => item === "CREATE TABLE"),
-        expected,
-      ),
-    ),
-  );
+  lists.forEach(([run, expected]) => {
+    it(run, () => {
+      const found = isNameList(run, (item) => item === "CREATE TABLE");
+      assert.equal(found, expected);
+    });
+  });
   const symbols: readonly (readonly [string, boolean])[] = [
     ["N", true],
     ["III", true],
@@ -35,7 +33,11 @@ describe("isNameList, isSymbol", () => {
     ["MIX", false],
     ["OPEN", false],
   ];
-  symbols.forEach(([word, expected]) => it(word, () => assert.equal(isSymbol(word), expected)));
+  symbols.forEach(([word, expected]) => {
+    it(word, () => {
+      assert.equal(isSymbol(word), expected);
+    });
+  });
 });
 
 describe("disclaimerSpans", () => {
@@ -60,9 +62,15 @@ describe("all-caps-shouting: names, notation and disclaimers", () => {
     "The text reads C IV, N III, A B C for the lines.",
     "NOTES FOR THE REPORT 2031 TABLE:",
     "The note is given as is and\nTHE SENDER MAKES NO WARRANTY OF ANY KIND FOR THE DOOR AND THE GATE.",
-  ].forEach((source) => it(`valid: ${source.split("\n", 1)[0] ?? ""}`, () => assert.deepEqual(shouted(source), [])));
+  ].forEach((source) => {
+    it(`valid: ${source.split("\n", 1)[0] ?? ""}`, () => {
+      assert.deepEqual(shouted(source), []);
+    });
+  });
 
-  ["Please DO NOT OPEN THE GATE today.", "Please OPEN, SEND AND CLOSE THE NOTE today.", "So NOTES FOR THE REPORT 2031 matter."].forEach((source) =>
-    it(`invalid: ${source}`, () => assert.equal(shouted(source).length, 1)),
-  );
+  ["Please DO NOT OPEN THE GATE today.", "Please OPEN, SEND AND CLOSE THE NOTE today.", "So NOTES FOR THE REPORT 2031 matter."].forEach((source) => {
+    it(`invalid: ${source}`, () => {
+      assert.equal(shouted(source).length, 1);
+    });
+  });
 });
