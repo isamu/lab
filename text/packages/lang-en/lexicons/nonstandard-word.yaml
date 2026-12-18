@@ -59,3 +59,15 @@ entries:
     instead_of: all of a sudden
   - pattern: between you and I
     instead_of: between you and me
+  - pattern: first-come, first-serve
+    instead_of: first-come, first-served
+  - pattern: first come, first serve
+    instead_of: first come, first served
+  - pattern: first-come first-serve
+    instead_of: first-come, first-served
+  - pattern: first come first serve
+    instead_of: first come, first served
+  - pattern: first-come-first-serve
+    instead_of: first-come, first-served
+  - pattern: regardless if
+    instead_of: regardless of whether
