@@ -42,6 +42,82 @@ entries:
     rewrite: ご注意ください
   - pattern: ご参加してください
     rewrite: ご参加ください
+  - pattern: ご参照してください
+    rewrite: ご参照ください
+  - pattern: ご提出してください
+    rewrite: ご提出ください
+  - pattern: ご返信してください
+    rewrite: ご返信ください
+  - pattern: ご回答してください
+    rewrite: ご回答ください
+  - pattern: ご相談してください
+    rewrite: ご相談ください
+  - pattern: ご協力してください
+    rewrite: ご協力ください
+  - pattern: ご用意してください
+    rewrite: ご用意ください
+  - pattern: ご準備してください
+    rewrite: ご準備ください
+  - pattern: ご登録してください
+    rewrite: ご登録ください
+  - pattern: ご入力してください
+    rewrite: ご入力ください
+  - pattern: ご検討してください
+    rewrite: ご検討ください
+  - pattern: ご活用してください
+    rewrite: ご活用ください
+  - pattern: ご応募してください
+    rewrite: ご応募ください
+  - pattern: ご理解してください
+    rewrite: ご理解ください
+  - pattern: ご了承してください
+    rewrite: ご了承ください
+  - pattern: ご遠慮してください
+    rewrite: ご遠慮ください
+  - pattern: ご確認して下さい
+    rewrite: ご確認ください
+  - pattern: ご利用して下さい
+    rewrite: ご利用ください
+  - pattern: ご連絡して下さい
+    rewrite: ご連絡ください
+  - pattern: ご記入して下さい
+    rewrite: ご記入ください
+  - pattern: ご注意して下さい
+    rewrite: ご注意ください
+  - pattern: ご参加して下さい
+    rewrite: ご参加ください
+  - pattern: ご参照して下さい
+    rewrite: ご参照ください
+  - pattern: ご提出して下さい
+    rewrite: ご提出ください
+  - pattern: ご返信して下さい
+    rewrite: ご返信ください
+  - pattern: ご回答して下さい
+    rewrite: ご回答ください
+  - pattern: ご相談して下さい
+    rewrite: ご相談ください
+  - pattern: ご協力して下さい
+    rewrite: ご協力ください
+  - pattern: ご用意して下さい
+    rewrite: ご用意ください
+  - pattern: ご準備して下さい
+    rewrite: ご準備ください
+  - pattern: ご登録して下さい
+    rewrite: ご登録ください
+  - pattern: ご入力して下さい
+    rewrite: ご入力ください
+  - pattern: ご検討して下さい
+    rewrite: ご検討ください
+  - pattern: ご活用して下さい
+    rewrite: ご活用ください
+  - pattern: ご応募して下さい
+    rewrite: ご応募ください
+  - pattern: ご理解して下さい
+    rewrite: ご理解ください
+  - pattern: ご了承して下さい
+    rewrite: ご了承ください
+  - pattern: ご遠慮して下さい
+    rewrite: ご遠慮ください
   - pattern: お待ちしてください
     rewrite: お待ちください
   - pattern: 申される

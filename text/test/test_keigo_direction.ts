@@ -28,6 +28,13 @@ describe("humble-for-others: 謙譲語を相手の動作に使う", () => {
     assert.deepEqual(findingsOf(HUMBLE, "内容をご確認してください。\n"), ["「ご確認してください」は謙譲語を相手の動作に使っています"]);
   });
 
+  it("「ご〜してください」は、どの動作でも同じに言う", () => {
+    assert.deepEqual(findingsOf(HUMBLE, "詳しくは別紙をご参照してください。\n"), ["「ご参照してください」は謙譲語を相手の動作に使っています"]);
+    assert.deepEqual(findingsOf(HUMBLE, "申込書は窓口にご提出して下さい。\n"), ["「ご提出して下さい」は謙譲語を相手の動作に使っています"]);
+    assert.deepEqual(findingsOf(HUMBLE, "詳しくは別紙をご参照ください。申込書は窓口に提出してください。\n"), []);
+    assert.deepEqual(findingsOf(HUMBLE, "結果は後日ご連絡します。窓口でご説明しています。\n"), []);
+  });
+
   it("謙譲語に尊敬の「れる・られる」を付けた形", () => {
     assert.deepEqual(findingsOf(HUMBLE, "部長が申されたとおりです。\n"), ["「申される」は謙譲語を相手の動作に使っています"]);
     assert.deepEqual(findingsOf(HUMBLE, "先生が会場に参られました。\n"), ["「参られる」は謙譲語を相手の動作に使っています"]);
