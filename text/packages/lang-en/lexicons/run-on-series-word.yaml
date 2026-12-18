@@ -1,0 +1,26 @@
+# Words max-ten reads to find a series whose items run on past a few words ("to file any return, settle any claim, or pay any
+# fee"; "the stock is worn, broken, obsolete or no longer useful").
+# group: copula stands before a row of predicates ("are worn, broken or").
+# group: infinitive stands, as a modal does, before a row of bare verbs ("to breach, waive or amend").
+# group: example opens an example of what stands before it, not the next item ("the fees, including any tax, and").
+id: run-on-series-word
+language: en
+entries:
+  - pattern: is
+    group: copula
+  - pattern: are
+    group: copula
+  - pattern: was
+    group: copula
+  - pattern: were
+    group: copula
+  - pattern: be
+    group: copula
+  - pattern: been
+    group: copula
+  - pattern: being
+    group: copula
+  - pattern: to
+    group: infinitive
+  - pattern: including
+    group: example

@@ -51,7 +51,7 @@ const cutsOf = (sentence: Sentence, marks: ReadonlySet<string>, lexicon: Lexicon
 
 /**
  * The counted tokens of the part that holds the most, the sentence cut at `itemCuts` and at the cuts of its semicolon list.
- * The commas before numbered items are set aside when they are most of the sentence's, or most of one part's.
+ * The commas before numbered items, and those `inSeries` names, are set aside when they are most of the sentence's, or of one part's.
  */
 export const largestListPart = (
   sentence: Sentence,
@@ -59,7 +59,8 @@ export const largestListPart = (
   itemCuts: readonly number[],
   marks: ReadonlySet<string>,
   lexicon: Lexicon,
+  inSeries?: (token: Token) => boolean,
 ): readonly Token[] => {
-  const parts = piecesOf(withoutItemSeparators(sentence, counted, lexicon), [...itemCuts, ...cutsOf(sentence, marks, lexicon)]);
-  return largestOf(parts.map((part) => withoutItemSeparators(sentence, part, lexicon)));
+  const parts = piecesOf(withoutItemSeparators(sentence, counted, lexicon, inSeries), [...itemCuts, ...cutsOf(sentence, marks, lexicon)]);
+  return largestOf(parts.map((part) => withoutItemSeparators(sentence, part, lexicon, inSeries)));
 };

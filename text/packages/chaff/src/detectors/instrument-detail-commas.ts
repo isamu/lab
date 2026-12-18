@@ -2,12 +2,13 @@ import type { Token } from "../plugin.ts";
 
 /**
  * The words that open a detail set off by commas after a name: the word before a date ("dated"), the words that may stand
- * between it and the date ("as of"), the word before a role ("as"), and the month names a date is written with.
+ * between it and the date ("as of"), the word before a role or an amendment ("as"), what an amendment is called ("amended"), and the month names a date is written with.
  */
 export type DetailWords = {
   readonly dated: ReadonlySet<string>;
   readonly dateFillers: ReadonlySet<string>;
   readonly roleLeads: ReadonlySet<string>;
+  readonly amendments: ReadonlySet<string>;
   readonly months: ReadonlySet<string>;
 };
 
@@ -92,11 +93,21 @@ const roleDetail = (tokens: readonly Token[], at: number, words: DetailWords): n
   return fits && isLatinComma(tokens[end]) && !CLAUSE_GOES_ON.has(tokens[end + 1]?.pos ?? "") ? [at, end] : [];
 };
 
+/** The commas of an amendment detail opened by the comma at `at` (", as amended," or ", as amended by Amendment No. 1"): the one before it, and the one right after it. */
+const amendmentDetail = (tokens: readonly Token[], at: number, words: DetailWords): number[] => {
+  if (!words.roleLeads.has(lower(tokens[at + 1])) || !words.amendments.has(lower(tokens[at + 2]))) return [];
+  return [at, ...(isLatinComma(tokens[at + 3]) ? [at + 3] : [])];
+};
+
 /**
  * The indices of the commas that set off the details of a named instrument or party, as an agreement or a citation gives
- * them: its date (", dated as of August 4, 2017,") and a party's role (", as administrative agent,"). Each detail belongs to
+ * them: its date (", dated as of August 4, 2017,"), its amendment (", as amended,") and a party's role (", as administrative agent,"). Each detail belongs to
  * the name before it, so its commas do not cut the sentence. A date must be a whole date, and a role a short noun phrase
  * closed by a comma, so a clause after "as" ("as it should be") stays counted.
  */
 export const instrumentDetailCommas = (tokens: readonly Token[], isCounted: (token: Token) => boolean, words: DetailWords): ReadonlySet<number> =>
-  new Set(tokens.flatMap((token, at) => (isCounted(token) ? [...dateDetail(tokens, at, words), ...roleDetail(tokens, at, words)] : [])));
+  new Set(
+    tokens.flatMap((token, at) =>
+      isCounted(token) ? [...dateDetail(tokens, at, words), ...amendmentDetail(tokens, at, words), ...roleDetail(tokens, at, words)] : [],
+    ),
+  );

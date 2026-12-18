@@ -17,6 +17,7 @@ const WORDS: DetailWords = {
   dated: new Set(["dated"]),
   dateFillers: new Set(["as", "of"]),
   roleLeads: new Set(["as"]),
+  amendments: new Set(["amended"]),
   months: new Set(["May", "August", "Sept"]),
 };
 
@@ -49,6 +50,15 @@ describe("max-ten: the details of a named agreement", () => {
     assert.deepEqual(detailCommasOf("The acts of New Hampshire, as a government, be alone binding."), []);
     assert.deepEqual(detailCommasOf("The winter sale, as last year, starts in the second week, and the flyers, as usual, go out early."), []);
     assert.deepEqual(detailCommasOf("The Agent, as the sole and exclusive administrative and collateral agent, signed."), []);
+  });
+
+  it("reads what amended an instrument, and the comma that closes it", () => {
+    assert.deepEqual(detailCommasOf("The lease with the town, as amended, and the deed, as amended by Amendment No. 1, were lost."), [
+      "town",
+      "amended",
+      "deed",
+    ]);
+    assert.deepEqual(detailCommasOf("The lease, as the town amended it, and the deed, amended in May, were lost."), []);
   });
 
   it("does not read a date that is not whole, nor a comma that dated does not follow", () => {

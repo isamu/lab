@@ -8,6 +8,7 @@ import { isFlattenedTable } from "./sentence-parts.ts";
 import { bareListCommas } from "./bare-word-list.ts";
 import { asideCommas, emptyItemCommas, seriesCommas } from "./series-commas.ts";
 import { itemSemicolons, largestPiece } from "./sentence-pieces.ts";
+import { runOnSeriesCommas } from "./series-run-on.ts";
 import { singleQuotedCommas } from "./single-quoted-commas.ts";
 import { instrumentDetailCommas } from "./instrument-detail-commas.ts";
 import { ENUMERATED_ITEM_LEXICON } from "./enumerated-items.ts";
@@ -206,6 +207,7 @@ export const sentenceCommaCount: Detector = (doc, options): Finding[] => {
     dated: detailOf("dated"),
     dateFillers: detailOf("date-filler"),
     roleLeads: detailOf("role-lead"),
+    amendments: detailOf("amendment"),
     months: wordsOf(doc.lexicons["month-name"]),
   };
   const listed = new WeakMap<readonly Token[], ReadonlySet<number>>();
@@ -227,8 +229,14 @@ export const sentenceCommaCount: Detector = (doc, options): Finding[] => {
   const openings = itemWords.filter((entry) => entry.group === "item-opening").map((entry) => new RegExp(`^(?:${entry.pattern})`, "u"));
   const semicolons = ofGroup("item-semicolon");
   const brackets = doc.lexicons[ENUMERATED_ITEM_LEXICON] ?? [];
-  const largestItemOf: PieceOf = (sentence, counted) =>
-    largestListPart(sentence, counted, itemSemicolons(sentence, semicolons, openings), semicolons, brackets);
+  const rowWord = (group: string): ReadonlySet<string> => wordsOf((doc.lexicons["run-on-series-word"] ?? []).filter((entry) => entry.group === group));
+  const rowWords = { ...series, copulas: rowWord("copula"), infinitives: rowWord("infinitive"), exampleOpeners: rowWord("example") };
+  const runOnIn = (tokens: readonly Token[]): ReadonlySet<Token | undefined> =>
+    new Set([...runOnSeriesCommas(tokens, isComma, rowWords, asides)].map((at) => tokens[at]));
+  const largestItemOf: PieceOf = (sentence, counted) => {
+    const runOn = runOnIn(sentence.tokens ?? []);
+    return largestListPart(sentence, counted, itemSemicolons(sentence, semicolons, openings), semicolons, brackets, (token) => runOn.has(token));
+  };
   const eras = (doc.lexicons["calendar-era"] ?? []).map((entry) => entry.pattern);
   const kept = doc.sentences.filter((sentence) => !isFlattenedTable(sentence.text, eras));
   return sentencesOver({ ...doc, sentences: kept }, options.limit, counts, [], largestItemOf);
