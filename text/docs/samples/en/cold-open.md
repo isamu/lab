@@ -37,7 +37,7 @@ post.md   blog/tech · English   genre from --genre
   ·  An opening with no situation and no example
 
      "You want to cut the cost of summarising support tickets." and other shapes of an opening with no situation or example: 3 in the opening (2 needed)
-     A generated article tends to open with a short wish ("You want to cut costs.") before saying who needs it and where, to repeat a word of the previous sentence in quotes ("That 'almost' is the problem."), and to tease the hard part ("Sounds simple. It isn't."). A human writer starts from a concrete situation or example that shows the problem. One of these is ordinary; together in the opening they read like a script.
+     A generated article tends to open with a short wish ("You want to cut costs.") before saying who needs it and where, to repeat a word of the previous sentence in quotes ("That 'almost' is the problem."), and to tease the hard part ("Sounds simple. It isn't."). A human writer starts from a concrete situation or example that shows the problem. One of these is ordinary; together in the opening they read like a script. A blog post whose first sentence guesses what the reader has met ("If you have ever ..., you have probably ...") is the same stock opening.
 
      → Open with a concrete situation or example (when, who, what they did, what happened). Delete the teaser and the repeated quote, and show the difficulty in the content.
 
@@ -51,7 +51,7 @@ post.md   blog/tech · English   genre from --genre
   ·  An opening with no situation and no example
 
      "almost" and other shapes of an opening with no situation or example: 3 in the opening (2 needed)
-     A generated article tends to open with a short wish ("You want to cut costs.") before saying who needs it and where, to repeat a word of the previous sentence in quotes ("That 'almost' is the problem."), and to tease the hard part ("Sounds simple. It isn't."). A human writer starts from a concrete situation or example that shows the problem. One of these is ordinary; together in the opening they read like a script.
+     A generated article tends to open with a short wish ("You want to cut costs.") before saying who needs it and where, to repeat a word of the previous sentence in quotes ("That 'almost' is the problem."), and to tease the hard part ("Sounds simple. It isn't."). A human writer starts from a concrete situation or example that shows the problem. One of these is ordinary; together in the opening they read like a script. A blog post whose first sentence guesses what the reader has met ("If you have ever ..., you have probably ...") is the same stock opening.
 
      → Open with a concrete situation or example (when, who, what they did, what happened). Delete the teaser and the repeated quote, and show the difficulty in the content.
 
@@ -65,7 +65,7 @@ post.md   blog/tech · English   genre from --genre
   ·  An opening with no situation and no example
 
      "Sounds simple" and other shapes of an opening with no situation or example: 3 in the opening (2 needed)
-     A generated article tends to open with a short wish ("You want to cut costs.") before saying who needs it and where, to repeat a word of the previous sentence in quotes ("That 'almost' is the problem."), and to tease the hard part ("Sounds simple. It isn't."). A human writer starts from a concrete situation or example that shows the problem. One of these is ordinary; together in the opening they read like a script.
+     A generated article tends to open with a short wish ("You want to cut costs.") before saying who needs it and where, to repeat a word of the previous sentence in quotes ("That 'almost' is the problem."), and to tease the hard part ("Sounds simple. It isn't."). A human writer starts from a concrete situation or example that shows the problem. One of these is ordinary; together in the opening they read like a script. A blog post whose first sentence guesses what the reader has met ("If you have ever ..., you have probably ...") is the same stock opening.
 
      → Open with a concrete situation or example (when, who, what they did, what happened). Delete the teaser and the repeated quote, and show the difficulty in the content.
 
@@ -116,7 +116,7 @@ $ npx chaffjs explain cold-open --genre blog/tech
 
   An opening with no situation and no example   (cold-open)
 
-  A generated article tends to open with a short wish ("You want to cut costs.") before saying who needs it and where, to repeat a word of the previous sentence in quotes ("That 'almost' is the problem."), and to tease the hard part ("Sounds simple. It isn't."). A human writer starts from a concrete situation or example that shows the problem. One of these is ordinary; together in the opening they read like a script.
+  A generated article tends to open with a short wish ("You want to cut costs.") before saying who needs it and where, to repeat a word of the previous sentence in quotes ("That 'almost' is the problem."), and to tease the hard part ("Sounds simple. It isn't."). A human writer starts from a concrete situation or example that shows the problem. One of these is ordinary; together in the opening they read like a script. A blog post whose first sentence guesses what the reader has met ("If you have ever ..., you have probably ...") is the same stock opening.
 
   How to fix: Open with a concrete situation or example (when, who, what they did, what happened). Delete the teaser and the repeated quote, and show the difficulty in the content.
 
@@ -127,6 +127,12 @@ $ npx chaffjs explain cold-open --genre blog/tech
   → normal   reported once 2 of the shapes appear in the opening
     relaxed  reported once 3 of the shapes appear in the opening
     off      not checked
+
+  Options (set under options in chaff.yaml):
+    guess_alone_genres: [blog]   (default)
+      Genres where an opening that guesses the reader's experience reports on its own. Generated blog posts often start with "If you have ever ..., you have probably ..."; human posts almost never do. Elsewhere the opening needs the level's count of shapes
+
+  Set one:  write options: { cold-open: { <name>: <value> } } in chaff.yaml
 
   Now: normal.
 

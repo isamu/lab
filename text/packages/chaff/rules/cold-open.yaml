@@ -11,19 +11,32 @@ name:
   en: An opening with no situation and no example
 
 why:
-  ja: 生成した記事は、誰がどんな場面で困っているかを言う前に、短い願い（「〜に任せたい。」）で始め、前の文の語を「この「だいたい」が」と引き直し、「それだけのことに見えて、ここが一番難しい」と予告しがちです。人の書き手は、具体的な場面や例から始めて、問題を読み手に見せます。形 1 つなら人も書きますが、書き出しで重なると、読み手は台本を読まされていると感じます。
-  en: 'A generated article tends to open with a short wish ("You want to cut costs.") before saying who needs it and where, to repeat a word of the previous sentence in quotes ("That ''almost'' is the problem."), and to tease the hard part ("Sounds simple. It isn''t."). A human writer starts from a concrete situation or example that shows the problem. One of these is ordinary; together in the opening they read like a script.'
+  ja: 生成した記事は、誰がどんな場面で困っているかを言う前に、短い願い（「〜に任せたい。」）で始め、前の文の語を「この「だいたい」が」と引き直し、「それだけのことに見えて、ここが一番難しい」と予告しがちです。人の書き手は、具体的な場面や例から始めて、問題を読み手に見せます。形 1 つなら人も書きますが、書き出しで重なると、読み手は台本を読まされていると感じます。ブログの記事を、読み手の経験を言い当てる一文（「〜を使っていると、〜に迷うことがあります」）で始めるのも、生成文の決まった書き出しです。
+  en: 'A generated article tends to open with a short wish ("You want to cut costs.") before saying who needs it and where, to repeat a word of the previous sentence in quotes ("That ''almost'' is the problem."), and to tease the hard part ("Sounds simple. It isn''t."). A human writer starts from a concrete situation or example that shows the problem. One of these is ordinary; together in the opening they read like a script. A blog post whose first sentence guesses what the reader has met ("If you have ever ..., you have probably ...") is the same stock opening.'
 
 message:
   ja: 書き出しに「{matched}」など、状況も例もない形が {count} つ重なっています（{limit} つから）
   en: '"{matched}" and other shapes of an opening with no situation or example: {count} in the opening ({limit} needed)'
 
+messages:
+  guess:
+    ja: 読み手の経験を言い当てる文（「{matched}」）で書き出しています
+    en: 'The opening guesses what the reader has met ("{matched}")'
+
 how_to_fix:
   ja: 書き出しを、具体的な場面か例（いつ、誰が、何をして、どうなったか）から始めてください。予告と引き直しは消し、難しさは中身で見せてください。
   en: Open with a concrete situation or example (when, who, what they did, what happened). Delete the teaser and the repeated quote, and show the difficulty in the content.
 
-# 書き出しに要る形の数。形は 3 つ（短い願いで始まる、前の文の語を引き直す、難所を予告する）。
+# 書き出しに要る形の数。形は 4 つ（短い願いで始まる、前の文の語を引き直す、難所を予告する、読み手の経験を言い当てる）。
 levels: { strict: 2, normal: 2, relaxed: 3 }
+
+options:
+  guess_alone_genres:
+    kind: words
+    default: [blog]
+    about:
+      ja: 読み手の経験を言い当てる書き出し 1 つだけで指摘する genre。生成したブログの記事は「〜を使っていると、〜に迷うことがあります」の一文で始まることが多く、人の記事にはほとんどありません。ほかの genre では、形が段の数だけ要ります
+      en: Genres where an opening that guesses the reader's experience reports on its own. Generated blog posts often start with "If you have ever ..., you have probably ..."; human posts almost never do. Elsewhere the opening needs the level's count of shapes
 
 use_for: [technical/readme, blog, business, legal, docs, academic, literature, speech]
 off_for:
@@ -34,8 +47,8 @@ off_for:
 
 group: ai-tells
 summary:
-  ja: 短い願い・語の引き直し・難所の予告が重なる書き出し
-  en: An opening that piles a bare wish, a quoted echo and a teaser
+  ja: 短い願い・引き直し・予告が重なるか、読み手の経験を言い当てる書き出し
+  en: An opening that piles stock shapes or guesses what the reader has met
 example:
   ja:
     before: |
@@ -56,8 +69,8 @@ example:
 
       We had no way to tell whether the old model would have kept them.
 not_flagged:
-  ja: 形が 1 つだけの書き出し（提案の「〜を導入したい。」、定義を言い直す「この「X」は」）と、書き出しより後ろの文は言いません。
-  en: An opening with only one of the shapes (a proposal's "We want to ..."), and sentences after the opening, are not reported.
+  ja: ブログの最初の文が読み手の経験を言い当てるときのほかは、形が 1 つだけの書き出し（提案の「〜を導入したい。」、定義を言い直す「この「X」は」）と、書き出しより後ろの文は言いません。
+  en: Except for a blog post whose first sentence guesses the reader's experience, an opening with only one of the shapes (a proposal's "We want to ..."), and sentences after the opening, are not reported.
 level_meaning:
   ja: 書き出しに形が {limit} つあれば指摘
   en: reported once {limit} of the shapes {limit|appears|appear} in the opening
