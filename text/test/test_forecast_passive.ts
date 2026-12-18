@@ -19,13 +19,13 @@ describe("agentless-passive (ja): 書き手の見通しを言う「予想され�
     await ja.prepare?.({ pos: true });
   });
 
-  ["連休中は道路の混雑が予想されます。", "需要は来年も続くことが予想される。", "大雨が予想され、早めの帰宅を勧めます。"].forEach((text) =>
-    it(`指さない: ${text}`, () => assert.equal(reported(text), false)),
-  );
+  ["連休中は道路の混雑が予想されます。", "需要は来年も続くことが予想される。", "大雨が予想され、早めの帰宅を勧めます。"].forEach((text) => {
+    it(`指さない: ${text}`, () => assert.equal(reported(text), false));
+  });
 
-  ["このままでは人手の不足が予想され、店は厳しい状況に置かれていると言えます。", "本社と工場ごとに支部が置かれ、会議を開いています。"].forEach((text) =>
-    it(`指さない（置かれた立場や場所）: ${text}`, () => assert.equal(reported(text), false)),
-  );
+  ["このままでは人手の不足が予想され、店は厳しい状況に置かれていると言えます。", "本社と工場ごとに支部が置かれ、会議を開いています。"].forEach((text) => {
+    it(`指さない（置かれた立場や場所）: ${text}`, () => assert.equal(reported(text), false));
+  });
 
   [
     "机の上に書類が置かれた。",
@@ -34,5 +34,7 @@ describe("agentless-passive (ja): 書き手の見通しを言う「予想され�
     "遅れが予想されていました。",
     "住民の協力が期待されます。",
     "予想が外され、計画が見直された。",
-  ].forEach((text) => it(`指す: ${text}`, () => assert.equal(reported(text), true)));
+  ].forEach((text) => {
+    it(`指す: ${text}`, () => assert.equal(reported(text), true));
+  });
 });
