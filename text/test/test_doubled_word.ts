@@ -364,6 +364,14 @@ describe("doubled-word — 英語", () => {
     assert.deepEqual(findingsOf("We reject the a posteriori argument.", bare, "en"), ["1:15 the a"]);
   });
 
+  it("valid: homophone-slip が言う組（its a）は取り違えで、重なりに数えない。ほかの所有の語と冠詞は数える", () => {
+    assert.deepEqual(findingsOf("Maybe that its a short life.", en, "en"), []);
+    assert.deepEqual(findingsOf("Its an odd result.", en, "en"), []);
+    assert.deepEqual(findingsOf("We lost its the old part.", en, "en"), ["1:13 its the"]);
+    assert.deepEqual(findingsOf("It kept its its own name.", en, "en"), ["1:13 its its"]);
+    assert.deepEqual(findingsOf("It is a its part.", en, "en"), ["1:9 a its"]);
+  });
+
   it("valid: コードを挟んだ語は別々の語", () => {
     assert.deepEqual(findingsOf("It can be offered as a new value for `.spec.mode` for Jobs.", en, "en"), []);
   });
@@ -454,6 +462,8 @@ describe("doubled-word — 日本語", () => {
       "またまた基礎の話です。",
       "これは私の研究です、えへへ。",
       "是非是非、一度お越しください。",
+      "さてさて、準備は整っただろうか。",
+      "最後まで行け行けの調子で進めました。",
     ];
     valid.forEach((text) => assert.deepEqual(findingsOf(text, ja, "ja"), [], text));
   });

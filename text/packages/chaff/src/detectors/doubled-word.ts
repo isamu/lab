@@ -174,12 +174,18 @@ const inReading = (sentence: Sentence, readings: readonly Span[], doubled: Doubl
 /** 変換で潰れた表の文では、名詞の重なりは隣り合った二つのセル（株主資本｜資本金）。付属語の重なり（をを）は書き損じのまま。 */
 const isCellBoundary = (tableLike: boolean, doubled: Doubled): boolean => tableLike && doubled.first.pos === "NOUN" && doubled.second.pos === "NOUN";
 
+/** homophone-slip が言う組（its a → it's a）。どちらの語も余分ではなく、一つ目が取り違えなので、重なりとは言わない。 */
+const HOMOPHONE = "homophone-slip";
+
+const isHomophoneSlip = (homophones: ReadonlySet<string>, doubled: Doubled): boolean => homophones.has(wordOf(doubled, true).toLowerCase());
+
 export const doubledWord: Detector = (doc, options): Finding[] => {
   const spaced = doc.lengthUnit === "word";
   const allowed = options.lexicon ?? [];
   const cited = citedNamesOf(doc.structure);
   const kinds = new Set((doc.lexicons[DOCUMENT_KIND] ?? []).map((entry) => entry.pattern));
   const phrases = doc.lexicons[FIXED_PHRASE] ?? [];
+  const homophones = new Set((doc.lexicons[HOMOPHONE] ?? []).map((entry) => entry.pattern.toLowerCase()));
   return doc.sentences.flatMap((sentence) => {
     // The readings are found once per sentence: once per doubled pair costs the pairs times the sentence's length.
     const readings = furiganaSpans(sentence.text);
@@ -187,7 +193,10 @@ export const doubledWord: Detector = (doc, options): Finding[] => {
     return [...doubledIn(doc.source, sentence.tokens ?? [], spaced, allowed, phrases), ...(spaced ? [] : doubledAcrossAside(doc.source, sentence.tokens ?? []))]
       .filter(
         (doubled) =>
-          !endsCitedName(doubled.first, doubled.second, cited, kinds) && !inReading(sentence, readings, doubled) && !isCellBoundary(tableLike, doubled),
+          !endsCitedName(doubled.first, doubled.second, cited, kinds) &&
+          !inReading(sentence, readings, doubled) &&
+          !isCellBoundary(tableLike, doubled) &&
+          !isHomophoneSlip(homophones, doubled),
       )
       .map((doubled) => findingOf(sentence, doubled, spaced));
   });

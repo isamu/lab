@@ -11,7 +11,7 @@ name:
   en: Word written twice
 
 why:
-  ja: 「資料をを送ります」「確認確認します」のように同じ語が続くのは、消し忘れか、書き換えの途中で残った語です。読み手はつまずき、急いで書いた文書に見えます。括弧の注を挟んで同じ助詞が二度ある形（「本規約は（以下、規約）は」）も、注を書き足したときの消し忘れです。重ねて「それぞれの」を言う名詞（人・単位・時・場所。「個人個人」「一行一行」「毎年毎年」）、名詞や形容詞を重ねて強める形（「駄目駄目」「若い若い」）、擬音・擬態語（「ムクムク」「もちもち」）、笑い声（「ははは」）、決まった言い回し（「などなど」「あるある」）は、重ねるのが正しい書き方なので数えていません。
+  ja: 「資料をを送ります」「確認確認します」のように同じ語が続くのは、消し忘れか、書き換えの途中で残った語です。読み手はつまずき、急いで書いた文書に見えます。括弧の注を挟んで同じ助詞が二度ある形（「本規約は（以下、規約）は」）も、注を書き足したときの消し忘れです。重ねて「それぞれの」を言う名詞（人・単位・時・場所。「個人個人」「一行一行」「毎年毎年」）、名詞や形容詞を重ねて強める形（「駄目駄目」「若い若い」）、擬音・擬態語（「ムクムク」「もちもち」）、笑い声（「ははは」）、決まった言い回し（「などなど」「あるある」「さてさて」）は、重ねるのが正しい書き方なので数えていません。
   en: The same word twice in a row ("the the"), or two words where English takes one ("our the platform"), is left over from an edit. The reader stumbles, and the document looks rushed. In Japanese, the same particle on both sides of a parenthetical aside (本規約は（以下、規約）は) is left over the same way. Repeats that grammar allows ("had had", "that that", "is, is") and repeats for emphasis ("very very") are not counted.
 
 message:
@@ -42,5 +42,5 @@ example:
     after: We will send the file tomorrow.
 
 not_flagged:
-  ja: 品詞の違う同じ語、重ねて「それぞれの」を言う名詞（「個人個人」「一行一行」「毎年毎年」）、名詞や形容詞を重ねて強める形（「駄目駄目」「えらいえらい」）、仮名の擬音・擬態語（「ムクムク」「もちもち」）、同じ一字の仮名が三つ以上続く笑い声（「ははは」）、決まった言い回し（「などなど」「あるある」）、重ねて強める書き方（「そうそう」「very very」）は指しません。ほかの漢語の名詞の重なり（「確認確認」「資料資料」）、外来語の重なり（「ユーザーユーザー」）、三つ続く重なり（「早め早め早め」）は指します。英語で文法が許す重なり（had had、that that）も指しません。語の後ろの括弧書きの読み（凛々（りり）しい）の中の仮名の重なりも指しません。変換で潰れた表（数字が詰まって続く文）の名詞の重なり（株主資本｜資本金）は、隣り合った二つのセルなので指しません。
-  en: Repeats that grammar allows ("had had", "that that"), repeats for emphasis ("very very"), and the same word in two different parts of speech are not reported. Nor is kana repeated inside a Japanese reading in parentheses (凛々（りり）しい), or a doubled noun in a table a converter ran together (株主資本｜資本金), which is two neighbouring cells.
+  ja: 品詞の違う同じ語、重ねて「それぞれの」を言う名詞（「個人個人」「一行一行」「毎年毎年」）、名詞や形容詞を重ねて強める形（「駄目駄目」「えらいえらい」）、仮名の擬音・擬態語（「ムクムク」「もちもち」）、同じ一字の仮名が三つ以上続く笑い声（「ははは」）、決まった言い回し（「などなど」「あるある」）、重ねて強める書き方（「そうそう」「very very」）は指しません。ほかの漢語の名詞の重なり（「確認確認」「資料資料」）、外来語の重なり（「ユーザーユーザー」）、三つ続く重なり（「早め早め早め」）は指します。英語で文法が許す重なり（had had、that that）も指しません。「its a」は「it's a」の取り違えなので、homophone-slip が言います。語の後ろの括弧書きの読み（凛々（りり）しい）の中の仮名の重なりも指しません。変換で潰れた表（数字が詰まって続く文）の名詞の重なり（株主資本｜資本金）は、隣り合った二つのセルなので指しません。
+  en: Repeats that grammar allows ("had had", "that that"), repeats for emphasis ("very very"), and the same word in two different parts of speech are not reported. "Its a" is "it's a" with the wrong homophone, which homophone-slip reports. Nor is kana repeated inside a Japanese reading in parentheses (凛々（りり）しい), or a doubled noun in a table a converter ran together (株主資本｜資本金), which is two neighbouring cells.
