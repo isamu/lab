@@ -44,15 +44,26 @@ const visitsOf = (tree: StructureNode): Visit[] => {
   return visits;
 };
 
+/** 見出しが他の文書の一つの条そのもの（「地方公務員法第16条（抜粋）」）か。その節は、その条を引き写したもの。 */
+const articlesCited = (nodes: readonly StructureNode[]): ReadonlySet<string> =>
+  new Set(
+    nodes.flatMap((node) => {
+      const { document, label } = node.attrs;
+      return node.kind === "reference" && typeof document === "string" ? [`${document}${String(label ?? "")}`] : [];
+    }),
+  );
+
 /**
- * 見出しが他の文書の名前そのものである節に引き写した条の中の参照。その名前を文書がほかで他の文書として引いている
+ * 見出しが他の文書の名前そのものである節に引き写した条の中の参照と、見出しが他の文書の条そのものである節の中の参照。その名前を文書がほかで他の文書として引いている
  * （「地方公務員法第16条」）ときだけ、節はその文書を引き写したものと読む。条の外の地の文の参照は、この文書のもの。Pure.
  */
 export const referencesInCitedDocuments = (tree: StructureNode): ReadonlySet<StructureNode> => {
   const visits = visitsOf(tree);
   const cited = documentsCited(visits.map((visit) => visit.node));
   if (cited.size === 0) return new Set();
-  const quoted = visits.filter((visit) => visit.node.kind === "reference" && visit.inArticle && visit.heading !== undefined && cited.has(visit.heading));
+  const articles = articlesCited(visits.map((visit) => visit.node));
+  const copies = (visit: Visit): boolean => visit.heading !== undefined && ((visit.inArticle && cited.has(visit.heading)) || articles.has(visit.heading));
+  const quoted = visits.filter((visit) => visit.node.kind === "reference" && copies(visit));
   return new Set(quoted.map((visit) => visit.node));
 };
 
