@@ -33,6 +33,7 @@ import { citedSpans, isOpenIn, namesOf, patternsOf, type IsOpen, type Names } fr
 import { headingSentences } from "./heading-sentences.ts";
 import { isHashtag, latinSpelling, withoutInlineCode, withoutLinkChrome } from "./orthographic-variant-text.ts";
 import { picksAcronymInside, spellsAcronymByCapitals } from "./orthographic-variant-acronym-letters.ts";
+import { usesOf } from "./orthographic-variant-uses.ts";
 import { isOneKanjiElement, isSetCompoundBesideGeneralRules, isStemWithoutItsKanji, writesSuffixedAsCompound } from "./orthographic-variant-kanji-word.ts";
 
 /**
@@ -71,12 +72,6 @@ const MIN_LATIN_KEY = 3;
 /** Lexicons: readings and spellings whose kanji and kana forms mean different things (成る and なる, 者 and もの), and adverbs hiragana-fukushi reads. */
 const DISTINCT = "orthographic-variant-distinct";
 const FUKUSHI = "hiragana-fukushi";
-/** Lexicon: idioms written as noun, particle and verb (気をつける). The verb there is compared apart from the verb on its own. */
-const IDIOM = "orthographic-variant-idiom";
-/** Lexicon: verbs whose て-form opening a sentence before a comma is a conjunction (あわせて、). */
-const CONJUNCTION = "orthographic-variant-conjunction";
-/** Lexicon: verbs whose judging use (〜とみられる, 増加がみられる) is written in kana while the verb (資料を見る) keeps its kanji. */
-const JUDGING = "orthographic-variant-judging";
 /**
  * Lexicon: words whose kanji is also a person (方 as かた): compared only before が or で (早いほうが, 資料のほうで), where the
  * person is rare; before に, の or は (担当の方に) the kanji is mostly the person.
@@ -85,8 +80,6 @@ const COMPARATIVE = "orthographic-variant-comparative";
 const COMPARATIVE_PARTICLES = new Set(["が", "で"]);
 /** Lexicon: verbs after が that make a listed word the person (方がいない, 方がいらっしゃる), which the comparative ほう never takes. */
 const COMPARATIVE_PERSON = "orthographic-variant-comparative-person";
-/** Lexicon: katakana spellings of a word that name a sense of their own (モノ for goods, beside the formal noun もの). */
-const SENSE = "orthographic-variant-katakana-sense";
 /** Lexicon: sentences that open a separate voice (a justice's own opinion), as regular expressions. Each voice is compared on its own. */
 const VOICE = "orthographic-variant-voice";
 /** Lexicon: words the tokenizer cuts in one spelling and not the other (お客様, お客 and さま). Each is read whole, keyed by its group. */
@@ -99,10 +92,6 @@ const PHRASE_SUFFIX = "orthographic-variant-phrase-suffix";
  * spelling is not compared with that reading's kana. Read the other way (行っ as 行う), it is compared as usual.
  */
 const TWO_READINGS = "orthographic-variant-two-readings";
-/** Lexicon: verbs whose て-form after を or で, with no verb after it, is 以て (決意をもって). Compared apart from the verb. */
-const MEANS = "orthographic-variant-means";
-/** Lexicon: the humble する (いたす), a helper after と (議題といたします) as it is written onto a noun. */
-const LIGHT_VERB = "orthographic-variant-light-verb";
 /** Lexicon shared with other rules: the small words inside a capitalised name (of, and). */
 const NAME_JOINER = "name-joiner";
 
@@ -382,14 +371,7 @@ export const orthographicVariant: Detector = (doc, options): Finding[] => {
   const phraseSuffixes = new Set(patternsOf(doc, PHRASE_SUFFIX, options.genre));
   const skips: Skips = {
     skip: new Set([...patternsOf(doc, DISTINCT, options.genre), ...patternsOf(doc, FUKUSHI, options.genre)]),
-    idioms: new Set(patternsOf(doc, IDIOM, options.genre)),
-    conjunctions: new Set(patternsOf(doc, CONJUNCTION, options.genre)),
-    judging: new Set(patternsOf(doc, JUDGING, options.genre)),
-    senses: new Set(patternsOf(doc, SENSE, options.genre)),
-    means: new Set(patternsOf(doc, MEANS, options.genre)),
-    // Words no hand holds (こと): a MEANS verb after を on one is 以て (採用することをもって).
-    unheld: new Set(patternsOf(doc, "orthographic-variant-means-unheld", options.genre)),
-    lightVerbs: new Set(patternsOf(doc, LIGHT_VERB, options.genre)),
+    ...usesOf(doc, options.genre),
     comparative: new Set(patternsOf(doc, COMPARATIVE, options.genre)),
     comparativePerson: new Set(patternsOf(doc, COMPARATIVE_PERSON, options.genre)),
     wholeWords: new Map((doc.lexicons[WHOLE_WORD] ?? []).map((entry) => [entry.pattern, entry.group ?? entry.pattern])),
