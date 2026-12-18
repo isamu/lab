@@ -14,6 +14,8 @@ export type PassiveVocabulary = {
   readonly formulas: readonly string[];
   /** 受動を作らない自動詞の原形（来る・取り組む）と、「する」を付けて自動詞になるサ変名詞（参加・辞任）。 */
   readonly intransitive: ReadonlySet<string>;
+  /** 目的語を取るのに、「れる/られる」を付けても受動にならない動詞の原形とサ変名詞（見受ける・受賞）。 */
+  readonly neverPassive: ReadonlySet<string>;
   /** 「と」を受けて名前を言う動詞の原形（呼ぶ）。 */
   readonly naming: ReadonlySet<string>;
 };
@@ -25,6 +27,7 @@ export const passiveVocabulary = (lexicons: Readonly<Record<string, Lexicon>>): 
   stative: new Set(patternsOf(lexicons["stative-passive-verb"])),
   formulas: patternsOf(lexicons["honorific-formula"]),
   intransitive: new Set(patternsOf(lexicons["intransitive-verb"])),
+  neverPassive: new Set(patternsOf(lexicons["never-passive-verb"])),
   naming: new Set(patternsOf(lexicons["naming-verb"])),
 });
 
@@ -74,6 +77,7 @@ const eventPastFollows = (morphemes: readonly Morpheme[], at: number): boolean =
  */
 const verbReadsOtherwise = (morphemes: readonly Morpheme[], at: number, verb: Morpheme, vocabulary: PassiveVocabulary): boolean =>
   (vocabulary.spontaneous.has(verb.basic_form) && !pastFollows(morphemes, at)) ||
+  lemmasBefore(morphemes, at).some((lemma) => vocabulary.neverPassive.has(lemma)) ||
   statesSomething(morphemes, at, vocabulary) ||
   namesSomething(morphemes, at, verb, vocabulary) ||
   withoutRa(verb, morphemes[at]) ||
