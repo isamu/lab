@@ -153,6 +153,32 @@ describe("misconversion: 変換の誤り", () => {
   });
 });
 
+describe("known-correction: headings", () => {
+  before(async () => {
+    await ja.prepare?.({ pos: true });
+    await en.prepare?.({ pos: true });
+  });
+
+  it("見出しの中の誤りも、本文と同じに指す", () => {
+    assert.deepEqual(misconverted("# 申請の手引き\n\n## 意義申し立ての期限\n\n期限は通知の日から十日です。"), ["「意義」は「異議」の変換の誤りです"]);
+    assert.deepEqual(misspelt("# シュミレーションの手順\n\n手順を三つに分けます。"), ["「シュミレーション」は「シミュレーション」の書き誤りです"]);
+  });
+
+  it("見出しと本文の両方にあれば、文書に出る順に一つずつ指す", () => {
+    const source = "# シュミレーションの手順\n\n以下のとうり進めます。";
+    assert.deepEqual(misspelt(source), ["「シュミレーション」は「シミュレーション」の書き誤りです", "「のとうり」は「のとおり」の書き誤りです"]);
+  });
+
+  it("正しい形の見出しと、見出しの中のコードは指さない", () => {
+    assert.deepEqual(misconverted("## 異議申し立ての期限\n\n期限は通知の日から十日です。"), []);
+    assert.deepEqual(misspelt("## `teh` option\n\nIt sets the width.", en), []);
+  });
+
+  it("English: a misspelling in a heading, as in a sentence", () => {
+    assert.deepEqual(misspelt("# Seperate reports\n\nEach team writes one.", en), ['"Seperate" is a misspelling of "Separate"']);
+  });
+});
+
 describe("known-correction: names", () => {
   before(async () => {
     await ja.prepare?.({ pos: true });

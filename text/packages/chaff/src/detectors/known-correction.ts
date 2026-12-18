@@ -1,5 +1,6 @@
 import type { Detector, Finding, LexiconEntry, ProseDocument, Sentence } from "../plugin.ts";
 import { entryRanges } from "./lexicon-match.ts";
+import { headingSentences } from "./heading-sentences.ts";
 import { escapeRegExp } from "../orthography.ts";
 import { correctionIn, editBetween, type Correction, type Edit } from "../correction-edit.ts";
 
@@ -92,13 +93,23 @@ const isInTeamName = (doc: ProseDocument, hit: Hit): boolean =>
 /** 一つの所に二つの組が当たったら、語彙表で先に書いた組だけ。 */
 const firstAtEachOffset = (hits: readonly Hit[]): Hit[] => hits.filter((hit, at) => hits.findIndex((other) => other.offset === hit.offset) === at);
 
+const INLINE_CODE = /(?<!`)(?<ticks>`+)(?!`).*?(?<!`)\k<ticks>(?!`)/gu;
+
+/** 見出しの中の誤り。見出しの文はコードを覆っていない（本文の文は覆ってある）ので、コードの中の字をここで除く。 */
+const headingHits = (doc: ProseDocument, pairs: readonly Pair[]): Hit[] =>
+  headingSentences(doc).flatMap((sentence) => {
+    const code = [...sentence.text.matchAll(INLINE_CODE)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
+    const isCode = (at: number): boolean => code.some((span) => span.start <= at && at < span.end);
+    return hitsIn(sentence, pairs, doc.source).filter((hit) => !isCode(hit.offset - sentence.span.start));
+  });
+
 /**
  * 誤りと正しい形の組の語彙表（pattern が誤り、instead_of が正しい形）。文書の中で誤った形を見つけ、正しい形を添えて言う。
  * どの組を誤りとするかは語彙表が決め、detector は語の切れ目と大文字と、組のどこが違うかだけを扱う。
  */
 export const knownCorrection: Detector = (doc, options): Finding[] => {
   const pairs = pairsOf(entriesFor(doc, options.lexicon ?? []));
-  const hits = doc.sentences.flatMap((sentence) => hitsIn(sentence, pairs, doc.source));
+  const hits = [...doc.sentences.flatMap((sentence) => hitsIn(sentence, pairs, doc.source)), ...headingHits(doc, pairs)];
   return firstAtEachOffset(hits.toSorted((left, right) => left.offset - right.offset))
     .filter((hit) => !isInTeamName(doc, hit))
     .map((hit) => ({
