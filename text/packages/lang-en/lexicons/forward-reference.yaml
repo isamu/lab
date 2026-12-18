@@ -1,10 +1,12 @@
 # Words that point the reader ahead to the text that defines a term: the following Licence (position: before), the
 # Licence below and the Licence (defined below) (position: after). A term written with one names its later definition in
-# advance, so it is not an early use (use-before-definition).
+# advance, so it is not an early use (use-before-definition). "a sample plan, called Plan 9" gives the name where it stands.
 id: forward-reference
 language: en
 entries:
   - pattern: the following
+    position: before
+  - pattern: called
     position: before
   - pattern: below
     position: after

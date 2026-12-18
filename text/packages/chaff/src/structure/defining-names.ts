@@ -166,3 +166,18 @@ export const glossedWithName = (sentence: Sentence, at: number, term: string, na
   const gloss = GLOSS_AFTER.exec(sentence.text.slice(at + term.length))?.[1];
   return gloss !== undefined && name.length >= term.length + MIN_ECHO && gloss.trim().endsWith(name);
 };
+
+const OPENS_BRACKET = /[（(]["“]?$/u;
+const CLOSES_BRACKET = /^["”]?[)）]/u;
+
+/** 文の at の語が、定義の長い名前のすぐ後ろの括弧にあるか（Global Privacy Control (GPC)）。そこが先に書いた定義で、後ろの現れもそれで分かる。 */
+export const bracketedAfterName = (sentence: Sentence, at: number, term: string, name: string): boolean => {
+  const before = sentence.text.slice(0, at);
+  const opening = OPENS_BRACKET.exec(before);
+  return (
+    opening !== null &&
+    name.length >= term.length + MIN_ECHO &&
+    before.slice(0, opening.index).trimEnd().endsWith(name) &&
+    CLOSES_BRACKET.test(sentence.text.slice(at + term.length))
+  );
+};

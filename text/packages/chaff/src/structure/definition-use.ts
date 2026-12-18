@@ -2,10 +2,12 @@ import type { Span, StructureNode } from "../plugin.ts";
 import { escapeRegExp } from "../orthography.ts";
 import { inDocumentOrder } from "./issues.ts";
 import { isTitleWords } from "./contents-lines.ts";
+import { sentenceAt, type BodyText } from "./body-text.ts";
 import { verbFormsOf } from "./gerund-phrase.ts";
 import { pointsAhead, type ForwardReference } from "./forward-reference.ts";
 import { citesSourceBefore, sourcedInBracket, type SourceReading } from "./term-source.ts";
 import {
+  bracketedAfterName,
   definingNameOf,
   echoesName,
   endsLatinName,
@@ -27,9 +29,6 @@ export type DefinedTerm = { readonly term: string; readonly span: Span; readonly
 export type Mentioned = (start: number, end: number) => boolean;
 
 const NEVER_MENTIONED: Mentioned = () => false;
-
-/** 本文の一続き（文）。start は文書の中の位置。 */
-export type BodyText = { readonly start: number; readonly text: string };
 
 export type TermUse = { readonly term: DefinedTerm; readonly offset: number };
 
@@ -140,21 +139,6 @@ export const unusedDefinitions = (
  */
 const quotesExamples = (groups: readonly TermGroup[], texts: readonly BodyText[], mentioned: Mentioned): boolean =>
   !groups.some((group) => group.first.bare === true && usesOf(group.first.term, texts, group.spans, "loose", mentioned).length > 0);
-
-/** offset を含む文。texts は start の昇順で、二分探索で引く。 */
-const sentenceAt = (texts: readonly BodyText[], offset: number): BodyText | undefined => {
-  let low = 0;
-  let high = texts.length - 1;
-  while (low <= high) {
-    const middle = (low + high) >> 1;
-    const body = texts[middle];
-    if (body === undefined) return undefined;
-    if (offset < body.start) high = middle - 1;
-    else if (offset >= body.start + body.text.length) low = middle + 1;
-    else return body;
-  }
-  return undefined;
-};
 
 /** 見出しの長さの上限。句点の無い長い行（箇条の項目）は見出しと読まない。 */
 const RUN_IN_HEADING_MAX = 40;
@@ -386,17 +370,23 @@ const explainedInPlace = (
   return (namesItself(defining, prefixes) && followsSelfPrefix(sentence, at, prefixes)) || glossedWithName(sentence, at, term, defining.name);
 };
 
-/** 語の意味の出どころを書いた所（措置法69条の3所定の小規模宅地等、臨時計算書類（第九条に規定する臨時計算書類をいう。））か。 */
-const citesSource = (texts: readonly BodyText[], markers: readonly string[], term: string, offset: number, read: SourceReading): boolean => {
+/** offset を含む文と、その中の位置を read に渡して読む。 */
+const readAt = (texts: readonly BodyText[], offset: number, read: (sentence: BodyText, at: number) => boolean): boolean => {
   const sentence = sentenceAt(texts, offset);
-  return sentence !== undefined && read(sentence.text, offset - sentence.start, term, markers);
+  return sentence !== undefined && read(sentence, offset - sentence.start);
 };
 
+/** 定義の長い名前のすぐ後ろの括弧に、語を書いた所か。 */
+const definesAt = (texts: readonly BodyText[], defining: DefiningName | undefined, term: string, offset: number): boolean =>
+  defining !== undefined && readAt(texts, offset, (sentence, at) => bracketedAfterName(sentence, at, term, defining.name));
+
+/** 語の意味の出どころを書いた所（措置法69条の3所定の小規模宅地等、臨時計算書類（第九条に規定する臨時計算書類をいう。））か。 */
+const citesSource = (texts: readonly BodyText[], markers: readonly string[], term: string, offset: number, read: SourceReading): boolean =>
+  readAt(texts, offset, (sentence, at) => read(sentence.text, at, term, markers));
+
 /** 語に、後ろで定義することを先に断る言葉（下記パブリック・ライセンス）が付いているか。 */
-const pointsAheadAt = (texts: readonly BodyText[], words: readonly ForwardReference[], term: string, offset: number): boolean => {
-  const sentence = sentenceAt(texts, offset);
-  return sentence !== undefined && pointsAhead(sentence.text, offset - sentence.start, term, words);
-};
+const pointsAheadAt = (texts: readonly BodyText[], words: readonly ForwardReference[], term: string, offset: number): boolean =>
+  readAt(texts, offset, (sentence, at) => pointsAhead(sentence.text, at, term, words));
 
 /**
  * 言語の語の一覧。selfPrefixes は文書自身の名前の頭（この、本、this）、sourceMarkers は語の意味の出どころを言う言葉（所定の）、
@@ -437,7 +427,10 @@ export const usesBeforeDefinition = (
       const uses = usesOf(defined.term, texts, spans, "exact", defined.bare === true ? mentioned : NEVER_MENTIONED).filter((offset) => offset < defining);
       const namedFirst = uses.find((offset) => endsNameAt(texts, defined.term, offset));
       const announced = uses.find(
-        (offset) => pointsAheadAt(texts, forwardReferences, defined.term, offset) || citesSource(texts, sourceMarkers, defined.term, offset, sourcedInBracket),
+        (offset) =>
+          pointsAheadAt(texts, forwardReferences, defined.term, offset) ||
+          definesAt(texts, names.get(defined), defined.term, offset) ||
+          citesSource(texts, sourceMarkers, defined.term, offset, sourcedInBracket),
       );
       const first = uses.find(
         (offset) =>
