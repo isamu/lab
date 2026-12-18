@@ -188,7 +188,11 @@ describe("rule-of-three: a breakdown of figures", () => {
 
   it("invalid: the same places without a figure", () => {
     assert.equal(
-      firedRules(ja, proposal("- 受付：大きめのもの\n- 休憩スペース：小さめのもの\n- 通路沿い：細長いもの"), "business/proposal").includes("rule-of-three"),
+      firedRules(
+        ja,
+        proposal("- 受付：お客さまの目に最初に入る大きめの観葉植物\n- 休憩スペース：手のかからない小さめのもの\n- 通路沿い：歩くじゃまにならない細長いもの"),
+        "business/proposal",
+      ).includes("rule-of-three"),
       true,
     );
   });
@@ -214,5 +218,34 @@ describe("rule-of-three: tips written as paragraphs", () => {
   it("invalid: the same lists with one-line items", () => {
     const thin = tips("").replaceAll(" It takes a week to get used to it. After that, nobody asks.", "");
     assert.equal(firedRules(en, thin, "blog/tech").includes("rule-of-three"), true);
+  });
+});
+
+// A tutorial names the three ways to settle a conflict (keep mine, keep theirs, combine them) and closes with three tips;
+// a blog host's product box gives three fields of a book. A list of bare names has as many items as there are things to
+// name, and with two lists in all it leaves one list to judge by. Self-written text.
+describe("rule-of-three: two lists, one of bare names", () => {
+  const two = (first: string, second: string): string =>
+    ["# 配達の手引き", "選べる方法は次のとおりです。", first, "ほかに気をつけたいことです。", second].join("\n\n");
+  const NAMES = "- 玄関に置く\n- 宅配箱に入れる\n- 手で渡す";
+  const TIPS =
+    "- 雨の日は荷物をビニールで包み、ぬれない場所に置きます\n- 大きな荷物は台車に載せ、二人で階段を運ぶようにします\n- 不在の家には連絡票を入れ、次の日にもう一度訪ねます";
+  const firesTwo = (source: string): boolean => firedRules(ja, source, "blog/tech").includes("rule-of-three");
+
+  it("valid: either list of the two holds only bare names", () => {
+    assert.equal(firesTwo(two(NAMES, TIPS)), false);
+    assert.equal(firesTwo(two(TIPS, NAMES)), false);
+    const fields = "- Author: A. Writer\n- Released: 2015/12/10\n- Format: Paperback";
+    const english = `# Two books\n\nI read this one first.\n\n${fields}\n\nThen I read this one.\n\n${fields}`;
+    assert.equal(firedRules(en, english, "blog/essay").includes("rule-of-three"), false);
+  });
+
+  it("invalid: both lists hold written-out items, or one item of the short list does", () => {
+    assert.equal(firesTwo(two(TIPS, TIPS)), true);
+    assert.equal(firesTwo(two(NAMES.replace("手で渡す", "家の人がいるときは、声をかけてから手で渡す"), TIPS)), true);
+  });
+
+  it("invalid: a third list of three shows the habit, bare names or not", () => {
+    assert.equal(firesTwo(`${two(NAMES, TIPS)}\n\n持ち物です。\n\n${NAMES}`), true);
   });
 });
