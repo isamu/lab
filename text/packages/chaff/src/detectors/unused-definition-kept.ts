@@ -1,10 +1,12 @@
 // unused-definition, less the terms that are not unused definitions: a wording quoted as what not to write (「風雨が強い」と
 // はせずに …), which the definition reader takes for 「X」とは, and a term a heading names under another capitalisation
 // (### Audio Content, then “Audio content” refers to …). The words after the quote come from the language's word list
-// (rejected-wording). Nor is a quoted word a sentence asks about ("what “done” means"). Nor is a term defined for a unit of a code that the document is only one section of ("For the purpose
+// (rejected-wording). Nor is a quoted word a sentence asks about ("what “done” means"), nor a definition inside someone's
+// quoted words (「「教養」とは…」と言った). Nor is a term defined for a unit of a code that the document is only one section of ("For the purpose
 // of this subchapter—" in 5 U.S.C. 551): the other sections of the unit use it. Pure.
 import type { Detector, Finding, ProseDocument } from "../plugin.ts";
 import { escapeRegExp } from "../orthography.ts";
+import { QUOTATION_MARKS, quotedSpans } from "../quoted-span.ts";
 import { unusedDefinition } from "./definition-use.ts";
 import { scopedBeyondReader } from "./definition-scope-unit.ts";
 
@@ -43,6 +45,24 @@ export const isQuestionedWording = (source: string, offset: number, term: string
   return leads.some((lead) => endsWithWord(before, lead.toLowerCase()));
 };
 
+/** The quotations around a term quoted inside someone's words: its own, which may hold emphasis marks too (“**Term**”), and the outer one. */
+const OWN_AND_OUTER = 2;
+
+/**
+ * Whether the quoted term stands inside a longer quotation on its line (「「教養」とは学ぶ姿勢のことだ」と言った): the definition is
+ * part of the words quoted, so it is the speaker's, and the document need not use the term.
+ */
+export const isDefinedInQuotation = (source: string, offset: number, term: string): boolean => {
+  const found = source.slice(offset, offset + TERM_REACH + term.length).indexOf(term);
+  if (found === -1) return false;
+  const at = offset + found;
+  const lineStart = source.lastIndexOf("\n", at) + 1;
+  const lineEnd = source.indexOf("\n", at);
+  const line = source.slice(lineStart, lineEnd === -1 ? source.length : lineEnd);
+  const [start, end] = [at - lineStart, at - lineStart + term.length];
+  return quotedSpans(line, QUOTATION_MARKS).filter((quoted) => quoted.start <= start && quoted.end >= end).length >= OWN_AND_OUTER;
+};
+
 /** Whether a heading names the term, compared without case (### Audio Content and “Audio content”). */
 export const isNamedByHeading = (term: string, headings: readonly string[]): boolean => {
   const word = new RegExp(String.raw`(?<![\p{L}\p{N}])${escapeRegExp(term.toLocaleLowerCase())}(?![\p{L}\p{N}])`, "u");
@@ -68,6 +88,7 @@ const isKept =
     return (
       !isRejectedWording(doc.source, offset, term, patternsOf(doc, "rejected-wording")) &&
       !isQuestionedWording(doc.source, offset, term, patternsOf(doc, "question-wording-lead")) &&
+      !isDefinedInQuotation(doc.source, offset, term) &&
       !isNamedByHeading(term, headings)
     );
   };

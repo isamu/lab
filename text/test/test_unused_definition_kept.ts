@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { namedRuleRun } from "./rule-run.ts";
 import { adapter as ja } from "../packages/lang-ja/src/index.ts";
 import { adapter as en } from "../packages/lang-en/src/index.ts";
-import { isNamedByHeading, isQuestionedWording, isRejectedWording } from "../packages/chaff/src/detectors/unused-definition-kept.ts";
+import { isDefinedInQuotation, isNamedByHeading, isQuestionedWording, isRejectedWording } from "../packages/chaff/src/detectors/unused-definition-kept.ts";
 
 // unused-definition and terms that are not unused definitions: a wording quoted as what not to write (「X」とはせずに …),
 // and a term a heading names under another capitalisation. A real unused definition beside them is still reported.
@@ -78,5 +78,34 @@ describe("unused-definition: wordings rejected and terms a heading names", () =>
   it("a term a heading names with other capitals is not reported", () => {
     const source = "# Meetings\n\n### Video Content\n\n“Video content” refers to slides and shared screens. Follow these rules.\n";
     assert.deepEqual(findingsOf(source, en), []);
+  });
+});
+
+describe("unused-definition: a definition inside someone's quoted words", () => {
+  it("the speaker's definition is not the document's", () => {
+    assert.deepEqual(findingsOf("# 学ぶこと\n\n祖父は「「教養」とは、学び続ける姿勢のことだ」と言っていた。\n\n毎朝、新聞を読む。\n"), []);
+    assert.deepEqual(findingsOf("# 学ぶこと\n\n祖父の口ぐせは『「教養」とは、学び続ける姿勢のことだ』だった。\n\n毎朝、新聞を読む。\n"), []);
+  });
+
+  it("the document's own definition is reported, with a quotation beside it or in what it says", () => {
+    const beside = "# 学ぶこと\n\n祖父は「本を読め」と言った。「教養」とは、学び続ける姿勢のことをいう。\n\n毎朝、新聞を読む。\n";
+    assert.equal(findingsOf(beside).length, 1);
+    const within = "# 学ぶこと\n\n「教養」とは、「学び続ける姿勢」のことをいう。\n\n毎朝、新聞を読む。\n";
+    assert.equal(findingsOf(within).length, 1);
+  });
+
+  it("emphasis inside the term's own quotation marks is not a second quotation", () => {
+    const source = "# Terms\n\nWe repair a fault within thirty days (the “**Repair Window**”). Write to the desk with any question.\n";
+    assert.deepEqual(findingsOf(source, en), ['"Repair Window" is defined but never used']);
+  });
+
+  it("only a quotation that closes after the term on the same line counts", () => {
+    const open = "「「教養」とは、学び続ける姿勢のことだ。";
+    assert.equal(isDefinedInQuotation(open, 1, "教養"), false);
+    assert.equal(isDefinedInQuotation(`${open}\n」`, 1, "教養"), false);
+    assert.equal(isDefinedInQuotation(`${open}」`, 1, "教養"), true);
+    assert.equal(isDefinedInQuotation(open, 1, "無い語"), false);
+    const english = 'She wrote “"Culture" means the will to learn” on the board.';
+    assert.equal(isDefinedInQuotation(english, english.indexOf('"'), "Culture"), true);
   });
 });
