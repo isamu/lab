@@ -77,6 +77,7 @@ const verbReadsOtherwise = (morphemes: readonly Morpheme[], at: number, verb: Mo
   statesSomething(morphemes, at, vocabulary) ||
   namesSomething(morphemes, at, verb, vocabulary) ||
   withoutRa(verb, morphemes[at]) ||
+  saysWhatARuleHolds(morphemes, at, verb) ||
   cannotBeDone(morphemes, at, verb);
 
 /**
@@ -87,6 +88,24 @@ const statesSomething = (morphemes: readonly Morpheme[], at: number, vocabulary:
   lemmasBefore(morphemes, at).some((lemma) => vocabulary.stative.has(lemma)) && !eventPastFollows(morphemes, at);
 
 const isSuru = (morpheme: Morpheme | undefined): boolean => morpheme?.pos === "動詞" && morpheme.basic_form === "する";
+
+const isKoto = (morpheme: Morpheme | undefined): boolean => morpheme?.surface_form === "こと" && morpheme.pos === "名詞";
+
+const isTo = (morpheme: Morpheme | undefined): boolean => morpheme?.pos === "助詞" && morpheme.surface_form === "と";
+
+/** 「れる/られる」の述語で文が終わるか。 */
+const closesSentence = (morphemes: readonly Morpheme[], at: number): boolean => {
+  const next = morphemes[at + 1 + predicateAfter(morphemes, at).length];
+  return next === undefined || next.pos_detail_1 === "句点";
+};
+
+/**
+ * 「会社は人件費を計上できることとされている」は、決まりがいまそう定めているという中身。決めたのはその決まりで、誰も隠していない。
+ * 「延ばすこととされた」は決めた出来事、「不満があったとされている」は誰かの言い分なので、受動として残す。
+ * 文を結ぶときだけ見る。「〜こととされており、各県で事業が進められている」の文が言うのは、後ろの節の動作。
+ */
+const saysWhatARuleHolds = (morphemes: readonly Morpheme[], at: number, verb: Morpheme): boolean =>
+  isSuru(verb) && isTo(morphemes[at - 2]) && isKoto(morphemes[at - 3]) && predicateAfter(morphemes, at).some(isAspect) && closesSentence(morphemes, at);
 
 /** 「れる/られる」の直前の動詞の原形と、それが「する」ならその前のサ変名詞（「適用される」の適用）。 */
 const lemmasBefore = (morphemes: readonly Morpheme[], at: number): string[] => {
