@@ -19,13 +19,13 @@ describe("agentless-passive (ja): 受動にならない他動詞", () => {
     await ja.prepare?.({ pos: true });
   });
 
-  ["調べたところ、適正とは言えない事態が見受けられた。", "入力の誤りも見受けられます。", "山田先生が今年の文学賞を受賞されました。"].forEach((text) =>
-    it(`指さない: ${text}`, () => assert.equal(reported(text), false)),
-  );
+  ["調べたところ、適正とは言えない事態が見受けられた。", "入力の誤りも見受けられます。", "山田先生が今年の文学賞を受賞されました。"].forEach((text) => {
+    it(`指さない: ${text}`, () => assert.equal(reported(text), false));
+  });
 
-  ["新しい文学賞が創設されました。", "賞状が授与された。", "荷物が受け取られた。", "来期の予算が承認されました。"].forEach((text) =>
-    it(`指す: ${text}`, () => assert.equal(reported(text), true)),
-  );
+  ["新しい文学賞が創設されました。", "賞状が授与された。", "荷物が受け取られた。", "来期の予算が承認されました。"].forEach((text) => {
+    it(`指す: ${text}`, () => assert.equal(reported(text), true));
+  });
 
   it("同じ文にほかの受動があれば指す", () => assert.equal(reported("誤りが見受けられ、書類が差し戻された。"), true));
 });
