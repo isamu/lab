@@ -1,0 +1,20 @@
+# What an index of defined terms says ("Every name below is defined in the Section set forth opposite
+# it"), and the parts of an agreement it names beside a section number (Preamble, Recitals). A term the index lists has
+# its definition named there, so a use before the definition is not an early one (use-before-definition).
+id: definition-index
+language: en
+entries:
+  - pattern: defined in the Section set forth opposite
+    group: marker
+  - pattern: defined in the Sections set forth opposite
+    group: marker
+  - pattern: meanings set forth in the Sections
+    group: marker
+  - pattern: meaning set forth in the Section opposite
+    group: marker
+  - pattern: defined in the sections indicated
+    group: marker
+  - pattern: Preamble
+    group: place
+  - pattern: Recitals
+    group: place

@@ -1,4 +1,4 @@
-import type { BodyText } from "./definition-use.ts";
+import type { BodyText } from "./body-text.ts";
 
 /**
  * 当事者の呼び名を並べた所（甲及び乙、甲又は乙、甲乙、甲、乙及び丙）と、文書がふだん書く順と逆に並べた所。
