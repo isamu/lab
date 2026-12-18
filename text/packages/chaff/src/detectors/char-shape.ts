@@ -7,8 +7,6 @@ import { leadingPrefix, trailingTitle, type AddresseeWords } from "./addressee-t
 import {
   followsForm,
   followsUnit,
-  bracketNames,
-  holdsQuotedName,
   inWorkTitle,
   isListItem,
   labelsLines,
@@ -22,13 +20,14 @@ import { isNameList } from "./name-list-sentence.ts";
 import { maskedProse } from "./kanji-run-mask.ts";
 import { isAddressRun } from "./place-run.ts";
 import { isNamed } from "./name-run.ts";
-import { closesAfterDot, isOrganisationHead, isOrganisationRun, leadingNamedOrganisation, type OrganisationWords } from "./organisation-run.ts";
+import { closesAfterDot, isOrganisationHead, isOrganisationRun, isUnitOfPlace, leadingNamedOrganisation, type OrganisationWords } from "./organisation-run.ts";
 import { endsInTitle, inStatuteTitle, isTitlePosition, isTitledName, repeatedRuns, titleBody, type TitleWords } from "./titled-run.ts";
 import { proseText } from "../measure.ts";
 import { quotedSpans } from "../quoted-span.ts";
 import { isHeadwordGenre } from "./headword-genre.ts";
 import { type BreakMarks, holdsKnown, isBreakMark, isTitledPerson, repeatedTerms, standaloneNames, surfaceWithin, unknownPieces } from "./kanji-run-pieces.ts";
-import { isBibliographyEntry } from "./bibliography-entry.ts";
+import { inBibliographyEntry, isJoinedCells } from "./kanji-run-source.ts";
+import { fillsFormEntry, isQuotedName, opensByline, restOfLine } from "./kanji-name-line.ts";
 import { isNamedByContext } from "./named-by-context.ts";
 
 /**
@@ -40,7 +39,7 @@ const KANJI_RUN = /[一-鿿]+/gu;
 /**
  * 漢字の連なりと、その文書全体の座標での範囲。quoted は括弧の中身がまるごとこの連なりであること。
  * placed は、題の名前の置き方（括弧を閉じる、補いの括弧が続く、文がこれだけ）をしていること。
- * after は、連なりが文の頭にあるときの、その後ろの文字（宛名の行の、空白と「殿」）。頭になければ undefined。
+ * after は、連なりが行の頭にあるときの、その行の後ろの文字（宛名の行の、空白と「殿」）。頭になければ undefined。
  * before は、文の頭から連なりの前までの文字（空白を挟んだ法人格）。
  */
 type KanjiRun = {
@@ -66,23 +65,14 @@ type KanjiRun = {
 
 const SPACE = /\s/gu;
 
-/** 名前を囲む括弧。鉤括弧と、見出しや分類の名前を囲む隅付き括弧（【浪速区役所公募型比較見積】）と、欄の名前を囲む角括弧（［当事者系審判請求人］）。 */
-const NAME_MARKS = { "「": "」", "『": "』", "【": "】", "［": "］" };
 /** 法令の題（〜に関する法律）を囲む括弧。題の中の連なりは、題の一部。 */
 const ENCLOSING_MARKS = { "「": "」", "『": "』", "（": "）", "(": ")" };
-
-/**
- * 鉤括弧と隅付き括弧の中身が、この範囲（文の先頭からの位置）と、漢字も平仮名も無い語（ページ、センター）だけか（尻の丸括弧の補いは除く）。
- * 括弧でくくった名前は、書き手が 1 つの名前として示したもの（「登録業者情報検索入力ページ」）。すぐ後ろに読みの括弧を添えた連なりも同じ。
- */
-const fillsQuote = (sentence: Sentence, start: number, end: number): boolean =>
-  quotedSpans(sentence.text, NAME_MARKS).some((span) => holdsQuotedName(sentence.text, span, start, end)) || bracketNames(sentence.text, start, end);
 
 /**
  * 同じ連なりが文に二度出ても、それぞれの位置で読む。proseText は空白を詰めたり除いたりするだけなので、
  * 空白でない k 文字目は元の文でも空白でない k 文字目。番地の覆いは長さを保つので、proseText の位置がそのまま使える。
  */
-const runsOf = (sentence: Sentence, profile: DocumentProfile | undefined, names: readonly string[]): KanjiRun[] => {
+const runsOf = (sentence: Sentence, profile: DocumentProfile | undefined, names: readonly string[], titleEndings: readonly string[]): KanjiRun[] => {
   const prose = proseText(sentence);
   const printed = compacted(sentence.text, "char").offsets;
   const nameList = isNameList(prose);
@@ -105,8 +95,8 @@ const runsOf = (sentence: Sentence, profile: DocumentProfile | undefined, names:
         inWorkTitle: false,
       };
     const span = { start: sentence.span.start + start, end: sentence.span.start + last + 1 };
-    const after = sentence.text.slice(0, start).trim() === "" ? sentence.text.slice(last + 1) : undefined;
-    const quoted = fillsQuote(sentence, start, last + 1);
+    const after = restOfLine(sentence.text, start, last + 1);
+    const quoted = isQuotedName(sentence.text, start, last + 1, titleEndings);
     const alone = sentence.text.slice(0, start).trim() === "" && sentence.text.slice(last + 1).trim() === "";
     const listItem = nameList && isListItem(sentence.text, start, last + 1);
     const brackets = quotedSpans(sentence.text, ENCLOSING_MARKS)
@@ -116,7 +106,7 @@ const runsOf = (sentence: Sentence, profile: DocumentProfile | undefined, names:
       text: match[0],
       span,
       quoted,
-      label: labelsLines(sentence.text, start, last + 1),
+      label: labelsLines(sentence.text, start, last + 1) || opensByline(sentence.text, start, last + 1),
       placed: isTitlePosition(sentence.text, start, last + 1),
       after,
       before: sentence.text.slice(0, start),
@@ -150,10 +140,14 @@ type NameWords = {
   readonly knownWords: ReadonlySet<string>;
   /** 制度が区分に入れることを言う句（として認定）。連なりのすぐ後ろに続けば、連なりは区分の名前。 */
   readonly designations: readonly string[];
+  /** 後ろに正式な名前を置く札（（項））。 */
+  readonly nameLeads: readonly string[];
   /** お知らせやメールの題を閉じる語（お知らせ、ご案内）。 */
   readonly noticeEndings: readonly string[];
   /** 漢数字の後ろで街区を言う単位（丁目）。漢数字と合わせた番地は、連なりの中でも切れ目を見せる。 */
   readonly blockUnits: readonly string[];
+  /** 元号（令和）。表をつぶした文の、行の日付を読む。 */
+  readonly eras: readonly string[];
   /** 会議や組織が決めたことを言う語（決定、決議）。組織の語で閉じる名前の尻にあれば、名前の後ろに付いた語。 */
   readonly decisions: readonly string[];
 };
@@ -187,7 +181,8 @@ const coveringOf = (tokens: readonly Token[], span: Span): number[] =>
  */
 const isPlaceName = (tokens: readonly Token[], span: Span, words: NameWords, formBefore: boolean): boolean => {
   const covering = coveringOf(tokens, span);
-  return isAddressRun(tokens, covering, words.topUnits) || isNamed(tokens, covering) || isOrganisationRun(tokens, covering, words.organisation, formBefore);
+  if (isAddressRun(tokens, covering, words.topUnits) || isNamed(tokens, covering)) return true;
+  return isOrganisationRun(tokens, covering, words.organisation, formBefore) || isUnitOfPlace(tokens, covering, words.organisation.units);
 };
 
 /** 中黒の後ろで閉じる組織の名前の前半（独立行政法人大学改革支援・学位授与機構の「独立行政法人大学改革支援」）。 */
@@ -256,7 +251,7 @@ const measuredOf = (tokens: readonly Token[], run: KanjiRun, span: Span, words: 
 
 /** 書き手が名前として示した連なり（括弧でくくった、一行に置いた、用語集の見出し語、文脈で名前と分かる）。 */
 const isPresentedName = (run: KanjiRun, context: RunContext): boolean =>
-  run.quoted || run.inWorkTitle || run.label || (context.headwords && run.alone) || isNamedByContext(run, context.words);
+  run.quoted || run.inWorkTitle || run.label || (context.headwords && run.alone) || fillsFormEntry(run.next) || isNamedByContext(run, context.words);
 
 /**
  * 数えない連なりは空。頭の、数に付いた助数詞（2日日本弁護士連合会の「日」）と、尻の、数に付く接頭の語（施行令第172条の「第」）と
@@ -302,7 +297,7 @@ const longestUnknown = (tokens: readonly Token[], rest: Span, keptHead: string, 
 };
 
 const longestKanji = (sentence: Sentence, context: RunContext): string =>
-  runsOf(sentence, context.profile, context.names)
+  runsOf(sentence, context.profile, context.names, context.words.noticeEndings)
     .map((run) => measuredRun(sentence.tokens, run, context))
     .reduce((longest, run) => (run.length > longest.length ? run : longest), "");
 
@@ -313,8 +308,8 @@ const headingRuns = (doc: ProseDocument): string[] =>
 /** 文書の文の中の漢字の連なりと、その文の語。 */
 type DocumentRun = { readonly run: KanjiRun; readonly tokens: readonly Token[] | undefined };
 
-const documentRuns = (doc: ProseDocument, profile: DocumentProfile | undefined, names: readonly string[]): DocumentRun[] =>
-  doc.sentences.flatMap((sentence) => runsOf(sentence, profile, names).map((run) => ({ run, tokens: sentence.tokens })));
+const documentRuns = (doc: ProseDocument, profile: DocumentProfile | undefined, names: readonly string[], titleEndings: readonly string[]): DocumentRun[] =>
+  doc.sentences.flatMap((sentence) => runsOf(sentence, profile, names, titleEndings).map((run) => ({ run, tokens: sentence.tokens })));
 
 /**
  * 文書の中で題として置かれた漢字の連なり: 題の置き方をした文の中の連なりと、見出しの中の連なり。
@@ -367,7 +362,9 @@ const nameWordsOf = (doc: ProseDocument): NameWords => {
     blockUnits: patterns("address-block-unit"),
     knownWords: new Set(patterns("kanji-known-word")),
     designations: patterns("designation-phrase"),
+    nameLeads: patterns("name-lead"),
     noticeEndings: patterns("notice-title-ending"),
+    eras: patterns("calendar-era"),
     decisions: patterns("decision-suffix"),
   };
 };
@@ -375,7 +372,7 @@ const nameWordsOf = (doc: ProseDocument): NameWords => {
 const contextOf = (doc: ProseDocument, options: DetectorOptions): RunContext => {
   const words = nameWordsOf(doc);
   const names = doc.names ?? [];
-  const runs = documentRuns(doc, doc.profile, names);
+  const runs = documentRuns(doc, doc.profile, names, words.noticeEndings);
   const inSentences = runs.map(({ run }) => run.text);
   const repeated = repeatedRuns(inSentences);
   return {
@@ -404,7 +401,7 @@ const contextOf = (doc: ProseDocument, options: DetectorOptions): RunContext => 
 export const kanjiRun: Detector = (doc, options): Finding[] => {
   const context = contextOf(doc, options);
   return doc.sentences
-    .filter((sentence) => !isBibliographyEntry(sentence.text))
+    .filter((sentence) => !inBibliographyEntry(sentence, doc.source) && !isJoinedCells(sentence.text, context.words.eras, options.limit))
     .map((sentence) => ({ sentence, run: longestKanji(sentence, context) }))
     .filter(({ run }) => run.length > options.limit)
     .map(({ sentence, run }) => ({
