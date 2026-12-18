@@ -5,6 +5,7 @@ import { escapeRegExp } from "../orthography.ts";
 import { QUOTATION_MARKS, isWithinAny, quotedSpans } from "../quoted-span.ts";
 import { isCitation } from "./kutoten-consistency.ts";
 import { inDocumentOrder } from "../structure/issues.ts";
+import { groupsFromFiveDigits, isFigureByConvention } from "./number-style-figure.ts";
 import type { Detector, Finding, ProseDocument, Sentence, Span, StructureNode, Token } from "../plugin.ts";
 
 export type NumberKind = "count" | "grouping" | "percent" | "count-small" | "count-large";
@@ -245,6 +246,7 @@ const englishCountMarks = (sentence: Sentence, words: NumberWords): NumberMark[]
       return [];
     const before = sentence.text.slice(0, token.span.start - sentence.span.start);
     if (endsInNameWord(before, words.nameWords) || GLUED_TO_NAME.test(before) || OPENS_LOG_ENTRY.test(before)) return [];
+    if (isFigureByConvention(before, sentence.text.slice(token.span.end - sentence.span.start))) return [];
     const style = /^\d+$/u.test(token.surface) ? "digits" : "words";
     return [{ kind: value < LARGE_FROM ? "count-small" : "count-large", style, written: token.surface, offset: token.span.start }];
   });
@@ -330,6 +332,13 @@ const lawArticleSpans = (doc: ProseDocument): Span[] =>
 
 const isMixed = (marks: readonly NumberMark[]): boolean => new Set(marks.map((mark) => mark.style)).size > 1;
 
+const plainGroupings = (marks: readonly NumberMark[]): string[] =>
+  marks.filter((mark) => mark.kind === "grouping" && mark.style === "plain").map((mark) => mark.written);
+
+/** The marks less those of digit grouping when the document groups from five digits on, which leaves nothing to compare. */
+const withoutOneGroupingStyle = (marks: readonly NumberMark[], source: string): readonly NumberMark[] =>
+  groupsFromFiveDigits(plainGroupings(marks), source) ? marks.filter((mark) => mark.kind !== "grouping") : marks;
+
 /** For each kind of number, the marks written in the document's less common style. */
 export const numberStyleConsistency: Detector = (doc, options): Finding[] => {
   const words = wordsOf(doc);
@@ -338,7 +347,7 @@ export const numberStyleConsistency: Detector = (doc, options): Finding[] => {
     .flatMap((sentence) => numberMarksIn(sentence, words, doc.language, doc.source));
   // doc.structure builds the tree when first read: a document with one style in every kind has nothing to report either way.
   if (!KINDS.some((kind) => isMixed(written.filter((mark) => mark.kind === kind)))) return [];
-  const marks = ownMarks(written, lawArticleSpans(doc));
+  const marks = withoutOneGroupingStyle(ownMarks(written, lawArticleSpans(doc)), doc.source);
   return KINDS.flatMap((kind) => {
     const ofKind = marks.filter((mark) => mark.kind === kind);
     const { odd, usual } = minorityStyles(ofKind, options.limit);
