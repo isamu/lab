@@ -21,3 +21,32 @@ entries:
   - pattern: OUTAGE ENDS HERE
   - pattern: OUTAGE BEGINS
   - pattern: OUTAGE ENDS
+  # SQL statements, named in prose as the language writes them (see CREATE FOREIGN TABLE).
+  - pattern: CREATE TABLE
+  - pattern: CREATE TABLE AS
+  - pattern: CREATE TABLE AS SELECT
+  - pattern: CREATE INDEX
+  - pattern: CREATE VIEW
+  - pattern: CREATE DATABASE
+  - pattern: CREATE ROLE
+  - pattern: CREATE USER
+  - pattern: CREATE USER MAPPING
+  - pattern: CREATE FOREIGN TABLE
+  - pattern: CREATE FOREIGN DATA WRAPPER
+  - pattern: CREATE MATERIALIZED VIEW
+  - pattern: REFRESH MATERIALIZED VIEW
+  - pattern: CREATE FUNCTION
+  - pattern: CREATE TRIGGER
+  - pattern: CREATE SCHEMA
+  - pattern: CREATE OR REPLACE
+  - pattern: ALTER TABLE
+  - pattern: ALTER TABLE ADD COLUMN
+  - pattern: ALTER DATABASE
+  - pattern: DROP TABLE
+  - pattern: DROP TABLE IF EXISTS
+  - pattern: DROP INDEX
+  - pattern: INSERT INTO
+  - pattern: DELETE FROM
+  - pattern: SELECT FOR UPDATE
+  - pattern: GROUP BY
+  - pattern: ORDER BY
