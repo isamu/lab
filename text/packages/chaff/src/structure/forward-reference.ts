@@ -6,7 +6,7 @@ const LATIN_LETTER = /\p{Script=Latin}/u;
 /** 言葉の端の字と、その外の字が、英語の一つの語に続いていないか（below は belowground の頭ではない）。 */
 const meetsAtWordEdge = (edge: string, outside: string): boolean => !LATIN_LETTER.test(edge) || !LATIN_LETTER.test(outside);
 
-/** 語の前に付く強調の印と引用符（called **Example 4**）。 */
+/** 語の前に付く強調の印と引用符（called **Plan 9**）。 */
 const OPENING_MARK = /[*_"“\s]/u;
 
 const withoutOpeningMarks = (before: string): string => {
