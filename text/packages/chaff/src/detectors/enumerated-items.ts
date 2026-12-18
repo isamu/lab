@@ -61,11 +61,22 @@ export const enumeratedItemStarts = (text: string, brackets: LabelBrackets): num
   return labels.filter((label) => NUMBERINGS.some((numbering) => inRun(label, labels, numbering))).map((label) => label.at);
 };
 
-/** A comma, then "and" or "or" or nothing, then the item: the comma hands over from one item to the next. */
-const SEPARATOR_GAP = /^\s*(?:(?:and|or)\s+)?$/u;
+/**
+ * Where the first item of a list opens between `from` and `second`, the label of its second item: the earliest label there
+ * that counts one where the label at `second` counts two ("(i)" for "(ii)", "(a)" for "(b)"). Offsets are into `text`.
+ */
+export const firstItemStart = (text: string, brackets: LabelBrackets, from: number, second: number): number | undefined => {
+  const labels = labelsIn(text, brackets);
+  const secondText = labels.find((label) => label.at === second)?.text ?? "";
+  const numberings = NUMBERINGS.filter((numbering) => numbering(secondText) === 2);
+  return labels.find((label) => label.at >= from && label.at < second && numberings.some((numbering) => numbering(label.text) === 1))?.at;
+};
+
+/** What stands between a separator (a comma, a semicolon) and the item it hands over to: "and", "or" or nothing. */
+export const SEPARATOR_GAP = /^\s*(?:(?:and|or)\s+)?$/u;
 
 /** The brackets the lexicon names, or none when it names no pair. */
-const bracketsOf = (lexicon: Lexicon): LabelBrackets | undefined => {
+export const bracketsOf = (lexicon: Lexicon): LabelBrackets | undefined => {
   const open = lexicon.find((entry) => entry.group === "open")?.pattern;
   const close = lexicon.find((entry) => entry.group === "close")?.pattern;
   return open === undefined || close === undefined ? undefined : { open, close };

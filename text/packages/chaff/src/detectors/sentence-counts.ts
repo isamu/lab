@@ -10,7 +10,8 @@ import { asideCommas, emptyItemCommas, seriesCommas } from "./series-commas.ts";
 import { itemSemicolons, largestPiece } from "./sentence-pieces.ts";
 import { singleQuotedCommas } from "./single-quoted-commas.ts";
 import { instrumentDetailCommas } from "./instrument-detail-commas.ts";
-import { ENUMERATED_ITEM_LEXICON, withoutItemSeparators } from "./enumerated-items.ts";
+import { ENUMERATED_ITEM_LEXICON } from "./enumerated-items.ts";
+import { largestListPart } from "./semicolon-list.ts";
 import { definedTerms } from "../structure/definition-use.ts";
 
 type TokenTest = (token: Token, at: number, tokens: readonly Token[]) => boolean;
@@ -224,9 +225,10 @@ export const sentenceCommaCount: Detector = (doc, options): Finding[] => {
   };
   const counts: TokenTest = (token, at, tokens) => isComma(token) && !separatesItems(at, tokens, leads) && !listedIn(tokens).has(at);
   const openings = itemWords.filter((entry) => entry.group === "item-opening").map((entry) => new RegExp(`^(?:${entry.pattern})`, "u"));
+  const semicolons = ofGroup("item-semicolon");
   const brackets = doc.lexicons[ENUMERATED_ITEM_LEXICON] ?? [];
   const largestItemOf: PieceOf = (sentence, counted) =>
-    largestPiece(withoutItemSeparators(sentence, counted, brackets), itemSemicolons(sentence, ofGroup("item-semicolon"), openings));
+    largestListPart(sentence, counted, itemSemicolons(sentence, semicolons, openings), semicolons, brackets);
   const eras = (doc.lexicons["calendar-era"] ?? []).map((entry) => entry.pattern);
   const kept = doc.sentences.filter((sentence) => !isFlattenedTable(sentence.text, eras));
   return sentencesOver({ ...doc, sentences: kept }, options.limit, counts, [], largestItemOf);
