@@ -78,6 +78,14 @@ describe("unpromptedDenials (en)", () => {
     assert.deepEqual(denials(en, "It's not a feature. It's a promise."), []);
   });
 
+  it("counts a writer's own denial of what they are", () => {
+    assert.deepEqual(denials(en, "I am not a coffee snob. I'm not the early type."), ["I am not a coffee snob.", "I'm not the early type."]);
+  });
+
+  it("does not count a first-person negated fact, or a denial with its reason", () => {
+    assert.deepEqual(denials(en, "I am not ready. I'm not going. I am not a member because the fee went up."), []);
+  });
+
   it("counts the long forms of the question and the answer", () => {
     assert.deepEqual(denials(en, "The answer is not a new tool."), ["The answer is not a new tool."]);
   });
@@ -133,7 +141,20 @@ describe("unprompted-denial (the rule)", () => {
     assert.deepEqual(findings(en, `${text}\n`), []);
   });
 
-  it("does not report two denials: one or two move an argument along", () => {
+  it("reports two denials in a short English essay", () => {
+    const text = `It is not a ritual I planned. ${fillerEn.repeat(10)}I am not a coffee snob.`;
+    assert.equal(findings(en, `${text}\n`, "blog/essay").length, 2);
+  });
+
+  it("does not report a single English denial", () => {
+    assert.deepEqual(findings(en, `I am not a coffee snob. ${fillerEn.repeat(10)}\n`, "blog/essay"), []);
+  });
+
+  it("does not report two English denials in a longer document: the share stays under the limit", () => {
+    assert.deepEqual(findings(en, `It is not a ritual I planned. I am not a coffee snob. ${fillerEn.repeat(40)}\n`, "blog/essay"), []);
+  });
+
+  it("does not report two denials in Japanese: one or two move an argument along", () => {
     const text = `パラメータは、学習の設定の話ではありません。数字が大きいことは、賢さの保証になりません。${fillerJa.repeat(8)}`;
     assert.deepEqual(findings(ja, `${text}\n`), []);
   });

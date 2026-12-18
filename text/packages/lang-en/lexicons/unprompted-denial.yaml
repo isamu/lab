@@ -51,6 +51,10 @@ entries:
     group: open
   - pattern: the answer is not
     group: open
+  - pattern: i'm not
+    group: open
+  - pattern: i am not
+    group: open
   - pattern: about
     group: follow
   - pattern: a
