@@ -240,15 +240,18 @@ const definitionsInOrder = (tree: StructureNode, isChoice: (node: StructureNode)
  * 一つの定義を書き直しただけで食い違えないので言わない。名前は source から読む。
  * ひな形の選ぶ条項（オプション1、オプション2）の中の定義は、選ばなければ消える。先の定義が消えうるなら、後の定義は二度目と決まらない。
  * そこで選ぶ条項の中の定義は、どれを選んでも残る定義と、同じ条項の中の定義とだけ比べる。
+ * isOthers の定義（引き写した法律の条文の中の定義、前の語を受けるだけの語）は、この文書の語の定義ではないので比べない。
  */
 export const duplicateDefinitions = (
   tree: StructureNode,
   partStarts: readonly number[] = [],
   source = "",
   isChoice: (node: StructureNode) => boolean = () => false,
+  isOthers: (node: StructureNode) => boolean = () => false,
 ): StructureIssue[] => {
   const first = new Map<string, StructureNode>();
   return definitionsInOrder(tree, isChoice).flatMap(({ node, article, choice }) => {
+    if (isOthers(node)) return [];
     const term = textOf(node, "term");
     const within = node.attrs["within"] === undefined ? article : textOf(node, "within");
     const scoped = node.attrs["scope"] === "local" ? `${within}\u0000${term}` : term;

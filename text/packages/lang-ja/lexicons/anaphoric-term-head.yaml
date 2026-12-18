@@ -1,0 +1,7 @@
+# 前の語を受けて意味が決まる語の頭（「『宗教活動』とは…、『これに付随する活動』とは…」）。置いた場所ごとに別のものを指すので、
+# 同じ字の定義が二つあっても、一つの語を二度定義したとは読まない（duplicate-definition）。「この」は入れない。「このアプリ」は名前になる。
+id: anaphoric-term-head
+language: ja
+entries:
+  - pattern: これ
+  - pattern: それ

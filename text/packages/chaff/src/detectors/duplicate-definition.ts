@@ -1,5 +1,7 @@
 import type { Detector, ProseDocument, StructureNode } from "../plugin.ts";
-import { duplicateDefinitions } from "../structure/issues.ts";
+import { duplicateDefinitions, inDocumentOrder } from "../structure/issues.ts";
+import { quotedProvisionReader } from "../structure/quoted-provision.ts";
+import { restartedInstrumentStarts } from "../structure/restarted-instrument.ts";
 import { attachedPartStarts } from "../structure/attached-parts.ts";
 import { alternativeReader, choiceReader } from "../structure/alternative-clause.ts";
 import { findingsOf } from "./structure-tree.ts";
@@ -12,10 +14,19 @@ const choicesOf = (doc: ProseDocument, source: string): ((node: StructureNode) =
   return (node) => isAlternative(node) || isChoice(node);
 };
 
+/** Definitions that are not the document's own: in a law's text set out under its address, or of a word that only takes up another (これに付随する活動). */
+const othersOf = (doc: ProseDocument, tree: StructureNode, source: string): ((node: StructureNode) => boolean) => {
+  const references = inDocumentOrder(tree).filter((node) => node.kind === "reference");
+  const isQuoted = quotedProvisionReader(references, source, patternsOf(doc, "self-prefix"));
+  const heads = patternsOf(doc, "anaphoric-term-head");
+  return (node) => heads.some((head) => String(node.attrs["term"] ?? "").startsWith(head)) || isQuoted(node.span.start);
+};
+
 export const duplicateDefinition: Detector = (doc, options) => {
   const labels = patternsOf(doc, "attached-instrument-label");
-  return findingsOf("duplicate-definition", (tree, source) => duplicateDefinitions(tree, attachedPartStarts(source, labels), source, choicesOf(doc, source)))(
-    doc,
-    options,
-  );
+  const partHeadings = [...patternsOf(doc, "unnumbered-heading"), ...patternsOf(doc, "self-reference-noun")];
+  return findingsOf("duplicate-definition", (tree, source) => {
+    const partStarts = [...attachedPartStarts(source, labels), ...restartedInstrumentStarts(tree, partHeadings)];
+    return duplicateDefinitions(tree, partStarts, source, choicesOf(doc, source), othersOf(doc, tree, source));
+  })(doc, options);
 };
