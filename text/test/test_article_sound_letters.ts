@@ -43,8 +43,14 @@ describe("article-sound: words read by their letters", () => {
     "It works with an n-1 cluster.",
     "Cut it with an MstII digest.",
     "Take the mean of the eight a indices.",
-  ].forEach((source) => it(`valid: ${source}`, () => assert.equal(found(source), 0)));
-  ["We run a SIAv2 service.", "It works with a n-1 cluster.", "We ate a apple today.", "We met an user today."].forEach((source) =>
-    it(`invalid: ${source}`, () => assert.equal(found(source), 1)),
-  );
+  ].forEach((source) => {
+    it(`valid: ${source}`, () => {
+      assert.equal(found(source), 0);
+    });
+  });
+  ["We run a SIAv2 service.", "It works with a n-1 cluster.", "We ate a apple today.", "We met an user today."].forEach((source) => {
+    it(`invalid: ${source}`, () => {
+      assert.equal(found(source), 1);
+    });
+  });
 });
