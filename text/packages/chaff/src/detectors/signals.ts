@@ -15,7 +15,7 @@ import { headingSeries } from "./acronym-series.ts";
 import { citationSpans } from "./acronym-name.ts";
 import { referenceEntryLabels } from "./reference-entry.ts";
 import { designationSpans } from "./designation.ts";
-import { caseVariantsIn, spelledOutAcronyms, writtenAsWordIn } from "./acronym-mention.ts";
+import { caseVariantsIn, spelledOutAcronyms, writtenAsLetterAndWordIn, writtenAsWordIn } from "./acronym-mention.ts";
 import { conjugatedForms } from "./conjugated-form.ts";
 import { knownByDocument } from "./acronym-known.ts";
 import { explainedInText, headingsSpellingOut, namesWrittenOut, paragraphPassages } from "./acronym-gloss.ts";
@@ -322,7 +322,11 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   const explained = new Map<string, boolean>();
   const explainedAlone = (word: string): boolean => {
     const known =
-      explained.get(word) ?? (explainedAsWritten(word) || writtenAsWordIn(wholeText, word) || caseVariantsIn(wholeText, word).some(explainedAsWritten));
+      explained.get(word) ??
+      (explainedAsWritten(word) ||
+        writtenAsWordIn(wholeText, word) ||
+        writtenAsLetterAndWordIn(wholeText, word) ||
+        caseVariantsIn(wholeText, word).some(explainedAsWritten));
     explained.set(word, known);
     return known;
   };
