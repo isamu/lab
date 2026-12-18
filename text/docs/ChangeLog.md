@@ -2,6 +2,81 @@
 
 Newest first.
 
+## 1.6.0 — 2026-12-19
+
+Two new signs of generated blog posts: an opening that guesses what the reader has met, and a Japanese summary that
+opens by defining its topic again. Most of the release is fewer false positives, found by judging the corpus's
+unjudged findings rule by rule: brackets, references and definitions in statutes and guidelines, long kanji runs,
+agentless passives, the distance between a Japanese topic and its predicate, English acronyms, capitals, numbers and
+numbering. @chaffjs/lang-en moves to 0.56.0 and @chaffjs/lang-ja to 0.59.0.
+
+📦 [`chaffjs@1.6.0`](https://www.npmjs.com/package/chaffjs/v/1.6.0) ·
+[`@chaffjs/lang-en@0.56.0`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.56.0) ·
+[`@chaffjs/lang-ja@0.59.0`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.59.0)
+
+### New
+
+- cold-open reports a blog post whose first sentence guesses what the reader has met ("If you have ever ..., you have
+  probably ...", 「〜を使っていると、〜に迷うことがあります」). In blog posts this one shape is enough; elsewhere the opening
+  still needs the level's count of shapes (#3260).
+- closing-cliche reports a Japanese blog post whose まとめ or おわりに opens by defining the topic again
+  (「〜は、〜ための仕組みです」) (#3264).
+
+### Fewer false positives
+
+- agentless-passive leaves passives that say where to read something ("outlined in", "can be found on"), states
+  ("designed to", "scheduled to", "known as", "committed to doing"), 見受けられる and 受賞される, the writer's forecast
+  予想される and the state 置かれている, and what a rule or a register holds (こととされている, 施行される, 登録されている)
+  (#3254, #3255, #3256, #3257, #3258).
+- topic-predicate-distance stops counting where the topic gets its own predicate in the sentence's first clause: a
+  contrast before a new topic, parallel clauses each with a topic, なる before a new topic, a cleft, a hedge or a question
+  about the topic, and the same topic said again (#3261).
+- rule-of-three does not report two lists when one of them holds only bare names (#3253).
+- unbalanced-bracket and bracket-nesting do not count the opening bracket a statute's rereading clause quotes
+  (「「取締役会」とあるのは「「清算人会」と), nor the open face of a kaomoji (#3259). bracket-nesting reads a speech
+  reopened with 「 at each paragraph as one quotation, and leaves out an item number in brackets and the quotes inside a
+  cited title with its date and address (#3262).
+- dangling-reference leaves an article that belongs to another document: one cited by its promulgation number, one
+  joined to such an article in the same sentence, one inside an excerpt, and a chapter in a document that has none
+  (#3263).
+- duplicate-definition compares definitions within each instrument of a page that holds two, and leaves a definition in
+  a law's text set out under its address and a term that only takes up the word before it (これに付随する活動) (#3279).
+- max-kanji-continuous leaves names the text shows to be names (official names closed by words of law, 「〜との名称」, a
+  budget item after （項）, a byline, an addressee list), entries of a numbered reference list, and a table flattened
+  into one sentence (#3280).
+- sasete-itadaku does not count what speakers say in minutes recorded under each speaker's name (#3266).
+- max-ten does not count the commas before a numbered item, between quotations that each carry a note, between cited
+  articles, or in a row of verbs of one form (#3288).
+- repeated-sentence-ending does not report a run that is over the limit only by going across list items or table rows
+  whose line breaks were lost, nor a run of numbered notes (#3290).
+- orthographic-variant compares 〜ことなく apart from the adjective 無い (#3278), and をもって read as 以て, the suffix 産,
+  措く and, in legal genres, 債務の引受け and 債務引受 apart from the words they resemble (#3289).
+- undefined-acronym leaves an instrument cited by year and number (SI 2013/3134), a lettered label (Regulation CC), an
+  era after a year, a search operator, a catalogue number, a row of a list of abbreviations, and letters used only
+  inside a name the document defines. JPG is a common acronym (#3286).
+- all-caps-shouting leaves a comma list of names, SQL statements, roman-numeral symbols, a caption with a year, and a
+  warranty disclaimer (#3284).
+- article-sound reads UUIDv7 and a lone letter (an n-1 cluster) by their letters, and leaves enzyme names and an "a"
+  before a plural (#3285).
+- name-variant leaves a form inside a cited title, two spellings listed side by side, a name joined with "&", and
+  capitals that spell the acronym in the next bracket (#3283).
+- use-before-definition reads an index of defined terms as an index, and a name explained where it stands as defined
+  there (#3282).
+- numbering-gap finds the number before in the running text: an item inside a line, an unread label, a wrapped
+  reference, and an outer list that resumes (#3281).
+- number-style-consistency leaves factors, rates, signed figures and numbered names ("Category 4"), and reads a comma
+  that starts at five digits as one style (#3271).
+- unused-definition leaves a definition inside someone's quoted words (#3287).
+- doubled-word leaves "its a" to homophone-slip and reads さてさて and 行け行け as one word (#3269).
+- unknown-word knows circa, gajillion and the words of a few fixed Latin phrases (#3268).
+- latin-spacing and no-mixed-desumasu read a footer that names a licence and its version as a licence notice, with or
+  without a URL (#3270).
+
+### Fewer misses
+
+- unknown-word reports a four-letter word that is a word the document writes elsewhere with two letters swapped (slio
+  beside silos) (#3268).
+
 ## 1.5.3 — 2026-12-18
 
 max-ten reads longer English lists as lists: numbered items joined by semicolons, and series whose items run on past a
