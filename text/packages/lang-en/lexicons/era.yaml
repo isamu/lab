@@ -1,0 +1,8 @@
+# Eras written after a year (312 BC). Read only there (undefined-acronym): AD is also an advertisement or a directory. Matched as
+# written.
+id: era
+language: en
+entries:
+  - pattern: "AD"
+  - pattern: "BC"
+  - pattern: "BCE"

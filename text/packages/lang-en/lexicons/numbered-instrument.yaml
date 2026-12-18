@@ -1,0 +1,8 @@
+# Series of legislation cited by year and number (SI 2013/3134, the statutory instruments of the United Kingdom). Read only in
+# that shape (undefined-acronym): SI alone is also the system of units. Matched as written.
+id: numbered-instrument
+language: en
+entries:
+  - pattern: "SI"
+  - pattern: "SR"
+  - pattern: "SSI"

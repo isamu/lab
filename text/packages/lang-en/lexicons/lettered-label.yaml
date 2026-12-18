@@ -1,0 +1,6 @@
+# Labels followed by letters that only count on past Z (Regulation Z, Regulation CC). Two capitals right after one are the
+# label's number, not an acronym (undefined-acronym). Matched as written.
+id: lettered-label
+language: en
+entries:
+  - pattern: "Regulation"

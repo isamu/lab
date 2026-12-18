@@ -9,6 +9,7 @@ import { isExplained } from "./acronym-compound.ts";
 import { statedAcronyms } from "./acronym-definition.ts";
 import { statedAt } from "./acronym-statement.ts";
 import { isBracketed, isInHeading, isNamePart } from "./acronym-lone.ts";
+import { layoutAcronyms } from "./acronym-layout.ts";
 import { linkedListTerms } from "./acronym-link.ts";
 import { headingSeries } from "./acronym-series.ts";
 import { citationSpans } from "./acronym-name.ts";
@@ -301,6 +302,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
     ...nameHeadAcronyms(body),
     ...stated,
     ...linkedListTerms(doc.source),
+    ...layoutAcronyms(doc.source),
     ...spelled,
     ...explainedInText(body, doc.sentences, doc.paragraphs),
     ...referenceEntryLabels(doc.source),
