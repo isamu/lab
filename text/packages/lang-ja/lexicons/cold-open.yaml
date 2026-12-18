@@ -2,6 +2,8 @@
 #   end:    最初の短い文がこの語で終わる（〜に任せたい。）
 #   echo:   この語のすぐ後ろの鉤括弧で、前の文の語を引き直す（この「だいたい」が）
 #   teaser: 易しく見せてから難所を予告する（それだけのことに見えて）
+#   guess-if / guess-turn: 最初の文が、読み手の出会う場面を言い当てる（〜を使っていると、〜に迷うことがあります）。
+#          条件の読点の後ろにある語だけを数える。出来事を言う文（数えていると、地震が来ました）は結びの語が無いので当たらない。
 id: cold-open
 language: ja
 entries:
@@ -28,3 +30,14 @@ entries:
   - { pattern: と思われるかもしれませんが, group: teaser }
   - { pattern: そう簡単ではありません, group: teaser }
   - { pattern: 一筋縄ではいきません, group: teaser }
+  - { pattern: "ていると、", group: guess-if }
+  - { pattern: "でいると、", group: guess-if }
+  - { pattern: "始めると、", group: guess-if }
+  - { pattern: "はじめると、", group: guess-if }
+  - { pattern: "ようになると、", group: guess-if }
+  - { pattern: "ことがあります", group: guess-turn }
+  - { pattern: "ことがよくあります", group: guess-turn }
+  - { pattern: "ことがたくさんあります", group: guess-turn }
+  - { pattern: "出会います", group: guess-turn }
+  - { pattern: "出会うのが", group: guess-turn }
+  - { pattern: "よく目にします", group: guess-turn }
