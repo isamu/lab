@@ -23,7 +23,7 @@ const opensParagraph = (source: string, lineStart: number): boolean => {
   return above === undefined || BLANK_LINE.test(above);
 };
 
-/** A year or a number, with more capitals, up to the colon (NOTES FOR THE MAY 2023 REPORT:). */
+/** A year or a number, with more capitals, up to the colon (LOG OF THE PIER 2031 TABLE:). */
 const NUMBER_THEN_COLON = /^ \d+(?: [A-Z0-9']+)*:/u;
 
 /** Whether the text after a run ends the caption: a colon, or the end of a paragraph. */

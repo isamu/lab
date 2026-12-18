@@ -12,7 +12,7 @@ const shouted = (source: string): readonly string[] => namedRuleRun("all-caps-sh
 
 describe("isNameList, isSymbol", () => {
   const lists: readonly (readonly [string, boolean])[] = [
-    ["OPEN, SEND, CLOSE", true],
+    ["START, PAUSE, STOP", true],
     ["OPEN, CREATE TABLE, CLOSE", true],
     ["CREATE TABLE", false],
     ["OPEN, SEND AND CLOSE", false],
@@ -57,10 +57,10 @@ describe("disclaimerSpans", () => {
 
 describe("all-caps-shouting: names, notation and disclaimers", () => {
   [
-    "The calls are OPEN, SEND, RECEIVE, CLOSE, and the rest.",
+    "The calls are START, PAUSE, RESUME, STOP, and the rest.",
     "For more, see CREATE FOREIGN TABLE.",
-    "The text reads C IV, N III, A B C for the lines.",
-    "NOTES FOR THE REPORT 2031 TABLE:",
+    "The text reads O III, Fe II, A B C for the lines.",
+    "KEYS FOR THE REPORT 2031 TABLE:",
     "The note is given as is and\nTHE SENDER MAKES NO WARRANTY OF ANY KIND FOR THE DOOR AND THE GATE.",
   ].forEach((source) => {
     it(`valid: ${source.split("\n", 1)[0] ?? ""}`, () => {
@@ -68,7 +68,7 @@ describe("all-caps-shouting: names, notation and disclaimers", () => {
     });
   });
 
-  ["Please DO NOT OPEN THE GATE today.", "Please OPEN, SEND AND CLOSE THE NOTE today.", "So NOTES FOR THE REPORT 2031 matter."].forEach((source) => {
+  ["Please DO NOT OPEN THE GATE today.", "Please OPEN, SEND AND CLOSE THE NOTE today.", "So KEYS FOR THE REPORT 2031 matter."].forEach((source) => {
     it(`invalid: ${source}`, () => {
       assert.equal(shouted(source).length, 1);
     });

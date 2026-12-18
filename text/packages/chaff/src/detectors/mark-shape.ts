@@ -407,7 +407,7 @@ export const lowerCaseWords = (source: string): ReadonlySet<string> =>
 /**
  * Whether more than half the words of a capital run are also written elsewhere in lower case. Words the lexicon lists as
  * written in capitals by convention (MUST NOT in a specification) count like acronyms, and a run made of its phrases
- * (NOW, THEREFORE, BE IT RESOLVED) or of names set off by commas (OPEN, SEND, CLOSE) is not shouting.
+ * (NOW, THEREFORE, BE IT RESOLVED) or of names set off by commas (START, PAUSE, STOP) is not shouting.
  */
 export const isShouting = (run: string, known: ReadonlySet<string>, conventional: ReadonlySet<string>): boolean => {
   if (isConventionalPhrase(run, conventional) || isNameList(run, (item) => isConventionalPhrase(item, conventional))) return false;

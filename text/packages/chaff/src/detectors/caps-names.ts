@@ -1,10 +1,10 @@
-// Runs of capitals that are names or notation, not words raised to a shout: a list of names set in capitals ("OPEN, SEND,
-// RECEIVE, CLOSE"), symbols with roman numerals (C IV, Si III), and a disclaimer the law asks to be conspicuous. Pure.
+// Runs of capitals that are names or notation, not words raised to a shout: a list of names set in capitals ("START, PAUSE,
+// RESUME, STOP"), symbols with roman numerals (O III, Fe II), and a disclaimer the law asks to be conspicuous. Pure.
 import type { Span } from "../plugin.ts";
 
 /**
  * Every item between commas is one word or a phrase known to be a name: states, calls or statements named one after
- * another (OPEN, SEND, RECEIVE, CLOSE).
+ * another (START, PAUSE, RESUME, STOP).
  */
 export const isNameList = (run: string, isName: (item: string) => boolean): boolean => {
   const items = run.split(", ");
