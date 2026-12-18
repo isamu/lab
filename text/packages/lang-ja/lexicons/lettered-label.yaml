@@ -1,0 +1,6 @@
+# 文字だけの番号を後ろに書く札（Regulation Z、Regulation CC）。日本語の文書も英文の名前をそのまま写すので、英語と同じ語を置く。すぐ後ろの
+# 大文字 2 字は番号で、undefined-acronym は指さない。字面どおりに照らす。
+id: lettered-label
+language: ja
+entries:
+  - pattern: "Regulation"

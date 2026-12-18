@@ -1,0 +1,8 @@
+# 検索の式の語の間に大文字で書く演算子（"潮位表" OR "潮汐表"）。引用符か括弧で囲んだ二つの語の間でだけ undefined-acronym は指さない。
+# 字面どおりに照らす。
+id: search-operator
+language: ja
+entries:
+  - pattern: "AND"
+  - pattern: "OR"
+  - pattern: "NOT"

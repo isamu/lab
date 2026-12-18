@@ -1,0 +1,8 @@
+# Operators written in capitals between the terms of a search string ("tide table" OR "tide chart"). Read only between two quoted or
+# bracketed terms (undefined-acronym). Matched as written.
+id: search-operator
+language: en
+entries:
+  - pattern: "AND"
+  - pattern: "OR"
+  - pattern: "NOT"

@@ -24,6 +24,8 @@ import { codePrefixSpans } from "./code-prefix.ts";
 import { quotedCodeListSpans } from "./quoted-code-list.ts";
 import { spacedNameSpans } from "./spaced-name.ts";
 import { pronunciationSpans } from "./pronunciation.ts";
+import { fixedShapeSpans } from "./acronym-fixed-shape.ts";
+import { definedNameSpans } from "./acronym-defined-name.ts";
 import { compassPointSpans } from "./compass-point.ts";
 
 /**
@@ -328,6 +330,14 @@ export const unreportedAcronymSpans = (
   ...catalogueNumberSpans(source),
   ...chatLogSpans(source),
   ...quotedLabelSpans(source, wordsOf("control-noun")),
+  ...fixedShapeSpans(source, {
+    instruments: wordsOf("numbered-instrument"),
+    letteredLabels: wordsOf("lettered-label"),
+    eras: wordsOf("era"),
+    operators: wordsOf("search-operator"),
+    legalForms: wordsOf("legal-form"),
+  }),
+  ...definedNameSpans(source, wordsOf("definition-statement")),
   ...eventTitleSpans(source, wordsOf("talk-kind")),
   ...codePrefixSpans(source, wordsOf("code-prefix-phrase")),
   ...quotedCodeListSpans(source, wordsOf("code-name-joiner")),

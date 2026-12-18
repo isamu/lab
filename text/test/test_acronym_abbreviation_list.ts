@@ -46,8 +46,8 @@ describe("undefined-acronym: a list about abbreviations", () => {
       ["SRE"],
     );
     assert.deepEqual(
-      reportedAcronyms(en, doc("You also do not need to explain:", "", "- file types, like JPG", "- qualification abbreviations, like BA or GCSE")),
-      ["JPG", "SRE"],
+      reportedAcronyms(en, doc("You also do not need to explain:", "", "- file types, like DXF", "- qualification abbreviations, like BA or GCSE")),
+      ["DXF", "SRE"],
     );
     assert.deepEqual(reportedAcronyms(ja, jaDoc("次の略語は説明しなくてよい：", "", "- CCTV", "- DVLA")), ["SRE"]);
     assert.deepEqual(reportedAcronyms(en, doc("These abbreviations need no explanation:", "", "- CCTV", "", "The CCTV runs all night.")), ["SRE"]);
