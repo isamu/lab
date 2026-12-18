@@ -1,0 +1,15 @@
+# ほかの文書の条を挙げたあと、同じ文でもう一つの条を並べる語（「…命令第一条の規定に基づき…又は附則第三条の二の規定に基づき」）。
+# 条のすぐ前にこの語があり、同じ文で先に挙げた条がほかの文書のものなら、文書に無い条はその文書の条と読む（dangling-reference）。
+# 附則は、並べた条の置き場所だけを書く形（「同令附則第三条の四」「又は附則第三条の二」）。
+id: reference-coordinator
+language: ja
+entries:
+  - pattern: 及び
+  - pattern: および
+  - pattern: 並びに
+  - pattern: ならびに
+  - pattern: 又は
+  - pattern: または
+  - pattern: 若しくは
+  - pattern: もしくは
+  - pattern: 附則
