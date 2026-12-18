@@ -141,7 +141,7 @@ Legal documents, manuals, literature and transcripts are written differently, so
 | `paragraph-verdict-ending` | Many paragraphs closing on a bare verdict ("... is essential", "... is crucial"), in a document with at least 5 paragraphs |
 | `cold-open` | An opening with no situation or example that piles a bare wish ("You want to ..."), a word of the previous sentence repeated in quotes ("That 'almost' is the problem") and a teaser ("Sounds simple. It isn't.") |
 | `chat-citation-residue` | Marks a pasted chat answer leaves: links ending in "?utm_source=chatgpt.com", "oaicite" |
-| `closing-cliche` | A stock closing ("In conclusion", "I hope this helps") |
+| `closing-cliche` | A stock closing ("In conclusion", "I hope this helps"); in a Japanese blog post, also a summary that opens by defining the topic again (「〜は、〜ための仕組みです」) |
 | `bold-density` | Too much bold |
 | `bold-emphasis` | Bold phrases scattered mid-sentence through the whole text (labels opening list items are left to `bold-label-list`) |
 | `no-em-dash` | Too many em dashes |
