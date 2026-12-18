@@ -6,6 +6,7 @@ import { capitalisedGuessedVerbsAsNames, isOrdinaryWord, lowercasedAt, properNou
 import { isStativeParticiple, stativeVocabulary } from "./stative-participle.ts";
 import { comparisonPhrases, inConditionalClause, opensComparison } from "./passive-outside.ts";
 import { readsAsPerfect } from "./contracted-have.ts";
+import { saysWhereToRead, whereToReadVocabulary } from "./where-to-read.ts";
 import {
   isCapitalisedAdjective,
   isCapitalisedInterjection,
@@ -163,10 +164,13 @@ const STATIVE = stativeVocabulary(LEXICONS);
 
 const COMPARISON = comparisonPhrases(LEXICONS);
 
+const WHERE_TO_READ = whereToReadVocabulary(LEXICONS);
+
 const isPassive = (tagged: readonly Tagged[], at: number): boolean => {
   if (tagged[at]?.pos !== "VBN") return false;
   const be = beBefore(tagged, at);
   if (be === -1 || inRelativeClause(tagged, be) || inConditionalClause(tagged, be) || readsAsPerfect(tagged, be, at)) return false;
+  if (saysWhereToRead(tagged, be, at, WHERE_TO_READ)) return false;
   return !isStativeParticiple(tagged, at, STATIVE) && !opensComparison(tagged, at, COMPARISON, state.vocabulary);
 };
 
