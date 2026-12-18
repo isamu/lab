@@ -13,6 +13,8 @@ entries:
   - pattern: 国立大学法人
   - pattern: 公立大学法人
   - pattern: 大学共同利用機関法人
+  - pattern: 社団法人
+  - pattern: 財団法人
   - pattern: 一般社団法人
   - pattern: 一般財団法人
   - pattern: 公益社団法人
@@ -49,3 +51,5 @@ entries:
   - { pattern: 市町村, position: before }
   - { pattern: 市区町村, position: before }
   - { pattern: 区市町村, position: before }
+  # 全国の単位で作る団体（全日本建設交運一般労働組合）。
+  - { pattern: 全日本, position: before }

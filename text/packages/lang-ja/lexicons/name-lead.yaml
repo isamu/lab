@@ -1,0 +1,8 @@
+# すぐ後ろに正式な名前を置く札。国の予算は「（組織）農林水産本省　（項）国産農産物消費拡大対策費」と、科目の名前の前に段の名を括弧で書く。
+# max-kanji-continuous は、漢字の連なりのすぐ前にこの札があれば、連なりを決まった名前と読んで数えない。
+id: name-lead
+language: ja
+entries:
+  - pattern: （組織）
+  - pattern: （項）
+  - pattern: （目）

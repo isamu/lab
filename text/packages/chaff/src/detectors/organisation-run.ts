@@ -102,16 +102,27 @@ const endsInForm = (text: string, closingForms: readonly string[]): boolean =>
 const segmentsBeforeForm = (run: readonly Token[], words: OrganisationWords): boolean =>
   run.some((_, at) => at > 0 && words.closingForms.includes(surfaceOf(run.slice(at))) && segmentCount(run.slice(0, at), words.units) >= 1);
 
+/** 数える数か何番目かの数があるか（二社、第三東京）。社名の中の漢数字（三聯）は、後ろに助数詞が無く前に「第」も無い。 */
+const holdsCount = (run: readonly Token[]): boolean =>
+  run.some((token, at) => isNumber(token) && (at === 0 || isOrdinalPrefix(run[at - 1]) || run[at + 1]?.features?.["NounType"] === "Class"));
+
 /** formBefore: 連なりのすぐ前に、空白を挟んで法人格が立つ（一般社団法人 全国銀行個人信用情報センター）。頭に法人格があるのと同じに読む。 */
 export const isOrganisationRun = (tokens: readonly Token[], covering: readonly number[], words: OrganisationWords, formBefore = false): boolean => {
   const run = contiguous(tokens, withClosingUnit(tokens, covering, words.units));
   if (run === undefined || run.length === 0) return false;
   const named = run.some(isProperPiece) || segmentsBeforeForm(run, words);
-  if (endsInForm(surfaceOf(run), words.closingForms) && named && !run.some(isNumber)) return true;
+  if (endsInForm(surfaceOf(run), words.closingForms) && named && !holdsCount(run)) return true;
   const form = formLength(run, new Set(words.forms));
   const head = form > 0 ? form : properLength(run);
   const segments = segmentCount(run.slice(head), words.units);
   return head > 0 || formBefore ? segments >= 1 : segments >= 2;
+};
+
+/** 連なりが、地名や固有名詞と、そのすぐ後ろの組織の語だけか（東京都江東区高橋営業所）。普通の語を挟まないので、どこの営業所かを言う名前。 */
+export const isUnitOfPlace = (tokens: readonly Token[], covering: readonly number[], units: readonly string[]): boolean => {
+  const run = contiguous(tokens, covering) ?? [];
+  const head = properLength(run);
+  return head > 0 && units.includes(surfaceOf(run.slice(head)));
 };
 
 /** 連なりのすぐ後ろの、中黒で続く語の並び（・適応小委員会、・学位授与機構）。 */
