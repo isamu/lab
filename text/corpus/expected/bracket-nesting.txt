@@ -8,5 +8,4 @@ mhlw-kokuji-h18-107-keiji-jiko  1
 mhlw-norovirus-qa  1
 nta-taxanswer-1120  1
 ppc-guidelines-tsusoku  11
-soumu-wp-r06-misinformation  1
 wikipedia-ja-talk-oden  1

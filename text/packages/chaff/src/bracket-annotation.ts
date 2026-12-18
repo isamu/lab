@@ -34,6 +34,9 @@ const LABEL_MARKS = /(?<=[A-Za-z0-9])(?:\((?:\d{1,3}|[A-Za-z]{1,4})\))+/gu;
 /** 引用の中で大文字・小文字を改めた一字の印（“[A] musical composition”、[a]ll）。語の頭の一字で、括弧として読まない。 */
 const ALTERATION = /\[\p{L}\]/gu;
 
+/** 括弧に入れた番号（『「第５経理の状況」（１）連結財務諸表』の（１））。項目の番号で、挟んだ言葉ではない。 */
+const ITEM_NUMBER = /[（(][0-9０-９]{1,2}[）)]/gu;
+
 const spansOfPattern = (text: string, pattern: RegExp): Span[] =>
   [...text.matchAll(pattern)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
 
@@ -54,4 +57,5 @@ export const withoutWordBrackets = (text: string, annotations: readonly string[]
     ...annotationSpans(text, annotations),
     ...spansOfPattern(text, LABEL_MARKS),
     ...spansOfPattern(text, ALTERATION),
+    ...spansOfPattern(text, ITEM_NUMBER),
   ]).reduce((rest, span) => `${rest.slice(0, span.start)}${rest.slice(span.end)}`, text);
