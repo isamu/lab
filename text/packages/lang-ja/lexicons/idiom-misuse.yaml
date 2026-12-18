@@ -101,3 +101,16 @@ entries:
     rewrite: 口をつぐむ（または目をつむる）
   - pattern: 目をつぐむ
     rewrite: 目をつむる（または口をつぐむ）
+  # 「〜を問わず」の「を」を「に」と書いた形。人に「問わずに」（尋ねずに）は正しいので、人にならない語ごと書く
+  - pattern: 有無に問わず
+    rewrite: 有無を問わず
+  - pattern: 年齢に問わず
+    rewrite: 年齢を問わず
+  - pattern: 性別に問わず
+    rewrite: 性別を問わず
+  - pattern: 国籍に問わず
+    rewrite: 国籍を問わず
+  - pattern: 昼夜に問わず
+    rewrite: 昼夜を問わず
+  - pattern: 大小に問わず
+    rewrite: 大小を問わず
