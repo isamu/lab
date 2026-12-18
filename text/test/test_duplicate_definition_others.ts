@@ -14,19 +14,19 @@ const findingsOf = (...rows: string[]): readonly string[] => namedRuleRun("dupli
 
 describe("two instruments on one page, each with its articles from 第１条", () => {
   const TERMS = [
-    "## みどりアプリ利用規約",
+    "## みどり窓口の利用規約",
     "第１条 この規約において「利用者」とは、アプリに登録した方をいいます。",
     "第２条 利用者は、登録を取り消すことができます。",
   ];
   const POLICY = ["第１条 この方針は、情報の扱いを定めます。", "第２条 この方針において「利用者」とは、アプリを使う方をいいます。"];
 
   it("define their own terms", () => {
-    assert.deepEqual(findingsOf("# 決まり", ...TERMS, "## みどりアプリ個人情報保護方針", ...POLICY), []);
+    assert.deepEqual(findingsOf("# 決まり", ...TERMS, "## みどり窓口の個人情報保護方針", ...POLICY), []);
   });
 
   it("still each define a term once", () => {
     const twice = [...POLICY, "第３条 この方針において「利用者」とは、登録した方をいいます。"];
-    assert.equal(findingsOf("# 決まり", ...TERMS, "## みどりアプリ個人情報保護方針", ...twice).length, 1);
+    assert.equal(findingsOf("# 決まり", ...TERMS, "## みどり窓口の個人情報保護方針", ...twice).length, 1);
   });
 
   it("are one instrument where the second part is its 附則, or has no 第１条 of its own", () => {
