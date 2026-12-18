@@ -4,6 +4,7 @@ import { quotedSpans } from "../quoted-span.ts";
 import { literalCues, withoutLiteralQuotes } from "../literal-quote.ts";
 import { bracketDepth, clauseCount } from "../sentence-load.ts";
 import { withoutWordBrackets } from "../bracket-annotation.ts";
+import { withoutCitedTitles } from "../cited-title.ts";
 
 const findingOf = (sentence: Sentence, count: number, limit: number): Finding => ({
   rule: "",
@@ -46,7 +47,11 @@ export const ownTokens = (sentence: Sentence): Token[] => {
 export const bracketNesting: Detector = (doc, options) => {
   const cues = literalCues(doc.lexicons["literal-quote-cue"] ?? []);
   const annotations = (doc.lexicons["bracket-annotation"] ?? []).map((entry) => entry.pattern);
-  return overLimit((sentence) => bracketDepth(withoutWordBrackets(withoutLiteralQuotes(sentence.text, cues), annotations)))(doc, options);
+  const ownBrackets = (sentence: Sentence): string => {
+    const text = withoutCitedTitles(sentence.text, doc.source.slice(sentence.span.start, sentence.span.end));
+    return withoutWordBrackets(withoutLiteralQuotes(text, cues), annotations);
+  };
+  return overLimit((sentence) => bracketDepth(ownBrackets(sentence)))(doc, options);
 };
 
 const PHRASE_PARTICLE_LEXICON = "verb-phrase-particle";

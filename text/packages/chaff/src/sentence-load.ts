@@ -69,8 +69,14 @@ const closesOverQuoted = (awaited: readonly string[], char: string, next: string
   return QUOTATION_CLOSERS.has(char) && awaited.includes(char) && !swapped;
 };
 
-/** Quoted verse reopens the quotation mark at the head of each line and closes it once at the end: the same quotation goes on. */
-const isReopening = (char: string, innermost: string | undefined): boolean => char === "“" && innermost === "”";
+/** The quotation marks a writer opens again at the head of a line, and the closer each still waits for. */
+const REOPENED: Readonly<Record<string, string>> = { "“": "”", "「": "」", "『": "』" };
+
+/**
+ * Quoted verse, and a speech carried over paragraphs, reopen the quotation mark at the head of each line and close it once at
+ * the end: the same quotation goes on.
+ */
+const isReopening = (char: string, innermost: string | undefined): boolean => innermost !== undefined && REOPENED[char] === innermost;
 
 const INDENT = new Set([" ", "\t", "\u3000"]);
 
