@@ -30,6 +30,7 @@ import { isGroupPairOf, notDefinedTerms, outsideCapitals, sentenceIndexOf, withG
 import { isDictionaryPair } from "../name-word-form.ts";
 import { spellerOf } from "./unknown-word.ts";
 import { notAnotherAuthorIn } from "./name-variant-reference-list.ts";
+import { isExplainedInPlace } from "./name-variant-in-place.ts";
 import { titleFindingsOf, twoThingsIn } from "./name-variant-two-things.ts";
 import { placeUnitFindingsOf } from "./name-variant-place-unit.ts";
 import { properEndingFindingsOf } from "./name-variant-proper-ending.ts";
@@ -382,6 +383,7 @@ export const nameVariant: Detector = (doc): Finding[] => {
   return [...withTitles, ...endings]
     .filter(({ name, usual }) => speller === undefined || !isDictionaryPair(name, usual, speller))
     .filter((found) => !isTwoThings(found) && !spellsAcronym(doc.source, found.offset, found.name))
+    .filter((found) => !isExplainedInPlace(doc.source, found, patternsOf(doc, "list-conjunction")))
     .filter(notAnotherAuthorIn(doc))
     .toSorted((left, right) => left.offset - right.offset)
     .map(({ offset, name, usual, kind }) => ({
