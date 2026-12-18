@@ -1,6 +1,7 @@
 import type { Detector, Finding, LexiconEntry, Paragraph, Sentence } from "../plugin.ts";
 import { closingSentences } from "../closing-paragraph.ts";
 import { entriesForGenre } from "../lexicon-genres.ts";
+import { redefiningSummary } from "./closing-redefinition.ts";
 import { exhortationIn, exhortationWords } from "./closing-exhortation.ts";
 import { comparableText, entryIn, entryOpens } from "./lexicon-match.ts";
 
@@ -10,6 +11,7 @@ import { comparableText, entryIn, entryOpens } from "./lexicon-match.ts";
 //   lead:/open:/end:<name>    前の語と文の終わりの語の組（気軽に〜ください）。closing-exhortation と同じ書き方
 //   signoff                   最後の段落の、この語で始まり「!」で終わる短い一行（Happy brewing!）
 //   stacked                   結びにほかの定型があるときだけ当たる言い回し（feel free to）。一つなら普通の礼儀
+//   redefines                 まとめの最初の文が題を定義し直す形（〜は、〜ための道具です）。closing-redefinition.ts が読む
 
 const LAST = "last";
 const SIGNOFF = "signoff";
@@ -92,21 +94,23 @@ export const closingClicheWords = (lexicon: readonly LexiconEntry[]): Words => (
   stacked: lexicon.filter((entry) => entry.group === STACKED),
 });
 
-/** 結び（最後の節の終わりの段落）の定型の言い回し。limit は指摘に要る文の数。 */
+const findingOf = (hit: Hit, count: number, limit: number, variant?: string): Finding => ({
+  rule: "",
+  severity: "warning",
+  line: 0,
+  column: 0,
+  quote: hit.sentence.text.trim(),
+  values: { matched: hit.matched, count, limit, offset: hit.sentence.span.start },
+  ...(variant === undefined ? {} : { variant }),
+});
+
+/** 結び（最後の節の終わりの段落）の定型の言い回しと、題を定義し直すまとめの最初の文。limit は指摘に要る文の数。 */
 export const closingCliche: Detector = (doc, options): Finding[] => {
-  const hits = closingClicheHits(
-    closingSentences(doc.sections, doc.paragraphs),
-    doc.paragraphs,
-    closingClicheWords(entriesForGenre(options.lexicon ?? [], options.genre)),
-    doc.source,
-  );
-  if (hits.length < options.limit) return [];
-  return hits.map((hit) => ({
-    rule: "",
-    severity: "warning",
-    line: 0,
-    column: 0,
-    quote: hit.sentence.text.trim(),
-    values: { matched: hit.matched, count: hits.length, limit: options.limit, offset: hit.sentence.span.start },
-  }));
+  const lexicon = entriesForGenre(options.lexicon ?? [], options.genre);
+  const hits = closingClicheHits(closingSentences(doc.sections, doc.paragraphs), doc.paragraphs, closingClicheWords(lexicon), doc.source);
+  const again = redefiningSummary(doc, lexicon);
+  const redefined = again === undefined || hits.some((hit) => hit.sentence === again.sentence) ? [] : [again];
+  const count = hits.length + redefined.length;
+  if (count < options.limit) return [];
+  return [...redefined.map((hit) => findingOf(hit, count, options.limit, "redefines")), ...hits.map((hit) => findingOf(hit, count, options.limit))];
 };

@@ -270,7 +270,8 @@ it is not meant to be one. Among the signs: `email-stock-courtesy`, two or more 
 as candid ("Honestly,", "if I'm being honest", 「正直、」), reported alone in blog posts and business documents; `inline-triad`, three short phrases strung on commas with no "and",
 again and again ("the table, the conversation, the feeling of being cared for", 「速く、安く、確実に」); `emoji-bullet`, list items that open with an emoji ("- ✅ Faster setup"); `bold-heading`, headings whose whole text is set in bold ("## **Important notice**"); `closing-exhortation`, a closing that cheers
 the reader on two or more times, or once in the last paragraph of a blog post ("You've got this", "Give it a try", 「まずは〜から始めてみてください」); `cold-open`, an opening that piles a bare wish, a word of
-the previous sentence repeated in quotes, and a teaser ("Sounds simple. It isn't.") before any situation or example; `section-reflection-ending`, nearly every section closing on a
+the previous sentence repeated in quotes, and a teaser ("Sounds simple. It isn't.") before any situation or example, or a blog post whose first sentence
+guesses what the reader has met ("If you have ever ..., you have probably ...", 「〜を使っていると、〜に迷うことがあります」); `section-reflection-ending`, nearly every section closing on a
 personal reflection ("I think ...", 「〜と思います」); `paragraph-verdict-ending`, nearly every paragraph closing on a bare verdict
 ("... is essential", 「〜が重要です」); `touten-uniformity`, Japanese prose whose every sentence carries the same one or two
 読点 (、), in blog posts; and
