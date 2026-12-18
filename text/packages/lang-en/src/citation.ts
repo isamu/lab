@@ -3,7 +3,7 @@
 const OF = /^,? of (?:the |that |those )?/u;
 /** "section 4(2)(a) (exception to liability …) of the Damages (Scotland) Act 2011": the gloss sits between the number and the name. */
 const GLOSS = /^ \([^()]{1,100}\)/u;
-const CONNECTOR = /^(?:,? (?:to|and|or)|,) /u;
+const CONNECTOR = /^(?:,? (?:to|through|and|or)|,) /u;
 /**
  * "9", "29(2)", "(g)", and a roman "V" for a list of Articles. The roman numeral must end the word: "VIII", not "Vendor".
  * A dotted "310.5" is not read: its "310" alone is not the section the list names.
@@ -16,7 +16,7 @@ const listedNumber = (text: string): string | undefined => LISTED_NUMBERS.map((p
  * A listed number is a reference only where the list goes on or ends: "Sections 1, 2 and 9 of" or "Section 3 and 4." —
  * not "Section 3 and 4 days", where the 4 counts days.
  */
-const MEMBER_END = /^(?:$|[,;.:)]|\s(?:to|and|or|of)\b|\s\()/u;
+const MEMBER_END = /^(?:$|[,;.:)]|\s(?:to|through|and|or|of)\b|\s\()/u;
 
 export type ListMember = { readonly start: number; readonly text: string };
 
