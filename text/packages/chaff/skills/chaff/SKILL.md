@@ -234,7 +234,7 @@ you well"-type courtesies), `honesty-marker` ("Honestly,", 「正直、」, 「�
 `bold-heading` (headings whose whole text is in bold: "## **Important notice**"),
 `emoji-bullet` (list items that open with an emoji: "- ✅ Faster setup"),
 `closing-exhortation` (a closing that cheers the reader on: 「ぜひ〜してみてください」,
-"You've got this"; in a blog post, one in the last paragraph is enough), `cold-open` (an opening that piles a bare wish, a quoted echo of the previous sentence and a teaser),
+"You've got this"; in a blog post, one in the last paragraph is enough), `cold-open` (an opening that piles a bare wish, a quoted echo of the previous sentence and a teaser, or a blog post whose first sentence guesses what the reader has met: "If you have ever ..., you have probably ..."),
 `section-reflection-ending` (nearly every section closing on a personal reflection: 「〜と思います」, "I think ..."),
 `paragraph-verdict-ending` (nearly every paragraph closing on a bare verdict: 「〜が重要です」, "... is essential"),
 `touten-uniformity` (Japanese blog prose whose every sentence carries the same one or two 読点),
