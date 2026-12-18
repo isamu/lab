@@ -6,6 +6,7 @@ import { verbFormsOf } from "./gerund-phrase.ts";
 import { pointsAhead, type ForwardReference } from "./forward-reference.ts";
 import { citesSourceBefore, sourcedInBracket, type SourceReading } from "./term-source.ts";
 import {
+  bracketedAfterName,
   definingNameOf,
   echoesName,
   endsLatinName,
@@ -386,17 +387,23 @@ const explainedInPlace = (
   return (namesItself(defining, prefixes) && followsSelfPrefix(sentence, at, prefixes)) || glossedWithName(sentence, at, term, defining.name);
 };
 
-/** 語の意味の出どころを書いた所（措置法69条の3所定の小規模宅地等、臨時計算書類（第九条に規定する臨時計算書類をいう。））か。 */
-const citesSource = (texts: readonly BodyText[], markers: readonly string[], term: string, offset: number, read: SourceReading): boolean => {
+/** offset を含む文と、その中の位置を read に渡して読む。 */
+const readAt = (texts: readonly BodyText[], offset: number, read: (sentence: BodyText, at: number) => boolean): boolean => {
   const sentence = sentenceAt(texts, offset);
-  return sentence !== undefined && read(sentence.text, offset - sentence.start, term, markers);
+  return sentence !== undefined && read(sentence, offset - sentence.start);
 };
 
+/** 定義の長い名前のすぐ後ろの括弧に、語を書いた所か。 */
+const definesAt = (texts: readonly BodyText[], defining: DefiningName | undefined, term: string, offset: number): boolean =>
+  defining !== undefined && readAt(texts, offset, (sentence, at) => bracketedAfterName(sentence, at, term, defining.name));
+
+/** 語の意味の出どころを書いた所（措置法69条の3所定の小規模宅地等、臨時計算書類（第九条に規定する臨時計算書類をいう。））か。 */
+const citesSource = (texts: readonly BodyText[], markers: readonly string[], term: string, offset: number, read: SourceReading): boolean =>
+  readAt(texts, offset, (sentence, at) => read(sentence.text, at, term, markers));
+
 /** 語に、後ろで定義することを先に断る言葉（下記パブリック・ライセンス）が付いているか。 */
-const pointsAheadAt = (texts: readonly BodyText[], words: readonly ForwardReference[], term: string, offset: number): boolean => {
-  const sentence = sentenceAt(texts, offset);
-  return sentence !== undefined && pointsAhead(sentence.text, offset - sentence.start, term, words);
-};
+const pointsAheadAt = (texts: readonly BodyText[], words: readonly ForwardReference[], term: string, offset: number): boolean =>
+  readAt(texts, offset, (sentence, at) => pointsAhead(sentence.text, at, term, words));
 
 /**
  * 言語の語の一覧。selfPrefixes は文書自身の名前の頭（この、本、this）、sourceMarkers は語の意味の出どころを言う言葉（所定の）、
@@ -437,7 +444,10 @@ export const usesBeforeDefinition = (
       const uses = usesOf(defined.term, texts, spans, "exact", defined.bare === true ? mentioned : NEVER_MENTIONED).filter((offset) => offset < defining);
       const namedFirst = uses.find((offset) => endsNameAt(texts, defined.term, offset));
       const announced = uses.find(
-        (offset) => pointsAheadAt(texts, forwardReferences, defined.term, offset) || citesSource(texts, sourceMarkers, defined.term, offset, sourcedInBracket),
+        (offset) =>
+          pointsAheadAt(texts, forwardReferences, defined.term, offset) ||
+          definesAt(texts, names.get(defined), defined.term, offset) ||
+          citesSource(texts, sourceMarkers, defined.term, offset, sourcedInBracket),
       );
       const first = uses.find(
         (offset) =>

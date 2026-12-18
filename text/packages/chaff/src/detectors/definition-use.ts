@@ -15,6 +15,7 @@ import { summarisesLaterDefinition, summarySections } from "../structure/summary
 import { expansionConflicts, expansionsIn } from "../acronym-expansions.ts";
 import { linesOf, lineNumberAt } from "../structure/lines.ts";
 import { isQuotedAlone } from "../quoted-span.ts";
+import { indexedTermTest } from "../structure/definition-index.ts";
 import { quoteAt } from "./structure-tree.ts";
 import { articlesInCitedDocuments } from "../structure/cited-document-section.ts";
 
@@ -82,16 +83,25 @@ const ownDefinitions = (tree: StructureNode): DefinedTerm[] => {
   return definedTerms(tree).filter((term) => !cited.some((span) => span.start <= term.span.start && term.span.start < span.end));
 };
 
-/** 文の途中で括弧に入れて定義した語を、定義より前で使っている所。 */
-export const useBeforeDefinition: Detector = (doc): Finding[] =>
-  doc.structure === undefined
-    ? []
-    : usesBeforeDefinition(ownDefinitions(doc.structure), bodyOf(doc), mentionedIn(doc), titleIn(doc), {
-        selfPrefixes: patternsOf(doc, "self-prefix"),
-        sourceMarkers: patternsOf(doc, "term-source-marker"),
-        forwardReferences: doc.lexicons["forward-reference"] ?? [],
-        singleKanjiNames: new Set(patternsOf(doc, "party-short-name")),
-      }).map((use) => findingAt(doc, use.offset, { term: use.term.term, defined: use.term.line }));
+/** 定義した語の索引（Closing   2.01(b)）。 */
+const isIndexedIn = (doc: ProseDocument): ((term: string) => boolean) => {
+  const groupOf = (group: string): string[] => (doc.lexicons["definition-index"] ?? []).filter((entry) => entry.group === group).map((entry) => entry.pattern);
+  return indexedTermTest(doc.source, { markers: groupOf("marker"), places: groupOf("place") });
+};
+
+/** 文の途中で括弧に入れて定義した語を、定義より前で使っている所。索引がその語を定義する条を挙げていれば、読み手は引ける。 */
+export const useBeforeDefinition: Detector = (doc): Finding[] => {
+  if (doc.structure === undefined) return [];
+  const isIndexed = isIndexedIn(doc);
+  return usesBeforeDefinition(ownDefinitions(doc.structure), bodyOf(doc), mentionedIn(doc), titleIn(doc), {
+    selfPrefixes: patternsOf(doc, "self-prefix"),
+    sourceMarkers: patternsOf(doc, "term-source-marker"),
+    forwardReferences: doc.lexicons["forward-reference"] ?? [],
+    singleKanjiNames: new Set(patternsOf(doc, "party-short-name")),
+  })
+    .filter((use) => !isIndexed(use.term.term))
+    .map((use) => findingAt(doc, use.offset, { term: use.term.term, defined: use.term.line }));
+};
 
 /** 同じ略語を、文書の中で二通りに展開している所。 */
 export const acronymExpansionConflict: Detector = (doc): Finding[] => {
