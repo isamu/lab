@@ -1,9 +1,10 @@
 # Words in everyday technical and business writing that WordNet does not list. unknown-word reads them as known, with
 # their endings: function words WordNet leaves out (cannot, wherein, albeit, whilst), Latin phrases in English text
-# (a priori, in forma pauperis, de minimis), the legal words of contracts (thereunder, herefrom, monies, pendency,
-# cedent, telecopy), newer coinages (onboard, roadmap, phishing, vishing, ransomware, agentic, toolbar), clippings of operations writing (comms, admin, config, collab), the lower-case names of standard tools (systemd, sudo, cmake, rustc) and everyday
-# words WordNet missed (amidst, ahold, barista, grift). A team adds its own words
-# under names in chaff.yaml; this list is only for words any document may use.
+# (a priori, in forma pauperis, de minimis, circa, pari passu, pro bono, per diem), the legal words of contracts
+# (thereunder, herefrom, monies, pendency, cedent, telecopy),
+# newer coinages (onboard, roadmap, phishing, vishing, ransomware, agentic, toolbar), clippings of operations writing (comms, admin, config, collab), the lower-case names of standard tools (systemd, sudo, cmake, rustc) and everyday
+# words WordNet missed (amidst, ahold, barista, grift), the playful numbers (gajillion, squillion), and the old verb forms
+# dost and hast. A team adds its own words under names in chaff.yaml; this list is only for words any document may use.
 id: extra-word
 language: en
 entries:
@@ -27,10 +28,13 @@ entries:
   - pattern: backend
   - pattern: backlog
   - pattern: backslash
+  - pattern: bajillion
   - pattern: barista
+  - pattern: bene
   - pattern: biometric
   - pattern: blog
   - pattern: bona
+  - pattern: bono
   - pattern: bool
   - pattern: boolean
   - pattern: botnet
@@ -43,6 +47,7 @@ entries:
   - pattern: checkbox
   - pattern: checkout
   - pattern: checksum
+  - pattern: circa
   - pattern: cli
   - pattern: cmake
   - pattern: codebase
@@ -70,10 +75,12 @@ entries:
   - pattern: dev
   - pattern: devops
   - pattern: dialog
+  - pattern: diem
   - pattern: distributee
   - pattern: distro
   - pattern: dogfood
   - pattern: doozy
+  - pattern: dost
   - pattern: dox
   - pattern: dropdown
   - pattern: ebook
@@ -98,6 +105,7 @@ entries:
   - pattern: franchisee
   - pattern: franchisor
   - pattern: frontend
+  - pattern: gajillion
   - pattern: generis
   - pattern: geospatial
   - pattern: github
@@ -105,6 +113,7 @@ entries:
   - pattern: hardcode
   - pattern: hardcoded
   - pattern: hashtag
+  - pattern: hast
   - pattern: hereat
   - pattern: herefrom
   - pattern: hereon
@@ -126,6 +135,8 @@ entries:
   - pattern: interoperability
   - pattern: interoperable
   - pattern: json
+  - pattern: kajillion
+  - pattern: kazillion
   - pattern: keylogger
   - pattern: lakehouse
   - pattern: lest
@@ -162,8 +173,10 @@ entries:
   - pattern: optionee
   - pattern: param
   - pattern: params
+  - pattern: pari
   - pattern: parser
   - pattern: partway
+  - pattern: passu
   - pattern: pauperis
   - pattern: payor
   - pattern: payout
@@ -210,6 +223,7 @@ entries:
   - pattern: snowmelt
   - pattern: soever
   - pattern: spreadsheet
+  - pattern: squillion
   - pattern: stakeholder
   - pattern: startup
   - pattern: strategize

@@ -20,9 +20,13 @@ import {
   usedOnce,
   writtenApart,
 } from "./unknown-word-context.ts";
+import { SHORT_LENGTH, shortSlips } from "./unknown-word-short.ts";
 import { capitalisedTwin, capitalisedWordsOf, followedWordsOf } from "./unknown-word-capital.ts";
 
-/** これより短い語は見ない。短い語は一字違いの語が多すぎて言い直しが決まらず（tost は test か toast か）、略した語（impl）も多い。 */
+/**
+ * これより短い語は見ない。短い語は一字違いの語が多すぎて言い直しが決まらず（tost は test か toast か）、略した語（impl）も多い。
+ * ただし四字の語は、隣の二字を入れ替えた語を文書がほかで書いているとき（silos と書く文書の slio）だけ言う（unknown-word-short.ts）。
+ */
 const MIN_LENGTH = 5;
 
 /** これより長い字の並びは語でなく、符号化したデータ（base64、ハッシュ）。一字違いの形を作ると長さの二乗で重くなる。 */
@@ -103,6 +107,15 @@ const capitalisedSlips = (doc: ProseDocument, speller: Speller, known: ReadonlyS
   });
 };
 
+/** 一度だけ書いた四字の語のうち、隣の二字を入れ替えた語を文書がほかで書いているもの（silos と書く文書の slio）。 */
+const shortSlipFindings = (doc: ProseDocument, speller: Speller, known: ReadonlySet<string>): Finding[] => {
+  const text = doc.prose ?? doc.source;
+  const words = wordsToCheck(text, SHORT_LENGTH, SHORT_LENGTH).filter(({ offset, word }) => !known.has(word) && !isSplitWord(doc.source, offset));
+  return shortSlips(usedOnce(words, speller), text, speller)
+    .filter(({ offset, word }) => !isTermByPlace(doc.source, offset, word))
+    .map(({ offset, word, suggestion }) => findingAt(doc.source, offset, word, suggestion));
+};
+
 export const unknownWord: Detector = (doc): Finding[] => {
   if (doc.dictionary === undefined) return [];
   const speller = spellerOf(doc, doc.dictionary());
@@ -133,7 +146,7 @@ export const unknownWord: Detector = (doc): Finding[] => {
     const suggestion = apart ?? suggestionFor(word, speller, used);
     return suggestion === undefined ? [] : [findingAt(doc.source, offset, word, suggestion)];
   });
-  return [...lowerCase, ...capitalisedSlips(doc, speller, known, new Set(words.map(({ word }) => word)))].toSorted(
+  return [...shortSlipFindings(doc, speller, known), ...lowerCase, ...capitalisedSlips(doc, speller, known, new Set(words.map(({ word }) => word)))].toSorted(
     (left, right) => Number(left.values["offset"]) - Number(right.values["offset"]),
   );
 };
