@@ -20,4 +20,3 @@ ppc-guidelines-tsusoku  23
 rfc9293-tcp  1
 saikosai-h26-09-02-nagano  1
 tokyoapp-service-terms  1
-wikipedia-ja-talk-oden  1
