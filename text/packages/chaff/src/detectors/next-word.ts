@@ -1,6 +1,7 @@
 import type { Detector, Finding, Lexicon, Sentence, Token } from "../plugin.ts";
 import { densityFindings } from "./ai-phrasing.ts";
 import { entryEndsAt } from "./lexicon-match.ts";
+import { initialismHead, isLoneLetter, isSaidEitherWay } from "./letter-read-word.ts";
 import { writesAnBeforeH } from "../article-h-style.ts";
 
 /**
@@ -75,6 +76,10 @@ const isSpelledOut = (word: string, sounds: ArticleSounds): boolean =>
  * surely spelled out (an MBA). undefined when the word may be said both ways (a SQL, an SQL; a or an HTTP) or nothing says how.
  */
 export const startsWithVowelSound = (word: string, sounds: ArticleSounds): boolean | undefined => {
+  const head = initialismHead(word);
+  if (head !== undefined) return startsWithVowelSound(head, sounds);
+  if (isSaidEitherWay(word)) return undefined;
+  if (isLoneLetter(word)) return sounds.eitherLetterNames.has(word.toUpperCase()) ? undefined : sounds.vowelLetterNames.has(word.toUpperCase());
   if (LETTER_BEFORE_CAPITALS.test(word)) return sounds.vowelLetterNames.has(word.charAt(0).toUpperCase());
   if (HAS_LOWER.test(word)) return wordSound(word, sounds);
   if (sounds.either.includes(word) || sounds.eitherLetterNames.has(word.charAt(0))) return undefined;
@@ -104,6 +109,9 @@ const isArticle = (token: Token, at: number, tokens: readonly Token[]): boolean 
   return token.surface === token.surface.toLowerCase() || at === first;
 };
 
+/** No article "a" stands before a plural: "the eight a indices" names the index by its letter. */
+const isPlural = (token: Token): boolean => token.pos === "NOUN" && token.features?.["Number"] === "Plur";
+
 /** An article and the word after it, with whether the article is "an" and whether the word starts with a vowel sound. */
 type ArticlePair = { readonly article: Token; readonly next: Token; readonly takesAn: boolean; readonly vowel: boolean };
 
@@ -113,6 +121,7 @@ const articlePairAt = (source: string, tokens: readonly Token[], at: number, sou
   const takesAn = ARTICLES[article?.surface.toLowerCase() ?? ""];
   if (article === undefined || next === undefined || takesAn === undefined || !isArticle(article, at, tokens)) return undefined;
   if (!CONTENT.has(next.pos) || !LETTER_START.test(next.surface)) return undefined;
+  if (isPlural(next)) return undefined;
   if (!adjacent(source, article, next) || isGlued(source, article) || isSlashAbbreviation(source, next)) return undefined;
   const vowel = startsWithVowelSound(next.surface, sounds);
   return vowel === undefined ? undefined : { article, next, takesAn, vowel };
