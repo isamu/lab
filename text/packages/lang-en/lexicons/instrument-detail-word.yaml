@@ -3,6 +3,7 @@
 # group: dated opens a date detail; the date after it is read with month-name.
 # group: date-filler may stand between that word and the date ("dated as of").
 # group: role-lead opens a party's role, a short noun phrase closed by a comma (", as administrative agent,").
+# group: amendment stands after a role-lead word and says the instrument was changed (", as amended,"; ", as amended by").
 id: instrument-detail-word
 language: en
 entries:
@@ -14,3 +15,5 @@ entries:
     group: date-filler
   - pattern: as
     group: role-lead
+  - pattern: amended
+    group: amendment

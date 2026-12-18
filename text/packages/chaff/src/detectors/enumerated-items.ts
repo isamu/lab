@@ -78,13 +78,18 @@ const handsOver = (token: Token, sentence: Sentence, starts: readonly number[]):
 };
 
 /**
- * The counted tokens left once the commas that hand over to an enumerated item ("..., (ii) ...",
- * "..., and (iii) ...") are set aside, when they are most of the counted commas: the sentence is then a list. Where
- * clause and aside commas are the most, the sentence is cut by them and every comma stays counted.
+ * The counted tokens left once the commas that only list are set aside: those that hand over to an enumerated item
+ * ("..., (ii) ...", "..., and (iii) ...") and those `inSeries` names. They are set aside only when they are most of the counted
+ * commas: the sentence is then a list. Where clause and aside commas are the most, they cut it and every comma stays counted.
  */
-export const withoutItemSeparators = (sentence: Sentence, counted: readonly Token[], lexicon: Lexicon): readonly Token[] => {
+export const withoutItemSeparators = (
+  sentence: Sentence,
+  counted: readonly Token[],
+  lexicon: Lexicon,
+  inSeries: (token: Token) => boolean = () => false,
+): readonly Token[] => {
   const brackets = bracketsOf(lexicon);
   const starts = brackets === undefined ? [] : enumeratedItemStarts(sentence.text, brackets);
-  const kept = counted.filter((token) => !handsOver(token, sentence, starts));
+  const kept = counted.filter((token) => !inSeries(token) && !handsOver(token, sentence, starts));
   return (counted.length - kept.length) * 2 > counted.length ? kept : counted;
 };

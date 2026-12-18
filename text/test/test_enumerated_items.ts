@@ -95,4 +95,16 @@ describe("withoutItemSeparators", () => {
     assert.equal(keptCount("It may, (a) buy, (b) sell, (c) lend.", []), 3);
     assert.equal(keptCount("It may, (a) buy, (b) sell, (c) lend.", [{ pattern: "(", group: "open" }]), 3);
   });
+
+  it("counts the commas of a series with the item commas, for and against", () => {
+    const keptWithSeries = (text: string, inSeries: readonly number[]): number => {
+      const { sentence, commas } = sentenceOf(text);
+      return withoutItemSeparators(sentence, commas, BRACKETS, (token) => inSeries.includes(commas.indexOf(token))).length;
+    };
+    const text = "It may, if asked, and, if told, (a) buy, (b) sell.";
+    assert.equal(keptWithSeries(text, []), 5);
+    assert.equal(keptWithSeries(text, [2]), 2);
+    assert.equal(keptWithSeries("One, two, three, four.", [0]), 3);
+    assert.equal(keptWithSeries("One, two, three, four.", [0, 1]), 1);
+  });
 });
