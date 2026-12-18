@@ -312,7 +312,7 @@ Traits common in generated text. None of them alone says the text was generated;
 | [Headings set wholly in bold](bold-heading.md) (`bold-heading`) | Headings whose whole text is in bold ("## **Important notice**") |
 | [Too many list items led by a bold label](bold-label-list.md) (`bold-label-list`) | List items in a row that open with a bold label or a bold lead sentence |
 | [A closing that cheers the reader on](closing-exhortation.md) (`closing-exhortation`) | A closing piled with cheering lines ("You've got this", "Happy baking!") |
-| [An opening with no situation and no example](cold-open.md) (`cold-open`) | An opening that piles a bare wish, a quoted echo and a teaser |
+| [An opening with no situation and no example](cold-open.md) (`cold-open`) | An opening that piles stock shapes or guesses what the reader has met |
 | [Too many colon lead-ins to lists](colon-lead-in.md) (`colon-lead-in`) | Section after section that opens with a sentence ending in a colon before a list |
 | [Too many contrast frames](contrast-framing.md) (`contrast-framing`) | Contrasts piled up ("It's not X, it's Y"), knocking down an X nobody said |
 | [Stock email courtesies piled up](email-stock-courtesy.md) (`email-stock-courtesy`) | Stock email courtesies ("I hope this email finds you well") piled up |
