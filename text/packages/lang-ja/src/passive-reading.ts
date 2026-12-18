@@ -8,12 +8,16 @@ import type { Morpheme } from "./counter-tsu.ts";
 export type PassiveVocabulary = {
   /** 自発に読む動詞の原形（考える・思う）。 */
   readonly spontaneous: ReadonlySet<string>;
+  /** 「される」で書き手のいまの見通しを言うサ変名詞（予想）。 */
+  readonly spontaneousNouns: ReadonlySet<string>;
   /** 状態・決まり・文書の中身を言う動詞の原形とサ変名詞（含む・定める・適用・記載）。 */
   readonly stative: ReadonlySet<string>;
   /** 尊敬の決まり文句（におかれましては）。 */
   readonly formulas: readonly string[];
   /** 受動を作らない自動詞の原形（来る・取り組む）と、「する」を付けて自動詞になるサ変名詞（参加・辞任）。 */
   readonly intransitive: ReadonlySet<string>;
+  /** 目的語を取るのに、「れる/られる」を付けても受動にならない動詞の原形とサ変名詞（見受ける・受賞）。 */
+  readonly neverPassive: ReadonlySet<string>;
   /** 「と」を受けて名前を言う動詞の原形（呼ぶ）。 */
   readonly naming: ReadonlySet<string>;
 };
@@ -22,9 +26,11 @@ const patternsOf = (lexicon: Lexicon | undefined): string[] => (lexicon ?? []).m
 
 export const passiveVocabulary = (lexicons: Readonly<Record<string, Lexicon>>): PassiveVocabulary => ({
   spontaneous: new Set(patternsOf(lexicons["spontaneous-verb"])),
+  spontaneousNouns: new Set(patternsOf(lexicons["spontaneous-noun"])),
   stative: new Set(patternsOf(lexicons["stative-passive-verb"])),
   formulas: patternsOf(lexicons["honorific-formula"]),
   intransitive: new Set(patternsOf(lexicons["intransitive-verb"])),
+  neverPassive: new Set(patternsOf(lexicons["never-passive-verb"])),
   naming: new Set(patternsOf(lexicons["naming-verb"])),
 });
 
@@ -74,9 +80,12 @@ const eventPastFollows = (morphemes: readonly Morpheme[], at: number): boolean =
  */
 const verbReadsOtherwise = (morphemes: readonly Morpheme[], at: number, verb: Morpheme, vocabulary: PassiveVocabulary): boolean =>
   (vocabulary.spontaneous.has(verb.basic_form) && !pastFollows(morphemes, at)) ||
+  forecastsNow(morphemes, at, vocabulary) ||
   statesSomething(morphemes, at, vocabulary) ||
   namesSomething(morphemes, at, verb, vocabulary) ||
+  lemmasBefore(morphemes, at).some((lemma) => vocabulary.neverPassive.has(lemma)) ||
   withoutRa(verb, morphemes[at]) ||
+  saysWhatARuleHolds(morphemes, at, verb) ||
   cannotBeDone(morphemes, at, verb);
 
 /**
@@ -86,7 +95,30 @@ const verbReadsOtherwise = (morphemes: readonly Morpheme[], at: number, verb: Mo
 const statesSomething = (morphemes: readonly Morpheme[], at: number, vocabulary: PassiveVocabulary): boolean =>
   lemmasBefore(morphemes, at).some((lemma) => vocabulary.stative.has(lemma)) && !eventPastFollows(morphemes, at);
 
+/** 「混雑が予想されます」は書き手のいまの見通し。「予想された」「予想されている」は、ほかの誰かの予想を言う受動として残す。 */
+const forecastsNow = (morphemes: readonly Morpheme[], at: number, vocabulary: PassiveVocabulary): boolean =>
+  lemmasBefore(morphemes, at).some((lemma) => vocabulary.spontaneousNouns.has(lemma)) &&
+  !predicateAfter(morphemes, at).some((morpheme) => isPast(morpheme) || isAspect(morpheme));
+
 const isSuru = (morpheme: Morpheme | undefined): boolean => morpheme?.pos === "動詞" && morpheme.basic_form === "する";
+
+const isKoto = (morpheme: Morpheme | undefined): boolean => morpheme?.surface_form === "こと" && morpheme.pos === "名詞";
+
+const isTo = (morpheme: Morpheme | undefined): boolean => morpheme?.pos === "助詞" && morpheme.surface_form === "と";
+
+/** 「れる/られる」の述語で文が終わるか。 */
+const closesSentence = (morphemes: readonly Morpheme[], at: number): boolean => {
+  const next = morphemes[at + 1 + predicateAfter(morphemes, at).length];
+  return next === undefined || next.pos_detail_1 === "句点";
+};
+
+/**
+ * 「会社は人件費を計上できることとされている」は、決まりがいまそう定めているという中身。決めたのはその決まりで、誰も隠していない。
+ * 「延ばすこととされた」は決めた出来事、「不満があったとされている」は誰かの言い分なので、受動として残す。
+ * 文を結ぶときだけ見る。「〜こととされており、各県で事業が進められている」の文が言うのは、後ろの節の動作。
+ */
+const saysWhatARuleHolds = (morphemes: readonly Morpheme[], at: number, verb: Morpheme): boolean =>
+  isSuru(verb) && isTo(morphemes[at - 2]) && isKoto(morphemes[at - 3]) && predicateAfter(morphemes, at).some(isAspect) && closesSentence(morphemes, at);
 
 /** 「れる/られる」の直前の動詞の原形と、それが「する」ならその前のサ変名詞（「適用される」の適用）。 */
 const lemmasBefore = (morphemes: readonly Morpheme[], at: number): string[] => {
