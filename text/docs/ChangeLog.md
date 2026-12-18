@@ -2,6 +2,33 @@
 
 Newest first.
 
+## 1.5.2 — 2026-12-18
+
+max-ten reads more of an English sentence's commas as list or citation punctuation rather than clause commas:
+inline numbered items, series of verbs or adjectives, quotations in single quotes, and the date and role details of a
+named instrument. One more Japanese closing phrase counts as a closing exhortation. @chaffjs/lang-en moves to 0.55.2
+and @chaffjs/lang-ja to 0.58.1.
+
+📦 [`chaffjs@1.5.2`](https://www.npmjs.com/package/chaffjs/v/1.5.2) ·
+[`@chaffjs/lang-en@0.55.2`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.55.2) ·
+[`@chaffjs/lang-ja@0.58.1`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.58.1)
+
+### Fewer false positives
+
+- max-ten does not count the commas right before the items of a list numbered inside a sentence ("(i) ..., (ii) ...,
+  and (iii) ..."), when the labels run on and those commas are most of the sentence's commas; a lone label
+  ("clause (iv)") stays a reference (#3232).
+- max-ten does not count the commas of a row of single verbs of one form whose last item carries its object, nor of
+  four or more coordinate adjectives before one noun (#3234).
+- max-ten does not count the commas inside a quotation in straight single quotes, nor those that set off a date or a
+  party's role after a named instrument ("the Agreement, dated as of May 4, 2017, among the Bank, as agent, and")
+  (#3235).
+
+### Fewer misses
+
+- closing-exhortation counts a Japanese closing that invites the reader to experience something (経験してみてください,
+  体験してみてください); an operation step such as 一度確認してみてください is still not counted (#3233).
+
 ## 1.5.1 — 2026-12-17
 
 max-ten, which counts English commas since 1.5.0, counts each enumerated item on its own when a sentence joins items
