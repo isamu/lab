@@ -48,6 +48,9 @@ const textHits = (sentence: Sentence, pair: Pair): Hit[] =>
     hitAt(sentence, sentence.span.start + match.index, correctionIn(match[0], pair.wrong, pair.edit, [match[0].length])),
   );
 
+/** 語の原形で照らすと、正しい形（first served）が誤りの形（first serve）の活用に当たることがある。書いた字がもう正しい形なら誤りではない。 */
+const isCorrected = (written: string, entry: LexiconEntry): boolean => written.toLowerCase() === entry.instead_of?.toLowerCase();
+
 /** 品詞のある文。語の並びで照らすので、語の途中には当たらない（「ですすべて」の「ですす」）。指すのは違う所を含む語まで。 */
 const tokenHits = (sentence: Sentence, pair: Pair, source: string): Hit[] => {
   const tokens = sentence.tokens ?? [];
@@ -56,7 +59,7 @@ const tokenHits = (sentence: Sentence, pair: Pair, source: string): Hit[] => {
     const start = words[0]?.span.start ?? 0;
     const written = source.slice(start, words.at(-1)?.span.end ?? start);
     const boundaries = words.map((word) => word.span.end - start);
-    return written === "" ? [] : hitAt(sentence, start, correctionIn(written, pair.wrong, pair.edit, boundaries));
+    return written === "" || isCorrected(written, pair.entry) ? [] : hitAt(sentence, start, correctionIn(written, pair.wrong, pair.edit, boundaries));
   });
 };
 

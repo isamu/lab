@@ -46,6 +46,22 @@ describe("nonstandard-word: 標準的でない語", () => {
     assert.deepEqual(findingsOf("今日の注文はすごく多い。すごい人が多い。", ja), []);
   });
 
+  it("first-come, first-serve and regardless if, however the words are joined", () => {
+    ["first-come, first-serve", "first come, first serve", "first come first serve", "first-come-first-serve"].forEach((phrase) => {
+      assert.equal(findingsOf(`Seats in the harbour hall go out on a ${phrase} basis.`).length, 1, phrase);
+    });
+    assert.equal(findingsOf("The fee is due, regardless if the boat sails.").length, 1);
+  });
+
+  it("first served, regardless of, and other uses of serve are left alone", () => {
+    assert.deepEqual(findingsOf("Seats go out on a first-come, first-served basis."), []);
+    assert.deepEqual(findingsOf("First come, first served."), []);
+    assert.deepEqual(findingsOf("The guests who come first serve themselves."), []);
+    assert.deepEqual(findingsOf("On her first serve she hit the net."), []);
+    assert.deepEqual(findingsOf("The fee is due regardless of whether the boat sails."), []);
+    assert.deepEqual(findingsOf("The fee is due regardless. If the boat stays in, ask for a refund."), []);
+  });
+
   it("コードの中は読まない", () => {
     assert.deepEqual(findingsOf("Set `irregardless = true` in the config."), []);
   });
