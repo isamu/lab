@@ -35,3 +35,36 @@ describe("orthographic-variant: 〜ことをもって", () => {
     assert.equal(findingsOf(source).length, 1);
   });
 });
+
+describe("orthographic-variant: 日付・知らせる手だて・決まった言い方の「もって」", () => {
+  it("日付、書面、公報、何に付く「をもって」は、動詞の「持つ」と比べない", () => {
+    const means = ["届け出た日をもって効力が生じる。", "この書面をもって通知とする。", "結果は公報をもって公にする。", "何をもって完了とするかを決める。"];
+    means.forEach((sentence) => assert.deepEqual(findingsOf(`${HELD}${sentence}\n`), [], sentence));
+  });
+
+  it("「まずもって」と「をもってしても」は、動詞の「持つ」と比べない", () => {
+    assert.deepEqual(findingsOf(`${HELD}まずもって御礼を申し上げる。\n`), []);
+    assert.deepEqual(findingsOf(`${HELD}最新の装置をもってしても防げない。\n`), []);
+  });
+
+  it("漢字の「まず持って」は動詞の「持つ」で、かなの「もつ」と比べる", () => {
+    assert.equal(findingsOf("# 手順\n\n鍵をもつ。権限をもつ人が開ける。袋をもつ人が待つ。まず持っていくのは箱だ。\n").length, 1);
+  });
+});
+
+describe("orthographic-variant: 読みが同じで別の語", () => {
+  it("とれた所を言う「産」を、人に付ける「さん」と比べない", () => {
+    assert.deepEqual(findingsOf("# 記録\n\n担当さんに聞く。業者さんに頼む。店長さんも来る。海外産の豆を使う。\n"), []);
+  });
+
+  it("「措く」を「置く」のかなと比べない", () => {
+    assert.deepEqual(findingsOf("# 記録\n\n棚におく。机におく。重きをおく。値段の話はしばらく措いて、味の話をする。\n"), []);
+  });
+
+  it("法務のジャンルでは、行いの「引受け」と複合語の「引受」を比べない。ほかのジャンルでは比べる", () => {
+    const source = "# 規程\n\n債務引受の契約を結ぶ。債務引受は書面による。債務引受の効力を定める。引受人の債務の引受けがあったときは知らせる。\n";
+    const inGenre = (genre: string): readonly string[] => namedRuleRun("orthographic-variant", source, ja, "a.md", genre).findings;
+    assert.deepEqual(inGenre("legal/statute"), []);
+    assert.equal(inGenre("business/report").length, 1);
+  });
+});

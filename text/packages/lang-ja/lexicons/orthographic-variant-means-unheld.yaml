@@ -6,3 +6,14 @@ language: ja
 entries:
   - pattern: こと
   - pattern: 事
+  # 日付と、知らせる手だて。「施行日をもって」「書面をもって」「公報をもって」は、いつ・何によってを言う「以て」。
+  - pattern: 日
+  - pattern: 日時
+  - pattern: 書面
+  - pattern: 公報
+  - pattern: 公表
+  - pattern: 拍手
+  # 「何をもって」は「何を根拠に」。
+  - pattern: 何
+  # 「まずもって」は一語の副詞。
+  - pattern: まず

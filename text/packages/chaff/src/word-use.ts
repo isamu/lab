@@ -122,15 +122,22 @@ const isAfterMeansParticle = ({ previous, following }: InContext): boolean =>
 const isAfterUnheldObject = ({ previous, before }: InContext, unheld: ReadonlySet<string>): boolean =>
   previous?.surface === OBJECT_PARTICLE && unheld.has(before?.surface ?? "");
 
+/** The kana て-form right after a listed adverb (まずもって御礼を申し上げる): one set adverb, not 持つ. */
+const isInSetAdverb = ({ token, previous, following }: InContext, unheld: ReadonlySet<string>): boolean =>
+  previous?.pos === "ADV" && unheld.has(previous.surface) && HIRAGANA_ONLY.test(token.surface) && TE.has(following?.[0]?.surface ?? "");
+
+/** The て-form with する right after it (最新の装置をもってしても): nobody does 持って to a thing. */
+const isMadeToDo = ({ previous, following }: InContext): boolean =>
+  previous?.surface === OBJECT_PARTICLE && TE.has(following?.[0]?.surface ?? "") && following?.[1]?.lemma === "する";
+
 /**
- * A listed verb read as 以て, "by means of": after で (電子でもって申請する), or after を on a listed word no hand holds
- * (することをもって). After を on another word the two read alike (決意をもって, 信念を持って), and are compared as one word.
+ * A listed verb read as 以て, "by means of": after で (電子でもって申請する), after を on a listed word no hand holds
+ * (することをもって), before する (装置をもってしても) or in a set adverb (まずもって). After を on another word the two read alike (決意をもって, 信念を持って), and are compared as one word.
  */
 const isMeansUse = (word: InContext, means: ReadonlySet<string>, unheld: ReadonlySet<string>): boolean =>
   word.token.pos === "VERB" &&
   means.has(word.token.lemma ?? "") &&
-  word.previous?.pos === "ADP" &&
-  (isAfterMeansParticle(word) || isAfterUnheldObject(word, unheld));
+  (isInSetAdverb(word, unheld) || (word.previous?.pos === "ADP" && (isAfterMeansParticle(word) || isAfterUnheldObject(word, unheld) || isMadeToDo(word))));
 
 /**
  * A listed light verb after the quotative と (議題といたします): the humble する, as it is written onto a noun (開会いたします),
