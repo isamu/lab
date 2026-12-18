@@ -4,9 +4,26 @@ import { touches } from "./bound-word-particles.ts";
 // Particles that look like a link of a nesting chain (の) but do not nest a noun in a noun, and the predicates that
 // close a chain. Pure.
 
-/** The counted particles (particles) written straight after a word that only picks out which ones (他の: words). */
-export const determinerParticles = (tokens: readonly Token[], particles: readonly string[], words: readonly string[]): ReadonlySet<Token> =>
-  new Set(tokens.filter((token, at) => particles.includes(token.surface) && touches(tokens[at - 1], token) && words.includes(tokens[at - 1]?.surface ?? "")));
+/** The word closes a compound noun (年齢別), so it names a kind rather than picking one out. */
+const closesCompound = (tokens: readonly Token[], at: number): boolean =>
+  ["NOUN", "PROPN"].includes(tokens[at - 1]?.pos ?? "") && touches(tokens[at - 1], tokens[at]);
+
+/**
+ * The counted particles (particles) written straight after a word that only picks out which ones (他の: words). A word of suffixes
+ * (別) does so only when it does not close a compound noun; 当該他の keeps reading as 他の.
+ */
+export const determinerParticles = (
+  tokens: readonly Token[],
+  particles: readonly string[],
+  words: readonly string[],
+  suffixes: readonly string[] = [],
+): ReadonlySet<Token> => {
+  const picksOut = (at: number): boolean => {
+    const word = tokens[at]?.surface ?? "";
+    return words.includes(word) || (suffixes.includes(word) && !closesCompound(tokens, at));
+  };
+  return new Set(tokens.filter((token, at) => particles.includes(token.surface) && touches(tokens[at - 1], token) && picksOut(at - 1)));
+};
 
 /** A verb that ends a clause: in its dictionary form (定める) or followed by an auxiliary (つい of ついた), not a stem that starts a compound noun (繰下げ of 繰下げ受給). */
 const endsClause = (verb: Token, after: Token | undefined): boolean => verb.pos === "VERB" && (verb.surface === verb.lemma || after?.pos === "AUX");
