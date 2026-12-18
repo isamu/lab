@@ -15,9 +15,11 @@ const HTML_COMMENT = /<!--[\s\S]*?-->/gu;
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 
 /** The label written with another number in place of its own: digits for digits, a letter in the same case for a letter. */
-const relabel = (label: string, ordinal: number): ((other: number) => string) | undefined => {
+export const relabel = (label: string, ordinal: number): ((other: number) => string) | undefined => {
   const digits = [...label.matchAll(/\d+/gu)].findLast((match) => Number(match[0]) === ordinal);
-  if (digits !== undefined) return (other) => `${label.slice(0, digits.index)}${other}${label.slice(digits.index + digits[0].length)}`;
+  if (digits !== undefined)
+    return (other) =>
+      `${label.slice(0, digits.index)}${String(other).padStart(digits[0].startsWith("0") ? digits[0].length : 1, "0")}${label.slice(digits.index + digits[0].length)}`;
   const letter = [...label.matchAll(/(?<![A-Za-z])[A-Za-z](?![A-Za-z])/gu)].findLast((match) => LETTERS.indexOf(match[0].toLowerCase()) + 1 === ordinal);
   if (letter === undefined) return undefined;
   const upper = letter[0] !== letter[0].toLowerCase();

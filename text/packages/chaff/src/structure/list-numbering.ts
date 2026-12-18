@@ -2,6 +2,7 @@
 // ordered list from its first number on, but the source shows the numbers as written, and a "see step 4" points at those.
 import type { Span } from "../plugin.ts";
 import type { StructureIssue } from "./issues.ts";
+import { resumesOuterRun } from "./inline-predecessor.ts";
 
 const ITEM_NUMBER = /^(?<number>\d{1,9})(?<delimiter>[.)])[ \t]/u;
 const TAB_WIDTH = 4;
@@ -98,18 +99,33 @@ const comparedPairs = (items: readonly WrittenNumber[], nestedLast: NestedLast):
   });
 };
 
+/** Whether an item goes on with the numbers outside the list it was read into, as the section after an indented list does. */
+export type OuterRun = (previous: WrittenNumber, item: WrittenNumber) => boolean;
+
 /**
  * Each item whose number is not one more than the item it follows. A list that writes one number on every item (「1.」
  * on each, which Markdown counts up) is numbered by the renderer, not by the writer, and is not read. An item numbered 1
  * starts a new count, as the structure rule reads a 1 that follows other items.
  */
-export const listNumberBreaks = (items: readonly WrittenNumber[], nestedLast: NestedLast = () => undefined): StructureIssue[] => {
+export const listNumberBreaks = (
+  items: readonly WrittenNumber[],
+  nestedLast: NestedLast = () => undefined,
+  isOuterRun: OuterRun = () => false,
+): StructureIssue[] => {
   if (new Set(items.map((item) => item.number)).size < 2) return [];
   return comparedPairs(items, nestedLast).flatMap(({ item, previous }) => {
     if (previous === undefined || item.number === previous.number + 1 || item.number === 1) return [];
+    if (isOuterRun(previous, item)) return [];
     return [{ offset: item.offset, values: { previous: previous.label, label: item.label, expected: previous.number + 1, found: item.number } }];
   });
 };
+
+const outerRunIn =
+  (source: string): OuterRun =>
+  (previous, item) => {
+    const spanOf = ({ label, number, offset }: WrittenNumber) => ({ label, ordinal: number, start: offset });
+    return resumesOuterRun(source, spanOf(previous), spanOf(item));
+  };
 
 type ListSpans = { readonly span: Span; readonly itemSpans: readonly Span[] };
 
@@ -119,5 +135,5 @@ export const listsNumberBreaks = (source: string, lists: readonly ListSpans[], i
     source,
     lists.map((list) => list.itemSpans),
   );
-  return lists.filter(isChecked).flatMap((list) => listNumberBreaks(writtenNumbers(source, list.itemSpans) ?? [], nestedLast));
+  return lists.filter(isChecked).flatMap((list) => listNumberBreaks(writtenNumbers(source, list.itemSpans) ?? [], nestedLast, outerRunIn(source)));
 };

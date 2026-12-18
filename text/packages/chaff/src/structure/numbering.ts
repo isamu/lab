@@ -4,6 +4,7 @@ import { numbersQuotedInside } from "./quoted-number.ts";
 import { isVersionHistory } from "./version-order.ts";
 import { withRepeatsNamed } from "./repeated-number.ts";
 import { labelWrittenBetween } from "./unread-label.ts";
+import { predecessorWrittenInline } from "./inline-predecessor.ts";
 import { parentNumberMismatches } from "./parent-number.ts";
 
 const labelOf = (node: StructureNode): string => String(node.attrs["label"] ?? node.address);
@@ -31,6 +32,15 @@ const OPENING_BRACKET = /^[([{〔【〈《]/u;
 
 /** 括弧で囲んだ番号（（1）、(a)）か。全角と半角は同じに見る。 */
 const isBracketed = (label: string): boolean => OPENING_BRACKET.test(label.normalize("NFKC"));
+
+/** A label that opens with a Latin word (Section 5.1). */
+const WORDED = /^\p{Script=Latin}{2,}\s/u;
+
+/** A worded label among more bare ones (5.6, Section 5.1, 5.7) is a cross-reference a wrapped line opens with, not a heading. */
+const withoutStrayReferences = (sequence: Ordered[]): Ordered[] => {
+  const bare = sequence.filter((ordered) => !WORDED.test(labelOf(ordered.node)));
+  return bare.length * 2 > sequence.length ? bare : sequence;
+};
 
 /**
  * 同じ親の子のうち、番号の付いたものを種類と深さと書き方ごとに分ける。条と項は別の並び、項と号も別の並び。
@@ -60,7 +70,7 @@ const sequencesOf = (
     groups.set(key, group);
     sideSteps = 0;
   });
-  return [...groups.values()];
+  return [...groups.values()].map(withoutStrayReferences);
 };
 
 /** start が after より後ろの最初の範囲。unread は始まりの順に並ぶ。 */
@@ -84,7 +94,12 @@ const unreadBetween = (unread: readonly Span[], previous: Ordered, current: Orde
  * あいだに読めなかった範囲（unread）があれば、抜けた番号はそこにあるかもしれないので言わない。重なりは言う。
  */
 const breaksIn =
-  (unread: readonly Span[], restarts: readonly Span[], isSkipAllowed: (previous: Ordered, current: Ordered) => boolean) =>
+  (
+    unread: readonly Span[],
+    restarts: readonly Span[],
+    isSkipAllowed: (previous: Ordered, current: Ordered) => boolean,
+    isReadElsewhere: (previous: Ordered, current: Ordered) => boolean,
+  ) =>
   (sequence: readonly Ordered[]): StructureIssue[] =>
     sequence.flatMap((current, index) => {
       const previous = sequence[index - 1];
@@ -95,6 +110,7 @@ const breaksIn =
       if (current.ordinal > previous.last + 1 && unreadBetween(unread, previous, current)) return [];
       if (current.ordinal > previous.last + 1 && current.ordinal <= previous.last + 1 + current.sideSteps) return [];
       if (current.ordinal > previous.last + 1 && isSkipAllowed(previous, current)) return [];
+      if (isReadElsewhere(previous, current)) return [];
       return [
         {
           offset: current.node.span.start,
@@ -129,6 +145,12 @@ const isOneNumber = (sequence: readonly Ordered[]): boolean => {
   return first !== undefined && sequence.length > 1 && first.ordinal > LAST_START && sequence.every((ordered) => ordered.ordinal === first.ordinal);
 };
 
+/** At least this many numbers, none one after the one before (3.11, 3.11, 2.0, 9.6), are versions or amounts at line heads. */
+const MIN_UNRELATED = 4;
+
+const isUnrelated = (sequence: readonly Ordered[]): boolean =>
+  sequence.length >= MIN_UNRELATED && sequence.every((ordered, index) => index === 0 || ordered.ordinal !== (sequence[index - 1]?.last ?? 0) + 1);
+
 /**
  * 番号の抜けと重なり。比べるのは同じ親の子どうしだけ。英米の法令は章ごとに Section 101、201 と百の位を変えるので、
  * 文書全体の通し番号として比べると抜けに見える。最初の番号は見ない。日本語の項は 2 から番号を振る。
@@ -160,10 +182,11 @@ export const numberingBreaks = (
   });
   const isSkipAllowed = (previous: Ordered, current: Ordered): boolean =>
     partial.has(current.node) || labelWrittenBetween(skips.source, spanOf(previous), spanOf(current));
+  const isReadElsewhere = (previous: Ordered, current: Ordered): boolean => predecessorWrittenInline(skips.source, spanOf(previous), spanOf(current));
   const breaks = inDocumentOrder(tree)
     .flatMap((parent) => sequencesOf(parent, quoting, isSideStep, clauses))
-    .filter((sequence) => !isVersionHistory(sequence.map((ordered) => labelOf(ordered.node))) && !isOneNumber(sequence))
-    .flatMap(breaksIn(unread, restarts, isSkipAllowed));
+    .filter((sequence) => !isVersionHistory(sequence.map((ordered) => labelOf(ordered.node))) && !isOneNumber(sequence) && !isUnrelated(sequence))
+    .flatMap(breaksIn(unread, restarts, isSkipAllowed, isReadElsewhere));
   const named = withRepeatsNamed(tree, quoting, breaks, unread);
   const reported = new Set(named.map((issue) => issue.offset));
   return [...named, ...parentNumberMismatches(tree, quoting).filter((issue) => !reported.has(issue.offset))];
