@@ -79,6 +79,13 @@ export const newTopicAfter = (tokens: readonly Token[], at: number, last: number
 export const isCopulaContinuing = (tokens: readonly Token[], at: number): boolean =>
   tokens[at]?.surface === "あり" && tokens[at]?.lemma === "ある" && tokens[at - 1]?.surface === "で" && isCopula(tokens[at - 1]) && isComma(tokens[at + 1]);
 
+/** The sentence ends on a copula (〜ものではありません, 〜ということです) or on ある after が (〜する必要があります). */
+export const endsOnCopulaOrBeing = (tokens: readonly Token[], last: number): boolean => {
+  const head = beforeTail(tokens, last);
+  const token = tokens[head];
+  return isCopula(token) || (token !== undefined && isParticle(token, "が") && tokens[head + 1]?.lemma === "ある");
+};
+
 /** A が on a noun, a nominaliser too (感染するものが増えている), past at and past the last comma: the final predicate's subject. */
 export const finalGaAfter = (tokens: readonly Token[], at: number, last: number): boolean => {
   const lastComma = tokens.findLastIndex((token, index) => index < last && isComma(token));

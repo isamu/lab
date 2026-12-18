@@ -23,8 +23,10 @@ import {
   newNameTopicRunsToEnd,
   copulaEndsBefore,
   isCleftTopic,
+  endsOnCopulaOrBeing,
 } from "./topic-tokens.ts";
 import { closesFirstPredicate } from "./topic-first-predicate.ts";
+import { closesEarly } from "./topic-early-end.ts";
 
 /** The nouns a restrictive であって leads to: 失業者であって、支援の必要がある者. */
 const RESTRICTED_HEADS = new Set(["者", "もの", "物", "方"]);
@@ -72,13 +74,6 @@ const closesFirstClauseWithNoun = (tokens: readonly Token[], topic: number, at: 
   isComma(tokens[at + 1]) &&
   !tokens.slice(topic + 1, at).some(isComma) &&
   newTopicAfter(tokens, at + 1, last);
-
-/** The sentence ends on a copula (〜ものではありません, 〜ということです) or on ある after が (〜する必要があります). */
-const endsOnCopulaOrBeing = (tokens: readonly Token[], last: number): boolean => {
-  const head = beforeTail(tokens, last);
-  const token = tokens[head];
-  return isCopula(token) || (token !== undefined && isParticle(token, "が") && tokens[head + 1]?.lemma === "ある");
-};
 
 /** The sentence ends on a noun and a copula, and a が straight before the noun is its subject (〜を図ることが必要である), past at. */
 const predicateNounTakesGa = (tokens: readonly Token[], at: number, last: number): boolean => {
@@ -224,6 +219,8 @@ export type TopicClauseWords = {
   readonly adverbs?: readonly string[];
   /** Compound particles a topic stands on (について, に関して): the topic-phrase-particle lexicon. */
   readonly phraseParticles?: readonly string[];
+  /** The endings of a request to the reader (してください, しましょう): the topic-request-ending lexicon. */
+  readonly requests?: readonly string[];
 };
 
 const NO_WORDS: TopicClauseWords = { closers: [] };
@@ -335,7 +332,8 @@ export const topicClauseEnd = (tokens: readonly Token[], topic: number, last: nu
     closesWithItemMark(tokens, at) ||
     closesCleftInNounPhrase(tokens, topic, at, last) ||
     closesTopicInNounClause(tokens, topic, at, last) ||
-    closesFirstPredicate(tokens, topic, at, last);
+    closesFirstPredicate(tokens, topic, at, last) ||
+    closesEarly(tokens, topic, at, last, words.requests);
   const end = tokens.findIndex((_, at) => at > topic && at < last && closes(at));
   return end === -1 ? undefined : end;
 };

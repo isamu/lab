@@ -83,3 +83,13 @@ export const writtenAsWordIn = (text: string, acronym: string): boolean => {
   const written = new RegExp(String.raw`(?<![\p{L}\p{N}])${escapeRegExp(word)}(?![\p{L}\p{N}])`, "gu");
   return [...text.matchAll(written)].some((match) => INSIDE_SENTENCE.test(text.slice(Math.max(0, match.index - LOOK_BEHIND), match.index)));
 };
+
+/**
+ * Whether the text also writes the capitals as one capital and a capitalised word (QBerth for QBERTH): a product's name, whose
+ * capitals only set it loud. Two letters before the word, or capitals inside it (SdCode, TCoP), may be an acronym's own.
+ */
+export const writtenAsLetterAndWordIn = (text: string, acronym: string): boolean => {
+  if (!/^\p{Lu}+$/u.test(acronym) || Array.from(acronym).length < MIN_WORD_LETTERS + 1) return false;
+  const name = `${acronym.slice(0, 2)}${acronym.slice(2).toLowerCase()}`;
+  return new RegExp(String.raw`(?<![\p{L}\p{N}])${escapeRegExp(name)}(?![\p{L}\p{N}])`, "u").test(text);
+};
