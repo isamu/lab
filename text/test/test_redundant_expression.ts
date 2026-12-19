@@ -21,6 +21,11 @@ describe("redundant-expression: 重言", () => {
     assert.deepEqual(redundant("返事を返しました。"), ["「返事を返す」は同じ意味の語を重ねています"]);
   });
 
+  it("「明記」に「明確に」を重ねた形を指し、ほかの動詞との組は指さない", () => {
+    assert.deepEqual(redundant("料金は契約書に明確に明記します。"), ["「明確に明記」は同じ意味の語を重ねています"]);
+    assert.deepEqual(redundant("料金は契約書に明記します。期限を明確に書いてください。範囲を明確にし、明記します。"), []);
+  });
+
   it("重ねていない形と、辞書が一語として載せる慣用は指さない", () => {
     assert.deepEqual(redundant("最初に、手順を確認してください。"), []);
     assert.deepEqual(redundant("排気ガスの量を測ります。"), []);

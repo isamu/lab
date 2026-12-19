@@ -121,3 +121,5 @@ entries:
     rewrite: 値上げ
   - pattern: 価格を値上げ
     rewrite: 値上げ
+  - pattern: 明確に明記
+    rewrite: 明記
