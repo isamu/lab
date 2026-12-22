@@ -15,6 +15,7 @@ import { isMeasurement, type Measurement } from "./rules-measure-score.ts";
 import { isPrecisionMeasurement, type PrecisionMeasurement } from "./rules-precision-score.ts";
 import { precisionHoldsOf } from "./precision-holds.ts";
 import { keepOnOf } from "./keep-on.ts";
+import { keepSeverityOf } from "./keep-severity.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 export const MEASURE_FILE = join(ROOT, "corpus", "rules-measure.json");
@@ -93,7 +94,14 @@ export const standingsOf = (
         (rule) =>
           [
             rule.id,
-            standingOf(rule, measurement.rules[rule.id], handOffGroups(data, rule.id, marks), precisionOffs(data, rule.id, precision), keepOn(data, rule.id)),
+            standingOf(
+              rule,
+              measurement.rules[rule.id],
+              handOffGroups(data, rule.id, marks),
+              precisionOffs(data, rule.id, precision),
+              keepOn(data, rule.id),
+              keepSeverity(rule.id),
+            ),
           ] as const,
       ),
   );
@@ -120,6 +128,9 @@ export const keepOn = (data: GenreData, rule: string): string[] =>
     ruleField(rule, "keep_on"),
     data.groups.map((group) => group.id),
   );
+
+/** Whether the rule file's keep_severity keeps the rule at its own severity whatever share of documents it reports on. */
+export const keepSeverity = (rule: string): boolean => keepSeverityOf(rule, ruleField(rule, "keep_severity"));
 
 /**
  * The groups the judged precision turns the rule off for: low there, no genre of the group turns it on by hand, and its

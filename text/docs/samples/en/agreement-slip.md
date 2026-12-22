@@ -36,7 +36,7 @@ booking-email.md   business/email · English   genre from --genre
 
     These new version of the room booking app goes live on Thursday morning.
 
-  ·  Words that do not agree
+  ⚠  Words that do not agree
 
      "These new version" mixes singular and plural
      A determiner and a noun that differ in number ("a significant changes", "these new version"), a possessive where the subject belongs ("Your can check"), two determiners in a row ("the some roads"), a noun where a second verb belongs ("to watch and photography wildlife"), a verb not in its plain form after a modal ("will sent"), a verb that agrees with the plural after "one of" ("one of the rules need"), or "able" with no "to" before its verb ("are able identify"), is left over from an edit that fixed one word and not the other. The reader stumbles, and the document looks rushed. Only forms with one reading are counted; nouns spelled alike in both numbers ("series", "data"), a word right after "this" or "these" (which can stand alone), and nouns that modify another noun ("a sales team") are not.
@@ -50,7 +50,7 @@ booking-email.md   business/email · English   genre from --genre
 
     It brings a significant changes in repeat bookings: a weekly booking now ends after twelve weeks.
 
-  ·  Words that do not agree
+  ⚠  Words that do not agree
 
      "a significant changes" mixes singular and plural
      A determiner and a noun that differ in number ("a significant changes", "these new version"), a possessive where the subject belongs ("Your can check"), two determiners in a row ("the some roads"), a noun where a second verb belongs ("to watch and photography wildlife"), a verb not in its plain form after a modal ("will sent"), a verb that agrees with the plural after "one of" ("one of the rules need"), or "able" with no "to" before its verb ("are able identify"), is left over from an edit that fixed one word and not the other. The reader stumbles, and the document looks rushed. Only forms with one reading are counted; nouns spelled alike in both numbers ("series", "data"), a word right after "this" or "these" (which can stand alone), and nouns that modify another noun ("a sales team") are not.
@@ -62,7 +62,7 @@ booking-email.md   business/email · English   genre from --genre
 
 ────────────────────────────────────────────────────────────
 
-  2 notes   All judged by machine
+  2 warnings   All judged by machine
               (the same text gives the same result every time)
 
   The text was not changed. Fixing it is the writer's job.
@@ -119,8 +119,8 @@ $ npx chaffjs explain agreement-slip --genre business/email
   How to fix: Make the determiner and the noun agree ("a significant change" or "significant changes"). For a possessive, write the subject you meant ("Your can" becomes "You can", "their will" becomes "they will"). For two determiners in a row, drop one ("the some roads" becomes "some roads", or "that some roads" if that was meant). For a noun where a verb belongs, write the verb ("photography" becomes "photograph"). After a modal, write the plain verb ("will sent" becomes "will send" or "will be sent"). With "one of" or "each of" as the subject, make the verb singular ("one of the rules need" becomes "one of the rules needs"). After "able", add "to" ("are able identify" becomes "are able to identify").
 
   Levels (there is no limit to count to; a level sets how a finding is marked):
-    strict   warning
-  → normal   note
+    strict   error
+  → normal   warning
     relaxed  note
     off      not checked
 
