@@ -401,5 +401,5 @@ export const buildTree = (input: StructureInput, patterns: StructurePatterns): S
   });
   const tree = resolveOwnNames(freeze(doc), input.source);
   const relative = input.profile?.relative;
-  return relative === undefined ? tree : resolveRelative(tree, relative.implicitFirst);
+  return relative === undefined ? tree : resolveRelative(tree, relative.implicitFirst, relative.units);
 };

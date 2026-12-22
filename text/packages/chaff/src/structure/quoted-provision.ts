@@ -31,7 +31,8 @@ const leadOf = (source: string, offset: number): Line | undefined => {
  * nothing else but a bracketed paragraph number. 本規則第3条 (selfPrefixes) is this document's own.
  */
 export const quotedProvisionReader = (references: readonly StructureNode[], source: string, selfPrefixes: readonly string[]): ((offset: number) => boolean) => {
-  const labels = new Map(references.map((node) => [lineAt(source, node.span.start).start, node] as const));
+  // The first reference on a line is the address; a paragraph after it (法第16条（第7項）) is part of the same line.
+  const labels = new Map(references.toReversed().map((node) => [lineAt(source, node.span.start).start, node] as const));
   return (offset) => {
     const lead = leadOf(source, offset);
     const reference = lead === undefined ? undefined : labels.get(lead.start);

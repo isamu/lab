@@ -40,7 +40,8 @@ const endOf = (profile: DocumentProfile): string => {
 
 const compile = (profile: DocumentProfile, vocabulary: RelativeVocabulary): Compiled => {
   const units = oneOf(Object.keys(vocabulary.units));
-  const suffix = `${escape(vocabulary.suffixPrefix)}(?:${vocabulary.count})(?:${units})`;
+  const later = vocabulary.laterPrefix ?? escape(vocabulary.suffixPrefix);
+  const suffix = `(?:${later})(?:${vocabulary.count})(?:${units})`;
   const end = endOf(profile);
   const start = vocabulary.notAfter === undefined ? "" : `(?<!${vocabulary.notAfter})`;
   const way = oneOf([...vocabulary.before, ...vocabulary.after, ...vocabulary.same, ...vocabulary.current]);
@@ -50,7 +51,7 @@ const compile = (profile: DocumentProfile, vocabulary: RelativeVocabulary): Comp
     named: new RegExp(`${start}(?<way>${way})(?<count>${count})?(?<unit>${units})(?<suffix>(?:${suffix})*)${end}`, "gu"),
     // 前の文字は見ない。語に続くもの（別表第一第一号）も見つけて、並びの続きを止めるのに使う。
     bare: vocabulary.inside.length === 0 ? undefined : new RegExp(`(?<suffix>${inside}(?:${suffix})*)${end}`, "gu"),
-    suffix: new RegExp(`${escape(vocabulary.suffixPrefix)}(?<n>${vocabulary.count})(?<unit>${units})`, "gu"),
+    suffix: new RegExp(`(?:${later})(?<n>${vocabulary.count})(?<unit>${units})`, "gu"),
     notAfter: vocabulary.notAfter === undefined ? undefined : new RegExp(`(?:${vocabulary.notAfter})$`, "u"),
     joins: new RegExp(`(?:${[...vocabulary.joiners, ...profile.connectives.map(escape)].join("|") || "(?!)"})`, "gu"),
     ways: waysOf(vocabulary),

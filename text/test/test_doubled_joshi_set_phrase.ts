@@ -61,10 +61,15 @@ describe("no-doubled-joshi: 決まった言い回し", () => {
     assert.deepEqual(chains("小型の機械のように現場の作業の負担を減らします。"), []);
   });
 
+  it("一語の名詞の中の「の」（同好の士）を連なりに数えない", () => {
+    assert.deepEqual(chains("協会は写真の同好の士の集まりとして始まりました。"), []);
+  });
+
   it("ほかの「の」の連なりは今までどおり言う", () => {
     assert.equal(chains("テーブルの上等の高さのある場所に寝かせない。").length, 1);
     assert.equal(chains("本社の営業部の第二課の方針を確認しました。").length, 1);
     assert.equal(chains("地域の絶滅のおそれのある種の保護の計画です。").length, 1);
     assert.equal(chains("共有のような現代のウェブの機能の一覧です。").length, 1);
+    assert.equal(chains("地域の写真の同好の士の会の集まりです。").length, 1);
   });
 });

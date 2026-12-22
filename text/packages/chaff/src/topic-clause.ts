@@ -21,6 +21,7 @@ import {
   isPoliteGa,
   isSettingTopic,
   newNameTopicRunsToEnd,
+  newPhraseTopicSetOff,
   copulaEndsBefore,
   isCleftTopic,
   endsOnCopulaOrBeing,
@@ -144,13 +145,28 @@ const ownGaInClause = (tokens: readonly Token[], topic: number, at: number): boo
 };
 
 /**
+ * After the comma at comma, a が on a head of its own that a comma sets off (〜の育成が、), and no other comma from there to the end:
+ * the final predicate's own subject. With more clauses after it (〜が、…ようになるなど、…たり、…構造となっている) the final
+ * predicate may still be the topic's.
+ */
+const subjectSetOffAfter = (tokens: readonly Token[], comma: number, last: number): boolean => {
+  const setOff = tokens.findLastIndex((token, index) => index > comma && index < last && isComma(token));
+  const ga = tokens[setOff - 1];
+  return ga !== undefined && setOff - 1 > comma + 1 && isParticle(ga, "が") && headsSubject(tokens, setOff - 1);
+};
+
+/**
  * 入学者数は、…減少することが予想され、…の議論は避けることができない状況にあります: a passive's continuing form and a comma close
- * the topic's clause when a new topic of its own takes the rest of the sentence and no other topic stands between. A setting
- * after it (〜と見込まれ、今後は…) frames the same topic's next clause, and does not count. A passive with a noun of its own as
- * its subject (労働組合は…と称し、支部が置かれ、…所属しております) is said of that noun, and the topic goes on.
+ * the topic's clause when a new topic of its own, or a subject of its own that a comma sets off (〜が期待され、…の養成が、…), takes
+ * the rest of the sentence and no other topic stands between. A setting after it (〜と見込まれ、今後は…) frames the same topic's
+ * next clause, and does not count. A passive with a noun of its own as its subject (労働組合は…と称し、支部が置かれ、…所属しております)
+ * is said of that noun, and the topic goes on.
  */
 const closesWithContinuingPassive = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
-  isContinuingPassive(tokens, at) && !newTopicAfter(tokens, topic, at) && !ownGaInClause(tokens, topic, at) && ownTopicAfter(tokens, at + 1, last);
+  isContinuingPassive(tokens, at) &&
+  !newTopicAfter(tokens, topic, at) &&
+  !ownGaInClause(tokens, topic, at) &&
+  (ownTopicAfter(tokens, at + 1, last) || subjectSetOffAfter(tokens, at + 1, last));
 
 /** The conjunctions that give a reason (から, ので). */
 const REASONS = new Set(["から", "ので"]);
@@ -247,7 +263,7 @@ const frameTopicAfter = (tokens: readonly Token[], at: number, last: number): bo
  * say something of a subject of their own (が) and a new topic (bare, or on に or で: 〜プログラムには) takes what comes after
  * that subject, so the predicate before が was the topic's, when no other subject stands between the topic and it
  * (需要の停滞がありましたが is not). A clause with no subject of its own there is read to the end, unless a name stands as a new
- * topic straight after the comma (〜ましたが、B大臣は…), or the topic is an act made a noun (つまびらかにすることは差し控えますが、…):
+ * topic straight after the comma (〜ましたが、B大臣は…, or a の phrase set off by a comma: 〜ておりますが、当社の配当方針は、…), or the topic is an act made a noun (つまびらかにすることは差し控えますが、…):
  * what is said of an act ends there, and the rest is the speaker's. A topic that sets the time or the case (普及以前は、決定後は)
  * frames only its clause: when a subject of its own follows the comma, its clause ends at 〜ますが even with a subject between.
  */
@@ -255,7 +271,7 @@ const closesWithPoliteGa = (tokens: readonly Token[], topic: number, at: number,
   if (!isPoliteGa(tokens, at) || !isComma(tokens[at + 1])) return false;
   if (isSettingTopic(tokens, topic)) return newTopicAfter(tokens, at + 1, last) || subject > at || finalGaAfter(tokens, at, last);
   if (subjectBetween(tokens, topic, at)) return false;
-  if (isActTopic(tokens, topic) || newNameTopicRunsToEnd(tokens, at + 1, last)) return true;
+  if (isActTopic(tokens, topic) || newNameTopicRunsToEnd(tokens, at + 1, last) || newPhraseTopicSetOff(tokens, at + 1)) return true;
   const comma = tokens.findIndex((token, index) => index > at + 1 && index < last && isComma(token));
   const ga = tokens.findIndex(
     (token, index) => index > at + 1 && index < (comma === -1 ? last : comma) && isParticle(token, "が") && headsSubject(tokens, index),

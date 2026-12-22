@@ -29,6 +29,9 @@ const casedLike = (written: string, suggestion: string): string => {
   return /^\p{Lu}/u.test(written) && /^\p{Ll}/u.test(suggestion) ? capitalised(suggestion) : suggestion;
 };
 
+/** 消すだけの直しで、消す語の次の語の終わり。消す語だけを指すと、正しい形が空になる（「ないず」の「ない」）。 */
+const nextEnd = (written: string, boundaries: readonly number[], end: number): number => Math.min(written.length, ...boundaries.filter((at) => at > end));
+
 /**
  * 書いた字（written）に、語彙表の組の違い（edit）を当てる。boundaries は written の中の語の終わりの位置で、written.length を含む。
  * 指すのは written の頭から、違う所を含む語の終わりまで。後ろに続く前後の語は言わない（「以外と簡単」は「以外」を「意外」に、
@@ -37,7 +40,7 @@ const casedLike = (written: string, suggestion: string): string => {
 export const correctionIn = (written: string, wrong: string, edit: Edit, boundaries: readonly number[]): Correction | undefined => {
   if (written.slice(0, edit.end).toLowerCase() !== wrong.slice(0, edit.end).toLowerCase()) return undefined;
   const end = Math.min(written.length, ...boundaries.filter((at) => at >= edit.end));
-  const matched = written.slice(0, end);
+  const matched = written.slice(0, edit.start === 0 && edit.replacement === "" ? nextEnd(written, boundaries, end) : end);
   const suggestion = `${matched.slice(0, edit.start)}${edit.replacement}${matched.slice(edit.end)}`;
   return { matched, suggestion: casedLike(matched, suggestion) };
 };

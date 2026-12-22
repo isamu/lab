@@ -317,6 +317,11 @@ keep_on:
   technical (en): "Sentence length is a core readability check, and English technical prose is where long sentences cost the reader most."
 ```
 A key written that way by hand turns a rule off in that language only, too.
+A rule that reports mistakes rather than a habit of style can write `keep_severity` with why: past the share line where the measurement would lower it to info, it keeps its own severity (the bench and the offs per group still decide as before):
+
+```yaml
+keep_severity: "Reports grammar mistakes; a human document's real slip is not a style habit."
+```
 A document the rule did not run on because what it needs was not there (a sent message, headings, a second file) is not counted. When that leaves no group with enough documents, the rule keeps its status, and `corpus/rules-measure.json` records under `skipped` how many documents it was skipped on and why.
 `yarn test` stops when a rule's placement no longer matches the measurement in `corpus/rules-measure.json`.
 

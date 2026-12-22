@@ -1,5 +1,5 @@
 18f-handbook-travel-faq  1
-aoml-hurricane-faq  8
+aoml-hurricane-faq  6
 arxiv-astro-ph-new-2025-01-03  1
 asf-board-minutes-2025-01  4
 automattic-privacy-policy  1
@@ -14,6 +14,7 @@ kantei-unga81-general-debate-speech  1
 kobayashi-press-hananoa-2026-02  1
 nodejs-tsc-minutes-2026-05-06  1
 nws-glossary-a  1
+openapi-spec-3-1-0  1
 python-code-quality-list-2016-03  2
 typescript-5-4-release-notes  1
 usajobs-va-it-specialist-customer-support  1

@@ -1,0 +1,103 @@
+# Read by agreement-slip: the words around an auxiliary that decide whether the word after it is its verb.
+# The subject must open its clause: after the sentence start, a mark or a word of the boundary group. A subject after
+# another noun or pronoun is a clause with a moved object (everything I had went), where had is the main verb.
+# group modal: modals, read only as a step before have (should have went; ca and wo are can't and won't split by the analyser).
+# group do: a form of do: the plain form follows it.
+# group have: a form of have: the past participle follows it.
+# group to: to: the plain form follows it, after a verb or an adjective (decided to, able to).
+# group be: forms of be that stand between a subject and the verb before to (we are going to, I was able to).
+# group adverb: words that may stand between the auxiliary and the verb (had never went, can't took).
+# group subject: subject pronouns.
+# group boundary: words that open a clause before its subject; that, which, who and what are left out, as they open a clause
+# whose object may have moved (the money that he had went); that after a verb (indicated that) opens a clause, and the
+# detector reads it there. How, why and where never stand for the object.
+id: auxiliary-context
+language: en
+entries:
+  - { pattern: will, group: modal }
+  - { pattern: would, group: modal }
+  - { pattern: shall, group: modal }
+  - { pattern: should, group: modal }
+  - { pattern: can, group: modal }
+  - { pattern: could, group: modal }
+  - { pattern: may, group: modal }
+  - { pattern: might, group: modal }
+  - { pattern: must, group: modal }
+  - { pattern: cannot, group: modal }
+  - { pattern: ca, group: modal }
+  - { pattern: wo, group: modal }
+  - { pattern: do, group: do }
+  - { pattern: does, group: do }
+  - { pattern: did, group: do }
+  - { pattern: have, group: have }
+  - { pattern: has, group: have }
+  - { pattern: had, group: have }
+  - { pattern: "'ve", group: have }
+  - { pattern: "'d", group: have }
+  - { pattern: "’ve", group: have }
+  - { pattern: "’d", group: have }
+  - { pattern: to, group: to }
+  - { pattern: am, group: be }
+  - { pattern: is, group: be }
+  - { pattern: are, group: be }
+  - { pattern: was, group: be }
+  - { pattern: were, group: be }
+  - { pattern: be, group: be }
+  - { pattern: been, group: be }
+  - { pattern: "'m", group: be }
+  - { pattern: "'re", group: be }
+  - { pattern: "’m", group: be }
+  - { pattern: "’re", group: be }
+  - { pattern: not, group: adverb }
+  - { pattern: "n't", group: adverb }
+  - { pattern: "n’t", group: adverb }
+  - { pattern: never, group: adverb }
+  - { pattern: already, group: adverb }
+  - { pattern: just, group: adverb }
+  - { pattern: also, group: adverb }
+  - { pattern: always, group: adverb }
+  - { pattern: ever, group: adverb }
+  - { pattern: still, group: adverb }
+  - { pattern: really, group: adverb }
+  - { pattern: actually, group: adverb }
+  - { pattern: finally, group: adverb }
+  - { pattern: recently, group: adverb }
+  - { pattern: even, group: adverb }
+  - { pattern: only, group: adverb }
+  - { pattern: probably, group: adverb }
+  - { pattern: certainly, group: adverb }
+  - { pattern: definitely, group: adverb }
+  - { pattern: simply, group: adverb }
+  - { pattern: usually, group: adverb }
+  - { pattern: often, group: adverb }
+  - { pattern: sometimes, group: adverb }
+  - { pattern: then, group: adverb }
+  - { pattern: i, group: subject }
+  - { pattern: you, group: subject }
+  - { pattern: he, group: subject }
+  - { pattern: she, group: subject }
+  - { pattern: we, group: subject }
+  - { pattern: they, group: subject }
+  - { pattern: it, group: subject }
+  - { pattern: and, group: boundary }
+  - { pattern: but, group: boundary }
+  - { pattern: or, group: boundary }
+  - { pattern: so, group: boundary }
+  - { pattern: yet, group: boundary }
+  - { pattern: then, group: boundary }
+  - { pattern: because, group: boundary }
+  - { pattern: when, group: boundary }
+  - { pattern: if, group: boundary }
+  - { pattern: after, group: boundary }
+  - { pattern: before, group: boundary }
+  - { pattern: since, group: boundary }
+  - { pattern: until, group: boundary }
+  - { pattern: while, group: boundary }
+  - { pattern: although, group: boundary }
+  - { pattern: though, group: boundary }
+  - { pattern: once, group: boundary }
+  - { pattern: unless, group: boundary }
+  - { pattern: whereas, group: boundary }
+  - { pattern: how, group: boundary }
+  - { pattern: why, group: boundary }
+  - { pattern: where, group: boundary }
