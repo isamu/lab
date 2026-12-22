@@ -19,7 +19,7 @@ The longer the rules, the more of these a person reading by eye will miss.
 
 ## What chaff checks, and what it does not
 
-These rules run for this genre. Each one reads the document as a tree of numbered addresses.
+These rules run for this genre. Most of them read the document as a tree of numbered addresses.
 
 | Rule | What it finds |
 | --- | --- |
@@ -30,6 +30,7 @@ These rules run for this genre. Each one reads the document as a tree of numbere
 | `total-mismatch` | A total that is not the sum of its items |
 | `dangling-figure-reference` | A reference to a figure, table or appendix (Figure 3, Appendix B) the document does not label |
 | `date-range-reversed` | A period whose end date comes before its start date |
+| `self-name-mismatch` | A Japanese rule document titled 〜規程 that calls itself 本規則 or この規則 |
 
 Some things are left out on purpose.
 
