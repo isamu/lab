@@ -134,12 +134,59 @@ const closesWithPoliteContinuing = (tokens: readonly Token[], topic: number, at:
   !newTopicAfter(tokens, topic, at) &&
   (ownTopicAfter(tokens, at + 1, last) || finalGaAfter(tokens, at, last));
 
-/** 〜は、なぜかというと、 / 〜はどんな話だったのかというところを: the topic is asked about at once; a comma may stand straight after は. */
+/** 〜ますかと: a polite question quoted as it was put to someone (次の会はいつになりますかと尋ねた). */
+const isPutQuestion = (tokens: readonly Token[], at: number): boolean =>
+  tokens[at - 1]?.pos === "AUX" && tokens[at - 1]?.lemma === "ます" && tokens[at + 1]?.surface === "と" && tokens[at + 1]?.pos === "ADP";
+
+/**
+ * 〜は、なぜかというと、 / 〜はどんな話だったのかというところを / 次の会はいつごろになりますかと…尋ねましたら: the topic is asked about
+ * at once; a comma may stand straight after は.
+ */
 const closesAsQuestion = (tokens: readonly Token[], topic: number, at: number): boolean => {
   if (tokens[at]?.surface !== "か") return false;
-  const asks = tokens[at + 1]?.surface === "という" || (tokens[at + 1]?.surface === "と" && tokens[at + 2]?.lemma === "いう");
+  const asks = tokens[at + 1]?.surface === "という" || (tokens[at + 1]?.surface === "と" && tokens[at + 2]?.lemma === "いう") || isPutQuestion(tokens, at);
   return asks && !tokens.slice(topic + 2, at).some(isComma) && !subjectBetween(tokens, topic, at);
 };
+
+/** The verbs that report words said (言う, 云う). */
+const SAYING = new Set(["言う", "云う", "いう"]);
+
+const isToka = (token: Token | undefined): boolean => token?.surface === "とか" && token.pos === "CCONJ";
+
+/**
+ * これは立派な詩だとか、口調が好いとか言っても、…: the topic is inside words a list of とか reports as said, and gets its predicate
+ * before the first とか, with no comma or other subject between.
+ */
+const closesInSaidList = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
+  isToka(tokens[at]) &&
+  isComma(tokens[at + 1]) &&
+  PREDICATE.has(tokens[at - 1]?.pos ?? "") &&
+  !tokens.slice(topic + 1, at).some(isComma) &&
+  !subjectBetween(tokens, topic, at) &&
+  tokens.some((token, index) => index > at + 1 && index < last && isToka(token) && SAYING.has(tokens[index + 1]?.lemma ?? ""));
+
+const QUOTE_OPEN = new Set(["「", "『"]);
+const QUOTE_CLOSE = new Set(["」", "』"]);
+
+const quoteStep = (token: Token): number => {
+  if (QUOTE_OPEN.has(token.surface)) return 1;
+  return QUOTE_CLOSE.has(token.surface) ? -1 : 0;
+};
+
+/** The index of the mark that closes the quotation opening at open, or -1. */
+const quoteEnd = (tokens: readonly Token[], open: number): number => {
+  const depths = tokens.slice(open).reduce<readonly number[]>((sums, token) => [...sums, (sums.at(-1) ?? 0) + quoteStep(token)], []);
+  const closing = depths.findIndex((depth) => depth === 0);
+  return closing === -1 ? -1 : open + closing;
+};
+
+/** 「協定」とあるのは「協定又は決議」と、…: a reading table, where each 〜とあるのは gets its reading, a quotation and と, at once. */
+const closesWithReading = (tokens: readonly Token[], topic: number, at: number): boolean =>
+  isCleftTopic(tokens, topic) &&
+  QUOTE_OPEN.has(tokens[topic + 1]?.surface ?? "") &&
+  tokens[at]?.surface === "と" &&
+  isComma(tokens[at + 1]) &&
+  quoteEnd(tokens, topic + 1) === at - 1;
 
 const isWa = (token: Token | undefined): boolean => token !== undefined && isParticle(token, "は");
 
@@ -190,5 +237,7 @@ export const closesEarly = (tokens: readonly Token[], topic: number, at: number,
   closesActWithContrast(tokens, topic, at) ||
   closesWithPoliteContinuing(tokens, topic, at, last) ||
   closesAsQuestion(tokens, topic, at) ||
+  closesInSaidList(tokens, topic, at, last) ||
+  closesWithReading(tokens, topic, at) ||
   closesBeforeRestatedTopic(tokens, topic, at, last) ||
   closesBeforeRequest(tokens, at, last, requests);
