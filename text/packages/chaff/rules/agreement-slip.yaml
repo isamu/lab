@@ -60,6 +60,7 @@ how_to_fix:
   en: Make the determiner and the noun agree ("a significant change" or "significant changes"). For a possessive, write the subject you meant ("Your can" becomes "You can", "their will" becomes "they will"). For two determiners in a row, drop one ("the some roads" becomes "some roads", or "that some roads" if that was meant). For a noun where a verb belongs, write the verb ("photography" becomes "photograph"). After a modal, write the plain verb ("will sent" becomes "will send" or "will be sent"). With "one of" or "each of" as the subject, make the verb singular ("one of the rules need" becomes "one of the rules needs"). After "able", add "to" ("are able identify" becomes "are able to identify").
 
 levels: { strict: error, normal: warning, relaxed: info }
+keep_severity: "Reports grammar mistakes; a human document's real slip is not a style habit."
 
 use_for: [blog, business, technical, legal, docs, academic, literature, speech]
 off_for:
