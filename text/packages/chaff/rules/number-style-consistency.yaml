@@ -10,7 +10,7 @@ name:
   en: Numbers written two ways
 
 why:
-  ja: 数をどう書くか（3件か三件か、1,000 か 1000 か、10% か 10％ か 10パーセントか）は、どれでも読めます。困るのは一つの文書の中で混ざることで、読み手は違う書き方に違う意味があるのかと迷い、検索でも別の語になります。chaff はどれが正しいかを決めず、数え方の語の前の数（漢数字か算用数字か）、位取りのコンマ、百分率の書き方、英語の数（three か 3 か、10 未満と 10〜12 は別に）ごとに、文書の中で少ないほうを指摘します。
+  ja: 数をどう書くか（3件か三件か、1,000 か 1000 か、10% か 10％ か 10パーセントか）は、どれでも読めます。困るのは一つの文書の中で混ざることで、読み手は違う書き方に違う意味があるのかと迷い、検索でも別の語になります。chaff はどれが正しいかを決めず、数え方の語の前の数（漢数字か算用数字か）、位取りのコンマ、百分率の書き方、英語の数（three か 3 か、10 未満と 10〜12 は別に）ごとに、文書の中で少ないほうを指摘します。番号を含む同じ語（第一種〜と第１種〜）も、漢数字か算用数字かを比べます。
   en: How a document writes numbers (1,000 or 1000; 10% or 10 percent; three files or 3 files) is a choice either way. What reads badly is mixing them in one document, which makes the reader wonder whether the difference means something. chaff does not decide which is right; for digit grouping, the percent unit and counts (below ten, and ten to twelve, separately, so that a style that spells out small numbers stays consistent) it points at whichever the document uses less.
 
 message:
@@ -30,6 +30,9 @@ messages:
   count-small:
     ja: 数を「{written}」と書いています（この文書は 10 未満の数をふつう「{usual}」のように書きます。{of} 箇所のうち {count} 箇所が違う）
     en: '"{written}" here, where the document usually writes numbers below ten like "{usual}" ({count} of {of})'
+  term:
+    ja: 番号を含む語を「{written}」と書いています（この文書はふつう「{usual}」と書く語です。{of} 箇所のうち {count} 箇所が違う）
+    en: 'The numbered term "{written}" here, where the document usually writes "{usual}" ({count} of {of})'
   count-large:
     ja: 数を「{written}」と書いています（この文書は 10 から 12 の数をふつう「{usual}」のように書きます。{of} 箇所のうち {count} 箇所が違う）
     en: '"{written}" here, where the document usually writes ten to twelve like "{usual}" ({count} of {of})'

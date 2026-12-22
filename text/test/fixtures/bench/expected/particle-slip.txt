@@ -1,4 +1,5 @@
-table  3  3  0  0
+table  4  4  0  0
 ja/figures  particle-slip  found
 ja/note  particle-slip-tsuite  found
+ja/note  particle-slip-ni-koto  found
 ja/readme  particle-slip  found

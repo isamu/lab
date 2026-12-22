@@ -2,6 +2,7 @@
 // Each kind is compared within the document and the less common style is reported; neither is called right. Pure; the
 // words (counters, kanji numerals, percent units, number words) come from the language's lexicons.
 import { escapeRegExp } from "../orthography.ts";
+import { ordinalTermVariants } from "./ordinal-term-variant.ts";
 import { QUOTATION_MARKS, isWithinAny, quotedSpans } from "../quoted-span.ts";
 import { isCitation } from "./kutoten-consistency.ts";
 import { inDocumentOrder } from "../structure/issues.ts";
@@ -351,15 +352,16 @@ const withoutOneGroupingStyle = (marks: readonly NumberMark[], source: string): 
 /** For each kind of number, the marks written in the document's less common style. */
 export const numberStyleConsistency: Detector = (doc, options): Finding[] => {
   const words = wordsOf(doc);
-  const written = doc.sentences
-    .filter((sentence) => sentence.embeddedLanguage === undefined && !isCitation(sentence, doc.source))
-    .flatMap((sentence) => numberMarksIn(sentence, words, doc.language, doc.source));
+  const own = doc.sentences.filter((sentence) => sentence.embeddedLanguage === undefined && !isCitation(sentence, doc.source));
+  const written = own.flatMap((sentence) => numberMarksIn(sentence, words, doc.language, doc.source));
+  const terms = ordinalTermVariants(own, options.limit);
   // doc.structure builds the tree when first read: a document with one style in every kind has nothing to report either way.
-  if (!KINDS.some((kind) => isMixed(written.filter((mark) => mark.kind === kind)))) return [];
+  if (!KINDS.some((kind) => isMixed(written.filter((mark) => mark.kind === kind)))) return terms;
   const marks = withoutOneGroupingStyle(ownMarks(written, lawArticleSpans(doc)), doc.source);
-  return KINDS.flatMap((kind) => {
+  const kinds = KINDS.flatMap((kind) => {
     const ofKind = marks.filter((mark) => mark.kind === kind);
     const { odd, usual } = minorityStyles(ofKind, options.limit);
     return usual === undefined ? [] : odd.map((mark) => findingOf(mark, usual, odd.length, ofKind.length, options.limit));
   });
+  return [...kinds, ...terms];
 };
