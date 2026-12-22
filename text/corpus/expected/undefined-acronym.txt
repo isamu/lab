@@ -39,7 +39,7 @@ noaa-press-flood-mapping  3
 nodejs-tsc-minutes-2026-05-06  4
 nttcom-onboarding-week1  2
 nws-glossary-a  7
-rfc3693-geopriv-requirements  9
+rfc3693-geopriv-requirements  8
 rfc9293-tcp  23
 rust-lang-minutes-2022-11-22  3
 rust-rfc-2094-nll  7

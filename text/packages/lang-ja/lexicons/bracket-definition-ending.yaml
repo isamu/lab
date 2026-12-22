@@ -1,0 +1,9 @@
+# 語のすぐ後ろの括弧で、その語の意味を決める文の終わり（電磁的記録印刷書面（…出力書面をいいます。））。max-kanji-continuous は、
+# こう定義した漢字の連なりを、文書が決めた一つの名前として、文書のどこでも数えない。
+id: bracket-definition-ending
+language: ja
+entries:
+  - pattern: をいう
+  - pattern: を言う
+  - pattern: をいいます
+  - pattern: を言います
