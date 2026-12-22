@@ -4,6 +4,7 @@ import type { Token } from "./plugin.ts";
 import {
   NOMINAL,
   PREDICATE,
+  isCopula,
   endsOnCopulaOrBeing,
   finalGaAfter,
   isCleftTopic,
@@ -160,17 +161,33 @@ const REASONS = new Set(["から", "ので"]);
 /** Enough of the sentence's last words to spell any request ending (お願い申し上げます). */
 const REQUEST_WORDS = 6;
 
-/** 日程は次のとおりですので、…お知らせください: a polite reason, and the rest asks the reader to do something. The comma may be left out. */
-const closesBeforeRequest = (tokens: readonly Token[], at: number, last: number, requests: readonly string[]): boolean => {
-  if (tokens[at]?.pos !== "SCONJ" || !REASONS.has(tokens[at].surface)) return false;
-  const before = tokens[at - 1];
-  if (before?.pos !== "AUX" || (before.lemma !== "ます" && before.lemma !== "です")) return false;
+/** The sentence's last words, from from on, spell one of the request endings. */
+const endsOnRequest = (tokens: readonly Token[], from: number, last: number, requests: readonly string[]): boolean => {
   const ending = tokens
-    .slice(Math.max(at + 1, last - REQUEST_WORDS), last + 1)
+    .slice(Math.max(from, last - REQUEST_WORDS), last + 1)
     .map((token) => token.surface)
     .join("");
   return requests.some((request) => ending.endsWith(request));
 };
+
+/** 日程は次のとおりですので、…お知らせください: a polite reason, and the rest asks the reader to do something. The comma may be left out. */
+const closesBeforeRequest = (tokens: readonly Token[], at: number, last: number, requests: readonly string[]): boolean => {
+  if (tokens[at]?.pos !== "SCONJ" || !REASONS.has(tokens[at].surface)) return false;
+  const before = tokens[at - 1];
+  return before?.pos === "AUX" && (before.lemma === "ます" || before.lemma === "です") && endsOnRequest(tokens, at + 1, last, requests);
+};
+
+/** 〜の話で、 / 〜というもので、: a noun and the copula's continuing で before a comma. */
+const isNounCopula = (tokens: readonly Token[], at: number): boolean =>
+  tokens[at]?.surface === "で" && isCopula(tokens[at]) && NOMINAL.has(tokens[at - 1]?.pos ?? "") && isComma(tokens[at + 1]);
+
+/** これは…地続きの話で、…しないでほしい: the topic is said to be a noun, with no comma between, and the rest asks the reader something. */
+const closesNounBeforeRequest = (tokens: readonly Token[], topic: number, at: number, last: number, requests: readonly string[]): boolean =>
+  isNounCopula(tokens, at) && isOwnNoun(tokens[at - 1]) && !tokens.slice(topic + 1, at).some(isComma) && endsOnRequest(tokens, at + 1, last, requests);
+
+/** 〜を開こうというもので、その準備は…: もの and で are a copula, not a manner, even past a comma; a new topic takes the rest. */
+const closesWithThingCopula = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
+  isNounCopula(tokens, at) && tokens[at - 1]?.surface === "もの" && !newTopicAfter(tokens, topic, at) && newTopicAfter(tokens, at + 1, last);
 
 /** Whether the topic's own clause ends at at, by one of the marks above. requests: the endings of a request to the reader (the topic-request-ending lexicon). */
 export const closesEarly = (tokens: readonly Token[], topic: number, at: number, last: number, requests: readonly string[] = []): boolean =>
@@ -183,4 +200,6 @@ export const closesEarly = (tokens: readonly Token[], topic: number, at: number,
   closesWithPoliteContinuing(tokens, topic, at, last) ||
   closesAsQuestion(tokens, topic, at) ||
   closesBeforeRestatedTopic(tokens, topic, at, last) ||
-  closesBeforeRequest(tokens, at, last, requests);
+  closesBeforeRequest(tokens, at, last, requests) ||
+  closesNounBeforeRequest(tokens, topic, at, last, requests) ||
+  closesWithThingCopula(tokens, topic, at, last);
