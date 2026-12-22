@@ -10,14 +10,16 @@ const CAPITALS = /(?<![\p{L}\p{N}_&-])[A-Z][A-Z&-]*[A-Z](?![\p{L}\p{N}_&-])/gu;
 const HAS_WORD = /(?<!\p{L})\p{Lu}\p{Ll}/u;
 
 const definedNames = (source: string, statements: readonly string[]): string[] => {
-  const bracketed = new RegExp(String.raw`\((?:\p{Ll}{1,12},? ){0,3}${DEFINED_NAME}\)`, "gu");
+  // The bracket may go on with and after the name ((each, a "QPV Unit" and together with …, the "Awards")).
+  const bracketed = new RegExp(String.raw`\((?:\p{Ll}{1,12},? ){0,3}${DEFINED_NAME}(?:\)| and )`, "gu");
   const stated = statements.length === 0 ? [] : [new RegExp(String.raw`${DEFINED_NAME},? (?:${statements.map(escapeRegExp).join("|")})(?!\p{L})`, "gu")];
   const names = [bracketed, ...stated].flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match.groups?.["name"] ?? ""));
   return [...new Set(names)].filter((name) => HAS_WORD.test(name) && name.search(CAPITALS) >= 0);
 };
 
+/** Where the source writes the word or its plural (QPU, QPUs; Harbour QPU, Harbour QPUs). */
 const spansOfWord = (source: string, word: string): Span[] =>
-  [...source.matchAll(new RegExp(String.raw`(?<![\p{L}\p{N}_&-])${escapeRegExp(word)}(?![\p{L}\p{N}_&-])`, "gu"))].map((match) => ({
+  [...source.matchAll(new RegExp(String.raw`(?<![\p{L}\p{N}_&-])${escapeRegExp(word)}s?(?![\p{L}\p{N}_&-])`, "gu"))].map((match) => ({
     start: match.index,
     end: match.index + match[0].length,
   }));

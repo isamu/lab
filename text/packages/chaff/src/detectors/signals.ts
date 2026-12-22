@@ -13,11 +13,12 @@ import { statedAt } from "./acronym-statement.ts";
 import { isBracketed, isInHeading, isNamePart } from "./acronym-lone.ts";
 import { layoutAcronyms } from "./acronym-layout.ts";
 import { linkedListTerms } from "./acronym-link.ts";
+import { quotedWordLabels } from "./acronym-word-label.ts";
 import { headingSeries } from "./acronym-series.ts";
 import { citationSpans } from "./acronym-name.ts";
 import { referenceEntryLabels } from "./reference-entry.ts";
 import { designationSpans } from "./designation.ts";
-import { caseVariantsIn, spelledOutAcronyms, writtenAsLetterAndWordIn, writtenAsWordIn } from "./acronym-mention.ts";
+import { caseVariantsIn, spelledOutAcronyms, writtenAsLetterAndWordIn, writtenAsWordIn, writtenInLowerCaseIn } from "./acronym-mention.ts";
 import { conjugatedForms } from "./conjugated-form.ts";
 import { knownByDocument } from "./acronym-known.ts";
 import { explainedInText, headingsSpellingOut, namesWrittenOut, paragraphPassages } from "./acronym-gloss.ts";
@@ -281,6 +282,22 @@ const unexplainedOf = (acronyms: readonly string[], explainedAlone: (word: strin
   return new Set(acronyms.filter((acronym) => !isExplained(acronym, explainedAlone) && !isCoveredByParts(acronym, coveredPart, prefixes)));
 };
 
+/** 書いたままで説明済みか、文書が語として・小文字で・字と語に分けて書いたか、大文字の違うだけの書き方で説明済みか。語ごとに一度だけ調べる。 */
+const explainedAloneOf = (wholeText: string, explainedAsWritten: (word: string) => boolean): ((word: string) => boolean) => {
+  const explained = new Map<string, boolean>();
+  return (word) => {
+    const known =
+      explained.get(word) ??
+      (explainedAsWritten(word) ||
+        writtenAsWordIn(wholeText, word) ||
+        writtenInLowerCaseIn(wholeText, word) ||
+        writtenAsLetterAndWordIn(wholeText, word) ||
+        caseVariantsIn(wholeText, word).some(explainedAsWritten));
+    explained.set(word, known);
+    return known;
+  };
+};
+
 /**
  * 説明のない略語が上限に届かなくても、この文書が自分で上限の数だけ略語を展開しているなら、展開しなかった 1 つも指す。
  * 書き手が展開する文書では、展開の抜けは抜けとして読める。名前の一部の略語（SRI International）は、そのときも指さない。
@@ -301,6 +318,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   // 文献一覧の見出し語（[UNIX]    The Open Group, "The Single UNIX Specification"）と、見出しに番号で立てた書簡の続き物（### SR 26-8: …）も。
   // 入れ子の箇条書きで、親の項目が書き出した名前（- No product owner: の下の - Unavailable PO）も。
   // 長い略語を括弧に入れて書き出した名前の頭の略語（XSL Transformations (XSLT) の XSL）も。
+  // 引用した語の短い形として、同じ文が引用して付けた札（"SHOULD" … "SHLD-X"）も。
   const headings = doc.sections.map((section) => halfWidth(section.heading));
   const counted = countedHitsOf(doc);
   // ファイルの種類の名前としてだけ書いた大文字（the MAP files、MAPファイル）も、展開を待つ略語ではない。
@@ -318,6 +336,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
     ...explainedInText(body, doc.sentences, doc.paragraphs),
     ...referenceEntryLabels(doc.source),
     ...headingSeries(headings),
+    ...quotedWordLabels(doc.sentences.map((sentence) => sentence.text)),
   ]);
   // 見出しが略語の名前を書き出していれば（## Federal Open Market Committee の下の FOMC、節の中で使う ### Real Time Information and RTI の下の RTI）、説明済み。
   const spelledInHeading = headingsSpellingOut(headings, doc.sections, patternsOf(doc, "heading-phrase-joiner"));
@@ -328,19 +347,9 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
     isExpanded(body, word, expandedAt) ||
     headings.some((heading) => expandsInHeading(heading, word, expandedAt));
   // 大文字の違うだけの書き方（TCoP と TCOP）は同じ略語と読む。どちらかで説明してあれば説明済み。
-  // 文の中で頭だけ大文字の語に書いた名前（a hotel / Airbnb）を大文字で書いた AIRBNB は、語を大きく書いただけで略語ではない。
+  // 文の中で頭だけ大文字の語に書いた名前（a hotel / Airbnb）を大文字で書いた AIRBNB と、文の中で小文字で書いた語（on-call）を大文字で書いた ON-CALL は、語を大きく書いただけで略語ではない。
   const wholeText = [body, ...headings].join("\n");
-  const explained = new Map<string, boolean>();
-  const explainedAlone = (word: string): boolean => {
-    const known =
-      explained.get(word) ??
-      (explainedAsWritten(word) ||
-        writtenAsWordIn(wholeText, word) ||
-        writtenAsLetterAndWordIn(wholeText, word) ||
-        caseVariantsIn(wholeText, word).some(explainedAsWritten));
-    explained.set(word, known);
-    return known;
-  };
+  const explainedAlone = explainedAloneOf(wholeText, explainedAsWritten);
   const hits = outsideSpans(
     counted,
     unreportedAcronymSpans(doc.source, doc.sentences, doc.links, (id) => patternsOf(doc, id)),

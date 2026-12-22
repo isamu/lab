@@ -64,6 +64,14 @@ describe("definedNameSpans", () => {
     assert.deepEqual(found("insurance (collectively, “D&O Cover”) and D&O Cover."), ["D&O", "D&O"]);
     assert.deepEqual(found('"QPV Act" means the act. The QPV Act holds.'), ["QPV", "QPV"]);
   });
+  it("a name the bracket defines before going on with and, and the plural of the letters inside the name", () => {
+    const source = 'units (each, a "Harbour QPU" and together with the shares, the "Harbour Awards") vest. Each Harbour QPU pays; the Harbour QPUs vest.';
+    assert.deepEqual(found(source), ["QPU", "QPU", "QPUs"]);
+  });
+  it("not when the plural of the letters stands alone, or the bracket goes on with other words", () => {
+    assert.deepEqual(found('units (each, a "Harbour QPU" and together, the "Awards") vest. The QPUs vest.'), []);
+    assert.deepEqual(found('units (each, a "Harbour QPU" which vests) vest. Each Harbour QPU pays.'), []);
+  });
   it("not when the letters also stand alone, or the name is only the letters or only quoted", () => {
     assert.deepEqual(found('Reed (the "QPV Harbour Company") pays. QPV signs.'), []);
     assert.deepEqual(found('Reed (the "QPV") pays.'), []);
@@ -86,13 +94,14 @@ describe("undefined-acronym: explained by the place", () => {
     "The log stays open (see the TL;DR of the note).",
     "We scored the harbour system (commonly referred to as HARLOG) twice.",
     "      Harbour Clerk (HC): The person who keeps the log.\n\nThe HC signs.",
+    'Units (each, a "Harbour QPU" and together with the shares, the "Harbour Awards") vest. The Harbour QPUs vest.',
   ].forEach((text) => {
     it(`valid: ${text.trim().slice(0, 60)}`, () => {
       assert.equal(added(text), 0);
     });
   });
 
-  ["The SI team holds it.", "The BC team holds it.", "The HC signs."].forEach((text) => {
+  ["The SI team holds it.", "The BC team holds it.", "The HC signs.", 'Units (each, a "Harbour QPU" and the rest) vest. The QPUs vest.'].forEach((text) => {
     it(`invalid: ${text}`, () => {
       assert.equal(added(text), 1);
     });
