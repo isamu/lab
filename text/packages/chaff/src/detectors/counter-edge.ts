@@ -40,10 +40,18 @@ export const leadingCounter = (tokens: readonly Token[], start: number, run: str
   const counter = tokens[at];
   if (counter === undefined) return gluedUnit(tokens, start, run, positional);
   if (!(isCounter(counter) || positional.includes(counter.surface)) || !isNumber(wordBefore(tokens, at))) return undefined;
-  return run.startsWith(counter.surface) ? counter : undefined;
+  return run.startsWith(counter.surface) ? withNumberSuffix(counter, tokens[at + 1], run) : undefined;
 };
 
 const isPrefix = (token: Token | undefined): boolean => token?.pos === "ADJ" && token.features?.["Bound"] === "Yes";
+
+const isNounSuffix = (token: Token | undefined): token is Token => token?.pos === "NOUN" && token.features?.["Bound"] === "Yes" && !isCounter(token);
+
+/** 助数詞のすぐ後ろの接尾の語（10日付の「付」）は、数の側に付く。助数詞とまとめて一語にする。 */
+const withNumberSuffix = (counter: Token, next: Token | undefined, run: string): Token => {
+  if (!isNounSuffix(next) || !touches(counter, next) || !run.startsWith(counter.surface + next.surface)) return counter;
+  return { ...counter, surface: counter.surface + next.surface, span: { start: counter.span.start, end: next.span.end } };
+};
 
 /** at の語のすぐ後ろの語。空白一つ（改行を含む）を挟んでもよい（「第\n172条」）。 */
 const wordAfter = (tokens: readonly Token[], at: number): Token | undefined => {

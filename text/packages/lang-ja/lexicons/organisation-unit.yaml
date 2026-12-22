@@ -26,6 +26,7 @@ entries:
   - pattern: 部会
   - pattern: 調査会
   - pattern: 振興会
+  - pattern: 刊行会
   - pattern: 議会
   - pattern: 理事会
   - pattern: 会議

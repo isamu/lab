@@ -1,0 +1,9 @@
+# 会議や組織を設けることを言う句。max-kanji-continuous は、組織の語（organisation-unit）で閉じる漢字の連なりのすぐ後ろに
+# この句が続けば、連なりを文書が名を付けて設ける組織の名前と読んで数えない（〜推進関係者会議を設け、〜評価委員会を設置）。
+id: establishment-phrase
+language: ja
+entries:
+  - pattern: を設け
+  - pattern: を設置
+  - pattern: を置く
+  - pattern: を置き
