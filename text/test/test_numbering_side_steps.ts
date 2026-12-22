@@ -52,11 +52,17 @@ describe("numbering-gap: a step labelled 'and' in place of its number", () => {
     assert.deepEqual(gapsOf(source), [["1", "3"]]);
   });
 
+  it("reads a label one space before a capitalised step, as headings set with one space after the number do", () => {
+    const source = ["# Notes", "", "### 1 First", "", "Text.", "", "### and Book a courier", "", "Text.", "", "### 3 Third", "", "Text."].join("\n");
+    assert.deepEqual(gapsOf(source), []);
+  });
+
   it("reads the label word as written, in a label column, followed by the step's text", () => {
     const isSideStep = sideStepReader(["and"]);
     assert.equal(isSideStep(nodeWith("and     Book a courier")), true);
     assert.equal(isSideStep(nodeWith("and\tBook a courier")), true);
-    assert.equal(isSideStep(nodeWith("and Book a courier")), false);
+    assert.equal(isSideStep(nodeWith("and Book a courier")), true);
+    assert.equal(isSideStep(nodeWith("and more details")), false);
     assert.equal(isSideStep(nodeWith("And     Book a courier")), false);
     assert.equal(isSideStep(nodeWith("and")), false);
     assert.equal(isSideStep(nodeWith("Android setup")), false);

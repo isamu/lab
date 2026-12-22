@@ -1,0 +1,25 @@
+# Read by agreement-slip: "one of the access rules need" takes the verb of "one", not of "rules". group head: the
+# phrase that names one thing out of several. group opener: a word after which the phrase starts a clause as its
+# subject (after any other word, as in "Results of one of the tests show", the head is elsewhere). group subjunctive:
+# an opener after which a plain verb may be a subjunctive ("requires that one of the parties be present"), so only
+# "are" and "were" are counted there.
+id: partitive-subject
+language: en
+entries:
+  - { pattern: one of, group: head }
+  - { pattern: each of, group: head }
+  - { pattern: if, group: opener }
+  - { pattern: when, group: opener }
+  - { pattern: whenever, group: opener }
+  - { pattern: whether, group: opener }
+  - { pattern: because, group: opener }
+  - { pattern: since, group: opener }
+  - { pattern: unless, group: opener }
+  - { pattern: although, group: opener }
+  - { pattern: though, group: opener }
+  - { pattern: while, group: opener }
+  - { pattern: where, group: opener }
+  - { pattern: once, group: opener }
+  - { pattern: until, group: opener }
+  - { pattern: that, group: subjunctive }
+  - { pattern: lest, group: subjunctive }
