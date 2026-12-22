@@ -15,7 +15,7 @@ da-minister-press-conference-2026-09-18  1
 da-recruitment-career-faq  1
 da-service-design-guidelines-2  11
 denkiyagi-ryohi-kitei  1
-denkiyagi-shugyo-kisoku  13
+denkiyagi-shugyo-kisoku  12
 entaku-rb-4  1
 entaku-rb-5  1
 env-nikko-national-park-story  1
@@ -27,7 +27,7 @@ ietf-draft-httpapi-ratelimit-headers-10  5
 jma-faq-typhoon  1
 jma-yougo-kaze  1
 jp-2011-056072-seiu-kenyo-gasa  5
-jstage-jniph-74-1-2-rehabilitation  2
+jstage-jniph-74-1-2-rehabilitation  1
 kantei-221-shisei-hoshin  5
 kantei-unga81-general-debate-speech  1
 kokkai-217-sangiin-shohisha-7  11
