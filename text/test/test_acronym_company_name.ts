@@ -60,8 +60,7 @@ describe("undefined-acronym: 会社の名前の中の英字", () => {
 
 describe("undefined-acronym: Irish and Mexican legal forms after a company's name", () => {
   it("DAC and SOFOM after the name are part of it; the same letters away from a name still count", () => {
-    const source =
-      "# Fees\n\nNo broker was hired except Quayside Bank International DAC. Harbour Credit, SOFOM lends to the yard. The SRE joins.\n";
+    const source = "# Fees\n\nNo broker was hired except Quayside Bank International DAC. Harbour Credit, SOFOM lends to the yard. The SRE joins.\n";
     assert.deepEqual(reportedAcronyms(en, source), ["SRE"]);
     assert.deepEqual(reportedAcronyms(en, "# Audio\n\nThe DAC feeds the amplifier. The SRE joins.\n"), ["DAC", "SRE"]);
   });
