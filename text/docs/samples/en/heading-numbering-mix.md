@@ -44,7 +44,7 @@ incident-report.md   business/report · English   genre from --genre
   ·  Heading numbering mixed
 
      The heading "Timeline" has no number, while 3 of its siblings do ("1. Summary")
-     An unnumbered "Steps" between a numbered "1. Overview" and "3. Costs", or "1." and "2." next to "3)" or "Chapter 4", leave the reader unsure whether the odd one is meant to be different or lost its number, and the numbers stop matching the table of contents and cross-references. chaff does not pick a style; among headings with the same parent and depth (siblings) it points at the minority. Words that carry a number (Chapter 1, 第1章) and front and back matter that is never numbered (Contents, References) are in each language's lexicon.
+     An unnumbered "Steps" between a numbered "1. Overview" and "3. Costs", or "1." and "2." next to "3)" or "Chapter 4", leave the reader unsure whether the odd one is meant to be different or lost its number, and the numbers stop matching the table of contents and cross-references. chaff does not pick a style; among headings with the same parent and depth (siblings) it points at the minority. It also points at a stretch in the middle of a numbering whose digits are another width than those before and after it (full-width "４." to "９." after "1." to "3."). Words that carry a number (Chapter 1, 第1章) and front and back matter that is never numbered (Contents, References) are in each language's lexicon.
 
      → Number sibling headings the same way. If the unnumbered one is meant to sit outside the numbered body, give it a different parent.
 
@@ -107,7 +107,7 @@ $ npx chaffjs explain heading-numbering-mix --genre business/report
 
   Heading numbering mixed   (heading-numbering-mix)
 
-  An unnumbered "Steps" between a numbered "1. Overview" and "3. Costs", or "1." and "2." next to "3)" or "Chapter 4", leave the reader unsure whether the odd one is meant to be different or lost its number, and the numbers stop matching the table of contents and cross-references. chaff does not pick a style; among headings with the same parent and depth (siblings) it points at the minority. Words that carry a number (Chapter 1, 第1章) and front and back matter that is never numbered (Contents, References) are in each language's lexicon.
+  An unnumbered "Steps" between a numbered "1. Overview" and "3. Costs", or "1." and "2." next to "3)" or "Chapter 4", leave the reader unsure whether the odd one is meant to be different or lost its number, and the numbers stop matching the table of contents and cross-references. chaff does not pick a style; among headings with the same parent and depth (siblings) it points at the minority. It also points at a stretch in the middle of a numbering whose digits are another width than those before and after it (full-width "４." to "９." after "1." to "3."). Words that carry a number (Chapter 1, 第1章) and front and back matter that is never numbered (Contents, References) are in each language's lexicon.
 
   How to fix: Number sibling headings the same way. If the unnumbered one is meant to sit outside the numbered body, give it a different parent.
 
