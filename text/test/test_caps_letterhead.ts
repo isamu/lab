@@ -200,3 +200,17 @@ describe("all-caps-shouting with a quoted label", () => {
     assert.deepEqual(findingsOf(`${PROSE} Please KEEP THE COPY on the cover.\n`), ['"KEEP THE COPY" is written in capitals']);
   });
 });
+
+describe("all-caps-shouting: a label in capitals at the head of a list item", () => {
+  const LEAD = "We keep the full report files and the short report files here, and you must not ever delete them.\n\n";
+  const PAGE = `${LEAD}- Fetch FULL REPORT FILES: CSV JSON\n- Fetch SHORT REPORT FILES: CSV\n- Printable copy\n`;
+  it("a word and a capital run that ends in a colon is the item's label", () => {
+    assert.deepEqual(findingsOf(PAGE), []);
+  });
+  it("a capital run in the item's sentence is still reported", () => {
+    assert.equal(findingsOf(`${LEAD}- Please DO NOT EVER DELETE these files: they hold the data.\n`).length, 1);
+  });
+  it("a long lead before the run is a sentence, not a label", () => {
+    assert.equal(findingsOf(`${LEAD}- You must keep these FULL REPORT FILES: CSV JSON\n`).length, 1);
+  });
+});

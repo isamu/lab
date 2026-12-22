@@ -72,6 +72,13 @@
           "line": 29,
           "clean": "(#setting-up-redis)",
           "planted": "(#installing-redis)"
+        },
+        {
+          "kind": "verb-after-have",
+          "rule": "agreement-slip",
+          "line": 5,
+          "clean": "how we moved it from",
+          "planted": "how we had took it from"
         }
       ]
     }

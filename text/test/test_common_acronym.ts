@@ -35,8 +35,8 @@ const PENDING = { en: "SRE, XYZ and CBA are pending.", ja: "SRE、XYZ、CBAは�
       ["RFC", "IANA", "NIST", "GSA", "NASA"].forEach((word) => assert.ok(!common.includes(word), word));
     });
 
-    it("日常の略語（FYI、LGBTQ）は載せる。日本語の日常の語 WEB と CM（テレビCM）は日本語だけ", () => {
-      ["FYI", "LGBTQ"].forEach((word) => assert.ok(common.includes(word), word));
+    it("日常の略語（FYI、ASAP、LGBTQ）は載せる。日本語の日常の語 WEB と CM（テレビCM）は日本語だけ", () => {
+      ["FYI", "ASAP", "LGBTQ"].forEach((word) => assert.ok(common.includes(word), word));
       ["WEB", "CM"].forEach((word) => assert.equal(common.includes(word), adapter.id === "ja", word));
     });
 

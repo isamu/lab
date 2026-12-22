@@ -30,3 +30,17 @@ export const streetDirectionSpans = (source: string, points: readonly string[], 
   const pattern = new RegExp(String.raw`(?<=${street})(?:${anyOf(points)})(?=${city}${state}${WORD_GAP}\d{5}(?:-\d{4})?(?!\d))`, "gu");
   return [...source.matchAll(pattern)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
 };
+
+/** A word of a street's name: a capitalised word, one capital (I Street) or an ordinal (5th). */
+const STREET_WORD = String.raw`(?:\p{Lu}[\p{L}'’.-]*|\d{1,3}(?:st|nd|rd|th))`;
+
+/**
+ * The point that ends a street after its house number, closing the line or followed by a comma (12 Harbour Street NW, Suite 4):
+ * the address goes on with a suite or on the next line, where streetDirectionSpans finds no city right after.
+ */
+export const streetEndDirectionSpans = (source: string, points: readonly string[]): Span[] => {
+  if (points.length === 0) return [];
+  const street = String.raw`(?<![\p{L}\p{N}])\d{1,6}[A-Z]?(?:[ \t]+${STREET_WORD}){1,4}[ \t]+`;
+  const pattern = new RegExp(String.raw`(?<=${street})(?:${points.map(escapeRegExp).join("|")})(?=[ \t]*(?:,|$))`, "gmu");
+  return [...source.matchAll(pattern)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
+};

@@ -26,6 +26,17 @@ describe("max-kanji-continuous: 指定された区分の名前と、お知らせ
     assert.deepEqual(kanjiWords("この湿地は希少野生動植物生息地保護区として指定された。\n"), []);
   });
 
+  it("valid: 「を設け・を設置・を置く」の前の、組織の語で閉じる連なりは、文書が設ける会議や組織の名前", () => {
+    assert.deepEqual(kanjiWords("市は、住民と専門家で構成する地域防災計画推進関係者会議を設け、毎年意見を聴く。\n"), []);
+    assert.deepEqual(kanjiWords("本部に地域防災計画推進評価委員会を設置する。\n"), []);
+    assert.deepEqual(kanjiWords("本部に地域防災計画推進評価委員会を置く。\n"), []);
+  });
+
+  it("invalid: 組織の語で閉じない連なりは、「を設け」の前でも数える", () => {
+    assert.deepEqual(kanjiWords("市は、地域防災計画推進相談窓口を設け、意見を聴く。\n"), ["地域防災計画推進相談窓口"]);
+    assert.deepEqual(kanjiWords("市は、地域防災計画推進関係者会議の場で意見を聴く。\n"), ["地域防災計画推進関係者会議"]);
+  });
+
   it("valid: 一行だけの「〜のお知らせ」「〜のご案内」の題は、送られたままの名前", () => {
     assert.deepEqual(kanjiWords("送信件名\n\n[青葉]本人確認・追加認証設定解除完了のお知らせ\n\n[青葉]本人確認・追加認証設定解除本申請のご案内\n"), []);
   });

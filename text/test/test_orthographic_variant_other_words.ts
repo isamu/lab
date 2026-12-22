@@ -68,6 +68,10 @@ describe("orthographic-variant: 複合動詞の頭", () => {
     assert.deepEqual(findingsOf("# 講演\n\nやがて出来上ってみると驚いた。窓口でできる。郵送でもできる。代理でもできる。\n"), []);
   });
 
+  it("後ろの動詞の違う複合動詞の頭（出来上る、できかねる）は、別の語として比べない", () => {
+    assert.deepEqual(findingsOf("# 講演\n\n家が出来上る。橋が出来上る。塔が出来上った。そのお話はできかねます。\n"), []);
+  });
+
   it("複合動詞の頭どうしは比べる", () => {
     assert.equal(findingsOf("# 講演\n\n家が出来上る。橋が出来上る。塔が出来上った。庭ができ上る。\n").length, 1);
   });

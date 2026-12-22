@@ -27,6 +27,7 @@ const wordsOf = (adapter: LanguageAdapter): NumberWords => {
     countWords: patterns("count-number"),
     figureNouns: patterns("figure-noun"),
     nameWords: patterns("number-name-word"),
+    nameJoiners: patterns("figure-number-joiner"),
     nativeCounts: patterns("numeral-native-count"),
     nameSuffixes: patterns("numeral-name-suffix"),
   };
