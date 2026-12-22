@@ -35,6 +35,13 @@ describe("ordinalTermVariants", () => {
     assert.deepEqual(ordinalTermVariants([], 34), []);
   });
 
+  it("鉤括弧で引いた題の中の語（「…第一次報告」）は、引いたものの書き方なので数えない", () => {
+    assert.deepEqual(
+      ordinalTermVariants([sentence("「園芸に関する第一次報告書」を読む。"), sentence("第1次報告書は短い。"), sentence("第1次報告書の後に出た。")], 34),
+      [],
+    );
+  });
+
   it("全角と半角の違いだけ（第1種と第１種）は幅の問題なので言わない", () => {
     assert.deepEqual(ordinalTermVariants([sentence("第1種園芸資材取扱業、第1種園芸資材取扱業、第１種園芸資材取扱業")], 34), []);
   });

@@ -1,6 +1,7 @@
 import type { Finding, Sentence } from "../plugin.ts";
 import { kanjiValue } from "../enumeration-marks.ts";
 import { oddSpellings } from "../spelling-variants.ts";
+import { isWithinAny, quotedSpans } from "../quoted-span.ts";
 
 // number-style-consistency: one term with an ordinal in it, written with kanji numerals in some places and Arabic ones in others
 // (第一種金融商品取引業 and 第１種金融商品取引業者). The term is compared with its numeral evened out to its value. Pure.
@@ -26,15 +27,19 @@ type OrdinalTerm = {
   readonly offset: number;
 };
 
-const termsIn = (sentence: Sentence): OrdinalTerm[] =>
-  [...sentence.text.matchAll(ORDINAL_TERM)].flatMap((match) => {
-    const [, numeral = "", word = ""] = match;
+/** A term inside 「」 or 『』 is a cited title's, written the way the cited work writes it. */
+const termsIn = (sentence: Sentence): OrdinalTerm[] => {
+  const quoted = quotedSpans(sentence.text);
+  return [...sentence.text.matchAll(ORDINAL_TERM)].flatMap((match) => {
+    const [whole, numeral = "", word = ""] = match;
     const value = valueOf(numeral);
     if (value === undefined || [...word].length < KEY_KANJI) return [];
+    if (isWithinAny(quoted, { start: match.index, end: match.index + whole.length })) return [];
     const key = `${String(value)}${[...word].slice(0, KEY_KANJI).join("")}`;
     const spelling = ARABIC.test(numeral) ? "arabic" : "kanji";
     return [{ key, spelling, numeral, word, sentence, offset: sentence.span.start + match.index }];
   });
+};
 
 const commonStart = (left: string, right: string): string => {
   const [a, b] = [[...left], [...right]];
