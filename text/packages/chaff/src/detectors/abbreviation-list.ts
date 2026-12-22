@@ -9,6 +9,8 @@ type Line = { readonly text: string; readonly start: number };
 const LINE = /^.*$/gmu;
 const LISTED_ACRONYM = /(?<![\p{L}\p{N}_&])[A-Z][A-Z&]*[A-Z](?![\p{L}\p{N}_&])/gu;
 const ITEM = /^[ \t]*(?:[-*+•]|\d{1,3}[.)])[ \t]+\S/u;
+/** A row of a two-column table, also an item: the letters, a gap of two spaces or a tab, the name (QPV      Quay Port Village). */
+const ROW = /^[ \t]*[A-Z][A-Z\d&-]*(?: {2,}|\t)\S/u;
 /** A line that goes on inside the item above it: indented, and not an item of its own. */
 const CONTINUATION = /^[ \t]+\S/u;
 /** A lead line introduces the list after it, closing with a colon. */
@@ -24,7 +26,7 @@ const listsOf = (lines: readonly Line[]): List[] =>
     (scan, line) => {
       if (line.text.trim() === "") return scan;
       const current = scan.lists.at(-1);
-      if (ITEM.test(line.text)) {
+      if (ITEM.test(line.text) || ROW.test(line.text)) {
         if (scan.open && current !== undefined) current.items.push(line);
         else scan.lists.push({ lead: scan.lead, items: [line] });
         return { ...scan, open: true };
