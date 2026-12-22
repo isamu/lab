@@ -13,6 +13,7 @@ import { statedAt } from "./acronym-statement.ts";
 import { isBracketed, isInHeading, isNamePart } from "./acronym-lone.ts";
 import { layoutAcronyms } from "./acronym-layout.ts";
 import { linkedListTerms } from "./acronym-link.ts";
+import { quotedWordLabels } from "./acronym-word-label.ts";
 import { headingSeries } from "./acronym-series.ts";
 import { citationSpans } from "./acronym-name.ts";
 import { referenceEntryLabels } from "./reference-entry.ts";
@@ -301,6 +302,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   // 文献一覧の見出し語（[UNIX]    The Open Group, "The Single UNIX Specification"）と、見出しに番号で立てた書簡の続き物（### SR 26-8: …）も。
   // 入れ子の箇条書きで、親の項目が書き出した名前（- No product owner: の下の - Unavailable PO）も。
   // 長い略語を括弧に入れて書き出した名前の頭の略語（XSL Transformations (XSLT) の XSL）も。
+  // 引用した語の短い形として、同じ文が引用して付けた札（"SHOULD" … "SHLD-X"）も。
   const headings = doc.sections.map((section) => halfWidth(section.heading));
   const counted = countedHitsOf(doc);
   // ファイルの種類の名前としてだけ書いた大文字（the MAP files、MAPファイル）も、展開を待つ略語ではない。
@@ -318,6 +320,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
     ...explainedInText(body, doc.sentences, doc.paragraphs),
     ...referenceEntryLabels(doc.source),
     ...headingSeries(headings),
+    ...quotedWordLabels(doc.sentences.map((sentence) => sentence.text)),
   ]);
   // 見出しが略語の名前を書き出していれば（## Federal Open Market Committee の下の FOMC、節の中で使う ### Real Time Information and RTI の下の RTI）、説明済み。
   const spelledInHeading = headingsSpellingOut(headings, doc.sections, patternsOf(doc, "heading-phrase-joiner"));
