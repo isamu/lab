@@ -1,0 +1,19 @@
+# A count and a number word before "of": "a few million of jobs" is "a few million jobs". "of" belongs only before a
+# determiner or a pronoun ("a few million of the jobs", "a thousand of them"). agreement-slip reads these words.
+#   scale: the number words that take no "of" before a bare noun.
+#   count: the words before a number word that count it ("a", "few"); digits and number words count too.
+#   rate: a word before the count that makes it a rate ("per thousand of population").
+# An amount of money ("$3 billion of damage") is not counted.
+id: quantity-of
+language: en
+entries:
+  - { pattern: hundred, group: scale }
+  - { pattern: thousand, group: scale }
+  - { pattern: million, group: scale }
+  - { pattern: billion, group: scale }
+  - { pattern: trillion, group: scale }
+  - { pattern: dozen, group: scale }
+  - { pattern: a, group: count }
+  - { pattern: few, group: count }
+  - { pattern: several, group: count }
+  - { pattern: per, group: rate }

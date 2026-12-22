@@ -38,12 +38,45 @@ const isNotPlain = (token: Token | undefined): boolean =>
 /** 分詞の後ろの名詞は、分詞が修飾する名詞（How will reduced oversight harm）。 */
 const modifiesNoun = (verb: Token, next: Token | undefined): boolean => verb.features?.["VerbForm"] === "Part" && next?.pos === "NOUN";
 
+/** 倒置の文頭に立つ助動詞。will と may は名前（Will Smith）や月（May）にもなるので数えない。 */
+const INVERTED = new Set(["should", "could", "would", "can", "must", "shall", "might"]);
+const SUBJECT_PRONOUN = new Set(["i", "you", "he", "she", "it", "we", "they"]);
+const THIRD_SINGULAR = /^\p{Ll}+s$/u;
+
+/** 倒置の主語（GitHub / the Customer / she）の後ろの位置。名前か人称代名詞だけを主語と読む。 */
+const afterInvertedSubject = (tokens: readonly Token[], at: number): number | undefined => {
+  if (SUBJECT_PRONOUN.has(tokens[at]?.surface.toLowerCase() ?? "")) return at + 1;
+  const from = tokens[at]?.surface.toLowerCase() === "the" ? at + 1 : at;
+  const end = tokens.findIndex((token, index) => index >= from && token.pos !== "PROPN");
+  return end > from ? end : undefined;
+};
+
+/** 三人称単数の現在形（amends）。名詞にも読める語や、後ろに動詞が続く語（the system logs show）は名詞かもしれない。 */
+const isThirdSingular = (token: Token | undefined, next: Token | undefined): boolean =>
+  token?.pos === "VERB" &&
+  THIRD_SINGULAR.test(token.surface) &&
+  token.lemma?.toLowerCase() !== token.surface &&
+  token.features?.["VerbForm"] === undefined &&
+  token.features?.["Guess"] !== "Yes" &&
+  token.features?.["AlsoNoun"] !== "Yes" &&
+  next?.pos !== "VERB" &&
+  next?.pos !== "AUX";
+
+/** 文頭の助動詞と主語の後ろの、三人称単数の動詞（Should GitHub materially amends this Agreement）。倒置でも動詞は原形。 */
+const invertedVerbAt = (tokens: readonly Token[], at: number): number | undefined => {
+  if (!INVERTED.has(tokens[at]?.surface.toLowerCase() ?? "")) return undefined;
+  const subjectEnd = afterInvertedSubject(tokens, at + 1);
+  const verbAt = subjectEnd === undefined ? -1 : tokens.findIndex((token, index) => index >= subjectEnd && !isBetween(token));
+  return verbAt !== -1 && isThirdSingular(tokens[verbAt], tokens[verbAt + 1]) ? verbAt : undefined;
+};
+
 /**
  * at の助動詞の後ろ（副詞を飛ばして）の、原形でない動詞の位置。無ければ undefined。
- * 文頭の助動詞は疑問文の倒置（Can sent items be recovered?）で、後ろの分詞は名詞の前の修飾語。
+ * 文頭の助動詞は疑問文の倒置（Can sent items be recovered?）で、後ろの分詞は名詞の前の修飾語。主語の後ろの三人称単数だけを数える。
  */
 export const modalVerbAt = (tokens: readonly Token[], at: number): number | undefined => {
   const modal = tokens[at];
+  if (modal?.pos === "AUX" && opensSentence(tokens, at)) return invertedVerbAt(tokens, at);
   if (modal?.pos !== "AUX" || !ALL_LOWER.test(modal.surface) || opensSentence(tokens, at) || isNotModalOfVerb(tokens[at - 1])) return undefined;
   const verbAt = tokens.findIndex((token, index) => index > at && !isBetween(token));
   const verb = tokens[verbAt];

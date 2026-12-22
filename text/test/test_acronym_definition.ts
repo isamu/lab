@@ -23,6 +23,7 @@ describe("statedAcronyms", () => {
     ["定義の一覧の太字の語", '2. **"BAA"** means the cover page.', ["BAA"]],
     ["別の呼び名と並べた語", '13. **"Protected Health Information"** or **"PHI"** has the meaning given to it.', ["PHI"]],
     ["定義の語の前に 1 語", '"SOW" shall mean a statement of work.', ["SOW"]],
+    ["shall の後ろの have の形", 'The term "QPV" shall have the meaning given to it in the Harbour Charter.', ["QPV"]],
     ["曲がった引用符", "“EEA” means the member states.", ["EEA"]],
     ["引用符の内側の太字の語", '"**USD**" means the currency of the United States.', ["USD"]],
     ["曲がった引用符の内側の太字の語", "“__EEA__” means the member states.", ["EEA"]],

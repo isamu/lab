@@ -1,7 +1,7 @@
 import { before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { reportedAcronyms } from "./rule-run.ts";
-import { caseVariantsIn, spelledOutAcronyms, writtenAsWordIn } from "../packages/chaff/src/detectors/acronym-mention.ts";
+import { caseVariantsIn, spelledOutAcronyms, writtenAsWordIn, writtenInLowerCaseIn } from "../packages/chaff/src/detectors/acronym-mention.ts";
 import { linkedListTerms } from "../packages/chaff/src/detectors/acronym-link.ts";
 import { adapter as en } from "../packages/lang-en/src/index.ts";
 import { adapter as ja } from "../packages/lang-ja/src/index.ts";
@@ -53,6 +53,22 @@ describe("undefined-acronym: a name in capitals that the text also writes as a w
     assert.ok(!writtenAsWordIn("the team, Ops", "OPS"));
     assert.ok(!writtenAsWordIn("", "ZORBEX"));
     assert.ok(!writtenAsWordIn("a Zor-bex flat", "ZOR-BEX"));
+  });
+
+  it("a hyphened word in capitals that the text also writes in lower case inside a sentence is that word set loud", () => {
+    const source = "# Shifts\n\nSome staff work on a stand-by basis.\n\nThe form asks, “Were you a STAND-BY worker?” The QRS joins.\n";
+    assert.deepEqual(reportedAcronyms(en, source), ["QRS"]);
+  });
+
+  it("writtenInLowerCaseIn: only hyphened capitals, only the whole word in lower case, only inside a sentence", () => {
+    assert.ok(writtenInLowerCaseIn("work on a stand-by basis", "STAND-BY"));
+    assert.ok(!writtenInLowerCaseIn("a safe place", "SAFE"));
+    assert.ok(!writtenInLowerCaseIn("work on a stand-by-pass basis", "STAND-BY"));
+    assert.ok(!writtenInLowerCaseIn("work on a pre-stand-by basis", "STAND-BY"));
+    assert.ok(!writtenInLowerCaseIn("work on a Stand-by basis", "STAND-BY"));
+    assert.ok(!writtenInLowerCaseIn("stand-by\n\nThe STAND-BY rota", "STAND-BY"));
+    assert.ok(!writtenInLowerCaseIn("", "STAND-BY"));
+    assert.ok(!writtenInLowerCaseIn("a x-ray", "X-RAY"));
   });
 });
 

@@ -1,5 +1,5 @@
 // Seeded particle slips for `yarn bench`: a noun of action between を and ができる, with no verb to take the object, and a
-// heading's について without its に. Pure and deterministic.
+// heading's について without its に, and a stray に before こと. Pure and deterministic.
 import { isHeading, isProse, rewriteFirst, type Mutation, type Plant } from "../bench-text.ts";
 
 const VERB = "を確認する。";
@@ -24,7 +24,19 @@ const tsuiteHeading = (source: string): Plant | undefined =>
     (line) => `${line.trimEnd().slice(0, -TOPIC.length)}${DROPPED}`,
   );
 
+const KOTO = "ないことが";
+const STRAY = "ないにことが";
+
+/** 述語と「こと」のあいだに「に」を足す。「わからないことがあれば」を「わからないにことがあれば」に。 */
+const niKoto = (source: string): Plant | undefined =>
+  rewriteFirst(
+    source,
+    (line) => isProse(line) && line.includes(KOTO),
+    (line) => line.replace(KOTO, STRAY),
+  );
+
 export const MUTATIONS: readonly Mutation[] = [
   { id: "particle-slip", rule: "particle-slip", languages: ["ja"], plant: woGaDekiru },
   { id: "particle-slip-tsuite", rule: "particle-slip", languages: ["ja"], plant: tsuiteHeading },
+  { id: "particle-slip-ni-koto", rule: "particle-slip", languages: ["ja"], plant: niKoto },
 ];

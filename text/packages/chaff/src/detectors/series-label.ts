@@ -2,7 +2,7 @@
  * - で区切った文書番号のすぐ前の大文字の語（NIST SP 800-61 の SP、NSF 19-582、IEC 19757-2、XRIN 0693-XC139、
  * FR Doc. 2026-16371 の FR）。番号の一部で、略語ではない。
  * 空白で離して書くほかは、- で繋いだ識別子（AC-2）と同じ。番号の直前の 1 語だけで、その前の語（NIST）は略語のまま数える。
- * 区切りの無い番号（RFC 9110）、. で区切る版（SDK 3.1）、年の範囲（FY 2024-25）の前の語も略語のまま数える。
+ * 区切りの無い番号（RFC 9110）、. で区切る版（SDK 3.1）、年の範囲（FY 2024-25）の前の語も略語のまま数える。区切りの無い番号でも、発行元の略語の後ろなら続き物の名前。
  */
 
 type Span = { readonly start: number; readonly end: number };
@@ -17,6 +17,12 @@ const SERIES_LABEL = new RegExp(
   String.raw`(?<![A-Za-z0-9_&.-])[A-Z]+ ${NUMBER_WORD}(?!${YEAR_RANGE})(?<number>\d+(?:${LATER_GROUP})+)[A-Za-z0-9]*(?![A-Za-z0-9_&-])`,
   "gu",
 );
+
+/**
+ * 発行元の略語のすぐ後ろで、区切りの無い番号の前に書いた、報告書の続き物の大文字（NIST IR 8587 の IR）。発行元の無い RFC 9110 と、
+ * 年（2024）や短い番号の前の語は、略語のまま数える。
+ */
+const PUBLISHED_SERIES = /(?<=(?<![A-Za-z0-9_&.-])[A-Z]{2,} )[A-Z]{2,4} (?!(?:19|20)\d\d(?!\d))\d{3,6}(?![A-Za-z0-9_&.-])/gu;
 
 /**
  * 文書番号は長い通し番号を持つ（800-61、19757-2）。2 桁ずつの番号（BOD 25-01）は範囲・得点・日付（SRE 1-2、NFL 3-1、
@@ -37,6 +43,9 @@ const isDocumentNumber = (number: string): boolean => {
 
 /** 文の中の、番号と、その前の大文字の語の範囲。 */
 export const seriesLabelSpans = (text: string): Span[] =>
-  [...text.matchAll(SERIES_LABEL)]
-    .filter((match) => isDocumentNumber(match.groups?.["number"] ?? ""))
-    .map((match) => ({ start: match.index, end: match.index + match[0].length }));
+  [...[...text.matchAll(SERIES_LABEL)].filter((match) => isDocumentNumber(match.groups?.["number"] ?? "")), ...text.matchAll(PUBLISHED_SERIES)].map(
+    (match) => ({
+      start: match.index,
+      end: match.index + match[0].length,
+    }),
+  );
