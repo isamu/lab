@@ -30,7 +30,7 @@ jp-2011-056072-seiu-kenyo-gasa  5
 jstage-jniph-74-1-2-rehabilitation  2
 kantei-221-shisei-hoshin  5
 kantei-unga81-general-debate-speech  1
-kokkai-217-sangiin-shohisha-7  14
+kokkai-217-sangiin-shohisha-7  11
 maff-kyodo-ryori-okaisan-ja  1
 mdn-using-fetch-ja  1
 mext-heatstroke-after-holidays  1
@@ -50,7 +50,6 @@ ruby-3-4-0-released-ja  2
 saitama-shokuiku-soboro-oyakodon  3
 soumu-kokumin-cyber-glossary-a  2
 soumu-wp-r06-misinformation  1
-sre-next-bunsho-kanri  1
 tcu-rishu-toroku-2026-kouki  2
 tokyoapp-service-terms  2
 us-4683202-nucleic-acid-amplification  5

@@ -3,7 +3,7 @@
 18f-handbook-travel  4
 18f-handbook-travel-faq  12
 aoml-hurricane-faq  36
-asf-board-minutes-2025-01  89
+asf-board-minutes-2025-01  88
 automattic-privacy-policy  8
 bls-glossary  4
 cisa-scuba-teams  5
@@ -20,8 +20,8 @@ fed-powell-2025-08-22-framework-review  1
 genai-web-procedure  2
 github-general-privacy-statement  4
 gitlab-meetings  6
-gitlab-values  8
-go-1-23-release-notes  8
+gitlab-values  7
+go-1-23-release-notes  6
 govuk-cddo-roadmap-2022-2025  8
 govuk-incident-safe-browsing  2
 govuk-style-guide-a-to-z  9
@@ -39,8 +39,8 @@ noaa-press-flood-mapping  3
 nodejs-tsc-minutes-2026-05-06  4
 nttcom-onboarding-week1  2
 nws-glossary-a  7
-rfc3693-geopriv-requirements  12
-rfc9293-tcp  25
+rfc3693-geopriv-requirements  9
+rfc9293-tcp  23
 rust-lang-minutes-2022-11-22  3
 rust-rfc-2094-nll  7
 soumu-wp-r06-misinformation  9
