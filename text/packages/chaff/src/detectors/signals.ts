@@ -7,7 +7,7 @@ import { parentItemAcronyms } from "./acronym-parent-item.ts";
 import { nameHeadAcronyms } from "./acronym-name-head.ts";
 import { shortNameAcronyms } from "./acronym-short-name.ts";
 import { bracketFormAcronyms } from "./acronym-bracket-forms.ts";
-import { isExplained } from "./acronym-compound.ts";
+import { isCoveredByParts, isExplained } from "./acronym-compound.ts";
 import { statedAcronyms } from "./acronym-definition.ts";
 import { statedAt } from "./acronym-statement.ts";
 import { isBracketed, isInHeading, isNamePart } from "./acronym-lone.ts";
@@ -274,6 +274,13 @@ const isReportedAlone =
   ([acronym, hit]: readonly [string, Hit]): boolean =>
     (named.has(acronym) || !isNamePartAt(acronym, hit)) && !isInHeading(headings, acronym);
 
+/** 説明の無い略語。接頭辞を頭に付けた語（NON-COGS）は、後ろの略語が説明済みか単独でも現れるなら、そちらで数える。 */
+const unexplainedOf = (acronyms: readonly string[], explainedAlone: (word: string) => boolean, prefixes: ReadonlySet<string>): Set<string> => {
+  const standing = new Set(acronyms);
+  const coveredPart = (part: string): boolean => standing.has(part) || explainedAlone(part);
+  return new Set(acronyms.filter((acronym) => !isExplained(acronym, explainedAlone) && !isCoveredByParts(acronym, coveredPart, prefixes)));
+};
+
 /**
  * 説明のない略語が上限に届かなくても、この文書が自分で上限の数だけ略語を展開しているなら、展開しなかった 1 つも指す。
  * 書き手が展開する文書では、展開の抜けは抜けとして読める。名前の一部の略語（SRI International）は、そのときも指さない。
@@ -339,7 +346,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
     unreportedAcronymSpans(doc.source, doc.sentences, doc.links, (id) => patternsOf(doc, id)),
   );
   const acronyms = [...firstHits(hits).keys()];
-  const unexplained = new Set(acronyms.filter((acronym) => !isExplained(acronym, explainedAlone)));
+  const unexplained = unexplainedOf(acronyms, explainedAlone, new Set(patternsOf(doc, "capital-prefix")));
   const quoted = [...firstHits(counted).keys()].filter((acronym) => !acronyms.includes(acronym) && !isExplained(acronym, explainedAlone)).length;
   // 定義の一覧（"SOW" means …）で定義する書き手も、略語を展開する書き手と数える。
   const definedByWriter = (acronym: string): boolean => [body, ...headings].some((text) => isBracketed(text, acronym)) || stated.has(acronym);
