@@ -6,6 +6,8 @@ import { readMarkdown } from "../markdown-read.ts";
 import { spanOf, type MarkdownNode } from "../markdown-node.ts";
 import { eachPreOrder } from "../tree-walk.ts";
 import { quoteAt } from "./structure-tree.ts";
+import { glossGaps } from "./number-unit-gloss.ts";
+import { measuredOf } from "./measured-facts.ts";
 import { formsOf } from "./currency-notation.ts";
 import { scaledFiguresIn, scaleGaps, type ScaleWords } from "./scaled-figure-unit.ts";
 
@@ -217,4 +219,16 @@ const columnFindings = (doc: ProseDocument): Finding[] => {
     }));
 };
 
-export const numberWithoutUnit: Detector = (doc: ProseDocument): Finding[] => [...columnFindings(doc), ...scaleFindings(doc)];
+/** A bare number glossed in brackets in another unit, on a line that writes the first unit before such brackets (lows around 50 (10°C)). */
+const glossFindings = (doc: ProseDocument): Finding[] =>
+  glossGaps(doc.source, measuredOf(doc)).map((gap) => ({
+    rule: "number-without-unit",
+    severity: "warning",
+    line: 0,
+    column: 0,
+    variant: "gloss",
+    quote: quoteAt(doc.source, gap.offset),
+    values: { value: gap.written, unit: gap.unit, offset: gap.offset },
+  }));
+
+export const numberWithoutUnit: Detector = (doc: ProseDocument): Finding[] => [...columnFindings(doc), ...scaleFindings(doc), ...glossFindings(doc)];
