@@ -41,5 +41,5 @@ example:
       We will send the file today, as agreed.
 
 not_flagged:
-  ja: 「...」「。。。」のように三つ以上並べたものと、そのすぐ後ろの一つの印（「...。」「、、、。」）、読点やセミコロンのすぐ後ろの省略の「...」（「section 4,...」）、「e.g.,」「etc.;」のような略語の後ろ、英字の会社の形（INC.、 CO.，LTD.）、「1..10」「../」のような範囲と道のり、「!!」「??」とコロン、書誌の行で「。」で終わる書名の後ろの区切りの点（「考えてみた。. 誌名. 2019」）は指しません。
-  en: Three or more of one mark ("...", "。。。") and one mark right after them ("...。", "、、、。"), an ellipsis right after a comma or semicolon that marks words left out ("section 4,..."), the mark after an abbreviation ("e.g.,", "etc.;") or a company form ("CO.，LTD."), ranges and paths ("1..10", "../"), "!!", "??", colons, and the separator after a Japanese title that ends with "。" in a reference entry ("…考えてみた。. Journal. 2019") are not reported.
+  ja: 「...」「。。。」のように三つ以上並べたものと、そのすぐ後ろの一つの印（「...。」「、、、。」）、読点やセミコロンのすぐ後ろの省略の「...」（「section 4,...」）、「e.g.,」「etc.;」のような略語の後ろ（「section 5.1.,」のように点を内に持つ節の番号の後ろは略語でないので指します）、英字の会社の形（INC.、 CO.，LTD.）、「1..10」「../」のような範囲と道のり、「!!」「??」とコロン、書誌の行で「。」で終わる書名の後ろの区切りの点（「考えてみた。. 誌名. 2019」）は指しません。
+  en: Three or more of one mark ("...", "。。。") and one mark right after them ("...。", "、、、。"), an ellipsis right after a comma or semicolon that marks words left out ("section 4,..."), the mark after an abbreviation ("e.g.,", "etc.;"; a section number holding a dot is no abbreviation, so "section 5.1.," is reported) or a company form ("CO.，LTD."), ranges and paths ("1..10", "../"), "!!", "??", colons, and the separator after a Japanese title that ends with "。" in a reference entry ("…考えてみた。. Journal. 2019") are not reported.
