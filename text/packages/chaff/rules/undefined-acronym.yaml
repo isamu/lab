@@ -55,6 +55,7 @@ extra_word_lists:
     compass-point,
     post-box-label,
     patent-office,
+    chemical-group-noun,
     place-preposition,
     numbered-instrument,
     lettered-label,
