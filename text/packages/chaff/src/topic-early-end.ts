@@ -62,7 +62,8 @@ const isBoundPrefix = (token: Token): boolean => token.pos === "ADJ" && token.fe
 const closesWithItsValue = (tokens: readonly Token[], topic: number, at: number): boolean => {
   if (!isComma(tokens[at + 1]) || !nameTopicAt(tokens, at + 1)) return false;
   const value = outsideBrackets(tokens.slice(topic + 1, at + 1));
-  const isValueWord = (token: Token, index: number): boolean => NOMINAL.has(token.pos) || token.pos === "NUM" || (index === 0 && value.length > 1 && isBoundPrefix(token));
+  const isValueWord = (token: Token, index: number): boolean =>
+    NOMINAL.has(token.pos) || token.pos === "NUM" || (index === 0 && value.length > 1 && isBoundPrefix(token));
   return value.length > 0 && value.every(isValueWord) && value.at(-1)?.features?.["Adverbial"] !== "Yes";
 };
 
