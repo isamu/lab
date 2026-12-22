@@ -1,0 +1,11 @@
+# Prefixes written in capitals before a hyphen and an acronym (NON-COGS, ANTI-SLAPP). undefined-acronym counts the acronym
+# after it, when that acronym also stands alone, and not the joined word. Matched case-insensitively.
+id: capital-prefix
+language: en
+entries:
+  - pattern: non
+  - pattern: anti
+  - pattern: pre
+  - pattern: post
+  - pattern: semi
+  - pattern: multi
