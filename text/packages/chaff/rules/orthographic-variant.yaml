@@ -13,8 +13,8 @@ name:
   en: One word spelled two ways
 
 why:
-  ja: 「出来る」と「できる」、「引っ越し」と「引越し」、「ウィンドウ」と「ウインドウ」、「e-mail」と「email」のように、同じ語を一つの文書の中で二通りに書くと、検索で別の語になり、読み手は別のものを指しているのかと迷います。どちらが正しいかは決めません。chaff は語の一覧を持たず、文書の中の語を読み（日本語）やならした綴り（カタカナ語と英字）で束ね、文書の中で少ないほうを指摘します。補助動詞と形式名詞（見て下さい、その事）は、本来の使い方（資料を下さい）と別に比べるので、「補助動詞はかなで書く」と決めた文書はそろっていると見ます。漢字の違う同音の語（書く・描く、機会・機械）は別の語と見ます。少ないほうが三分の一を超える文書は、使い分けていると見て言いません。ほかの書き方が文書に無くても、つづりの決まりで一通りに決まるハイフンは指します。英語の句動詞を名詞の形で動詞に使った所（How do I check-in）と、数を語で書いて hundred の前にハイフンを入れた所（one-hundred twenty）です。
-  en: Writing one word two ways in one document (e-mail and email, GitHub and Github) makes search treat them as different words and leaves the reader wondering whether two things are meant. chaff does not decide which way is right and keeps no list of words; it groups the document's own words, by reading in Japanese and by spelling without hyphens and case in English, and points at whichever way the document uses less. The case of the first letter is left out, since a sentence or a title gives it (Email, email), and so are words in capitals only, a name in capitals with an ending (SENDs) and the letters of an acronym picked out (CLImatology next to CLIPER). It says nothing when the minority is more than a third, since the document then uses both on purpose. Two hyphens a spelling rule settles are pointed at even with no other spelling in the document, a phrasal verb written as its noun ("How do I check-in") and a number written out with a hyphen before hundred ("one-hundred twenty").
+  ja: 「出来る」と「できる」、「引っ越し」と「引越し」、「ウィンドウ」と「ウインドウ」、「e-mail」と「email」のように、同じ語を一つの文書の中で二通りに書くと、検索で別の語になり、読み手は別のものを指しているのかと迷います。どちらが正しいかは決めません。chaff は語の一覧を持たず、文書の中の語を読み（日本語）やならした綴り（カタカナ語と英字）で束ね、文書の中で少ないほうを指摘します。補助動詞と形式名詞（見て下さい、その事）は、本来の使い方（資料を下さい）と別に比べるので、「補助動詞はかなで書く」と決めた文書はそろっていると見ます。漢字の違う同音の語（書く・描く、機会・機械）は別の語と見ます。少ないほうが三分の一を超える文書は、使い分けていると見て言いません。ほかの書き方が文書に無くても、つづりの決まりで一通りに決まるハイフンは指します。英語の句動詞を名詞の形で動詞に使った所（How do I check-in）と、数を語で書いて hundred の前にハイフンを入れた所（one-hundred twenty）です。英語で、名詞の前（a、all などの後ろ）では二度以上ハイフンでつないで書く語を、同じ所で一度だけ離して書いた所（a tax-exempt shop の文書の a tax exempt shop）も指します。動詞の後ろ（you are tax exempt）は比べません。
+  en: Writing one word two ways in one document (e-mail and email, GitHub and Github) makes search treat them as different words and leaves the reader wondering whether two things are meant. chaff does not decide which way is right and keeps no list of words; it groups the document's own words, by reading in Japanese and by spelling without hyphens and case in English, and points at whichever way the document uses less. The case of the first letter is left out, since a sentence or a title gives it (Email, email), and so are words in capitals only, a name in capitals with an ending (SENDs) and the letters of an acronym picked out (CLImatology next to CLIPER). It says nothing when the minority is more than a third, since the document then uses both on purpose. Two hyphens a spelling rule settles are pointed at even with no other spelling in the document, a phrasal verb written as its noun ("How do I check-in") and a number written out with a hyphen before hundred ("one-hundred twenty"). In English, a compound the document hyphens before its noun twice or more (after a, all, the) is pointed at where it is spaced in that same place ("a tax exempt shop" beside "a tax-exempt shop"); after a verb ("you are tax exempt") it is not compared.
 
 message:
   ja: 「{written}」と書いています（この文書はふつう「{other}」と書く語です。{of} 箇所のうち {count} 箇所が違う）
@@ -27,6 +27,9 @@ messages:
   number:
     ja: 「{written}」と書いています。数を語で書くとき、ハイフンは十の位と一の位のあいだだけです（「{other}」）
     en: '"{written}" here; in a number written out, the hyphen joins only tens and units ("{other}")'
+  attributive:
+    ja: 「{written}」を名詞の前で離して書いています。文書はほかでは名詞の前で「{other}」と書いています（{count} 回）
+    en: '"{written}" before a noun here, where the document writes "{other}" there ({count} times)'
 
 how_to_fix:
   ja: 文書の多いほうの書き方に合わせてください。チームで決めているなら、chaff.yaml の prefer に書くと、それからは preferred-term がその向きで見ます。
