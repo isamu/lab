@@ -153,14 +153,14 @@ const isContinuingPassive = (tokens: readonly Token[], at: number): boolean => {
   return token?.pos === "AUX" && isComma(tokens[at + 1]) && token.lemma !== undefined && PASSIVE_AUX.has(token.lemma) && token.surface !== token.lemma;
 };
 
-/**
- * A が on a noun of its own in the clause that ends at at, after the comma before it (支部が置かれ): that clause's own subject. A が
- * inside an act made a noun (教員が…を行っていくことであると考えられ) is that act's.
- */
-const ownGaInClause = (tokens: readonly Token[], topic: number, at: number): boolean => {
+/** The が on a noun of its own in the clause that ends at at, after the comma before it, and the act made a noun (〜ことである) last in it. */
+const clauseSubjects = (tokens: readonly Token[], topic: number, at: number): { gas: number[]; act: number } => {
   const comma = tokens.findLastIndex((token, index) => index > topic && index < at && isComma(token));
   const act = tokens.findLastIndex((_, index) => index > comma && index < at && isActTopic(tokens, index + 1));
-  return tokens.some((token, index) => index > Math.max(topic, comma) && index < at && isParticle(token, "が") && isOwnNoun(tokens[index - 1]) && index > act);
+  const gas = tokens.flatMap((token, index) =>
+    index > Math.max(topic, comma) && index < at && isParticle(token, "が") && isOwnNoun(tokens[index - 1]) ? [index] : [],
+  );
+  return { gas, act };
 };
 
 /**
@@ -180,12 +180,15 @@ const subjectSetOffAfter = (tokens: readonly Token[], comma: number, last: numbe
  * the rest of the sentence and no other topic stands between. A setting after it (〜と見込まれ、今後は…) frames the same topic's
  * next clause, and does not count. A passive with a noun of its own as its subject (労働組合は…と称し、支部が置かれ、…所属しております)
  * is said of that noun, and the topic goes on, unless a topic of a place or a body set off by a comma takes the rest (この問題は…
- * 議論が行われ、…、本部会では、…).
+ * 議論が行われ、…、本部会では、…). A が inside an act made a noun (教員が…行っていくことであると考えられ) is the act's; then only a subject
+ * the final predicate takes at once (〜ことが求められる) closes it.
  */
 const closesWithContinuingPassive = (tokens: readonly Token[], topic: number, at: number, last: number): boolean => {
   if (!isContinuingPassive(tokens, at) || newTopicAfter(tokens, topic, at)) return false;
-  if (ownGaInClause(tokens, topic, at)) return frameTopicSetOff(tokens, at, last);
-  return ownTopicAfter(tokens, at + 1, last) || subjectSetOffAfter(tokens, at + 1, last) || gaTakesFinalPredicate(tokens, at, last);
+  const { gas, act } = clauseSubjects(tokens, topic, at);
+  if (gas.some((ga) => ga > act)) return frameTopicSetOff(tokens, at, last);
+  if (gas.length > 0) return gaTakesFinalPredicate(tokens, at, last);
+  return ownTopicAfter(tokens, at + 1, last) || subjectSetOffAfter(tokens, at + 1, last);
 };
 
 /** The conjunctions that give a reason (から, ので). */
