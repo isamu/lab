@@ -1,17 +1,29 @@
 import type { Detector, Finding, Sentence, Span, Token } from "../plugin.ts";
 import { isWithinAny, quotedIn } from "../quoted-span.ts";
+import { scopedSentencesOf } from "../scoped-sentences.ts";
 
 /**
  * 日本語の助詞の書き損じ。品詞解析で並びが一通りに決まる形だけ。
  * wo-ga-dekiru: 「英語を会話ができる」。「を」で受けた語を受ける動詞が無い（英語の会話ができる / 英語を会話できる の混ざった跡）。
+ * tsuite-heading: 見出しの「料金ついて」。「について」の「に」が抜けた。
+ * ni-koto: 「重要であるにことに」。述語の終わりと「こと」のあいだに、余計な「に」がある。
  */
-export type ParticleSlip = { readonly variant: "wo-ga-dekiru"; readonly first: Token; readonly last: Token };
+export type ParticleSlip = { readonly variant: "wo-ga-dekiru" | "tsuite-heading" | "ni-koto"; readonly first: Token; readonly last: Token };
 
 /** 「〜ができる」「〜が可能」。できる は活用するので原形で、可能 は名詞なので書いた形で比べる。 */
 const ABLE_LEMMA = "できる";
 const ABLE_NOUN = "可能";
 /** 「を」と「が」のあいだの名詞の連なりの長さの上限。日常会話・本人確認のような複合語まで。 */
 const MAX_NOUN_RUN = 3;
+
+/** 「ついて」の「つい」。動詞「つく」の連用形を、書いた形と原形の両方で確かめる。 */
+const TSUITE_SURFACE = "つい";
+const TSUITE_LEMMA = "つく";
+const TE = "て";
+/** 一字の名詞（気・身・色）は「つく」と合わさって別の言い方（気がつく）になるので見ない。参加費のように接尾の付いた名詞は連なりで数える。 */
+const MIN_TOPIC_LENGTH = 2;
+/** 「ついて」の後ろに来てよいもの。見出しの終わりか、「ついての」で名詞に続く形だけ。 */
+const AFTER_TSUITE = "の";
 
 const NOMINAL: ReadonlySet<string> = new Set(["NOUN", "PROPN", "PRON"]);
 
@@ -43,7 +55,47 @@ const woGaDekiruAt = (tokens: readonly Token[], at: number): ParticleSlip | unde
     : undefined;
 };
 
-export const particleSlipsIn = (tokens: readonly Token[]): ParticleSlip[] => tokens.flatMap((_, at) => woGaDekiruAt(tokens, at) ?? []);
+/** at の名詞と、その前に付いた名詞の連なりの字（参加費 = 参加 + 費）。 */
+const nounRunBefore = (tokens: readonly Token[], at: number): string => {
+  const outside = (token: Token, index: number): boolean => !NOMINAL.has(token.pos) || (index < at && !touches(token, tokens[index + 1] ?? token));
+  const start = tokens.slice(0, at + 1).findLastIndex(outside);
+  return tokens
+    .slice(start + 1, at + 1)
+    .map((token) => token.surface)
+    .join("");
+};
+
+const isTsuite = (token: Token | undefined): token is Token => token?.surface === TSUITE_SURFACE && token.lemma === TSUITE_LEMMA;
+
+/** 見出しの at の名詞の後ろに、「に」を挟まずに「ついて」が付き、見出しがそこで終わるか「ついての」と続く。 */
+const tsuiteHeadingAt = (tokens: readonly Token[], at: number): ParticleSlip | undefined => {
+  const [topic, tsui, te] = [tokens[at], tokens[at + 1], tokens[at + 2]];
+  if (topic === undefined || !NOMINAL.has(topic.pos) || nounRunBefore(tokens, at).length < MIN_TOPIC_LENGTH) return undefined;
+  if (!isTsuite(tsui) || te?.surface !== TE || !touches(topic, tsui) || !touches(tsui, te)) return undefined;
+  const rest = tokens.slice(at + 3).filter((token) => token.pos !== "PUNCT");
+  return rest.length === 0 || rest[0]?.surface === AFTER_TSUITE ? { variant: "tsuite-heading", first: topic, last: te } : undefined;
+};
+
+export const tsuiteHeadingsIn = (tokens: readonly Token[]): ParticleSlip[] => tokens.flatMap((_, at) => tsuiteHeadingAt(tokens, at) ?? []);
+
+/** 述語の終わり。動詞・助動詞・形容詞。 */
+const PREDICATE: ReadonlySet<string> = new Set(["VERB", "AUX", "ADJ"]);
+/** 解析器は「ことに」を一語の副詞に読むことがある。「事欠く」は一語の動詞なので入らない。 */
+const KOTO: ReadonlySet<string> = new Set(["こと", "事", "ことに"]);
+/** 「言うに事欠いて」の「欠く」。「にこと」の正しい形はこの言い回しだけ。 */
+const KOTO_IDIOM_LEMMA = "欠く";
+
+/** 述語の終わりのすぐ後ろの「に」と「こと」（重要であるにことに）。 */
+const niKotoAt = (tokens: readonly Token[], at: number): ParticleSlip | undefined => {
+  const [predicate, ni, koto] = [tokens[at - 1], tokens[at], tokens[at + 1]];
+  if (predicate === undefined || !PREDICATE.has(predicate.pos) || !isParticle(ni, "に") || koto === undefined || !KOTO.has(koto.surface)) return undefined;
+  if (!touches(predicate, ni) || !touches(ni, koto) || tokens[at + 2]?.lemma === KOTO_IDIOM_LEMMA) return undefined;
+  const auxiliary = tokens[at - 2];
+  const first = auxiliary !== undefined && auxiliary.pos === "AUX" && touches(auxiliary, predicate) ? auxiliary : predicate;
+  return { variant: "ni-koto", first, last: koto };
+};
+
+export const particleSlipsIn = (tokens: readonly Token[]): ParticleSlip[] => tokens.flatMap((_, at) => woGaDekiruAt(tokens, at) ?? niKotoAt(tokens, at) ?? []);
 
 const spanOf = (slip: ParticleSlip): Span => ({ start: slip.first.span.start, end: slip.last.span.end });
 
@@ -66,10 +118,15 @@ const findingOf = (source: string, sentence: Sentence, slip: ParticleSlip): Find
   };
 };
 
-export const particleSlip: Detector = (doc): Finding[] =>
-  doc.sentences.flatMap((sentence) => {
-    const quoted = quotedIn(sentence);
-    return particleSlipsIn(sentence.tokens ?? [])
-      .filter((slip) => !isWithinAny(quoted, spanOf(slip)))
-      .map((slip) => findingOf(doc.source, sentence, slip));
-  });
+const findingsIn = (source: string, sentence: Sentence, slips: readonly ParticleSlip[]): Finding[] => {
+  const quoted = quotedIn(sentence);
+  return slips.filter((slip) => !isWithinAny(quoted, spanOf(slip))).map((slip) => findingOf(source, sentence, slip));
+};
+
+/** 本文の文と、見出し。見出しは本文の文に入らないので、範囲つきの読みから取る。 */
+export const particleSlip: Detector = (doc): Finding[] => [
+  ...doc.sentences.flatMap((sentence) => findingsIn(doc.source, sentence, particleSlipsIn(sentence.tokens ?? []))),
+  ...scopedSentencesOf(doc)
+    .filter(({ scopes }) => scopes.includes("heading"))
+    .flatMap(({ sentence }) => findingsIn(doc.source, sentence, tsuiteHeadingsIn(sentence.tokens ?? []))),
+];
