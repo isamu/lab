@@ -258,6 +258,14 @@ const frameTopicAfter = (tokens: readonly Token[], at: number, last: number): bo
     return isOwnNoun(tokens[head]);
   });
 
+/** 〜ますが、…を行うかどうかの判断は、…: the first は of the next clause stands on a noun a の phrase narrows, and a comma sets it off. */
+const narrowedTopicOpens = (tokens: readonly Token[], comma: number, last: number): boolean => {
+  const clause = nextClause(tokens, comma, last);
+  const wa = clause.findIndex((token) => isParticle(token, "は"));
+  const of = clause[wa - 2];
+  return wa > 1 && isOwnNoun(clause[wa - 1]) && of !== undefined && isParticle(of, "の") && isComma(clause[wa + 1]);
+};
+
 /**
  * 当社は…を営んでおりますが、…の重要性が乏しいため、…の記載は行っておりません: after 〜ますが、 the words up to the next comma
  * say something of a subject of their own (が) and a new topic (bare, or on に or で: 〜プログラムには) takes what comes after
@@ -272,6 +280,7 @@ const closesWithPoliteGa = (tokens: readonly Token[], topic: number, at: number,
   if (isSettingTopic(tokens, topic)) return newTopicAfter(tokens, at + 1, last) || subject > at || finalGaAfter(tokens, at, last);
   if (subjectBetween(tokens, topic, at)) return false;
   if (isActTopic(tokens, topic) || newNameTopicRunsToEnd(tokens, at + 1, last) || newPhraseTopicSetOff(tokens, at + 1)) return true;
+  if (narrowedTopicOpens(tokens, at + 1, last)) return true;
   const comma = tokens.findIndex((token, index) => index > at + 1 && index < last && isComma(token));
   const ga = tokens.findIndex(
     (token, index) => index > at + 1 && index < (comma === -1 ? last : comma) && isParticle(token, "が") && headsSubject(tokens, index),

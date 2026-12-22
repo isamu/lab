@@ -29,9 +29,13 @@ const CONTRASTS = new Set(["が", "けど", "けども", "けれど", "けれど
 const isContrast = (tokens: readonly Token[], at: number): boolean =>
   tokens[at]?.pos === "SCONJ" && CONTRASTS.has(tokens[at].surface) && isComma(tokens[at + 1]);
 
-/** A clause made a noun's content ends at at: a nominaliser after a predicate (無いように, 得ることを). */
+/** The particles that quote a clause (〜があると訴える, 〜であるというふうに). */
+const QUOTING = new Set(["と", "という"]);
+
+/** A clause made a noun's content, or quoted, ends at at: a nominaliser or a quoting particle after a predicate (無いように, 得ることを, あると訴える). */
 const endsInnerClause = (tokens: readonly Token[], at: number): boolean =>
-  tokens[at]?.features?.["NounType"] === "Dependent" && PREDICATE.has(tokens[at - 1]?.pos ?? "");
+  (tokens[at]?.features?.["NounType"] === "Dependent" || (tokens[at]?.pos === "ADP" && QUOTING.has(tokens[at]?.surface ?? ""))) &&
+  PREDICATE.has(tokens[at - 1]?.pos ?? "");
 
 /** A が subject between topic and at whose predicate is the one before at (必要があるが), not one of an inner clause (まとまりが無いように見えるが). */
 const subjectTakesPredicate = (tokens: readonly Token[], topic: number, at: number): boolean => {
@@ -39,11 +43,21 @@ const subjectTakesPredicate = (tokens: readonly Token[], topic: number, at: numb
   return ga !== -1 && !tokens.some((_, index) => index > ga && index < at && endsInnerClause(tokens, index));
 };
 
-/** The first は of the clause after the comma stands on a noun that does not set the time, or on a cleft's の: that clause has its own topic. */
+/** 〜というのは, 〜といった点は: a nominaliser a quoting particle makes a noun of the clause before it. */
+const isContentTopic = (clause: readonly Token[], wa: number): boolean =>
+  clause[wa - 1]?.features?.["NounType"] === "Dependent" && clause[wa - 2]?.pos === "ADP" && ["という", "といった"].includes(clause[wa - 2]?.surface ?? "");
+
+/**
+ * The first は of the clause after the comma stands on a noun that does not set the time, on a cleft's の, or on a clause a
+ * quoting particle makes a noun of (〜というのは): that clause has its own topic.
+ */
 const nextClauseHasTopic = (tokens: readonly Token[], comma: number, last: number): boolean => {
   const clause = nextClause(tokens, comma, last);
   const wa = clause.findIndex((token) => isParticle(token, "は"));
-  return wa > 0 && (isCleftTopic(clause, wa) || (isOwnNoun(clause[wa - 1]) && clause[wa - 1]?.features?.["Adverbial"] !== "Yes"));
+  return (
+    wa > 0 &&
+    (isCleftTopic(clause, wa) || isContentTopic(clause, wa) || (isOwnNoun(clause[wa - 1]) && clause[wa - 1]?.features?.["Adverbial"] !== "Yes"))
+  );
 };
 
 /**
