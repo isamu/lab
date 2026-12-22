@@ -5,7 +5,7 @@ import { nameBeforeDefinition } from "./restated-name.ts";
 import { namedTargets, pointsToNamedSection } from "./section-names.ts";
 import { listedTags } from "./listed-tags.ts";
 import { namesAbsentUnit, withinAbsentUnit } from "./unit-word.ts";
-import { isListedParagraph, listedParagraphsByArticle } from "./listed-paragraph.ts";
+import { isListedParagraph, listedArticles } from "./listed-paragraph.ts";
 import { referencesInCitedDocuments } from "./cited-document-section.ts";
 import { citedElsewhereReader } from "./cited-elsewhere.ts";
 import { namesAbsentChapter, otherDocumentReferences } from "./other-document-reference.ts";
@@ -170,8 +170,8 @@ export const danglingReferences = (
     .filter((node) => !citesOther(node) && !otherNumbering(node) && !pointsToNamedSection(node, named) && !citedElsewhereToo(node))
     .filter((node) => !namesAbsentUnit(node, articleLabels) && !withinAbsentUnit(node, unitLabels) && !elsewhere.has(node))
     .filter((node) => !quoted.has(node) && !resolves(node, addresses, chapters));
-  // 規程は条の下の項を箇条書き（「1. 」「２．」）で書くことがあり、木はそれを項として読まない。条の本文は、要るときに一度だけ読む。
-  const listed = unresolved.length === 0 ? new Map() : listedParagraphsByArticle(nodes, source);
+  // 規程は条の下の項と号を箇条書き（「1. 」「(1)」）で書くことがあり、木はそれを読まない。条の本文は、要るときに一度だけ読む。
+  const listed = unresolved.length === 0 ? new Map() : listedArticles(nodes, source);
   // 平文の契約は見出しを「9. Indemnification.」と本文の形で書き、木はそれを番地にしない。残った参照があるときだけ読む。
   const written = unresolved.length === 0 ? undefined : writtenReading(nodes, source);
   const writtenAddresses = new Set(written?.addresses);

@@ -12,6 +12,7 @@ import { itemOwnEnd, ownSentences } from "./list-item-own.ts";
 import { closesAsSentence, isFiniteVerb, isNounPhraseWithVerbs, isPastForm, isVerb, NOMINAL, NOUN_HEAD, opensObject } from "./list-item-phrase.ts";
 import { opensWithClause } from "./list-item-clause.ts";
 import { openingSeries, seriesTakesObject } from "./list-verb-series.ts";
+import { findingOf, gerundFindings } from "./list-form-finding.ts";
 
 /** What an item is made of: a phrase or a sentence (ending), and the word it opens with (head, English only). */
 export type Axis = "ending" | "head";
@@ -359,21 +360,6 @@ export const formOf = (axis: Axis, sentences: readonly Sentence[], language: str
   return axis === "ending" ? englishEnding(sentences, context) : englishHead(sentences, context);
 };
 
-type Item = { readonly sentences: readonly Sentence[]; readonly form: string };
-
-const findingOf = (axis: Axis, item: Item, count: number, of: number, limit: number): Finding => {
-  const first = item.sentences[0];
-  return {
-    rule: "list-item-form-mix",
-    severity: "info",
-    line: 0,
-    column: 0,
-    quote: first?.text.trim() ?? "",
-    values: { written: first?.text.trim() ?? "", count, of, limit, offset: first?.span.start ?? 0 },
-    variant: `${axis}-${item.form}`,
-  };
-};
-
 const AXES: readonly Axis[] = ["ending", "head"];
 
 /**
@@ -472,7 +458,8 @@ const groupFindings = (doc: ProseDocument, itemSpans: readonly Span[], heads: re
       return form === undefined ? [] : [{ sentences, form }];
     });
     const odd = minorityWithin(items, (item) => (item.form === NAME ? FORMS.ending[0] : item.form) === FORMS[axis][0], limit);
-    return odd.filter((item) => item.form !== NAME).map((item) => findingOf(axis, item, odd.length, items.length, limit));
+    const found = odd.filter((item) => item.form !== NAME).map((item) => findingOf(axis, item, odd.length, items.length, limit));
+    return axis === "head" ? [...found, ...gerundFindings(judged, items, limit)] : found;
   });
 };
 

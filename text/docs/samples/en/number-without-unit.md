@@ -35,7 +35,7 @@ budget.md   business/proposal · English   genre from --genre
   ⚠  Number without its unit
 
      "720" has no unit (the other "Cost" values carry "$")
-     Every other value in the same table column, or under the same label ("Budget:"), carries a unit, and this one is a bare number. The reader has to guess whether it is dollars or thousands, minutes or hours. In prose too, when a document writes a word of scale (million, thousand, billion) with a unit many times ("$83 million"), the one number written with that word and no unit ("83 million") is pointed out.
+     Every other value in the same table column, or under the same label ("Budget:"), carries a unit, and this one is a bare number. The reader has to guess whether it is dollars or thousands, minutes or hours. In prose too, when a document writes a word of scale (million, thousand, billion) with a unit many times ("$83 million"), the one number written with that word and no unit ("83 million") is pointed out. A line that glosses its values in another unit in brackets ("70-85°F (21-29°C)") and writes one number with only the gloss ("lows around 50 (10°C)") is pointed at too, when the gloss converts back to the lines first unit.
 
      → Write the unit. If every value in a column shares it, you can move it to the header ("Amount ($)") and drop it from the values.
 
@@ -92,7 +92,7 @@ $ npx chaffjs explain number-without-unit --genre business/proposal
 
   Number without its unit   (number-without-unit)
 
-  Every other value in the same table column, or under the same label ("Budget:"), carries a unit, and this one is a bare number. The reader has to guess whether it is dollars or thousands, minutes or hours. In prose too, when a document writes a word of scale (million, thousand, billion) with a unit many times ("$83 million"), the one number written with that word and no unit ("83 million") is pointed out.
+  Every other value in the same table column, or under the same label ("Budget:"), carries a unit, and this one is a bare number. The reader has to guess whether it is dollars or thousands, minutes or hours. In prose too, when a document writes a word of scale (million, thousand, billion) with a unit many times ("$83 million"), the one number written with that word and no unit ("83 million") is pointed out. A line that glosses its values in another unit in brackets ("70-85°F (21-29°C)") and writes one number with only the gloss ("lows around 50 (10°C)") is pointed at too, when the gloss converts back to the lines first unit.
 
   How to fix: Write the unit. If every value in a column shares it, you can move it to the header ("Amount ($)") and drop it from the values.
 

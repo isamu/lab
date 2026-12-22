@@ -10,6 +10,7 @@ import { numberedListCommas } from "./numbered-list-commas.ts";
 import { asideCommas, emptyItemCommas, seriesCommas } from "./series-commas.ts";
 import { itemSemicolons, largestPiece } from "./sentence-pieces.ts";
 import { runOnSeriesCommas } from "./series-run-on.ts";
+import { bareVerbRowCommas } from "./bare-verb-row.ts";
 import { singleQuotedCommas } from "./single-quoted-commas.ts";
 import { instrumentDetailCommas } from "./instrument-detail-commas.ts";
 import { ENUMERATED_ITEM_LEXICON } from "./enumerated-items.ts";
@@ -219,6 +220,7 @@ export const sentenceCommaCount: Detector = (doc, options): Finding[] => {
         ...bareListCommas(tokens, isComma),
         ...numberedListCommas(tokens, isComma),
         ...seriesCommas(tokens, isComma, series),
+        ...bareVerbRowCommas(tokens, isComma, series.joiners),
         ...emptyItemCommas(tokens, isComma),
         ...asideCommas(tokens, isComma, asides),
         ...singleQuotedCommas(tokens, isComma),

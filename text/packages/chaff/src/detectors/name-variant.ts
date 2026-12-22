@@ -34,6 +34,7 @@ import { isExplainedInPlace } from "./name-variant-in-place.ts";
 import { titleFindingsOf, twoThingsIn } from "./name-variant-two-things.ts";
 import { placeUnitFindingsOf } from "./name-variant-place-unit.ts";
 import { properEndingFindingsOf } from "./name-variant-proper-ending.ts";
+import { linkLabelFindingsOf } from "./name-variant-link-labels.ts";
 import { isSetInCapitals } from "../name-variant-shapes.ts";
 import { wordUseOf } from "../name-word-use.ts";
 
@@ -378,7 +379,9 @@ export const nameVariant: Detector = (doc): Finding[] => {
   const titles = titleFindingsOf(prose, patternsOf(doc, "name-title-head")).filter((title) => !overlapsAny(withCodes, title.offset, title.name.length));
   const dictionary = doc.dictionary?.();
   const speller = dictionary === undefined ? undefined : spellerOf(doc, dictionary);
-  const withTitles = [...withCodes, ...titles];
+  const titled = [...withCodes, ...titles];
+  const labels = linkLabelFindingsOf(doc.source, doc.markup?.links ?? []).filter((found) => !overlapsAny(titled, found.offset, found.name.length));
+  const withTitles = [...titled, ...labels];
   const endings = properEndingFindingsOf(doc, proseWithCells(prose, cellsOf(doc)), speller, companies, use.ordinary).filter(
     (found) => !overlapsAny(withTitles, found.offset, found.name.length),
   );

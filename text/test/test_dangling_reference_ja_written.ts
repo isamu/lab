@@ -63,7 +63,7 @@ describe("箇条書きで書いた項（### 第3条 の下の 1. 2. 3.）", () =
   });
 
   it("isListedParagraph は条の箇条書きに項の番号があるときだけ真", () => {
-    const listed = new Map([["3", new Set([1, 2])]]);
+    const listed = new Map([["3", { paragraphs: new Set([1, 2]), items: new Map() }]]);
     assert.equal(isListedParagraph("3.2", listed), true);
     assert.equal(isListedParagraph("3.3", listed), false);
     assert.equal(isListedParagraph("4.1", listed), false);
@@ -84,8 +84,7 @@ describe("箇条書きで書いた項（### 第3条 の下の 1. 2. 3.）", () =
     assert.deepEqual(danglingTargets(document(article3("　　１．甲とする。", "　　①　丙", "２．乙とする。"), "第3条第2項")), []));
   it("箇条書きに無い番号の項は報告する", () => assert.deepEqual(danglingTargets(document(article3("1. 甲とする。", "2. 乙とする。"), "第3条第3項")), ["3.3"]));
   it("無い条の項は報告する", () => assert.deepEqual(danglingTargets(document(article3("1. 甲とする。", "2. 乙とする。"), "第9条第2項")), ["9.2"]));
-  it("項の先（号）までは箇条書きで引かない", () =>
-    assert.deepEqual(danglingTargets(document(article3("1. 甲とする。", "2. 乙とする。"), "第3条第2項第1号")), ["3.2.1"]));
+  it("号の無い項の号は報告する", () => assert.deepEqual(danglingTargets(document(article3("1. 甲とする。", "2. 乙とする。"), "第3条第2項第1号")), ["3.2.1"]));
 });
 
 describe("他の文書の名前を見出しにして引き写した条", () => {
