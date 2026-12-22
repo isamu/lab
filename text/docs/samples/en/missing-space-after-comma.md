@@ -38,7 +38,7 @@ roadworks-email.md   business/email · English   genre from --genre
   ⚠  No space after a comma
 
      No space after the comma in "lasts,please"
-     English puts one space after a comma between words. Without it ("address,and") the two words read as one, and a search does not find either. It is a space dropped while typing or editing, not a matter of style.
+     English puts one space after a comma between words. Without it ("address,and") the two words read as one, and a search does not find either. It is a space dropped while typing or editing, not a matter of style. The same goes for a colon right after an abbreviation's period ("ex.:by").
 
      → Put one space after the comma.
 
@@ -52,7 +52,7 @@ roadworks-email.md   business/email · English   genre from --genre
   ⚠  No space after a comma
 
      No space after the comma in "Lane,and"
-     English puts one space after a comma between words. Without it ("address,and") the two words read as one, and a search does not find either. It is a space dropped while typing or editing, not a matter of style.
+     English puts one space after a comma between words. Without it ("address,and") the two words read as one, and a search does not find either. It is a space dropped while typing or editing, not a matter of style. The same goes for a colon right after an abbreviation's period ("ex.:by").
 
      → Put one space after the comma.
 
@@ -109,7 +109,7 @@ $ npx chaffjs explain missing-space-after-comma --genre business/email
 
   No space after a comma   (missing-space-after-comma)
 
-  English puts one space after a comma between words. Without it ("address,and") the two words read as one, and a search does not find either. It is a space dropped while typing or editing, not a matter of style.
+  English puts one space after a comma between words. Without it ("address,and") the two words read as one, and a search does not find either. It is a space dropped while typing or editing, not a matter of style. The same goes for a colon right after an abbreviation's period ("ex.:by").
 
   How to fix: Put one space after the comma.
 

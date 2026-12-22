@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { firedRules, namedRuleRun } from "./rule-run.ts";
 import { adapter as en } from "../packages/lang-en/src/index.ts";
 import { tightCommasIn } from "../packages/chaff/src/detectors/missing-space-after-comma.ts";
+import { tightAbbreviationColonsIn } from "../packages/chaff/src/detectors/tight-abbreviation-colon.ts";
 
 // No space after a comma between words (missing-space-after-comma). Every example is self-written.
 
@@ -53,6 +54,21 @@ describe("missing-space-after-comma: no space after a comma between words", () =
     const started = performance.now();
     assert.deepEqual(writtenIn(`${values} and ${"word ".repeat(50_000)}`), []);
     assert.ok(performance.now() - started < LONG_LINE_BUDGET_MS);
+  });
+
+  it("reports a colon after an abbreviation's period with no space before the next word", () => {
+    assert.deepEqual(findingsOf("Speed up the build, ex.:by caching the packages."), ['No space after the colon in "ex.:by"']);
+    assert.deepEqual(
+      tightAbbreviationColonsIn("Add checks, e.g.:to catch slips. See i.e.:the notes.").map((colon) => colon.written),
+      ["e.g.:to", "i.e.:the"],
+    );
+  });
+
+  it("does not read a colon in times, addresses, references or a spaced colon", () => {
+    const written = (text: string): readonly string[] => tightAbbreviationColonsIn(text).map((colon) => colon.written);
+    assert.deepEqual(written("Meet at 10:30, see ex.: by caching, http://a.b, std::vector, key:value, image:tag and Note:the end."), []);
+    assert.deepEqual(written("Use mailto:someone or ex.:B for a capital, and ex.:a for one letter, and v1.2.:abc."), []);
+    assert.deepEqual(written(""), []);
   });
 
   it("places the finding at the comma", () => {
