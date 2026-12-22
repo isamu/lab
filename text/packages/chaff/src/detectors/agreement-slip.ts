@@ -5,6 +5,7 @@ import { ableWithoutToAt } from "./agreement-able.ts";
 import { partitiveListsOf, partitiveVerbAt, type PartitiveLists } from "./agreement-partitive.ts";
 import { modalVerbAt } from "./agreement-modal.ts";
 import { auxiliaryFormAt, auxiliaryListsOf, type AuxiliaryLists } from "./agreement-auxiliary.ts";
+import { quantityListsOf, quantityOfAt, type QuantityLists } from "./agreement-quantity.ts";
 
 /**
  * 語の形が合っていない（a significant changes / one of the most important feature / Your can check）。
@@ -38,10 +39,12 @@ export type AgreementLists = {
   readonly partitive?: PartitiveLists;
   /** have / did / to の後ろの不規則動詞の形（had went / did went）。 */
   readonly auxiliary?: AuxiliaryLists;
+  /** 数の語と、その後ろに of を取らない数え方（a few million of jobs）。 */
+  readonly quantity?: QuantityLists;
 };
 
 export type Slip = {
-  readonly variant: "number" | "possessive" | "determiner" | "conjunct" | "modal" | "partitive" | "able" | "perfect" | "auxiliary";
+  readonly variant: "number" | "possessive" | "determiner" | "conjunct" | "modal" | "partitive" | "able" | "perfect" | "auxiliary" | "quantity";
   readonly first: Token;
   readonly last: Token;
   readonly word: string;
@@ -286,6 +289,14 @@ const auxiliarySlipAt = (source: string, tokens: readonly Token[], at: number, l
   return form === undefined ? undefined : { ...slipOf(form.variant, source, form.first, form.last), verb: form.verb };
 };
 
+const quantitySlipAt = (source: string, tokens: readonly Token[], at: number, lists: AgreementLists): Slip | undefined => {
+  const found = lists.quantity === undefined ? undefined : quantityOfAt(tokens, at, lists.quantity);
+  const span = found === undefined ? [] : tokens.slice(found.first, found.last + 1);
+  const [first, last] = [span[0], span.at(-1)];
+  if (first === undefined || last === undefined || !joinedBySpace(source, span)) return undefined;
+  return slipOf("quantity", source, first, last);
+};
+
 export const agreementIn = (source: string, tokens: readonly Token[], lists: AgreementLists): Slip[] =>
   tokens.flatMap((_, at) => {
     const slip =
@@ -297,7 +308,8 @@ export const agreementIn = (source: string, tokens: readonly Token[], lists: Agr
       modalSlipAt(source, tokens, at) ??
       partitiveSlipAt(source, tokens, at, lists) ??
       ableSlipAt(source, tokens, at) ??
-      auxiliarySlipAt(source, tokens, at, lists);
+      auxiliarySlipAt(source, tokens, at, lists) ??
+      quantitySlipAt(source, tokens, at, lists);
     return slip === undefined ? [] : [slip];
   });
 
@@ -320,6 +332,7 @@ const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists =>
   nounForVerb: rewritesOf(lexicons["noun-for-verb"]),
   partitive: partitiveListsOf(lexicons["partitive-subject"]),
   auxiliary: auxiliaryListsOf(lexicons["auxiliary-verb-form"], lexicons["auxiliary-context"]),
+  quantity: quantityListsOf(lexicons["quantity-of"]),
 });
 
 export const agreementSlip: Detector = (doc): Finding[] => {
