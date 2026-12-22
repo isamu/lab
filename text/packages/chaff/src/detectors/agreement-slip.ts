@@ -1,6 +1,7 @@
 import type { Detector, Finding, Lexicon, Token } from "../plugin.ts";
 import { isPartOfAddress } from "./address-word.ts";
 import { isPartOfLongerWord } from "./doubled-word.ts";
+import { ableWithoutToAt } from "./agreement-able.ts";
 import { partitiveListsOf, partitiveVerbAt, type PartitiveLists } from "./agreement-partitive.ts";
 import { modalVerbAt } from "./agreement-modal.ts";
 
@@ -37,7 +38,7 @@ export type AgreementLists = {
 };
 
 export type Slip = {
-  readonly variant: "number" | "possessive" | "determiner" | "conjunct" | "modal" | "partitive";
+  readonly variant: "number" | "possessive" | "determiner" | "conjunct" | "modal" | "partitive" | "able";
   readonly first: Token;
   readonly last: Token;
   readonly word: string;
@@ -269,6 +270,14 @@ const partitiveSlipAt = (source: string, tokens: readonly Token[], at: number, l
   return slipOf("partitive", source, first, last);
 };
 
+const ableSlipAt = (source: string, tokens: readonly Token[], at: number): Slip | undefined => {
+  const beAt = ableWithoutToAt(tokens, at);
+  const span = beAt === undefined ? [] : tokens.slice(beAt, at + 2);
+  const [first, last] = [span[0], span.at(-1)];
+  if (first === undefined || last === undefined || !joinedBySpace(source, span)) return undefined;
+  return slipOf("able", source, first, last);
+};
+
 export const agreementIn = (source: string, tokens: readonly Token[], lists: AgreementLists): Slip[] =>
   tokens.flatMap((_, at) => {
     const slip =
@@ -278,7 +287,8 @@ export const agreementIn = (source: string, tokens: readonly Token[], lists: Agr
       doubledDeterminerAt(source, tokens, at, lists) ??
       conjunctSlipAt(source, tokens, at, lists) ??
       modalSlipAt(source, tokens, at) ??
-      partitiveSlipAt(source, tokens, at, lists);
+      partitiveSlipAt(source, tokens, at, lists) ??
+      ableSlipAt(source, tokens, at);
     return slip === undefined ? [] : [slip];
   });
 
