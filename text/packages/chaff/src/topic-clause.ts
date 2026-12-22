@@ -153,10 +153,14 @@ const isContinuingPassive = (tokens: readonly Token[], at: number): boolean => {
   return token?.pos === "AUX" && isComma(tokens[at + 1]) && token.lemma !== undefined && PASSIVE_AUX.has(token.lemma) && token.surface !== token.lemma;
 };
 
-/** A が on a noun of its own in the clause that ends at at, after the comma before it (支部が置かれ): that clause's own subject. */
+/**
+ * A が on a noun of its own in the clause that ends at at, after the comma before it (支部が置かれ): that clause's own subject. A が
+ * inside an act made a noun (教員が…を行っていくことであると考えられ) is that act's.
+ */
 const ownGaInClause = (tokens: readonly Token[], topic: number, at: number): boolean => {
   const comma = tokens.findLastIndex((token, index) => index > topic && index < at && isComma(token));
-  return tokens.some((token, index) => index > Math.max(topic, comma) && index < at && isParticle(token, "が") && isOwnNoun(tokens[index - 1]));
+  const act = tokens.findLastIndex((_, index) => index > comma && index < at && isActTopic(tokens, index + 1));
+  return tokens.some((token, index) => index > Math.max(topic, comma) && index < at && isParticle(token, "が") && isOwnNoun(tokens[index - 1]) && index > act);
 };
 
 /**
@@ -181,7 +185,7 @@ const subjectSetOffAfter = (tokens: readonly Token[], comma: number, last: numbe
 const closesWithContinuingPassive = (tokens: readonly Token[], topic: number, at: number, last: number): boolean => {
   if (!isContinuingPassive(tokens, at) || newTopicAfter(tokens, topic, at)) return false;
   if (ownGaInClause(tokens, topic, at)) return frameTopicSetOff(tokens, at, last);
-  return ownTopicAfter(tokens, at + 1, last) || subjectSetOffAfter(tokens, at + 1, last);
+  return ownTopicAfter(tokens, at + 1, last) || subjectSetOffAfter(tokens, at + 1, last) || gaTakesFinalPredicate(tokens, at, last);
 };
 
 /** The conjunctions that give a reason (から, ので). */
