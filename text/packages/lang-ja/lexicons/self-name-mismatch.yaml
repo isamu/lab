@@ -1,0 +1,53 @@
+# 規程・規則などの文書が本文で自分を呼ぶ語（self-name-mismatch）。group はその文書の種類を表す語で、題名の終わりと比べる。
+# 基準・要領・規定は「この基準を満たす」「この要領で」「この規定により」のように普通の名詞でも使うので、「本」を付けた形だけを入れる。
+id: self-name-mismatch
+language: ja
+entries:
+  - pattern: 本規程
+    group: 規程
+  - pattern: この規程
+    group: 規程
+  - pattern: 当規程
+    group: 規程
+  - pattern: 本規則
+    group: 規則
+  - pattern: この規則
+    group: 規則
+  - pattern: 当規則
+    group: 規則
+  - pattern: 本規約
+    group: 規約
+  - pattern: この規約
+    group: 規約
+  - pattern: 当規約
+    group: 規約
+  - pattern: 本要綱
+    group: 要綱
+  - pattern: この要綱
+    group: 要綱
+  - pattern: 当要綱
+    group: 要綱
+  - pattern: 本細則
+    group: 細則
+  - pattern: この細則
+    group: 細則
+  - pattern: 当細則
+    group: 細則
+  - pattern: 本約款
+    group: 約款
+  - pattern: この約款
+    group: 約款
+  - pattern: 当約款
+    group: 約款
+  - pattern: 本内規
+    group: 内規
+  - pattern: この内規
+    group: 内規
+  - pattern: 当内規
+    group: 内規
+  - pattern: 本基準
+    group: 基準
+  - pattern: 本要領
+    group: 要領
+  - pattern: 本規定
+    group: 規定

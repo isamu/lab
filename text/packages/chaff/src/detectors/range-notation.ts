@@ -1,7 +1,9 @@
-import type { Detector, Finding } from "../plugin.ts";
+import type { Detector, Finding, ProseDocument } from "../plugin.ts";
 import { escapeRegExp } from "../orthography.ts";
 import { formMinority } from "./form-minority.ts";
 import { quoteAround, sentenceQuoteAt } from "./quote-around.ts";
+import { framedMarkRanges, type MarkFrame } from "./range-word-frame.ts";
+import { rangeFrameOf } from "../structure/date-range.ts";
 
 // 一つの文書で、数の範囲を二通りの記号で書いた所（10〜20 と 10-20、10–20 と 10-20）。どちらが正しいかは決めず、少ないほうを指す。
 // 範囲の記号は語彙表 range-notation が言う。
@@ -73,9 +75,33 @@ export const rangesIn = (
   });
 };
 
+const markFramesOf = (doc: ProseDocument): MarkFrame[] =>
+  (doc.lexicons["range-mark-frame"] ?? []).flatMap((entry) => {
+    const frame = rangeFrameOf(entry.pattern);
+    return frame === undefined ? [] : [{ lead: frame.lead, joint: frame.joint, terms: entry.group === "any" ? ["name", "number"] : ["name"] }];
+  });
+
+const framedFindings = (doc: ProseDocument, text: string, marks: readonly string[]): Finding[] => {
+  const names = ["month-name", "weekday"].flatMap((id) => (doc.lexicons[id] ?? []).map((entry) => entry.pattern));
+  return framedMarkRanges(text, markFramesOf(doc), marks, names).map((range) => ({
+    rule: "",
+    severity: "info",
+    line: 0,
+    column: 0,
+    quote: sentenceQuoteAt(doc.sentences, range.offset) ?? quoteAround(text, range.offset, range.offset + range.written.length),
+    values: { written: range.written, lead: range.lead, joint: range.joint, offset: range.offset },
+    variant: "frame",
+  }));
+};
+
 export const rangeNotation: Detector = (doc, options): Finding[] => {
   const text = doc.prose ?? doc.source;
   const entries = doc.lexicons["range-notation"] ?? [];
+  const framed = framedFindings(
+    doc,
+    text,
+    entries.map((entry) => entry.pattern),
+  );
   const ranges = rangesIn(
     text,
     entries.map((entry) => entry.pattern),
@@ -84,13 +110,16 @@ export const rangeNotation: Detector = (doc, options): Finding[] => {
     (doc.lexicons["range-kana-unit"] ?? []).map((entry) => entry.pattern),
   );
   const minority = formMinority(ranges, options.limit);
-  if (minority === undefined) return [];
-  return minority.odd.map((range) => ({
-    rule: "",
-    severity: "info",
-    line: 0,
-    column: 0,
-    quote: sentenceQuoteAt(doc.sentences, range.offset) ?? quoteAround(text, range.offset, range.offset + range.written.length),
-    values: { written: range.written, mark: range.form, usual: minority.usual.written, count: minority.odd.length, of: ranges.length, offset: range.offset },
-  }));
+  if (minority === undefined) return framed;
+  return [
+    ...framed,
+    ...minority.odd.map((range): Finding => ({
+      rule: "",
+      severity: "info",
+      line: 0,
+      column: 0,
+      quote: sentenceQuoteAt(doc.sentences, range.offset) ?? quoteAround(text, range.offset, range.offset + range.written.length),
+      values: { written: range.written, mark: range.form, usual: minority.usual.written, count: minority.odd.length, of: ranges.length, offset: range.offset },
+    })),
+  ];
 };

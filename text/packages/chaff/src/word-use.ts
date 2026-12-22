@@ -103,9 +103,17 @@ const OBSERVED_SUBJECT = new Set(["が", "は", "も"]);
 const isObserved = (previous: Token | undefined, following: readonly Token[] | undefined): boolean =>
   previous?.pos === "ADP" && OBSERVED_SUBJECT.has(previous.surface) && PASSIVE.has(following?.[0]?.lemma ?? "");
 
-/** A listed verb after the quotative と (〜とみる) or observing with られる (増加がみられる): judging what is seen, not looking. */
+/** The particle of a standpoint (費用からみて): the verb joined to what follows by て, と or ば judges from there. */
+const STANDPOINT = "から";
+
+const isFromStandpoint = (previous: Token | undefined, following: readonly Token[] | undefined): boolean =>
+  previous?.pos === "ADP" && previous.surface === STANDPOINT && following?.[0]?.pos === "SCONJ";
+
+/** A listed verb after the quotative と (〜とみる), observing with られる (増加がみられる) or judging from a standpoint (〜からみて): not looking. */
 const isJudgingUse = ({ token, previous, before, following }: InContext, judging: ReadonlySet<string>): boolean =>
-  token.pos === "VERB" && judging.has(token.lemma ?? "") && (followsQuotative(previous, before) || isObserved(previous, following));
+  token.pos === "VERB" &&
+  judging.has(token.lemma ?? "") &&
+  (followsQuotative(previous, before) || isObserved(previous, following) || isFromStandpoint(previous, following));
 
 /** The particle 以て follows where 持つ never does: 〜でもって. */
 const MEANS_PARTICLE = "で";
@@ -165,7 +173,10 @@ export type Uses = {
   readonly adverbials: ReadonlySet<string>;
 };
 
-/** A verb written straight onto the verb after it (出来上る, 書き込む): the head of a compound verb, which keeps the compound's spelling. */
+/**
+ * A verb written straight onto the verb after it (出来上る, 書き込む): the head of a compound verb, which keeps the compound's spelling.
+ * Its use is keyed by the verb after it: 出来上る and できかねる are two words, and only heads of one compound are compared.
+ */
 const isCompoundVerbHead = ({ token, following }: InContext): boolean => {
   const next = following?.[0];
   return token.pos === "VERB" && next?.pos === "VERB" && isTouching(token, next);
@@ -223,7 +234,7 @@ export const useOf = (word: InContext, { idioms, conjunctions, judging, senses, 
   if (isConjunctionUse(word, conjunctions)) return "conjunction";
   if (isJudgingUse(word, judging)) return "judging";
   if (senses.has(word.token.surface)) return "sense";
-  if (isCompoundVerbHead(word)) return "compound-verb";
+  if (isCompoundVerbHead(word)) return `compound-verb:${word.following?.[0]?.lemma ?? ""}`;
   if (isCompoundVerbTail(word)) return "compound-tail";
   if (isKanaSuffix(word)) return "suffix";
   if (isVerbInList(word)) return "verb-in-list";

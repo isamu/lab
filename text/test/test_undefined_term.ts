@@ -131,6 +131,13 @@ describe("undefined-term in English", () => {
     assert.deepEqual(termsIn(en, en_(...names)), []);
   });
 
+  it("reads a name word written in the plural only in the plural: Terms names a document, a Term is a period", () => {
+    const renewal = en_('1.2 This Agreement runs for one year (the "Initial Term"). The Initial Term and each Renewal Term are the "Agreement Term".');
+    assert.deepEqual(termsIn(en, renewal), ["Renewal Term"]);
+    assert.deepEqual(termsIn(en, en_("1.2 The Customer accepts the Hosting Terms and the Hosting Conditions.")), []);
+    assert.deepEqual(termsIn(en, en_("1.2 The Supplier complies with the Supplier Code and the Hosting Policies.")), []);
+  });
+
   it("does not report a line of insurance cover in a list of required coverages", () => {
     const coverages = en_("1.2 The Supplier shall carry Occupational Disease Insurance if the state where the work is performed requires it.");
     assert.deepEqual(termsIn(en, coverages), []);
