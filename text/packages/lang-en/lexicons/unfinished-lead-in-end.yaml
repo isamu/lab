@@ -1,0 +1,35 @@
+# Words that leave a sentence unfinished when it stops at a colon after them ("if you are:", "a list of:"): what follows the
+# colon completes the sentence. empty-section reports such a lead-in when the next heading of its level, or the document's
+# end, comes straight after it. A lead-in that ends complete ("as follows:", "the keywords below:") may introduce the next
+# sections and is not read. Matched in lower case.
+id: unfinished-lead-in-end
+language: en
+entries:
+  - pattern: am
+  - pattern: is
+  - pattern: are
+  - pattern: was
+  - pattern: were
+  - pattern: be
+  - pattern: been
+  - pattern: being
+  - pattern: a
+  - pattern: an
+  - pattern: the
+  - pattern: of
+  - pattern: to
+  - pattern: for
+  - pattern: with
+  - pattern: by
+  - pattern: from
+  - pattern: about
+  - pattern: into
+  - pattern: like
+  - pattern: than
+  - pattern: and
+  - pattern: or
+  - pattern: if
+  - pattern: that
+  - pattern: whether
+  - pattern: include
+  - pattern: includes

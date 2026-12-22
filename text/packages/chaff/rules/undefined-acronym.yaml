@@ -34,6 +34,7 @@ extra_word_lists:
     name-determiner,
     abbreviation-mention,
     case-party-joiner,
+    enumeration-joiner,
     citation-author-joiner,
     text-message-verb,
     opening-conjunction,

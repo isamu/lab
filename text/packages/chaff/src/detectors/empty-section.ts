@@ -3,6 +3,7 @@ import { findingAt, writtenHeadings } from "./markup-finding.ts";
 import { opensSubsection } from "./heading-number.ts";
 import { codeFences } from "./code-fences.ts";
 import { releasesOf } from "../structure/release-list.ts";
+import { emptyLeadIns } from "./empty-lead-in.ts";
 
 /** HTML のコメント（「<!-- 後で書く -->」）。読み手には見えない。一つずつ外す（間の本文ごと一つのコメントと読まない）。 */
 const HTML_COMMENT = /<!--[\s\S]*?-->/gu;
@@ -24,7 +25,12 @@ export const emptySections = (source: string, headings: readonly MarkupHeading[]
 export const emptySection: Detector = (doc): Finding[] => {
   const headings = writtenHeadings(doc);
   const releaseStarts = new Set(releasesOf(doc.source, headings, codeFences(doc.source)).map((release) => release.start));
-  return emptySections(doc.source, headings)
+  const empty = emptySections(doc.source, headings)
     .filter((heading) => !releaseStarts.has(heading.start))
     .map((heading) => findingAt(doc, heading, { heading: heading.text }));
+  const unfinishingEnds = new Set((doc.lexicons["unfinished-lead-in-end"] ?? []).map((entry) => entry.pattern.toLowerCase()));
+  const leadIns = emptyLeadIns(doc.source, headings, unfinishingEnds).map((line) =>
+    findingAt(doc, line, { lead: doc.source.slice(line.start, line.end).trim() }, "lead-in"),
+  );
+  return [...empty, ...leadIns];
 };

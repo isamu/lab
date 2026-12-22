@@ -26,6 +26,13 @@ describe("agreement-slip — the verb after a modal", () => {
     assert.deepEqual(findingsOf("The board can makes rules for members."), ["modal can makes"]);
   });
 
+  it("invalid: a third-person verb after a modal that opens the sentence and its subject", () => {
+    assert.deepEqual(findingsOf("Should Acme materially amends these terms, it will tell you."), ["modal Should Acme materially amends"]);
+    assert.deepEqual(findingsOf("Should the Customer fails to pay, the supplier may stop."), ["modal Should the Customer fails"]);
+    assert.deepEqual(findingsOf("Should she decides to leave, tell the office."), ["modal Should she decides"]);
+    assert.deepEqual(findingsOf("Could Acme Corp provides the parts?"), ["modal Could Acme Corp provides"]);
+  });
+
   it("valid: the plain form, be or have between, a modal that opens a question, and a modal read as a noun", () => {
     const valid = [
       "A message will be sent to every subscriber.",
@@ -42,6 +49,13 @@ describe("agreement-slip — the verb after a modal", () => {
       "A promise the vendor will not back misleads buyers.",
       "The minister must lay the report before the council.",
       "Her expressed will was respected.",
+      "Should Acme materially amend these terms, it will tell you.",
+      "Should the system logs show errors, call the desk.",
+      "Should GitHub Actions fail, retry the job.",
+      "Should GitHub users receive notifications?",
+      "Will Smith stars in the film.",
+      "May Jones signs the form.",
+      "Should the members agree, the plan proceeds.",
     ];
     valid.forEach((text) => assert.deepEqual(findingsOf(text), [], text));
   });

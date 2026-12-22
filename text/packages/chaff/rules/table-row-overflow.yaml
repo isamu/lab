@@ -10,12 +10,16 @@ name:
   en: Table row with more cells than the header
 
 why:
-  ja: Markdown の表（GFM）は、見出しの行にある列の数だけセルを表示し、それより多いセルは黙って捨てます。値の中に「|」を書いた、列を足したのに見出しを直していない、といったときに起き、書いたはずの値が読み手には見えません。
-  en: A Markdown table (GFM) shows only as many cells as its header row has, and silently drops the rest. It happens when a value holds a "|", or when a column was added to the rows but not to the header, and the reader never sees the value that was written.
+  ja: Markdown の表（GFM）は、見出しの行にある列の数だけセルを表示し、それより多いセルは黙って捨てます。値の中に「|」を書いた、列を足したのに見出しを直していない、といったときに起き、書いたはずの値が読み手には見えません。ほかの行がみな列をすべて書いた表で一行だけセルが足りないときも、その行を指します。何も失われませんが、セルを書き落とした跡です。
+  en: A Markdown table (GFM) shows only as many cells as its header row has, and silently drops the rest. It happens when a value holds a "|", or when a column was added to the rows but not to the header, and the reader never sees the value that was written. The one row of a table that stops short of the columns every other row writes is reported too; nothing is lost, but a cell was dropped by accident.
 
 message:
   ja: この行はセルが {cells} 個あり、見出しの行の {columns} 列を超えた分は表示されません
   en: "This row has {cells} cells; past the header's {columns} columns they are not shown"
+messages:
+  short:
+    ja: この行はセルが {cells} 個で、見出しの行とほかの行の {columns} 列より少なくなっています
+    en: "This row has {cells} cells where the header and the other rows have {columns}"
 
 how_to_fix:
   ja: 見出しの行に列を足すか、行のセルを減らしてください。値の中の「|」は「\|」と書きます。
@@ -62,8 +66,8 @@ example:
       | Food | $300 | includes reserve |
 
 not_flagged:
-  ja: 見出しの行よりセルが少ない行（空のセルとして表示されます）、「\|」と書いた値、コードと引用の中の表は指しません。
-  en: A row with fewer cells than the header (shown as empty cells), a value written with "\|", and tables in code or quotations are not reported.
+  ja: 見出しの行よりセルが少ない行（空のセルとして表示されます）は、ほかの行がみな（二行以上）すべての列を書いた表のただ一つの行でなければ指しません。「\|」と書いた値、コードと引用の中の表も指しません。
+  en: A row with fewer cells than the header (shown as empty cells) is not reported unless it is the one such row of a table whose other rows, two or more, write every column. A value written with "\|" and tables in code or quotations are not reported.
 rewrite:
   depth: light
   ja:

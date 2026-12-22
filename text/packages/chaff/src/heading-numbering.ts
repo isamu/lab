@@ -77,7 +77,7 @@ export const opensNumbering = (heading: string, labels: readonly NumberLabel[]):
 export type NumberedHeading = { readonly depth: number; readonly style: string; readonly skipped: boolean; readonly opens: boolean; readonly mark?: string };
 
 /** 親（直前の浅い見出し）と深さが同じ見出しの組。番号は兄弟の見出しのあいだで揃える。位置は渡した並びの添え字。 */
-export const siblingGroups = (headings: readonly NumberedHeading[]): number[][] => {
+export const siblingGroups = (headings: readonly Pick<NumberedHeading, "depth">[]): number[][] => {
   const parents = headings.map((heading, at) => headings.slice(0, at).findLastIndex((before) => before.depth < heading.depth));
   const groups = new Map<string, number[]>();
   headings.forEach((heading, at) => {

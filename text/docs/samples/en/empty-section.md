@@ -38,7 +38,7 @@ proposal.md   business/proposal · English   genre from --genre
   ⚠  Empty section
 
      Nothing under the heading "Cost"
-     A heading followed straight away by a heading of the same or a higher level has nothing under it. A heading was put up to be filled in later, or its content was deleted and the heading left behind. It still shows in the table of contents, and a reader who opens it finds nothing. A heading followed by a deeper one (a section split into subsections) has content and is not reported. The last heading of the document is reported if nothing follows it. A section holding only an HTML comment counts as empty.
+     A heading followed straight away by a heading of the same or a higher level has nothing under it. A heading was put up to be filled in later, or its content was deleted and the heading left behind. It still shows in the table of contents, and a reader who opens it finds nothing. A heading followed by a deeper one (a section split into subsections) has content and is not reported. The last heading of the document is reported if nothing follows it. A section holding only an HTML comment counts as empty. In English it also points at a section whose last sentence stops at a colon after a word that cannot end it (are, of, the), as in "The steps differ if you are:", with nothing after it before the next heading; what completes it was never written, or was lost.
 
      → Write the section, or remove the heading.
 
@@ -99,7 +99,7 @@ $ npx chaffjs explain empty-section --genre business/proposal
 
   Empty section   (empty-section)
 
-  A heading followed straight away by a heading of the same or a higher level has nothing under it. A heading was put up to be filled in later, or its content was deleted and the heading left behind. It still shows in the table of contents, and a reader who opens it finds nothing. A heading followed by a deeper one (a section split into subsections) has content and is not reported. The last heading of the document is reported if nothing follows it. A section holding only an HTML comment counts as empty.
+  A heading followed straight away by a heading of the same or a higher level has nothing under it. A heading was put up to be filled in later, or its content was deleted and the heading left behind. It still shows in the table of contents, and a reader who opens it finds nothing. A heading followed by a deeper one (a section split into subsections) has content and is not reported. The last heading of the document is reported if nothing follows it. A section holding only an HTML comment counts as empty. In English it also points at a section whose last sentence stops at a colon after a word that cannot end it (are, of, the), as in "The steps differ if you are:", with nothing after it before the next heading; what completes it was never written, or was lost.
 
   How to fix: Write the section, or remove the heading.
 

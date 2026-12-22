@@ -1,0 +1,7 @@
+# Adjectives that stand only after a possessive (our own servers, its own page). With none before it, at the head of a
+# list item, the word is a verb (Own the release). list-item-form-mix reads an item opening with one as opening with a
+# verb. Matched in lower case.
+id: possessive-bound-adjective
+language: en
+entries:
+  - pattern: own
