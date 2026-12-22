@@ -3,6 +3,7 @@
 # group participle: after have, has or had, the participle is meant (rewrite). Only verbs whose past and participle differ,
 # and only past forms that are never a noun or an adjective: saw, fell, rose, spoke, broke, stole, bore, bit, lay, woke
 # and dove are left out ("the saw", "I am broke"), and so are forms some writers use as participles (got, forgot, hid, trod).
+# Showed is read: "had showed" is a slip in an edited text, though some dictionaries list it.
 # After "to", only the participle group is read: a shared past and participle is an adjective there ("to sent items").
 id: auxiliary-verb-form
 language: en
@@ -58,6 +59,7 @@ entries:
   - { pattern: underwent, rewrite: undergo, group: past }
   - { pattern: foresaw, rewrite: foresee, group: past }
   - { pattern: forbade, rewrite: forbid, group: past }
+  - { pattern: showed, rewrite: show, group: past }
   - { pattern: sent, rewrite: send, group: past }
   - { pattern: bought, rewrite: buy, group: past }
   - { pattern: brought, rewrite: bring, group: past }
@@ -139,3 +141,4 @@ entries:
   - { pattern: underwent, rewrite: undergone, group: participle }
   - { pattern: foresaw, rewrite: foreseen, group: participle }
   - { pattern: forbade, rewrite: forbidden, group: participle }
+  - { pattern: showed, rewrite: shown, group: participle }

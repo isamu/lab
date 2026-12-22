@@ -28,6 +28,9 @@ describe("agreement-slip — an irregular past form after have, did or to", () =
     assert.deepEqual(findingsOf("We had never began the work."), ["perfect had never began -> begun"]);
     assert.deepEqual(findingsOf("This post shows how we had took the cache offline."), ["perfect had took -> taken"]);
     assert.deepEqual(findingsOf("In March, the board had took a vote."), ["perfect had took -> taken"]);
+    assert.deepEqual(findingsOf("The data indicated that costs had risen and that the error rate had showed some signs of falling."), [
+      "perfect had showed -> shown",
+    ]);
   });
 
   it("invalid: a past form after did or to", () => {

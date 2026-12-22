@@ -40,6 +40,7 @@ const JOINED = /[\p{L}\p{N}-]/u;
 /** 前の語に付いて書く短い形（we've）。 */
 const CLITIC = /^['’]/u;
 const AUXILIARY_CHAIN = ["adverb", "modal", "have", "do"];
+const COORDINATORS: ReadonlySet<string> = new Set(["and", "but", "or"]);
 const GOVERNOR_CHAIN = [...AUXILIARY_CHAIN, "be"];
 
 const lower = (token: Token): string => token.surface.toLowerCase();
@@ -88,9 +89,17 @@ const nounPhraseStart = (tokens: readonly Token[], head: number): number | undef
 const subjectStart = (tokens: readonly Token[], at: number, lists: AuxiliaryLists): number | undefined =>
   inGroup(lists, "subject", tokens[at]) ? at : nounPhraseStart(tokens, at);
 
-/** 主語の前で節が始まるか: 文の頭、開きの記号、節を開く接続の語。 */
-const opensClause = (previous: Token | undefined, lists: AuxiliaryLists): boolean =>
-  previous === undefined || OPENING_MARKS.has(previous.surface) || inGroup(lists, "boundary", previous);
+/** that が節を開くのは、動詞の後ろと、それを並べる and / but / or の後ろ（indicated that …, and that）。名詞の後ろの that は目的語の抜けた節（the money that he had went）。 */
+const isComplementThat = (tokens: readonly Token[], at: number): boolean => {
+  const before = tokens[at - 1];
+  return tokens[at]?.surface === "that" && (before?.pos === "VERB" || COORDINATORS.has(before?.surface ?? ""));
+};
+
+/** 主語の前で節が始まるか: 文の頭、開きの記号、節を開く接続の語、動詞の後ろの that。 */
+const opensClause = (tokens: readonly Token[], start: number, lists: AuxiliaryLists): boolean => {
+  const previous = tokens[start - 1];
+  return previous === undefined || OPENING_MARKS.has(previous.surface) || inGroup(lists, "boundary", previous) || isComplementThat(tokens, start - 1);
+};
 
 /** at から前へ、助動詞と副詞の列（would have、will soon）を越えた位置。 */
 const beforeChain = (tokens: readonly Token[], at: number, lists: AuxiliaryLists, chain: readonly string[]): number => {
@@ -105,7 +114,7 @@ const beforeChain = (tokens: readonly Token[], at: number, lists: AuxiliaryLists
 const hasOpeningSubject = (tokens: readonly Token[], at: number, lists: AuxiliaryLists, chain: readonly string[]): boolean => {
   const head = beforeChain(tokens, at - 1, lists, chain);
   const start = head < 0 ? undefined : subjectStart(tokens, head, lists);
-  return start !== undefined && opensClause(tokens[start - 1], lists);
+  return start !== undefined && opensClause(tokens, start, lists);
 };
 
 /** to の前の語が to を取り、その語に節を開く主語があるか（we decided to、I was able to）。 */

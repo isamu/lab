@@ -9,7 +9,8 @@
 # group adverb: words that may stand between the auxiliary and the verb (had never went, can't took).
 # group subject: subject pronouns.
 # group boundary: words that open a clause before its subject; that, which, who and what are left out, as they open a clause
-# whose object may have moved (the money that he had went). How, why and where never stand for the object.
+# whose object may have moved (the money that he had went); that after a verb (indicated that) opens a clause, and the
+# detector reads it there. How, why and where never stand for the object.
 id: auxiliary-context
 language: en
 entries:
