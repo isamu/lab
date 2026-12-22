@@ -18206,7 +18206,7 @@
         },
         "business": {
           "documents": 39,
-          "fired": 1
+          "fired": 2
         },
         "docs": {
           "documents": 10,
@@ -18230,8 +18230,8 @@
         }
       },
       "bench": {
-        "planted": 2,
-        "found": 2,
+        "planted": 4,
+        "found": 4,
         "falseAlarms": 0
       }
     },
