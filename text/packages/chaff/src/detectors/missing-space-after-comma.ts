@@ -1,5 +1,6 @@
 import type { Detector, Finding } from "../plugin.ts";
 import { quoteAround } from "./quote-around.ts";
+import { tightAbbreviationColonsIn } from "./tight-abbreviation-colon.ts";
 
 // A comma between two words with no space after it ("address,and"): a slip in English prose. A run of values joined by
 // commas ("blue,black,brown"), and anything inside an address, a path or an assignment, is data, not prose.
@@ -43,12 +44,14 @@ export const tightCommasIn = (text: string): TightComma[] =>
 
 export const missingSpaceAfterComma: Detector = (doc): Finding[] => {
   const text = doc.prose ?? doc.source;
-  return tightCommasIn(text).map((comma) => ({
+  const findingOf = (mark: TightComma, variant?: string): Finding => ({
     rule: "",
     severity: "warning",
     line: 0,
     column: 0,
-    quote: quoteAround(text, comma.offset, comma.offset + 1),
-    values: { written: comma.written, offset: comma.offset },
-  }));
+    quote: quoteAround(text, mark.offset, mark.offset + 1),
+    values: { written: mark.written, offset: mark.offset },
+    ...(variant === undefined ? {} : { variant }),
+  });
+  return [...tightCommasIn(text).map((comma) => findingOf(comma)), ...tightAbbreviationColonsIn(text).map((colon) => findingOf(colon, "colon"))];
 };
