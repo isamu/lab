@@ -7,7 +7,7 @@ const QUOTED = /["“「](?<quoted>[A-Z][A-Z0-9]*)(?:-[A-Z0-9]+)?["”」]/gu;
 /** Whether the letters come in order from the word, starting with its first letter, and are shorter than it. */
 const drawnFrom = (letters: string, word: string): boolean => {
   if (letters.length < 2 || letters.length >= word.length || letters[0] !== word[0]) return false;
-  const rest = [...letters.slice(1)];
+  const rest = Array.from(letters.slice(1));
   return rest.reduce((from, letter) => (from < 0 ? from : word.indexOf(letter, from) + 1 || -1), 1) > 0;
 };
 
