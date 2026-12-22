@@ -83,6 +83,11 @@ describe("known-misspelling: よくある書き誤り", () => {
     assert.deepEqual(misspelt("寺で名号を唱える。第一保証人と第二保証人を立てる。自家用自動車と自家用車。公益財団法人と公共施設。"), []);
   });
 
+  it("打ち消しの「ない」と「ず」の重なり", () => {
+    assert.deepEqual(misspelt("候補の数はそれほど増えないず、覚えやすい。"), ["「ないず」は「ず」の書き誤りです"]);
+    assert.deepEqual(misspelt("候補の数はそれほど増えず、覚えやすい。少ないずつ増やす。危ないずれの道も通る。"), []);
+  });
+
   it("和文に引いた英語の画面表記", () => {
     assert.deepEqual(misspelt("設定の Denger Zone を開く。"), ["「Denger」は「Danger」の書き誤りです"]);
     assert.deepEqual(misspelt("設定の Danger Zone を開く。Denger 氏の資料を読む。"), []);
@@ -239,6 +244,13 @@ describe("correctionIn: 書いた字のどこをどう直すか", () => {
     assert.deepEqual(correctionIn("alot", "alot", editBetween("alot", "a lot"), [4]), { matched: "alot", suggestion: "a lot" });
     assert.deepEqual(correctionIn("ab", "ab", editBetween("ab", "xab"), [1, 2]), { matched: "a", suggestion: "xa" });
     assert.deepEqual(correctionIn("ab", "ab", editBetween("ab", "xab"), [0, 2]), { matched: "", suggestion: "x" });
+  });
+
+  it("頭を消すだけの組は、消す語と次の語を指す", () => {
+    const edit = editBetween("ないず", "ず");
+    assert.deepEqual(correctionIn("ないず", "ないず", edit, [2, 3]), { matched: "ないず", suggestion: "ず" });
+    assert.deepEqual(correctionIn("ないず", "ないず", edit, [3]), { matched: "ないず", suggestion: "ず" });
+    assert.deepEqual(correctionIn("ですす", "ですす", editBetween("ですす", "です"), [2, 3]), { matched: "ですす", suggestion: "です" });
   });
 
   it("empty and odd inputs do not throw", () => {
