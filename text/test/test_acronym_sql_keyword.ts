@@ -28,7 +28,7 @@ const countable = (word: string): boolean => word.length <= MAX_COUNTED_LETTERS;
     it("語彙表があり、語は大文字だけ", () => {
       const keywords = keywordsOf(adapter);
       assert.ok(keywords.includes("VIEW"));
-      ["CAST", "CALL", "ROLE", "NULL"].forEach((word) => assert.ok(keywords.includes(word), word));
+      ["CAST", "CALL", "ROLE", "NULL", "ASOF"].forEach((word) => assert.ok(keywords.includes(word), word));
       assert.deepEqual(
         keywords.filter((word) => !/^[A-Z]+$/u.test(word)),
         [],
