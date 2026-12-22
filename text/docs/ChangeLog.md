@@ -2,6 +2,41 @@
 
 Newest first.
 
+## 1.6.1 — 2026-12-22
+
+Fixes from reading real documents in isamu/chaff-corpus: misses that a machine can decide are now reported (an English
+run of sections that ends past the document, an unclosed bracket in a table cell, a few known wrong phrases and
+headings with a misspelling), and fewer false positives for English acronyms, the distance between a Japanese topic
+and its predicate, and the の of 別の. @chaffjs/lang-en moves to 0.56.1 and @chaffjs/lang-ja to 0.59.1.
+
+📦 [`chaffjs@1.6.1`](https://www.npmjs.com/package/chaffjs/v/1.6.1) ·
+[`@chaffjs/lang-en@0.56.1`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.56.1) ·
+[`@chaffjs/lang-ja@0.59.1`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.59.1)
+
+### Fewer misses
+
+- dangling-reference reads the end of an English run of sections written with "through" ("Sections 1 through 9") and
+  reports it when the document has no such section (#3306).
+- unbalanced-bracket pairs the brackets of each table cell (#3307).
+- nonstandard-word reports "first-come, first-serve" and "regardless if" (#3308).
+- misconversion and known-misspelling read headings (#3309).
+- orthographic-variant compares katakana spellings in headings (#3310).
+- idiom-misuse knows 「有無に問わず」 and similar forms, and reads headings (#3311).
+- redundant-expression knows 「明確に明記」 (#3312).
+- humble-for-others knows more ご〜してください forms (「ご参照してください」) and now runs in technical documents (#3313).
+
+### Fewer false positives
+
+- undefined-acronym:
+  - reads letters whose full name stands before a bracket that holds a little more than the letters (a number, a short
+    prefix, a defined short name, more words after a comma), or two names paired across a slash (#3292);
+  - leaves capitals that are not an acronym: an article in a capitalised heading, a street's compass point before the
+    city, a product name the document also writes in mixed case, and the word LOGO (#3293).
+- topic-predicate-distance stops counting where brackets, a row of topics each with its value, 〜とされ、, a clause with
+  a topic of its own, a question about the topic, a restated topic, or a polite reason before a request close the
+  topic's clause (#3294).
+- no-doubled-joshi does not count the の of 別の as a nesting link (#3295).
+
 ## 1.6.0 — 2026-12-19
 
 Two new signs of generated blog posts: an opening that guesses what the reader has met, and a Japanese summary that
