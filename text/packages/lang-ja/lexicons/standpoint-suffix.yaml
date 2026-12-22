@@ -1,0 +1,6 @@
+# 法令や制度の名前の後ろに付いて、「その定めでは」を言う語（旧金融先物取引法上、個人情報保護制度上）。max-kanji-continuous は、
+# 漢字の連なりの尻にこの語があり、その前が法令・制度の名前（fixed-name-ending で閉じる）なら、この語を名前の外として数えない。
+id: standpoint-suffix
+language: ja
+entries:
+  - pattern: 上

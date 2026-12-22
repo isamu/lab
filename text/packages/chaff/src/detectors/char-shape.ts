@@ -2,7 +2,8 @@ import type { Detector, DetectorOptions, DocumentProfile, Finding, ProseDocument
 import { compacted } from "./gram-place.ts";
 import { leadingCounter, trailingOrdinals, trailingPrefix, trailingQuantity } from "./counter-edge.ts";
 import { trailingAddressee, type AddresseeSuffix } from "./addressee-edge.ts";
-import { trailingDecision } from "./decision-edge.ts";
+import { isNamedEntry, isOfficialTitle, trailingAfterName } from "./name-tail-edge.ts";
+import { definesInBracket } from "./bracket-definition.ts";
 import { leadingPrefix, trailingTitle, type AddresseeWords } from "./addressee-title-edge.ts";
 import {
   followsForm,
@@ -144,6 +145,10 @@ type NameWords = ContextWords & {
   readonly eras: readonly string[];
   /** 会議や組織が決めたことを言う語（決定、決議）。組織の語で閉じる名前の尻にあれば、名前の後ろに付いた語。 */
   readonly decisions: readonly string[];
+  /** 法令・制度の名前の後ろで「その定めでは」を言う語（上）。法令の名前の尻にあれば、名前の後ろに付いた語。 */
+  readonly standpoints: readonly string[];
+  /** 語のすぐ後ろの括弧でその語を定義する文の終わり（をいう）。 */
+  readonly definitions: readonly string[];
 };
 
 /** 1 つの文書で連なりを読むのに要るもの。titled は、文書の中で題として置かれた名前（titledNames）。 */
@@ -193,15 +198,6 @@ const isTitle = (tokens: readonly Token[], span: Span, text: string, placed: boo
   return endsInTitle(run, context.words.title) && (placed || isTitledName(text, context.titled) || context.repeated.has(text));
 };
 
-/** 宛名の行（各国公私立高等専門学校長、…協会会長 殿）: 連なりが行の頭にあり、後ろは空白と宛先に付く語だけ。 */
-const isAddresseeLine = (run: KanjiRun, words: NameWords): boolean => {
-  const after = run.after?.trim();
-  return after !== undefined && (after === "" || words.addressee.includes(after));
-};
-
-/** 宛名の行か、名前の並びの 1 項目。どちらも役職を付けた名前を 1 つずつ並べたもので、尻の役職は名前の外。 */
-const isNamedEntry = (run: KanjiRun, words: NameWords): boolean => run.listItem || isAddresseeLine(run, words);
-
 /** 尻の外す語: 数に付く接頭の語か条や項の番号か宛先に付く語と、宛名の行ならその前の役職（日本博物館協会会長殿の「会長殿」）。 */
 const tailOf = (tokens: readonly Token[], run: KanjiRun, span: Span, words: NameWords): AddresseeSuffix | undefined => {
   const prefix = trailingPrefix(tokens, span.end, run.text);
@@ -212,9 +208,11 @@ const tailOf = (tokens: readonly Token[], run: KanjiRun, span: Span, words: Name
         trailingConjunction(tokens, span.start, span.end, run.text) ??
         trailingAddressee(tokens, span.end, run.text, words.addressee) ??
         trailingAddressee(tokens, span.end, run.text, words.listSuffixes) ??
-        trailingDecision(tokens, span.end, run.text, words.decisions, words.organisation.units))
+        trailingAfterName(tokens, span, run.text, words))
       : { surface: prefix.surface, start: prefix.span.start };
-  const title = isNamedEntry(run, words) ? trailingTitle(run.text.slice(0, run.text.length - (suffix?.surface.length ?? 0)), words.addressees) : undefined;
+  const title = isNamedEntry(run, words.addressee)
+    ? trailingTitle(run.text.slice(0, run.text.length - (suffix?.surface.length ?? 0)), words.addressees)
+    : undefined;
   if (title === undefined) return suffix;
   return { surface: title + (suffix?.surface ?? ""), start: (suffix?.start ?? span.end) - title.length };
 };
@@ -239,7 +237,7 @@ const measuredOf = (tokens: readonly Token[], run: KanjiRun, span: Span, words: 
   const tail = tailOf(tokens, run, span, words);
   const name = run.text.slice(0, run.text.length - (tail?.surface.length ?? 0));
   const { head, prefix } = headOf(tokens, run, span, name, words);
-  const keptHead = prefix !== undefined && !isNamedEntry(run, words) ? prefix.surface : "";
+  const keptHead = prefix !== undefined && !isNamedEntry(run, words.addressee) ? prefix.surface : "";
   return { rest: { start: head?.span.end ?? span.start, end: tail?.start ?? span.end }, text: name.slice(head?.surface.length ?? 0), keptHead };
 };
 
@@ -260,6 +258,7 @@ const measuredRun = (tokens: readonly Token[] | undefined, run: KanjiRun, contex
   const organisation = context.words.organisation;
   const formBefore = rest.start === run.span.start && (followsForm(run.before, organisation.forms) || followsUnit(run.before, organisation.units));
   if (isPlaceName(tokens, rest, context.words, formBefore) || isTitle(tokens, rest, text, run.placed, context)) return "";
+  if (isOfficialTitle(tokens, rest, text, context.words.addressees, (cut, name) => isPlaceName(cut, name, context.words, formBefore))) return "";
   if (rest.end === run.span.end && isDottedName(tokens, rest, run, organisation, formBefore)) return "";
   return longestUnknown(tokens, rest, keptHead, context);
 };
@@ -361,6 +360,8 @@ const nameWordsOf = (doc: ProseDocument): NameWords => {
     noticeEndings: patterns("notice-title-ending"),
     eras: patterns("calendar-era"),
     decisions: patterns("decision-suffix"),
+    standpoints: patterns("standpoint-suffix"),
+    definitions: patterns("bracket-definition-ending"),
   };
 };
 
@@ -382,7 +383,7 @@ const contextOf = (doc: ProseDocument, options: DetectorOptions): RunContext => 
       ...labelNames(runs),
     ]),
     closingTerms: repeatedTerms(repeated, MIN_TERM_LENGTH, options.limit),
-    presented: new Set(runs.flatMap(({ run }) => (run.quoted || run.label ? [run.text] : []))),
+    presented: new Set(runs.flatMap(({ run }) => (run.quoted || run.label || definesInBracket(run.next, words.definitions) ? [run.text] : []))),
     headwords: isHeadwordGenre(options),
     maxKnownWords: Math.max(options.limit, ...[...words.knownWords].map((word) => [...word].length)),
   };

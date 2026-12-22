@@ -134,7 +134,7 @@ describe("max-kanji-continuous と names", () => {
   });
 
   it("invalid: 名前の一部だけが本文にあっても、名前として扱わない", () => {
-    assert.deepEqual(kanjiWords("個人情報保護委員事務局総務課長に届ける。", ["個人情報保護委員会"]), ["個人情報保護委員事務局総務課長"]);
+    assert.deepEqual(kanjiWords("個人情報保護委員事務局総務課長補佐に届ける。", ["個人情報保護委員会"]), ["個人情報保護委員事務局総務課長補佐"]);
   });
 });
 

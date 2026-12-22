@@ -26,7 +26,7 @@ const KANJI_TEN = "十";
 const TEN = 10;
 
 /** 一 … 九十九. */
-const kanjiValue = (text: string): number | undefined => {
+export const kanjiValue = (text: string): number | undefined => {
   const [tens = "", ones = ""] = text.includes(KANJI_TEN) ? text.split(KANJI_TEN) : ["", text];
   const writtenTens = tens === "" ? 1 : KANJI_DIGITS[tens];
   const tensValue = text.includes(KANJI_TEN) ? writtenTens : 0;
