@@ -109,12 +109,17 @@ const cleftFollows = (tokens: readonly Token[], at: number, last: number): boole
 /** が of contrast and a comma. */
 const isGa = (tokens: readonly Token[], at: number): boolean => tokens[at]?.surface === "が" && tokens[at].pos === "SCONJ" && isComma(tokens[at + 1]);
 
+/** 〜かもしれず、: the negative's continuing form and a comma. */
+const isNegativeContinuing = (tokens: readonly Token[], at: number): boolean =>
+  tokens[at]?.surface === "ず" && tokens[at].pos === "AUX" && isComma(tokens[at + 1]);
+
 /**
  * 〜であり、北の倉庫では、… / 〜に書き込まれるが、図書館では、… / 〜工夫であり、…大切にされるのは、…: another place, or a cleft, is the topic
- * of the rest. 〜布であり、日の光との関係では…布である says two things of one topic.
+ * of the rest. After 〜かもしれず、 only a cleft counts. 〜布であり、日の光との関係では…布である says two things of one topic.
  */
 const closesBeforeOtherFrame = (tokens: readonly Token[], topic: number, at: number, last: number): boolean => {
   const continues = isCopulaContinuing(tokens, at);
+  if (isNegativeContinuing(tokens, at) && !newTopicAfter(tokens, topic, at)) return cleftFollows(tokens, at, last);
   if ((!continues && (!isGa(tokens, at) || isPoliteGa(tokens, at))) || newTopicAfter(tokens, topic, at)) return false;
   if (continues && cleftFollows(tokens, at, last)) return true;
   return placeTopicFollows(tokens, at + 1, last) && !(continues && endsOnCopulaOrBeing(tokens, last));
