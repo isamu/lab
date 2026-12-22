@@ -314,6 +314,11 @@ keep_on:
   technical (en): "Sentence length is a core readability check, and English technical prose is where long sentences cost the reader most."
 ```
 手で同じ形に書いても、その言語でだけ止まります。
+文体の癖ではなく誤りを指摘するルールは、`keep_severity` に理由を書けます。人の文書に出る割合が線を越えて、測った結果が info に下げるところでも、自分の重さのまま動きます（bench と group ごとの止めは変わりません）。
+
+```yaml
+keep_severity: "Reports grammar mistakes; a human document's real slip is not a style habit."
+```
 要るもの（送ったメールのヘッダー、見出し、二つ目のファイル）が無くてルールが動かなかった文書は数えません。そのため文書が足りる group が無くなったときは、ルールの `status` はそのままで、`corpus/rules-measure.json` の `skipped` に、動かなかった文書の数と理由が書かれます。
 ルールの置き場所が `corpus/rules-measure.json` の測った結果と合わなくなると、`yarn test` が止まります。
 
