@@ -1,6 +1,7 @@
 import type { Detector, Finding, Lexicon, Token } from "../plugin.ts";
 import { isPartOfAddress } from "./address-word.ts";
 import { isPartOfLongerWord } from "./doubled-word.ts";
+import { modalVerbAt } from "./agreement-modal.ts";
 
 /**
  * 語の形が合っていない（a significant changes / one of the most important feature / Your can check）。
@@ -33,7 +34,7 @@ export type AgreementLists = {
 };
 
 export type Slip = {
-  readonly variant: "number" | "possessive" | "determiner" | "conjunct";
+  readonly variant: "number" | "possessive" | "determiner" | "conjunct" | "modal";
   readonly first: Token;
   readonly last: Token;
   readonly word: string;
@@ -249,6 +250,14 @@ const conjunctSlipAt = (source: string, tokens: readonly Token[], at: number, li
   return { ...slipOf("conjunct", source, to, noun), verb: meant };
 };
 
+const modalSlipAt = (source: string, tokens: readonly Token[], at: number): Slip | undefined => {
+  const verbAt = modalVerbAt(tokens, at);
+  const span = verbAt === undefined ? [] : tokens.slice(at, verbAt + 1);
+  const [first, last] = [span[0], span.at(-1)];
+  if (first === undefined || last === undefined || !joinedBySpace(source, span)) return undefined;
+  return slipOf("modal", source, first, last);
+};
+
 export const agreementIn = (source: string, tokens: readonly Token[], lists: AgreementLists): Slip[] =>
   tokens.flatMap((_, at) => {
     const slip =
@@ -256,7 +265,8 @@ export const agreementIn = (source: string, tokens: readonly Token[], lists: Agr
       possessiveSlipAt(source, tokens, at, lists) ??
       misnumberedAt(source, tokens, at, lists) ??
       doubledDeterminerAt(source, tokens, at, lists) ??
-      conjunctSlipAt(source, tokens, at, lists);
+      conjunctSlipAt(source, tokens, at, lists) ??
+      modalSlipAt(source, tokens, at);
     return slip === undefined ? [] : [slip];
   });
 
