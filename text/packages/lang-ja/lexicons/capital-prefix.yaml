@@ -1,0 +1,11 @@
+# 大文字で書いてハイフンで略語に付ける接頭辞（NON-COGS、ANTI-SLAPP）。undefined-acronym は、後ろの略語が単独でも現れるとき
+# 繋いだ語ではなく後ろの略語を数える。大文字小文字を問わず照らす。
+id: capital-prefix
+language: ja
+entries:
+  - pattern: non
+  - pattern: anti
+  - pattern: pre
+  - pattern: post
+  - pattern: semi
+  - pattern: multi

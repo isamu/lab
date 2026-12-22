@@ -150,6 +150,16 @@ describe("orthographic-variant: 番号を付けて引いた法令の題名", () 
   });
 });
 
+describe("orthographic-variant: 番号の無い「〜に関する法律」の題名", () => {
+  it("「〜に関する法律」で閉じる題名は、番号や括弧が無くてもその法令の書き方", () => {
+    assert.deepEqual(findingsOf("# 規則\n\n手続きを行う。手続きが済む。手続きを確かめる。\n\n* 行政手続の簡素化に関する法律に定める書類を出す。\n"), []);
+  });
+
+  it("題名の外の書き方は今までどおり比べる", () => {
+    assert.equal(findingsOf("# 規則\n\n手続きを行う。手続きが済む。手続きを確かめる。\n\n* 行政手続を簡素にする。\n").length, 1);
+  });
+});
+
 describe("orthographic-variant: 施設や組織の名前", () => {
   it("名前を閉じる語（園、センター）で終わる名詞の連なりの中の語は、名前の書き方", () => {
     assert.deepEqual(findingsOf("# 議事録\n\nこども動物園は人気がある。子どもが遊ぶ。子どもの声がする。子どもの数が増えた。\n"), []);

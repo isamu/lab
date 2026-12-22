@@ -10,7 +10,8 @@
       "version-mismatch": "1/1",
       "heading-command": "1/1",
       "date-weekday": "1/1",
-      "broken-anchor": "1/1"
+      "broken-anchor": "1/1",
+      "verb-after-have": "1/1"
     }
   },
   "clean": []

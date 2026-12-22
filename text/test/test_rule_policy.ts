@@ -21,7 +21,8 @@ import {
   type RuleMeasure,
 } from "../scripts/rules-measure-score.ts";
 import { MEASURED, measuredOffsOf, withInfoAtNormal, withMeasuredOffs, withStatus } from "../scripts/rules-apply.ts";
-import { applyMeasurement, policyProblems, readMeasurement } from "../scripts/rules-measure-files.ts";
+import { keepSeverityOf } from "../scripts/keep-severity.ts";
+import { applyMeasurement, keepSeverity, policyProblems, readMeasurement } from "../scripts/rules-measure-files.ts";
 import { parseGenres } from "../packages/chaff/src/genre-parse.ts";
 import type { RuleDefinition } from "../packages/chaff/src/plugin.ts";
 import { loadRules } from "../packages/chaff/src/rule-load.ts";
@@ -72,8 +73,35 @@ describe("standingOf", () => {
     assert.deepEqual(standingOf(RULE, undefined, NONE), { kind: "experimental" });
   });
 
+  it("keep_severity があれば、一割を超えても自分の段で動く。bench の条件と group を止める判断は変わらない", () => {
+    assert.equal(standingOf(RULE, measured({ business: group(3) }), NONE, [], [], true).kind, "normal");
+    assert.equal(standingOf(RULE, measured({ business: group(3) }), NONE, [], [], false).kind, "info");
+    assert.equal(standingOf(RULE, measured({ business: group(0) }, { bench: { planted: 3, found: 3, falseAlarms: 1 } }), NONE, [], [], true).kind, "info");
+    assert.deepEqual(standingOf(RULE, measured({ legal: group(11), business: group(3) }), NONE, [], [], true), { kind: "normal", off: ["legal"] });
+  });
+
   it("意味を読む rule（L4）は chaff test のもの。ここでは決めない", () => {
     assert.deepEqual(standingOf({ ...RULE, layer: "L4" }, measured({ business: group(20) }), NONE), { kind: "judge" });
+  });
+});
+
+describe("keep_severity in a rule file", () => {
+  it("keeps the severity when it gives a reason, and is absent when the field is", () => {
+    assert.equal(keepSeverityOf("x", "Reports grammar mistakes."), true);
+    assert.equal(keepSeverityOf("x", undefined), false);
+    assert.equal(keepSeverityOf("x", null), false);
+  });
+
+  it("refuses an empty reason and anything that is not a reason", () => {
+    assert.throws(() => keepSeverityOf("x", ""), /keep_severity needs a reason/u);
+    assert.throws(() => keepSeverityOf("x", " "), /keep_severity needs a reason/u);
+    assert.throws(() => keepSeverityOf("x", true), /keep_severity needs a reason/u);
+    assert.throws(() => keepSeverityOf("x", { business: "why" }), /keep_severity needs a reason/u);
+  });
+
+  it("reads the committed keep_severity of the rule files", () => {
+    assert.equal(keepSeverity("agreement-slip"), true);
+    assert.equal(keepSeverity("max-sentence-length"), false);
   });
 });
 

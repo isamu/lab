@@ -58,6 +58,7 @@ extra_word_lists:
     lettered-label,
     era,
     search-operator,
+    capital-prefix,
   ]
 uses: [pos]
 severity: info
