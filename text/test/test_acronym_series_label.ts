@@ -23,12 +23,15 @@ describe("seriesLabelSpans", () => {
     ["英字の頭を持つ区切り", "- XRIN 0693-XC139", ["XRIN 0693-XC139"]],
     ["点で終わる略しを挟む", "[FR Doc. 2026-16371 Filed 8-11-26; 8:45 am]", ["FR Doc. 2026-16371"]],
     ["年で始まる長い通し番号", "under EO 2026-16371 rules", ["EO 2026-16371"]],
+    ["発行元の略語の後ろの、区切りの無い番号", "the report (QPVA IR 8123) says", ["IR 8123"]],
   ].forEach(([form, text, labels]) => {
     it(`valid: ${String(form)}`, () => assert.deepEqual(labelsIn(String(text)), labels));
   });
 
   [
     ["区切りの無い番号", "the RFC 9110 text and the EO 14028 order"],
+    ["発行元の後ろでも年や短い番号", "the QPVA IR 2024 plan and the QPVA IR 12 list"],
+    ["発行元が小文字を含む", "the Qpva IR 8123 report"],
     ["版の番号（. で区切る）", "the SDK 3.1 release"],
     ["年の範囲", "the FY 2024-25 budget and the NFL 1999-2000 season"],
     ["略しを挟んだ年の範囲", "the FY No. 2024-25 budget"],
@@ -63,6 +66,10 @@ describe("undefined-acronym と文書番号", () => {
 
   it("en: 番号の外の SP は数える", () => {
     assert.deepEqual(reportedAcronyms(en, "# Notes\n\nThe SP 800-61 guide applies. The SP signs it.\n"), ["SP"]);
+  });
+
+  it("en: 発行元の略語と番号の間の IR は数えず、発行元は数える", () => {
+    assert.deepEqual(reportedAcronyms(en, "# Notes\n\nThe guide (QPVA IR 8123) sets the rules.\n"), ["QPVA"]);
   });
 
   it("en: 範囲の前の SRE は数える", () => {
