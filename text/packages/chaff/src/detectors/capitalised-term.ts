@@ -381,6 +381,9 @@ const nameCues = (input: CapitalisedInput, joiners: ReadonlySet<string>): NameCu
   };
 };
 
+/** A word of a name list as the list writes it: a plural entry names only in the plural (Terms names a document; a Renewal Term is a period). */
+const asListed = (word: string): string => word.toLowerCase();
+
 const holdsAnyForm = (text: string, forms: ReadonlySet<string>): boolean => partsOf(text).some((part) => formsOf(part).some((form) => forms.has(form)));
 
 /**
@@ -396,9 +399,9 @@ export const capitalisedTerms = (input: CapitalisedInput): CapitalisedTerm[] => 
   const near = nearIn(input.source);
   const isName = nameCues(input, joiners);
   const divisions = new Set(input.words.divisions.flatMap(formsOf));
-  const known = new Set([...input.defined.map((definition) => definition.term), ...input.named, ...input.words.names].flatMap(formsOf));
+  const known = new Set([...[...input.defined.map((definition) => definition.term), ...input.named].flatMap(formsOf), ...input.words.names.map(asListed)]);
   const isKnown = (term: string): boolean => partsOf(term).some((part) => writtenFormsOf(part).some((form) => known.has(form)));
-  const nameWords = new Set(input.words.nameEnds.flatMap(formsOf));
+  const nameWords = new Set(input.words.nameEnds.map(asListed));
   const carriers = new Set([...input.words.joiners, ...input.words.tailJoiners]);
   const tailSmall = { carriers, all: new Set([...carriers, ...input.words.articles]) };
   const uses = input.sentences.flatMap((tokens) => {
