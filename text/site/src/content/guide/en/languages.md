@@ -87,6 +87,7 @@ These read parts of speech:
 | `no-doubled-joshi` | Chains of 「の」, as in 「弊社の新製品の販売の計画」 |
 | `taigen-dome-in-prose` | Runs of sentences that end on a noun, in running text |
 | `honorific-for-own-side` | An honorific verb used for the writer's own side (私がご覧になりました, 弊社の担当者がお越しになります) |
+| `particle-slip` | An object marked with を that no verb takes (英語を会話ができる) |
 | `stray-space` | A space inside a phrase (「こころさんが 払った」, 「確認 しました」) |
 
 `stray-space` also accepts spacing every phrase (分かち書き) as a way of writing.

@@ -1,0 +1,48 @@
+id: particle-slip
+layer: L3
+status: stable
+how_to_find: particle-slip
+requires: [pos]
+languages: [ja]
+severity: warning
+
+name:
+  ja: 助詞の書き損じ
+  en: Japanese particle slip
+
+why:
+  ja: 「英語を会話ができる」のように、「を」で受けた語を受ける動詞が無いまま「〜ができる」で終わる文は、「英語の会話ができる」と「英語を会話できる」の二つの書き方が混ざった跡です。読み手はつまずき、急いで書いた文書に見えます。品詞解析で形が一通りに決まる並びだけを数えます。
+  en: A Japanese sentence that marks an object with を and then ends in 〜ができる (英語を会話ができる) has no verb left to take the object. It mixes two ways of saying it (英語の会話ができる, 英語を会話できる), and the reader stumbles. Only sequences the morphological analyser reads one way are counted.
+
+message:
+  ja: 「{word}」で、「を」で受けた語を受ける動詞がありません
+  en: '"{word}" marks an object with を that no verb takes'
+
+messages:
+  wo-ga-dekiru:
+    ja: 「{word}」で、「を」で受けた語を受ける動詞がありません
+    en: '"{word}" marks an object with を that no verb takes'
+
+how_to_fix:
+  ja: 「を」を「の」にするか（英語の会話ができる）、「が」を消して動詞にしてください（英語を会話できる）。
+  en: Change を to の (英語の会話ができる), or drop が so the noun becomes a verb (英語を会話できる).
+
+levels: { strict: error, normal: warning, relaxed: info }
+
+use_for: [blog, business, technical, legal, docs, academic, literature, speech]
+off_for:
+  literature: "Length, rhythm, repetition and register are the author's choices in literature, and dialogue mixes styles. Only what one work can hold itself to runs: consistent spacing and commas, and numbering without gaps."
+  speech/transcript: "A transcript records what was said: its sentences, repeats and register are the speaker's, not the writer's to fix."
+
+group: slips
+summary:
+  ja: 「英語を会話ができる」のように、「を」で受けた語を受ける動詞が無い所
+  en: A Japanese object marked with を that no verb takes (英語を会話ができる)
+example:
+  ja:
+    before: 新しい担当者は英語を会話ができる。
+    after: 新しい担当者は英語の会話ができる。
+
+not_flagged:
+  ja: 「を」と「〜ができる」「〜が可能」のあいだが、動作を言う名詞（会話・確認）だけのときに限って見ます。動詞を挟んだ形（英語を話すことができる）、読点を挟んだ形（英語を、会話ができる人に）、鉤括弧で引いた言葉の中は見ません。
+  en: Only を followed directly by a noun of action (会話, 確認) and が with できる or 可能. A verb in between (英語を話すことができる), a comma in between, or words quoted in 「」 are not reported.
