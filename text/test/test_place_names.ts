@@ -99,6 +99,13 @@ describe("name-variant: 場所の名前の書き分け", () => {
     ]);
   });
 
+  it("a ranch written with an apostrophe the other mentions leave out (Burns Ranch and Burn's Ranch), in a heading too", () => {
+    const slip = ['"Burn\'s Ranch" is written "Burns Ranch" elsewhere in the document (case, width or punctuation)'];
+    assert.deepEqual(variants("Tours of Burns Ranch start at nine. Burns Ranch closes in July. Buy tickets for Burn's Ranch early.\n"), slip);
+    const heading = "# Visits\n\nTours of Burns Ranch start at nine. Burns Ranch closes in July.\n\n#### Why are tickets for Burn's Ranch tours scarce?\n\nThey sell out.\n";
+    assert.deepEqual(variants(heading), slip);
+  });
+
   it("other numbers, other names and a name at the start of a sentence are different places or the same one", () => {
     assert.deepEqual(variants("Walk along 1st Street. Turn at 1st Street, then cross 2nd Street.\n"), []);
     assert.deepEqual(variants("Lunch is in North Hall. North Hall seats forty. Dinner is in South Hall.\n"), []);
