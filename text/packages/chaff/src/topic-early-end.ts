@@ -52,11 +52,19 @@ const nameTopicAt = (tokens: readonly Token[], comma: number): boolean => {
 const outsideBrackets = (tokens: readonly Token[]): readonly Token[] =>
   tokens.filter((token, at) => opened([token]) === 0 && opened(tokens.slice(0, at)) === 0);
 
-/** 来館者は三千人（…）、貸出は四万冊、…となりました: a row of topics, each with its value straight after it. 私は今日、 names a time, not a value. */
+/** A prefix bound to the word after it (計 in 計1億円): the tagger reads it as a bound adjective. */
+const isBoundPrefix = (token: Token): boolean => token.pos === "ADJ" && token.features?.["Bound"] === "Yes";
+
+/**
+ * 来館者は三千人（…）、貸出は四万冊、…となりました: a row of topics, each with its value straight after it, a prefix may lead the
+ * value (計204万円). 私は今日、 names a time, not a value.
+ */
 const closesWithItsValue = (tokens: readonly Token[], topic: number, at: number): boolean => {
   if (!isComma(tokens[at + 1]) || !nameTopicAt(tokens, at + 1)) return false;
   const value = outsideBrackets(tokens.slice(topic + 1, at + 1));
-  return value.length > 0 && value.every((token) => NOMINAL.has(token.pos) || token.pos === "NUM") && value.at(-1)?.features?.["Adverbial"] !== "Yes";
+  const isValueWord = (token: Token, index: number): boolean =>
+    NOMINAL.has(token.pos) || token.pos === "NUM" || (index === 0 && value.length > 1 && isBoundPrefix(token));
+  return value.length > 0 && value.every(isValueWord) && value.at(-1)?.features?.["Adverbial"] !== "Yes";
 };
 
 /** 春の来館者は三千人となり、…一年の来館者は一万人となりました: the topic becomes one thing, and a new topic becomes another at the end. */
