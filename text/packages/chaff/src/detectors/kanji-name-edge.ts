@@ -43,10 +43,15 @@ export const labelsLines = (text: string, start: number, end: number): boolean =
   return below.trim() !== "" && !HIRAGANA_HEAD.test(below) && holdsName(text, { start: lineStart, end: lineEnd }, start, end);
 };
 
-/** 連なりの前（before: 文の頭から連なりまで）が、空白を挟んだ法人格で終わるか（一般社団法人 全国銀行個人信用情報センター）。 */
+const HAS_KANJI = /[一-鿿]/u;
+
+/**
+ * 連なりの前（before: 文の頭から連なりまで）が、空白を挟んだ法人格で終わるか（一般社団法人 全国銀行個人信用情報センター）。
+ * 漢字の無い法人格（NPO）は連なりに入らないので、空白が無くても名前の前に立つ。
+ */
 export const followsForm = (before: string, forms: readonly string[]): boolean => {
   const trimmed = before.trimEnd();
-  return trimmed !== before && forms.some((form) => trimmed.endsWith(form));
+  return forms.some((form) => trimmed.endsWith(form) && (trimmed !== before || !HAS_KANJI.test(form)));
 };
 
 /** 組織の語の前に要る字数（organisation-run と同じ）。1 字なら普通の語の一部（本部、外部）。 */

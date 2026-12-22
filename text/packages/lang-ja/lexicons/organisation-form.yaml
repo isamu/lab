@@ -51,5 +51,7 @@ entries:
   - { pattern: 市町村, position: before }
   - { pattern: 市区町村, position: before }
   - { pattern: 区市町村, position: before }
+  # 英字の法人格。漢字の連なりの外に立ち、すぐ後ろの名前を組織の名前にする（NPO〜協議会）。
+  - { pattern: NPO, position: before }
   # 全国の単位で作る団体（全日本建設交運一般労働組合）。
   - { pattern: 全日本, position: before }
