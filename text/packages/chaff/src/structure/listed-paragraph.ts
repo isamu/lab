@@ -46,11 +46,11 @@ const markOf = (line: string): Mark | undefined => {
   return { indent: indentOf(line), number, dotted: LIST_MARK.test(line) || groups["t"] !== undefined, form };
 };
 
-/** 最初の印と同じ書き方で、番号が一つずつ続く印。字下げは見ない（①の行ごとに字下げが違う規程がある）。 */
-const numberedRun = (marks: readonly Mark[]): Mark[] => {
-  const form = marks[0]?.form;
-  return marks.filter((mark) => mark.form === form).reduce<Mark[]>((run, mark) => (mark.number === (run.at(-1)?.number ?? 0) + 1 ? [...run, mark] : run), []);
-};
+/** 書き方ごとに、番号が 1 から一つずつ続く印。字下げは見ない（①の行ごとに字下げが違う規程がある）。 */
+const numberedRun = (marks: readonly Mark[]): Mark[] =>
+  [...new Set(marks.map((mark) => mark.form))].flatMap((form) =>
+    marks.filter((mark) => mark.form === form).reduce<Mark[]>((run, mark) => (mark.number === (run.at(-1)?.number ?? 0) + 1 ? [...run, mark] : run), []),
+  );
 
 type Row = { readonly mark: Mark | undefined; readonly text: boolean };
 
@@ -68,7 +68,7 @@ const paragraphTest = (rows: readonly Row[]): ((mark: Mark) => boolean) => {
 };
 
 /**
- * 項ごとの号。号は項の中の最初の印と同じ書き方で、1, 2, 3 と続く印。その下の細目（号の中で 1 から数え直す「1.」）は号に数えない。
+ * 項ごとの号。号は項の中の印のうち、同じ書き方で 1, 2, 3 と続くもの。その下の細目（号の中で 1 から数え直す「1.」）は号に数えない。
  * anyDepth なら字下げを見ずに全部。木が号を読んだ条の字下げは揃っていないことがあり（①の行ごとに違う）、そこでは引ける番号を増やすだけに使う。
  */
 const itemsOf = (rows: readonly Row[], anyDepth: boolean): Map<number, Set<number>> => {

@@ -82,7 +82,7 @@ describe("listedArticles と isListedParagraph", () => {
     const article = { kind: "article", address: "2", attrs: {}, children: [], line: 1, span: { start: 0, end: source.length } } as const;
     return listedArticles([article], source);
   };
-  it("項ごとに、最初の号と同じ書き方で続く番号だけを読む", () => assert.deepEqual([...(listed().get("2")?.items.get(2) ?? [])], [1, 2]));
+  it("項ごとに、同じ書き方で 1 から続く番号だけを読む", () => assert.deepEqual([...(listed().get("2")?.items.get(2) ?? [])], [1, 2]));
   it("号の無い項は号を持たない", () => assert.equal(listed().get("2")?.items.get(1)?.size ?? 0, 0));
   it("項と号を引く", () => {
     assert.equal(isListedParagraph("2.2", listed()), true);
@@ -141,4 +141,18 @@ describe("字下げの揃わない①の号", () => {
     "④　第１号から第３号に当たり、改める見込みが無いとき。",
   );
   it("報告しない", () => assert.deepEqual(danglingTargets(ragged), []));
+});
+
+describe("字下げした「１．」の下の①の号", () => {
+  const indented = lines(
+    "第1条（目的）",
+    "１．この規則は、社員の休暇を定める。",
+    "第2条（休暇）",
+    "　　１．出勤した社員には、次のとおり休暇を与える。",
+    "①　入社の半年後に十日を与える。",
+    "②　その後は、第３号の基準日ごとに与える。",
+    "③　基準日は入社日とする。",
+    "２．前項にかかわらず、短時間の社員には別に定める。",
+  );
+  it("報告しない", () => assert.deepEqual(danglingTargets(indented), []));
 });
