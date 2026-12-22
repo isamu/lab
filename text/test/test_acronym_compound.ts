@@ -38,7 +38,7 @@ describe("undefined-acronym: - で繋いだ略語は 1 語", () => {
     assert.deepEqual(reportedAcronyms(en, "# Tests\n\nWe run RT-PCR and then PCR again."), ["RT-PCR", "PCR"]);
   });
 
-  it("invalid: 略語どうしを繋いだ語は、部品が単独で現れても繋いだ形で数える（一つの名前のことがある）", () => {
+  it("invalid: 略語どうしを繋いだ語は、部品が単独で現れても繋いだ形で数える（一つの名前のことがある。段落が 2 つを対で書くときは test_acronym_paired_compound.ts）", () => {
     assert.deepEqual(reportedAcronyms(en, "# Links\n\nThe QPV-KMS link joins the QPV gate and the KMS store."), ["QPV-KMS", "QPV", "KMS"]);
   });
 
