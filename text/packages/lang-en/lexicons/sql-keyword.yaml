@@ -1,5 +1,6 @@
-# Keywords of SQL (ISO/IEC 9075) written in capitals in the prose of a database document (a VIEW, the WHERE clause). They are
-# words, not abbreviations, so there is nothing to expand. DELETE is in http-method. Matched as written.
+# Keywords of SQL (ISO/IEC 9075, and the ASOF join of the engines that add it) written in capitals in the prose of a database
+# document (a VIEW, the WHERE clause). They are words, not abbreviations, so there is nothing to expand. DELETE is in http-method.
+# Matched as written.
 id: sql-keyword
 language: en
 entries:
@@ -30,3 +31,4 @@ entries:
   - pattern: CALL
   - pattern: ROLE
   - pattern: "NULL"
+  - pattern: ASOF

@@ -13,6 +13,8 @@ const TEXT_END = "](";
 const LINE_HEAD = /^[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?$/u;
 /** リンクの後ろに書いてよいもの: 行末までの空白と句読点。 */
 const LINE_TAIL = /^[ \t.,;。、]*(?:\n|$)/u;
+/** リンクのすぐ後ろの動画の長さ（(3:00)、(1:03:15)）。題名に添えた印で、書き手の言葉ではない。 */
+const RUNNING_TIME = /^[ \t]*\(\d{1,2}(?::[0-5]\d){1,2}\)/u;
 
 /** リンクの文字の範囲。[文字](行き先) の形で、行き先が外のページのものだけ。 */
 const externalTextOf = (source: string, link: Span): Span | undefined => {
@@ -26,7 +28,7 @@ const standsAlone = (source: string, link: Span): boolean => {
   const lineStart = source.lastIndexOf("\n", link.start - 1) + 1;
   const lineEnd = source.indexOf("\n", link.end);
   const tail = lineEnd === -1 ? source.slice(link.end) : source.slice(link.end, lineEnd + 1);
-  return LINE_HEAD.test(source.slice(lineStart, link.start)) && LINE_TAIL.test(tail);
+  return LINE_HEAD.test(source.slice(lineStart, link.start)) && LINE_TAIL.test(tail.replace(RUNNING_TIME, ""));
 };
 
 /** 1 行に 1 つ並べた外のページへのリンクの、文字の範囲。位置は source の上。 */
