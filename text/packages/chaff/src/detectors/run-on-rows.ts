@@ -119,7 +119,7 @@ export const prepositionRow: Row = (pieces, last, words) => {
 };
 
 /** The tagger reads a bare verb it does not know as a noun or an adjective (redeem, waive), so a guessed tag may be a verb too. */
-const isBareVerb = (token: Token | undefined): boolean => {
+export const isBareVerb = (token: Token | undefined): boolean => {
   if (token === undefined || token.lemma !== token.surface.toLowerCase() || isVerbal(token)) return false;
   return token.pos === "VERB" || token.features?.["AlsoVerb"] === "Yes" || (token.features?.["Guess"] === "Yes" && token.pos !== "PROPN");
 };
