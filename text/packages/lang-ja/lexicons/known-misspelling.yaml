@@ -165,3 +165,6 @@ entries:
     instead_of: ません
   - pattern: くださいい
     instead_of: ください
+  # 打ち消しが二重になった形。「ない」と「ず」が続く文法は無い（ならないず → ならず）
+  - pattern: ないず
+    instead_of: ず
