@@ -514,9 +514,9 @@
           "unjudged": 6
         },
         "ja": {
-          "correct": 26,
+          "correct": 38,
           "falsePositive": 0,
-          "documents": 6,
+          "documents": 7,
           "unjudged": 0
         }
       },
@@ -975,7 +975,7 @@
           "correct": 9,
           "falsePositive": 0,
           "documents": 5,
-          "unjudged": 5
+          "unjudged": 8
         }
       }
     },
@@ -3217,7 +3217,7 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 57
+          "unjudged": 91
         }
       },
       "speech": {
@@ -3302,10 +3302,10 @@
           "unjudged": 0
         },
         "ja": {
-          "correct": 63,
+          "correct": 68,
           "falsePositive": 1,
-          "documents": 23,
-          "unjudged": 82
+          "documents": 24,
+          "unjudged": 111
         }
       },
       "literature": {
@@ -3439,7 +3439,7 @@
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 0
+          "unjudged": 1
         }
       }
     },
@@ -4138,9 +4138,9 @@
           "unjudged": 5
         },
         "ja": {
-          "correct": 183,
+          "correct": 188,
           "falsePositive": 0,
-          "documents": 35,
+          "documents": 36,
           "unjudged": 16
         }
       },
@@ -5542,10 +5542,10 @@
       },
       "legal": {
         "ja": {
-          "correct": 37,
+          "correct": 43,
           "falsePositive": 3,
-          "documents": 11,
-          "unjudged": 13
+          "documents": 12,
+          "unjudged": 22
         }
       },
       "literature": {
@@ -6053,7 +6053,7 @@
           "correct": 4,
           "falsePositive": 0,
           "documents": 3,
-          "unjudged": 13
+          "unjudged": 14
         }
       }
     },
