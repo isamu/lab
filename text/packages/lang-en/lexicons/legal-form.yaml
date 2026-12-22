@@ -1,4 +1,4 @@
-# Legal forms written in capitals after a company's name (JVLS, LLC; TRATON SE; GitLab Singapore PTE. LTD.). Part of the
+# Legal forms written in capitals after a company's name (JVLS, LLC; TRATON SE; GitLab Singapore PTE. LTD.; an Irish DAC; a Mexican SOFOM). Part of the
 # name, not an acronym to spell out; read only right after a capitalised word or a closing bracket. CO counts only with its
 # period (CO., LTD.) and NV is left out: both are also US states (Denver, CO 80202). Matched as written.
 id: legal-form
@@ -26,3 +26,5 @@ entries:
   - pattern: "AB"
   - pattern: "ASA"
   - pattern: "OYJ"
+  - pattern: "DAC"
+  - pattern: "SOFOM"
