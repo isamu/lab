@@ -5,7 +5,7 @@
 aoml-hurricane-faq  36
 asf-board-minutes-2025-01  88
 automattic-privacy-policy  8
-bls-glossary  4
+bls-glossary  3
 cisa-scuba-teams  5
 cloudgov-security-ir-guide  9
 crs-r47235-budget-timeline  3
