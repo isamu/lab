@@ -1,0 +1,34 @@
+# What makes a hyphenated compound a verb, for orthographic-variant: "How do I check-in", "you can sign-up". The hyphen
+# belongs to the noun (the check-in desk); the verb is two words (check in). group lead: a word that puts a subject
+# pronoun and then a plain verb after it (do I, can you); group modal: a word that puts a plain verb right after a subject
+# pronoun and itself (you can, we will); group particle: the adverb that closes a phrasal verb. Matched without regard to case.
+id: orthographic-variant-verb-frame
+language: en
+entries:
+  - { pattern: do, group: lead }
+  - { pattern: does, group: lead }
+  - { pattern: did, group: lead }
+  - { pattern: can, group: lead }
+  - { pattern: could, group: lead }
+  - { pattern: will, group: lead }
+  - { pattern: would, group: lead }
+  - { pattern: should, group: lead }
+  - { pattern: must, group: lead }
+  - { pattern: may, group: lead }
+  - { pattern: might, group: lead }
+  - { pattern: can, group: modal }
+  - { pattern: could, group: modal }
+  - { pattern: will, group: modal }
+  - { pattern: would, group: modal }
+  - { pattern: should, group: modal }
+  - { pattern: must, group: modal }
+  - { pattern: may, group: modal }
+  - { pattern: might, group: modal }
+  - { pattern: in, group: particle }
+  - { pattern: out, group: particle }
+  - { pattern: up, group: particle }
+  - { pattern: off, group: particle }
+  - { pattern: on, group: particle }
+  - { pattern: down, group: particle }
+  - { pattern: over, group: particle }
+  - { pattern: back, group: particle }
