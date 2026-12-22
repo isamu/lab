@@ -72,6 +72,9 @@ describe("number-style-consistency", () => {
     "It served 6 units/s.",
     "The balance was −4 seats.",
     "Few Category 4 storms came.",
+    "Few Level 6 and 7 alerts came.",
+    "Only category 2 and 3 hurricanes reached the coast.",
+    "Only category 4 hurricanes reached the coast.",
     "The Hour 2 rooms were full.",
   ].forEach((sentence) => {
     it(`does not count: ${sentence}`, () => assert.deepEqual(flagged(`${WORDS} ${sentence}\n`), []));
@@ -79,5 +82,9 @@ describe("number-style-consistency", () => {
 
   it("still reports a plain count in figures", () => {
     assert.deepEqual(flagged(`${WORDS} We asked 4 readers.\n`), ["4"]);
+  });
+
+  it("still reports a count after a series that no name word opens", () => {
+    assert.deepEqual(flagged(`${WORDS} We asked 3, 4 and 5 readers.\n`), ["5"]);
   });
 });
