@@ -1,0 +1,55 @@
+id: self-name-mismatch
+layer: L3
+status: stable
+how_to_find: self-name-mismatch
+word_list: self-name-mismatch
+languages: [ja]
+severity: warning
+
+name:
+  ja: 規程が自分を、題名と違う語で呼んでいる
+  en: A rule document calls itself by another word than its title's
+
+why:
+  ja: 題名が「賃金規程」の文書で「本規則は…施行する」と書くと、読み手は「本規則」がこの規程のことか、就業規則のような別の規則のことかを確かめることになります。ほかの規則や雛形から条文を写したときに、元の文書の呼び方が残ると起きます。題名（front matter の title、いちばん上の見出し、見出しの無い文書では最初の行）の終わりの語（規程・規則・規約・要綱・細則・基準など）と、本文で文書が自分を呼ぶ語（本規則・この規程・当規約）を比べ、違う語を指します。語は言語ごとの語彙表にあります。
+  en: In a document titled 賃金規程 (Wage Regulations), writing 本規則は…施行する ("these Rules take effect…") makes the reader check whether "these Rules" means this document or another one, such as the work rules. It happens when articles are copied from another rule or a template and keep that document's name for itself. The word a Japanese title ends in (規程, 規則, 規約, 要綱, 細則, 基準; the title is front matter's title, the top heading, or the first line of a document with no heading) is compared with the words the body names the document by (本規則, この規程, 当規約), and a different word is reported. The words are in the language's word list.
+
+message:
+  ja: 「{written}」と書いていますが、題名の語は「{title}」です（{count} 箇所）
+  en: '"{written}" names this document, but its title ends in {title} ({count} {count|place|places})'
+
+how_to_fix:
+  ja: 題名と同じ語（題名が「〜規程」なら「本規程」「この規程」）にそろえてください。別の規則を指しているなら、「就業規則」のようにその規則の名前で書きます。
+  en: Use the title's word (本規程 or この規程 when the title ends in 規程). If another rule is meant, name it (就業規則).
+
+levels: { strict: warning, normal: warning, relaxed: info }
+
+use_for: [business, technical, blog, legal, docs, academic, literature, speech]
+
+group: consistency
+summary:
+  ja: 題名が「〜規程」なのに、本文で「本規則」「この規則」のように別の語で自分を呼んでいる所
+  en: A Japanese rule document titled 〜規程 that calls itself 本規則 in its body
+example:
+  ja:
+    config: { genre: legal/statute }
+    before: |
+      # 備品貸出規程
+
+      第1条　この規程は、備品の貸出しについて定める。
+
+      附則
+
+      本規則は、令和9年10月1日から施行する。
+    after: |
+      # 備品貸出規程
+
+      第1条　この規程は、備品の貸出しについて定める。
+
+      附則
+
+      本規程は、令和9年10月1日から施行する。
+
+not_flagged:
+  ja: 題名が規程・規則などの語で終わらない文書（「備品の貸出しについて」）は見ません。ほかの文書を名前で指す語（就業規則第2条、旧備品管理規則）、「」で引いた語、長い語の一部（基本規則、相当規則）は数えません。基準・要領・規定は「この基準を満たす」「この規定により」のように普通の名詞でも使うので、「本基準」のように「本」を付けた形だけを数えます。いちばん上の見出しが二つあり、それぞれ別の語で終わる文書（規程と、その細則を一つにまとめたもの）では、どちらの語も自分の名前として読みます。一つの語は、最初に書いた所で一度だけ指します。
+  en: 'A document whose title does not end in a rule-document word is not read. A word naming another document (就業規則第2条), a word quoted in 「」, and a word inside a longer word (基本規則) are not counted. 基準, 要領 and 規定 are ordinary nouns too (この基準を満たす, "meets this standard"), so only their 本 form is counted. A document with two top headings ending in different words (a regulation and its detailed rules in one file) has both words as its own. Each word is reported once, where it is first written.'
