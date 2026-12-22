@@ -1,4 +1,4 @@
-# 番号で引く法令集・法令（45 CFR Parts 160、21 USC §301、22 CCR §§ 12701、94/820/EC）。巻の番号の後ろか、§・Part・番号の前の、
+# 番号で引く法令集・法令（45 CFR Parts 160、21 USC §301、22 CCR §§ 12701、94/820/EC、米国特許庁の官報 886 OG 638）。巻の番号の後ろか、§・Part・番号の前の、
 # 引用の形の中でだけ見る。字面どおりに照らす。
 id: citation-series
 language: ja
@@ -9,3 +9,4 @@ entries:
   - pattern: "EC"
   - pattern: "EEC"
   - pattern: "EU"
+  - pattern: "OG"
