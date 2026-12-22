@@ -27,6 +27,7 @@ extra_word_lists:
     citation-series,
     carrier-name,
     name-prefix,
+    name-joiner,
     street-suffix,
     tax-code,
     capital-phrase,
