@@ -85,7 +85,8 @@ describe("undefined-acronym: the title of a linked page", () => {
   });
 
   it("a linked video's title with its running time after it is still a title; other words after the link are not", () => {
-    const videos = "# Videos\n\nThe Quay Port Village (QPV) films its work.\n\n- [What Is the QPV Role?](https://x.org/v?t=1) (0:56)\n- [How Is the QPV Role Different from the HDK Role?](https://x.org/v?t=2) (1:03:15)\n";
+    const videos =
+      "# Videos\n\nThe Quay Port Village (QPV) films its work.\n\n- [What Is the QPV Role?](https://x.org/v?t=1) (0:56)\n- [How Is the QPV Role Different from the HDK Role?](https://x.org/v?t=2) (1:03:15)\n";
     assert.deepEqual(reportedAcronyms(en, videos), []);
     const noted = "# Videos\n\nThe Quay Port Village (QPV) films its work.\n\n- [How Is the HDK Role Different?](https://x.org/v) (see the HDK notes)\n";
     assert.deepEqual(reportedAcronyms(en, noted), ["HDK"]);
