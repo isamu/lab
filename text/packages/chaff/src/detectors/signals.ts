@@ -5,6 +5,7 @@ import { titledCodeSpans } from "./titled-code-citation.ts";
 import { abbreviates, expansionAt, termEntryAcronyms, type DefinitionWords, type ExpandedAt } from "./acronym-expansion.ts";
 import { parentItemAcronyms } from "./acronym-parent-item.ts";
 import { nameHeadAcronyms } from "./acronym-name-head.ts";
+import { shortNameAcronyms } from "./acronym-short-name.ts";
 import { bracketFormAcronyms } from "./acronym-bracket-forms.ts";
 import { isExplained } from "./acronym-compound.ts";
 import { statedAcronyms } from "./acronym-definition.ts";
@@ -301,6 +302,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
     ...termEntryAcronyms(doc.source, patternsOf(doc, "cross-reference-lead")),
     ...parentItemAcronyms(doc.source),
     ...nameHeadAcronyms(body),
+    ...shortNameAcronyms(body),
     ...bracketFormAcronyms(body),
     ...stated,
     ...linkedListTerms(doc.source),
