@@ -29,8 +29,20 @@ type Notation = { readonly inside: readonly ((word: string) => string)[]; readon
 
 /** 語彙表ごとに、語が外れる書き方と、同じ語が数えられる書き方。強調の語は単独でも外れるので、外は無い。 */
 const NOTATIONS: Record<string, Notation> = {
-  meridiem: { inside: [(word) => `3:30 ${word}`, (word) => `10${word}`], outside: (word) => `the ${word} desk` },
-  "time-zone": { inside: [(word) => `16:00 ${word}`, (word) => `2pm ${word}`, (word) => `12:30pm ${word}`], outside: (word) => `the ${word} desk` },
+  meridiem: {
+    inside: [(word) => `3:30 ${word}`, (word) => `10${word}`, (word) => `3:30:15 ${word}`, (word) => `4:05:09.250 ${word}`],
+    outside: (word) => `the ${word} desk`,
+  },
+  "time-zone": {
+    inside: [
+      (word) => `16:00 ${word}`,
+      (word) => `16:00:05.25 ${word}`,
+      (word) => `4:05:09.250 PM ${word}`,
+      (word) => `2pm ${word}`,
+      (word) => `12:30pm ${word}`,
+    ],
+    outside: (word) => `the ${word} desk`,
+  },
   "currency-code": { inside: [(word) => `${word} 1,000,000`, (word) => `250 ${word}`, (word) => `${word} $1,000`], outside: (word) => `the ${word} desk` },
   "us-state-code": {
     inside: [(word) => `Kansas City, ${word} 64108`, (word) => `Berkeley, ${word} 94720-1234`],

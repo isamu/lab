@@ -103,6 +103,7 @@ entries:
   - pattern: HIV
   - pattern: UV
   - pattern: FYI
+  - pattern: ASAP
   - pattern: LGBTQ
   - pattern: CD
   - pattern: ROM

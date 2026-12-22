@@ -26,7 +26,7 @@ import { spacedNameSpans } from "./spaced-name.ts";
 import { pronunciationSpans } from "./pronunciation.ts";
 import { fixedShapeSpans } from "./acronym-fixed-shape.ts";
 import { definedNameSpans } from "./acronym-defined-name.ts";
-import { compassPointSpans, streetDirectionSpans } from "./compass-point.ts";
+import { compassPointSpans, streetDirectionSpans, streetEndDirectionSpans } from "./compass-point.ts";
 
 /**
  * 大文字の語が略語ではなく、決まった書き方の一部として読める所（3:30 PM、1pm ET、USD 1,000、Kansas City, MO 64108、Fort Lauderdale FL 33304）。
@@ -69,7 +69,8 @@ export type NotationWords = {
   readonly patentOffices?: readonly string[];
 };
 
-const MINUTES = String.raw`:[0-5]\d`;
+/** 分と、続けてよい秒と秒の端数（4:05:09.250 PM）。 */
+const MINUTES = String.raw`:[0-5]\d(?::[0-5]\d(?:\.\d+)?)?`;
 const CLOCK_12 = String.raw`(?<![\d:.])(?:1[0-2]|0?[1-9])(?:${MINUTES})?`;
 const CLOCK_24 = String.raw`(?<![\d:.])(?:[01]?\d|2[0-3])${MINUTES}`;
 /** 時間帯の前の午前・午後は書き方を問わない（pm、p.m.、P.M.、PM）。 */
@@ -309,6 +310,7 @@ export const sourceNotAcronymSpans = (source: string, wordsOf: (id: string) => s
   ...codePrefixSpans(source, wordsOf("code-name-phrase"), CODE_NAME_LETTERS),
   ...compassPointSpans(source, wordsOf("compass-point")),
   ...streetDirectionSpans(source, wordsOf("compass-point"), wordsOf("us-state-code")),
+  ...streetEndDirectionSpans(source, wordsOf("compass-point")),
 ];
 
 /**
