@@ -1,0 +1,6 @@
+# 法令の題名を閉じる語。正規表現。番号の括弧（orthographic-variant-law-number）を付けずに引いた題名（〜の簡素化に関する法律）も、
+# この語で閉じれば法令の題名と読み、題名の中の語をその法令の書き方として比べない。題名は、その前の読点、句点、括弧、空白から始まると読む。
+id: orthographic-variant-law-title
+language: ja
+entries:
+  - pattern: "に関する(?:法律|特別措置法)"
