@@ -30,6 +30,7 @@ import { bracketedTitleRuns, titleCaseNameRuns } from "../title-case-name.ts";
 import { withoutQuotedSpellings, type Quoted } from "../quoted-spelling.ts";
 import { teFormOf, withTeFormFullVerbs, type TeForm } from "../te-form-helper.ts";
 import { citedSpans, isOpenIn, namesOf, patternsOf, type IsOpen, type Names } from "./orthographic-variant-open.ts";
+import { oddOwnAndCited, outsideCited } from "./orthographic-variant-cited.ts";
 import { headingSentences } from "./heading-sentences.ts";
 import { isHashtag, latinSpelling, withoutInlineCode, withoutLinkChrome } from "./orthographic-variant-text.ts";
 import { picksAcronymInside, spellsAcronymByCapitals } from "./orthographic-variant-acronym-letters.ts";
@@ -334,20 +335,23 @@ const textPlace = (written: Sentence, names: Names, heading: boolean): Place => 
   return { sentence, isOpen: isOpenIn(sentence, names), readsLatin: true, readsJapanese: !heading, cited: citedSpans(sentence, names) };
 };
 
-/** Where a place's Japanese words are the writer's: a cited work's title and its publisher's name are spelled as the cited side wrote them. */
-const isOwnJapanese =
-  ({ isOpen, cited }: Place): IsOpen =>
-  (start, end) =>
-    isOpen(start, end) && !isWithinAny(cited, { start, end });
+type JapaneseWords = { readonly words: Placed[]; readonly runs: Placed[] };
+
+/** The places' Japanese words, by reading, as katakana nouns and as katakana runs, read where isOpenOf says they are open. */
+const japaneseWordsOf = (placed: readonly Place[], skips: Skips, isOpenOf: (place: Place) => IsOpen): JapaneseWords => {
+  const reading = byKanji(
+    withTeFormFullVerbs(
+      placed.filter((place) => place.readsJapanese).flatMap((place) => readingWords(withCutNounsJoined(place.sentence, skips.nouns), isOpenOf(place), skips)),
+    ),
+  );
+  const katakana = placed.flatMap((place) => katakanaWords(place.sentence, isOpenOf(place)));
+  return { words: [...reading, ...katakana], runs: placed.flatMap((place) => katakanaRunWords(place.sentence, isOpenOf(place))) };
+};
 
 /** The odd spellings among places that speak in one voice. */
 const findingsIn = (placed: readonly Place[], skips: Skips, readWith: Reading, limit: number): Finding[] => {
-  const japanese = placed.filter((place) => place.readsJapanese);
-  const reading = byKanji(
-    withTeFormFullVerbs(japanese.flatMap((place) => readingWords(withCutNounsJoined(place.sentence, skips.nouns), isOwnJapanese(place), skips))),
-  );
-  const katakana = placed.flatMap((place) => katakanaWords(place.sentence, isOwnJapanese(place)));
-  const runs = placed.flatMap((place) => katakanaRunWords(place.sentence, isOwnJapanese(place)));
+  const japanese = japaneseWordsOf(placed, skips, (place) => place.isOpen);
+  const own = japaneseWordsOf(placed, skips, (place) => outsideCited(place.isOpen, place.cited));
   const latin = withoutQuotedSpellings(
     withoutCoinedNames(
       placed.flatMap((place) => (place.readsLatin ? latinWords(place, skips.skip, readWith) : [])),
@@ -355,9 +359,9 @@ const findingsIn = (placed: readonly Place[], skips: Skips, readWith: Reading, l
     ),
     readWith.isWord,
   );
-  const odd = [reading, katakana, latin].flatMap((words) => oddSpellings(words, limit));
-  const oddRuns = oddSpellings(runs, limit).filter(({ word }) => !odd.some((other) => coversOffset(word, other.word.offset)));
-  const all = [...reading, ...katakana, ...runs, ...latin];
+  const odd = [...oddOwnAndCited(own.words, japanese.words, limit), ...oddSpellings(latin, limit)];
+  const oddRuns = oddOwnAndCited(own.runs, japanese.runs, limit).filter(({ word }) => !odd.some((other) => coversOffset(word, other.word.offset)));
+  const all = [...japanese.words, ...japanese.runs, ...latin];
   // A word can be odd by its reading and by its katakana key at once; one place is said once.
   return [...new Map([...odd, ...oddRuns].map((entry) => [entry.word.offset, entry])).values()].map((entry) => findingOf(all, entry));
 };

@@ -25,6 +25,11 @@ describe("orthographic-variant: 文献一覧の項目", () => {
     assert.deepEqual(findingsOf(`# 総説\n\n医療および介護の制度を整理する。\n\n${REFERENCES}`), []);
   });
 
+  it("invalid: 文献一覧の中の少ないほうの書き方は、今までどおり指す", () => {
+    const source = `# 総説\n\n医療及び介護を見る。保健及び福祉を見る。\n\nReferences\n\n- [1]  青葉太郎．地域医療および介護の連携．青葉医学．2020;3(1):1-9. https://example.org/1\n`;
+    assert.equal(findingsOf(source).length, 1);
+  });
+
   it("invalid: 書き手の文どうしのゆれは、文献一覧があっても指す", () => {
     const source = `# 総説\n\n医療および介護を見る。保健および福祉を見る。教育および研究を見る。医療及び福祉を見る。\n\n${REFERENCES}`;
     assert.equal(findingsOf(source).length, 1);
