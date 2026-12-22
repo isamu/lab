@@ -144,13 +144,28 @@ const ownGaInClause = (tokens: readonly Token[], topic: number, at: number): boo
 };
 
 /**
+ * After the comma at comma, a が on a head of its own that a comma sets off (〜の育成が、), and no other comma from there to the end:
+ * the final predicate's own subject. With more clauses after it (〜が、…ようになるなど、…たり、…構造となっている) the final
+ * predicate may still be the topic's.
+ */
+const subjectSetOffAfter = (tokens: readonly Token[], comma: number, last: number): boolean => {
+  const setOff = tokens.findLastIndex((token, index) => index > comma && index < last && isComma(token));
+  const ga = tokens[setOff - 1];
+  return ga !== undefined && setOff - 1 > comma + 1 && isParticle(ga, "が") && headsSubject(tokens, setOff - 1);
+};
+
+/**
  * 入学者数は、…減少することが予想され、…の議論は避けることができない状況にあります: a passive's continuing form and a comma close
- * the topic's clause when a new topic of its own takes the rest of the sentence and no other topic stands between. A setting
- * after it (〜と見込まれ、今後は…) frames the same topic's next clause, and does not count. A passive with a noun of its own as
- * its subject (労働組合は…と称し、支部が置かれ、…所属しております) is said of that noun, and the topic goes on.
+ * the topic's clause when a new topic of its own, or a subject of its own that a comma sets off (〜が期待され、…の養成が、…), takes
+ * the rest of the sentence and no other topic stands between. A setting after it (〜と見込まれ、今後は…) frames the same topic's
+ * next clause, and does not count. A passive with a noun of its own as its subject (労働組合は…と称し、支部が置かれ、…所属しております)
+ * is said of that noun, and the topic goes on.
  */
 const closesWithContinuingPassive = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
-  isContinuingPassive(tokens, at) && !newTopicAfter(tokens, topic, at) && !ownGaInClause(tokens, topic, at) && ownTopicAfter(tokens, at + 1, last);
+  isContinuingPassive(tokens, at) &&
+  !newTopicAfter(tokens, topic, at) &&
+  !ownGaInClause(tokens, topic, at) &&
+  (ownTopicAfter(tokens, at + 1, last) || subjectSetOffAfter(tokens, at + 1, last));
 
 /** The conjunctions that give a reason (から, ので). */
 const REASONS = new Set(["から", "ので"]);
