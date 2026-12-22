@@ -37,28 +37,10 @@ import { properEndingFindingsOf } from "./name-variant-proper-ending.ts";
 import { linkLabelFindingsOf } from "./name-variant-link-labels.ts";
 import { isSetInCapitals } from "../name-variant-shapes.ts";
 import { wordUseOf } from "../name-word-use.ts";
+import { charReadingsOf, givenCharReadingsOf, variantCharsOf } from "./name-variant-char-maps.ts";
 
 // 人の名前と読ませる敬称（様、さん）は語彙表 person-suffix、人を指す前置き（担当の）は person-lead、名前のすぐ後ろに来る語
 // （です、まで）は name-particle、字体の違う同じ字（斎・斉・齋）は name-variant-char が組（group）ごとに言う。
-
-const variantCharsOf = (doc: ProseDocument): VariantChars =>
-  new Map((doc.lexicons["name-variant-char"] ?? []).flatMap((entry): [string, string][] => (entry.group === undefined ? [] : [[entry.pattern, entry.group]])));
-
-/** 解析器が読めない名前の字（汰）の読みは、語彙表 name-char-reading が組（group）に言う。 */
-const charReadingsOf = (doc: ProseDocument): CharReadings =>
-  new Map((doc.lexicons["name-char-reading"] ?? []).flatMap((entry): [string, string][] => (entry.group === undefined ? [] : [[entry.pattern, entry.group]])));
-
-/**
- * 名の中での字の読み（建太 の 建 を ケン）は、語彙表 given-name-char-reading が組（group）に言う。解析器が読めない字の読み
- * （name-char-reading）も名の中で同じに読む。
- */
-const givenCharReadingsOf = (doc: ProseDocument, chars: CharReadings): CharReadings =>
-  new Map([
-    ...chars,
-    ...(doc.lexicons["given-name-char-reading"] ?? []).flatMap((entry): [string, string][] =>
-      entry.group === undefined ? [] : [[entry.pattern, entry.group]],
-    ),
-  ]);
 
 const patternsOf = (doc: ProseDocument, id: string): string[] => (doc.lexicons[id] ?? []).map((entry) => entry.pattern);
 
@@ -172,9 +154,12 @@ const companyFindings = (doc: ProseDocument, prose: string, mentions: readonly C
   return [...variants, ...kana].filter(({ offset, name }) => !overlapsAny(reported, offset, name.length));
 };
 
-/** 場所の名前の書き分け。表の本体の升の中の名前も読む（見出しの行は読まない）。人や会社の名前の見方がすでに指した所と重なるものは除く。 */
+/** 場所の名前の書き分け。表の本体の升と文書の見出しの中の名前も読む（表の見出しの行は読まない）。人や会社の名前の見方がすでに指した所と重なるものは除く。 */
 const placeFindings = (doc: ProseDocument, prose: string, reported: readonly Reported[], chars: VariantChars): Reported[] =>
-  placeVariants(placeMentionsIn(proseWithCells(prose, cellsOf(doc)), placeWordsOf(doc), placeReaderOf(doc)), placeCharsOf(doc, chars))
+  placeVariants(
+    placeMentionsIn(proseWithCells(prose, [...cellsOf(doc), ...headingTextsOf(doc)]), placeWordsOf(doc), placeReaderOf(doc)),
+    placeCharsOf(doc, chars),
+  )
     .filter(({ mention }) => !overlapsAny(reported, mention.offset, mention.surface.length))
     .map(({ mention, usual, kind }) => ({ offset: mention.offset, name: mention.surface, usual, kind }));
 

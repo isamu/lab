@@ -61,3 +61,23 @@ describe("particle-slip: 見出しの「〜ついて」に「に」が無い", (
     ].forEach((source) => assert.deepEqual(findingsOf(source), [], source));
   });
 });
+
+describe("particle-slip: 述語と「こと」のあいだの余計な「に」", () => {
+  it("述語の終わりのすぐ後ろの「にこと」", () => {
+    assert.deepEqual(findingsOf("手洗いが大切であるにことに気を付けてください。\n"), [
+      "「大切であるにことに」で、述語と「こと」のあいだに余計な「に」があります",
+    ]);
+    ["期限を守るにことが大切です。", "結果が正しいにことを確かめる。", "確認したにことを報告します。"].forEach((sentence) =>
+      assert.ok(reported(sentence), sentence),
+    );
+  });
+
+  it("正しい形と決まった言い回しは言わない", () => {
+    [
+      "手洗いが大切であることに気を付けてください。",
+      "言うにこと欠いて、そんな話をする。",
+      "言うに事欠いて、そんな話をする。",
+      "驚いたことに、雨はやんだ。",
+    ].forEach((sentence) => assert.ok(!reported(sentence), sentence));
+  });
+});

@@ -257,7 +257,7 @@ export type TopicClauseWords = {
 const NO_WORDS: TopicClauseWords = { closers: [] };
 
 /** The first of the words that spell text when they end at at (こと + から for ことから), or -1 when no run of words does. */
-const wordsStart = (tokens: readonly Token[], at: number, text: string, spelled = ""): number => {
+export const wordsStart = (tokens: readonly Token[], at: number, text: string, spelled = ""): number => {
   const token = tokens[at];
   if (token === undefined) return -1;
   const joined = token.surface + spelled;
@@ -349,13 +349,15 @@ const closesCleftInNounPhrase = (tokens: readonly Token[], topic: number, at: nu
  * 食の大部分は家庭が担っているという実態を踏まえれば、食に関する指導は、…: a topic inside a clause that という makes a noun's
  * content, with no comma between, and a new topic of its own after the comma that ends that noun's phrase. The topic is said
  * within the phrase; the new topic takes the rest of the sentence. Without a new topic (本書は…という問題を扱い、…) the noun
- * phrase is more often what the topic's own predicate takes.
+ * phrase is more often what the topic's own predicate takes. A nominaliser there (〜を持たないという中で、) closes it before a new
+ * topic of a place too (欧州では).
  */
 const closesTopicInNounClause = (tokens: readonly Token[], topic: number, at: number, last: number): boolean => {
-  if (tokens[at]?.surface !== "という" || !PREDICATE.has(tokens[at - 1]?.pos ?? "") || !isOwnNoun(tokens[at + 1])) return false;
+  if (tokens[at]?.surface !== "という" || !PREDICATE.has(tokens[at - 1]?.pos ?? "") || !NOMINAL.has(tokens[at + 1]?.pos ?? "")) return false;
   if (tokens.slice(topic + 1, at).some(isComma)) return false;
   const comma = tokens.findIndex((token, index) => index > at && index < last && isComma(token));
-  return comma !== -1 && ownTopicAfter(tokens, comma, last);
+  if (comma === -1) return false;
+  return isOwnNoun(tokens[at + 1]) ? ownTopicAfter(tokens, comma, last) : frameTopicAfter(tokens, comma, last);
 };
 
 /**

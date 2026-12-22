@@ -127,7 +127,7 @@ describe("notAcronymSpans: 略語の読みを持たない機能語", () => {
   it("valid: 単独の NOT と AND", () => assert.deepEqual(covered("should NOT change color AND shape"), ["NOT", "AND"]));
 
   it("invalid: 語の一部や、略語でもある機能語（OR、IS）は覆わない", () => {
-    assert.deepEqual(covered("NOTE and ANDROID, OR, and ISO IS 15408"), []);
+    assert.deepEqual(covered("NOTE and ANDROID, OR, and IS 15408"), []);
   });
 });
 

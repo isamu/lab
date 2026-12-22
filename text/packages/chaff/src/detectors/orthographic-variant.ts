@@ -32,6 +32,7 @@ import { teFormOf, withTeFormFullVerbs, type TeForm } from "../te-form-helper.ts
 import { citedSpans, isOpenIn, namesOf, patternsOf, type IsOpen, type Names } from "./orthographic-variant-open.ts";
 import { oddOwnAndCited, outsideCited } from "./orthographic-variant-cited.ts";
 import { headingSentences } from "./heading-sentences.ts";
+import { hyphenFindings } from "./orthographic-variant-hyphen-findings.ts";
 import { isHashtag, latinSpelling, withoutInlineCode, withoutLinkChrome } from "./orthographic-variant-text.ts";
 import { picksAcronymInside, spellsAcronymByCapitals } from "./orthographic-variant-acronym-letters.ts";
 import { usesOf } from "./orthographic-variant-uses.ts";
@@ -403,5 +404,5 @@ export const orthographicVariant: Detector = (doc, options): Finding[] => {
     patternsOf(doc, VOICE, options.genre).map((pattern) => new RegExp(pattern, "u")),
   );
   const voices = groupBy(placed, ({ sentence }) => String(voiceAt(starts, sentence.span.start)));
-  return [...voices.values()].flatMap((voice) => findingsIn(voice, skips, reading, options.limit));
+  return [...[...voices.values()].flatMap((voice) => findingsIn(voice, skips, reading, options.limit)), ...hyphenFindings(doc)];
 };
