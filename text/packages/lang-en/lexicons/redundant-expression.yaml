@@ -161,3 +161,9 @@ entries:
     rewrite: visible
   - pattern: both alike
     rewrite: alike
+  - pattern: hereinafter defined below
+    rewrite: defined below
+  - pattern: hereinafter set forth below
+    rewrite: set forth below
+  - pattern: hereinafter described below
+    rewrite: described below

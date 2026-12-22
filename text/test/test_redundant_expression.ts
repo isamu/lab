@@ -45,6 +45,12 @@ describe("redundant-expression: 重言", () => {
     assert.deepEqual(redundant("It is a true fact-", en), ['"true fact" says the same thing twice']);
   });
 
+  it("hereinafter with below says the place twice", () => {
+    assert.deepEqual(redundant("The fee (as hereinafter defined below) is due monthly.", en), ['"hereinafter defined below" says the same thing twice']);
+    assert.deepEqual(redundant("The terms hereinafter set forth below apply.", en), ['"hereinafter set forth below" says the same thing twice']);
+    assert.deepEqual(redundant("The fee (as hereinafter defined) is due monthly. The terms set forth below apply.", en), []);
+  });
+
   it("English idioms that are sometimes needed are left alone", () => {
     assert.deepEqual(redundant("Tell us whether or not you can attend.", en), []);
     assert.deepEqual(redundant("The result is a shorter build.", en), []);
