@@ -406,6 +406,17 @@ describe("list-item-form-mix: words whose part of speech the tagger gets wrong a
     assert.deepEqual(flagged(en, things), []);
   });
 
+  it("does not judge a gerund that is the subject of its item's own verb: the item is a sentence", () => {
+    const tips = list(
+      "Write the release notes",
+      "Answer questions from users",
+      "Check the build before lunch",
+      "Keeping a tidy desk takes care from everyone",
+      "Thank the people who help",
+    );
+    assert.deepEqual(flagged(en, tips), []);
+  });
+
   it("reads you're as opening with its subject, as you love does", () => {
     assert.deepEqual(flagged(en, list("you're patient and explain things well", "you love solving new problems", "you enjoy working with people")), []);
     assert.deepEqual(flagged(en, list("Explain things well", "Solve new problems", "Help the people you work with", "you're patient with them")), [

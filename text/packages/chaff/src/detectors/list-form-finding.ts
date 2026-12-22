@@ -1,4 +1,4 @@
-import type { Finding, Sentence } from "../plugin.ts";
+import type { Finding, Sentence, Token } from "../plugin.ts";
 import type { Axis } from "./list-parallel.ts";
 
 // list-item-form-mix findings, and an item opening with a gerund and its object among imperative items (Building a search page). Pure.
@@ -10,7 +10,19 @@ const PERCENT = 100;
 /** A gerund with its object right after it (Building a search page): a duty written in another form than the imperatives around it. */
 const opensWithGerundOfObject = (sentences: readonly Sentence[]): boolean => {
   const [first, next] = (sentences[0]?.tokens ?? []).filter((token) => !NOT_WORD_POS.has(token.pos));
-  return first?.pos === "VERB" && first.features?.["VerbForm"] === "Ger" && next !== undefined && GERUND_OBJECT_POS.has(next.pos);
+  const isGerund = first?.pos === "VERB" && first.features?.["VerbForm"] === "Ger";
+  return isGerund && next !== undefined && GERUND_OBJECT_POS.has(next.pos) && !isSubjectOfOwnVerb(sentences[0]?.tokens ?? []);
+};
+
+const CLAUSE_OPENERS: ReadonlySet<string> = new Set(["that", "which", "who", "whom", "whose", "where", "when"]);
+
+/** An inflected verb or an auxiliary (requires, will) after the gerund phrase and before any clause of its own: the gerund is its subject. */
+const isSubjectOfOwnVerb = (tokens: readonly Token[]): boolean => {
+  const end = tokens.findIndex((token, at) => at > 0 && (token.pos === "PUNCT" || token.pos === "SCONJ" || CLAUSE_OPENERS.has(token.surface.toLowerCase())));
+  const isPredicate = (token: Token): boolean =>
+    token.pos === "AUX" ||
+    (token.pos === "VERB" && token.features?.["VerbForm"] === undefined && token.lemma !== undefined && token.lemma !== token.surface.toLowerCase());
+  return tokens.slice(1, end === -1 ? tokens.length : end).some(isPredicate);
 };
 
 /**
