@@ -1,6 +1,5 @@
 jstage-jniph-74-2-119-wbgt  3
 kantei-221-shisei-hoshin  1
-mhlw-norovirus-qa  3
+mhlw-norovirus-qa  2
 neeview-changelog-ja  4
-nta-taxanswer-1120  2
 tcu-rishu-toroku-2026-kouki  1
