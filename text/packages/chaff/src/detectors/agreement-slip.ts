@@ -1,6 +1,7 @@
 import type { Detector, Finding, Lexicon, Token } from "../plugin.ts";
 import { isPartOfAddress } from "./address-word.ts";
 import { isPartOfLongerWord } from "./doubled-word.ts";
+import { partitiveListsOf, partitiveVerbAt, type PartitiveLists } from "./agreement-partitive.ts";
 import { modalVerbAt } from "./agreement-modal.ts";
 
 /**
@@ -31,10 +32,12 @@ export type AgreementLists = {
   readonly homophones?: ReadonlySet<string>;
   /** 動詞の所に書いた、綴りの違う派生名詞と、意図した動詞（photography → photograph）。 */
   readonly nounForVerb?: ReadonlyMap<string, string>;
+  /** one of / each of と、それが主語の頭に立つ所（one of the access rules need）。 */
+  readonly partitive?: PartitiveLists;
 };
 
 export type Slip = {
-  readonly variant: "number" | "possessive" | "determiner" | "conjunct" | "modal";
+  readonly variant: "number" | "possessive" | "determiner" | "conjunct" | "modal" | "partitive";
   readonly first: Token;
   readonly last: Token;
   readonly word: string;
@@ -258,6 +261,14 @@ const modalSlipAt = (source: string, tokens: readonly Token[], at: number): Slip
   return slipOf("modal", source, first, last);
 };
 
+const partitiveSlipAt = (source: string, tokens: readonly Token[], at: number, lists: AgreementLists): Slip | undefined => {
+  const verbAt = lists.partitive === undefined ? undefined : partitiveVerbAt(tokens, at, lists.partitive);
+  const span = verbAt === undefined ? [] : tokens.slice(at, verbAt + 1);
+  const [first, last] = [span[0], span.at(-1)];
+  if (first === undefined || last === undefined || !joinedBySpace(source, span)) return undefined;
+  return slipOf("partitive", source, first, last);
+};
+
 export const agreementIn = (source: string, tokens: readonly Token[], lists: AgreementLists): Slip[] =>
   tokens.flatMap((_, at) => {
     const slip =
@@ -266,7 +277,8 @@ export const agreementIn = (source: string, tokens: readonly Token[], lists: Agr
       misnumberedAt(source, tokens, at, lists) ??
       doubledDeterminerAt(source, tokens, at, lists) ??
       conjunctSlipAt(source, tokens, at, lists) ??
-      modalSlipAt(source, tokens, at);
+      modalSlipAt(source, tokens, at) ??
+      partitiveSlipAt(source, tokens, at, lists);
     return slip === undefined ? [] : [slip];
   });
 
@@ -287,6 +299,7 @@ const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists =>
   prepositions: setOf(lexicons["object-preposition"]),
   homophones: setOf(lexicons["homophone-slip"]),
   nounForVerb: rewritesOf(lexicons["noun-for-verb"]),
+  partitive: partitiveListsOf(lexicons["partitive-subject"]),
 });
 
 export const agreementSlip: Detector = (doc): Finding[] => {
