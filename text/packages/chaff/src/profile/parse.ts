@@ -90,6 +90,7 @@ const relativeOf = (value: unknown): RelativeVocabulary | undefined => {
     count: text(value["count"]) ?? "(?!)",
     units,
     suffixPrefix: text(value["suffix_prefix"]) ?? "",
+    laterPrefix: text(value["later_prefix"]),
     implicitFirst: typeof value["implicit_first"] === "string" ? units[value["implicit_first"]] : undefined,
     notAfter: text(value["not_after"]),
     substitution: substitutionOf(value["substitution"]),

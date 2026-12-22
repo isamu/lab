@@ -577,6 +577,7 @@ describe("日本語: 他の文書の条を指す参照は、この文書では�
       "本規約第27条(同条第2項を除く。)、第28条に定める。",
       [
         ["dangling-reference", { label: "第27条", target: "27" }],
+        ["dangling-reference", { label: "同条第2項", target: "27.2" }],
         ["dangling-reference", { label: "第28条", target: "28" }],
       ],
     ],

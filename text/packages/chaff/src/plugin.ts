@@ -322,6 +322,8 @@ export type RelativeVocabulary = {
   readonly units: Readonly<Record<string, number>>;
   /** 「前条第二項」の「第」。後ろに続く番地の書き出し。 */
   readonly suffixPrefix: string;
+  /** 二つ目からの番地の書き出し（正規表現。「第1項2号」なら「第?」）。無ければ suffixPrefix。 */
+  readonly laterPrefix: string | undefined;
   /**
    * 最初のものに番号を振らない深さ（法令の項）。あれば「第二条第一号」は 2.1.1、「第四条第一項」は第四条そのものでもある。
    */
