@@ -172,9 +172,12 @@ const companyFindings = (doc: ProseDocument, prose: string, mentions: readonly C
   return [...variants, ...kana].filter(({ offset, name }) => !overlapsAny(reported, offset, name.length));
 };
 
-/** 場所の名前の書き分け。表の本体の升の中の名前も読む（見出しの行は読まない）。人や会社の名前の見方がすでに指した所と重なるものは除く。 */
+/** 場所の名前の書き分け。表の本体の升と文書の見出しの中の名前も読む（表の見出しの行は読まない）。人や会社の名前の見方がすでに指した所と重なるものは除く。 */
 const placeFindings = (doc: ProseDocument, prose: string, reported: readonly Reported[], chars: VariantChars): Reported[] =>
-  placeVariants(placeMentionsIn(proseWithCells(prose, cellsOf(doc)), placeWordsOf(doc), placeReaderOf(doc)), placeCharsOf(doc, chars))
+  placeVariants(
+    placeMentionsIn(proseWithCells(prose, [...cellsOf(doc), ...headingTextsOf(doc)]), placeWordsOf(doc), placeReaderOf(doc)),
+    placeCharsOf(doc, chars),
+  )
     .filter(({ mention }) => !overlapsAny(reported, mention.offset, mention.surface.length))
     .map(({ mention, usual, kind }) => ({ offset: mention.offset, name: mention.surface, usual, kind }));
 
