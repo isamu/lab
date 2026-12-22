@@ -1,7 +1,8 @@
 // A section whose last sentence is a lead-in stopping at a colon on a word that leaves it unfinished ("The steps differ if
 // you are:"), cut off by the next heading of the same or a higher level: what completes it was never written, or was lost.
 // A lead-in that ends complete ("as follows:") may introduce the next sections, and a deeper heading after it is what it
-// introduces (the cases as subsections). Which words leave a sentence unfinished is the language's word list. Pure.
+// introduces (the cases as subsections), as is a next heading in quotation marks (a statute quoting the sections of an act
+// after "provided that:"). Which words leave a sentence unfinished is the language's word list. Pure.
 import type { MarkupHeading, Span } from "../plugin.ts";
 import { opensSubsection } from "./heading-number.ts";
 
@@ -27,8 +28,12 @@ const lastLineOf = (source: string, start: number, end: number): Span | undefine
   return { start: start + last.index, end: start + last.index + last[0].trimEnd().length };
 };
 
+const OPENING_QUOTES = new Set(['"', "“", "'", "‘", "「", "『"]);
+
+const opensQuotation = (heading: MarkupHeading | undefined): boolean => OPENING_QUOTES.has(heading?.text.trimStart().at(0) ?? "");
+
 const endsTheSection = (heading: MarkupHeading, next: MarkupHeading | undefined): boolean =>
-  next === undefined || next.depth < heading.depth || (next.depth === heading.depth && !opensSubsection(heading.text, next.text));
+  next === undefined || next.depth < heading.depth || (next.depth === heading.depth && !opensSubsection(heading.text, next.text) && !opensQuotation(next));
 
 /** The lead-in lines (a section's last line, stopping at a colon on an unfinishing word) that the next heading or the end cuts off. */
 export const emptyLeadIns = (source: string, headings: readonly MarkupHeading[], unfinishingEnds: ReadonlySet<string>): Span[] =>

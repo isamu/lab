@@ -20,7 +20,7 @@ const documentOf = (lines: readonly string[]): { readonly source: string; readon
   return { source, headings };
 };
 
-const UNFINISHING: ReadonlySet<string> = new Set(["are", "of", "the"]);
+const UNFINISHING: ReadonlySet<string> = new Set(["are", "of", "the", "that"]);
 
 const leadInsOf = (lines: readonly string[]): string[] => {
   const { source, headings } = documentOf(lines);
@@ -50,6 +50,14 @@ describe("empty-section: a lead-in with nothing after it", () => {
   it("leaves a lead-in that ends complete alone: it may introduce the next sections", () => {
     assert.deepEqual(leadInsOf(["## A", "", "More on each part follows:", "", "## Part one", "", "Text."]), []);
     assert.deepEqual(leadInsOf(["## A", "", "The fields are shown below:", "", "## B"]), []);
+  });
+
+  it("leaves a lead-in alone when the next heading opens a quotation: the quoted sections are what it introduces", () => {
+    assert.deepEqual(leadInsOf(["#### Notes", "", "The act of 1990 provided that:", "", '#### "SEC. 1. SHORT TITLE.', "", "Text."]), []);
+    assert.deepEqual(leadInsOf(["#### Notes", "", "The act of 1990 provided that:", "", "#### “SEC. 1. SHORT TITLE.", "", "Text."]), []);
+    assert.deepEqual(leadInsOf(["#### Notes", "", "The act of 1990 provided that:", "", "#### SEC. 1. SHORT TITLE.", "", "Text."]), [
+      "The act of 1990 provided that:",
+    ]);
     assert.deepEqual(findingsOf("# 発送\n\n## 1. 確認\n\n次の場合は手順が違います：\n\n## 2. 梱包\n\n丈夫な箱を使います。\n", ja), []);
   });
 
