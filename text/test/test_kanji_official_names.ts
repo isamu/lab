@@ -165,4 +165,14 @@ describe("max-kanji-continuous: 職名と組の人の名前、組織と書類の
   it("invalid: 地方公共団体の段に普通の語が続く連なりは数える", () => {
     assert.deepEqual(kanjiWords("各都道府県社会福祉協議会職員数を調べた。"), ["各都道府県社会福祉協議会職員数"]);
   });
+
+  it("valid: 英字の法人格（NPO）のすぐ後ろの組織の名前", () => {
+    assert.deepEqual(kanjiWords("NPO高齢者生活支援推進協議会　事務局\n"), []);
+    assert.deepEqual(kanjiWords("問い合わせは NPO高齢者生活支援推進協議会まで。"), []);
+    assert.deepEqual(kanjiWords("NPO地域郷土史料保存刊行会　編集部\n"), []);
+  });
+
+  it("invalid: 英字の法人格の後ろでも、組織の語で閉じない連なりは数える", () => {
+    assert.deepEqual(kanjiWords("NPO高齢者生活支援推進活動報告書を読む。"), ["高齢者生活支援推進活動報告書"]);
+  });
 });

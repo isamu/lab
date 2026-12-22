@@ -37,6 +37,13 @@ describe("kanji-name-edge", () => {
     assert.equal(followsForm("", forms), false);
   });
 
+  it("followsForm: 英字の法人格（NPO）は、空白が無くても連なりの外", () => {
+    const forms = ["一般社団法人", "NPO"];
+    assert.equal(followsForm("NPO", forms), true);
+    assert.equal(followsForm("当NPO ", forms), true);
+    assert.equal(followsForm("NPOの", forms), false);
+  });
+
   it("followsUnit: 空白を挟んだ、組織の語で閉じる区切りの後ろ。空白が無いか、区切りが 1 字の名の後ろなら違う", () => {
     const units = ["局", "課", "係"];
     assert.equal(followsUnit("生涯学習局 学校図書課 ", units), true);
