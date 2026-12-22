@@ -49,6 +49,13 @@
           "line": 31,
           "clean": "## 第7条（改廃）",
           "planted": "## 第8条（改廃）"
+        },
+        {
+          "kind": "self-name-mismatch",
+          "rule": "self-name-mismatch",
+          "line": 37,
+          "clean": "この規程は、2026年4月1日",
+          "planted": "この規則は、2026年4月1日"
         }
       ]
     },
