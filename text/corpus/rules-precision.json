@@ -1,5 +1,5 @@
 {
-  "corpus": "b67ae81d9936c36287fb25f47483357d93c8ae94",
+  "corpus": "0a3cf0f5698c3a61d9067c5c553f9045bded7647",
   "rules": {
     "absolute-exception": {
       "legal": {
@@ -18,16 +18,18 @@
           "falsePositive": 0,
           "documents": 0,
           "unjudged": 1
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 2,
-          "documents": 2,
-          "unjudged": 0
         }
       }
     },
     "acronym-expansion-conflict": {
+      "academic": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
       "docs": {
         "en": {
           "correct": 0,
@@ -48,26 +50,18 @@
     "adverb-overuse": {
       "blog": {
         "en": {
-          "correct": 4,
-          "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 2
+          "correct": 11,
+          "falsePositive": 1,
+          "documents": 12,
+          "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 13
-        }
-      },
-      "speech": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "correct": 3,
+          "falsePositive": 2,
+          "documents": 5,
+          "unjudged": 2
         }
       }
     },
@@ -99,8 +93,8 @@
       "literature": {
         "ja": {
           "correct": 2,
-          "falsePositive": 3,
-          "documents": 3,
+          "falsePositive": 0,
+          "documents": 1,
           "unjudged": 4
         }
       },
@@ -116,42 +110,50 @@
     "agentless-passive": {
       "business": {
         "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1044
+          "correct": 8,
+          "falsePositive": 237,
+          "documents": 87,
+          "unjudged": 798
         },
         "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 223
+          "correct": 5,
+          "falsePositive": 127,
+          "documents": 67,
+          "unjudged": 110
         }
       }
     },
     "agreement-slip": {
       "academic": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 1
         }
       },
+      "blog": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
       "business": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
+          "documents": 1,
           "unjudged": 2
         }
       },
       "docs": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 6
         }
       },
       "legal": {
@@ -159,14 +161,14 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 1
+          "unjudged": 3
         }
       },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
+          "documents": 1,
           "unjudged": 1
         }
       }
@@ -174,8 +176,22 @@
     "ai-generated-composite": {
       "blog": {
         "en": {
-          "correct": 0,
+          "correct": 12,
           "falsePositive": 1,
+          "documents": 13,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 19,
+          "falsePositive": 1,
+          "documents": 20,
+          "unjudged": 0
+        }
+      },
+      "business": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 0
         }
@@ -184,48 +200,84 @@
     "ai-structure": {
       "blog": {
         "en": {
-          "correct": 0,
+          "correct": 4,
           "falsePositive": 1,
+          "documents": 5,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
+          "unjudged": 0
+        }
+      },
+      "business": {
+        "en": {
+          "correct": 4,
+          "falsePositive": 0,
+          "documents": 4,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
+        }
+      }
+    },
+    "ai-tell": {
+      "blog": {
+        "en": {
+          "correct": 3,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 6,
+          "falsePositive": 0,
+          "documents": 6,
           "unjudged": 0
         }
       }
     },
     "all-caps-shouting": {
-      "academic": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
-        }
-      },
       "business": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 6
+          "correct": 2,
+          "falsePositive": 3,
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "docs": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
-          "unjudged": 9
+          "unjudged": 0
         }
       },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 12
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
     "amount-scale-consistency": {
+      "business": {
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
       "docs": {
         "en": {
           "correct": 0,
@@ -253,94 +305,94 @@
         }
       }
     },
+    "announcing-opener": {
+      "blog": {
+        "en": {
+          "correct": 3,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      }
+    },
     "article-sound": {
       "academic": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 4,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 6
+          "documents": 6,
+          "unjudged": 0
         }
       },
       "docs": {
         "en": {
-          "correct": 0,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 8
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "legal": {
         "en": {
-          "correct": 3,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 6
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 20
-        }
-      }
-    },
-    "attachment-not-attached": {
-      "business": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
     "bare-url-mix": {
       "business": {
         "en": {
-          "correct": 3,
+          "correct": 10,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 14
+          "documents": 3,
+          "unjudged": 7
         }
       },
       "docs": {
         "en": {
           "correct": 1,
-          "falsePositive": 1,
-          "documents": 2,
+          "falsePositive": 0,
+          "documents": 1,
           "unjudged": 0
         }
       },
       "legal": {
         "en": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 2,
+          "unjudged": 0
         }
       },
       "technical": {
         "en": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 1
+          "documents": 2,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
+          "documents": 1,
           "unjudged": 2
         }
       }
@@ -352,6 +404,12 @@
           "falsePositive": 0,
           "documents": 0,
           "unjudged": 1
+        },
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "technical": {
@@ -359,27 +417,51 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 10
+          "unjudged": 9
+        }
+      }
+    },
+    "bold-emphasis": {
+      "blog": {
+        "en": {
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
     "bold-label-list": {
-      "technical": {
-        "ja": {
-          "correct": 0,
+      "blog": {
+        "en": {
+          "correct": 8,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 7,
+          "unjudged": 0
+        }
+      },
+      "business": {
+        "en": {
+          "correct": 6,
+          "falsePositive": 0,
+          "documents": 6,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
     "bracket-nesting": {
       "academic": {
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "blog": {
@@ -390,18 +472,24 @@
           "unjudged": 1
         },
         "ja": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 2,
+          "unjudged": 0
         }
       },
       "business": {
-        "ja": {
+        "en": {
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 10
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 11,
+          "falsePositive": 0,
+          "documents": 10,
+          "unjudged": 0
         }
       },
       "docs": {
@@ -412,10 +500,10 @@
           "unjudged": 2
         },
         "ja": {
-          "correct": 3,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 1
+          "documents": 4,
+          "unjudged": 0
         }
       },
       "legal": {
@@ -423,35 +511,21 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 15
+          "unjudged": 6
         },
         "ja": {
-          "correct": 0,
+          "correct": 38,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 42
-        }
-      },
-      "literature": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 4,
-          "documents": 1,
-          "unjudged": 1
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 7,
+          "unjudged": 0
         }
       },
       "technical": {
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -459,41 +533,41 @@
       "academic": {
         "ja": {
           "correct": 1,
-          "falsePositive": 3,
-          "documents": 3,
-          "unjudged": 37
+          "falsePositive": 2,
+          "documents": 2,
+          "unjudged": 17
         }
       },
       "blog": {
         "ja": {
-          "correct": 2,
-          "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 11
+          "correct": 6,
+          "falsePositive": 2,
+          "documents": 6,
+          "unjudged": 1
         }
       },
       "business": {
         "ja": {
-          "correct": 33,
-          "falsePositive": 2,
-          "documents": 17,
-          "unjudged": 184
+          "correct": 45,
+          "falsePositive": 0,
+          "documents": 27,
+          "unjudged": 91
         }
       },
       "docs": {
         "ja": {
-          "correct": 32,
+          "correct": 24,
           "falsePositive": 0,
-          "documents": 10,
-          "unjudged": 44
+          "documents": 13,
+          "unjudged": 25
         }
       },
       "legal": {
         "ja": {
-          "correct": 50,
+          "correct": 34,
           "falsePositive": 0,
-          "documents": 11,
-          "unjudged": 35
+          "documents": 12,
+          "unjudged": 25
         }
       },
       "speech": {
@@ -501,55 +575,31 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 2
+          "unjudged": 1
         }
       },
       "technical": {
         "ja": {
-          "correct": 14,
+          "correct": 19,
           "falsePositive": 0,
-          "documents": 7,
-          "unjudged": 9
+          "documents": 11,
+          "unjudged": 1
         }
       }
     },
     "broken-link": {
-      "academic": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
-      "business": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
-        }
-      },
-      "docs": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 4
+          "documents": 1,
+          "unjudged": 0
         },
         "ja": {
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 1
+          "unjudged": 0
         }
       }
     },
@@ -566,68 +616,78 @@
     "citation-reference-mismatch": {
       "academic": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
+          "documents": 1,
           "unjudged": 2
+        }
+      }
+    },
+    "citation-style-mix": {
+      "academic": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
     "clause-chain": {
       "academic": {
         "ja": {
-          "correct": 0,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 7
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "blog": {
         "ja": {
-          "correct": 4,
-          "falsePositive": 1,
-          "documents": 3,
-          "unjudged": 5
+          "correct": 12,
+          "falsePositive": 0,
+          "documents": 8,
+          "unjudged": 0
         }
       },
       "business": {
         "ja": {
-          "correct": 7,
+          "correct": 14,
           "falsePositive": 0,
-          "documents": 6,
-          "unjudged": 16
+          "documents": 12,
+          "unjudged": 0
         }
       },
       "docs": {
         "ja": {
-          "correct": 1,
-          "falsePositive": 1,
-          "documents": 2,
-          "unjudged": 3
+          "correct": 3,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "legal": {
         "ja": {
-          "correct": 0,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 13
+          "documents": 4,
+          "unjudged": 0
         }
       },
       "literature": {
         "ja": {
           "correct": 0,
-          "falsePositive": 33,
-          "documents": 8,
-          "unjudged": 58
+          "falsePositive": 97,
+          "documents": 26,
+          "unjudged": 0
         }
       },
       "speech": {
         "ja": {
-          "correct": 18,
+          "correct": 112,
           "falsePositive": 0,
-          "documents": 9,
-          "unjudged": 111
+          "documents": 14,
+          "unjudged": 0
         }
       }
     },
@@ -635,25 +695,33 @@
       "academic": {
         "en": {
           "correct": 1,
-          "falsePositive": 1,
-          "documents": 2,
+          "falsePositive": 0,
+          "documents": 1,
           "unjudged": 0
         }
       },
       "blog": {
         "en": {
-          "correct": 2,
+          "correct": 6,
           "falsePositive": 0,
-          "documents": 2,
+          "documents": 6,
           "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 2,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 2,
+          "documents": 4,
           "unjudged": 1
+        }
+      },
+      "docs": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "technical": {
@@ -667,6 +735,26 @@
     },
     "closing-cliche": {
       "blog": {
+        "en": {
+          "correct": 4,
+          "falsePositive": 0,
+          "documents": 4,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 17,
+          "falsePositive": 0,
+          "documents": 15,
+          "unjudged": 0
+        }
+      },
+      "business": {
+        "en": {
+          "correct": 6,
+          "falsePositive": 0,
+          "documents": 5,
+          "unjudged": 0
+        },
         "ja": {
           "correct": 1,
           "falsePositive": 0,
@@ -675,11 +763,27 @@
         }
       }
     },
-    "code-fence-language-mix": {
+    "closing-exhortation": {
       "blog": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 7,
+          "falsePositive": 0,
+          "documents": 6,
+          "unjudged": 0
+        }
+      }
+    },
+    "code-fence-language-mix": {
+      "blog": {
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 0
         }
@@ -694,16 +798,32 @@
       },
       "technical": {
         "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
-        },
-        "ja": {
           "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
+          "documents": 2,
+          "unjudged": 1
+        },
+        "ja": {
+          "correct": 4,
+          "falsePositive": 0,
+          "documents": 2,
           "unjudged": 2
+        }
+      }
+    },
+    "cold-open": {
+      "blog": {
+        "en": {
+          "correct": 4,
+          "falsePositive": 0,
+          "documents": 4,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 6,
+          "falsePositive": 0,
+          "documents": 6,
+          "unjudged": 0
         }
       }
     },
@@ -716,6 +836,14 @@
           "unjudged": 1
         }
       },
+      "business": {
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
       "legal": {
         "ja": {
           "correct": 1,
@@ -726,40 +854,42 @@
       }
     },
     "colon-lead-in": {
-      "technical": {
-        "ja": {
-          "correct": 0,
+      "blog": {
+        "en": {
+          "correct": 11,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 3,
+          "unjudged": 0
+        }
+      },
+      "technical": {
+        "en": {
+          "correct": 7,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
     "comparative-without-baseline": {
       "academic": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
-        },
         "ja": {
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 2
+          "unjudged": 1
         }
       },
       "blog": {
         "en": {
           "correct": 0,
-          "falsePositive": 6,
-          "documents": 6,
+          "falsePositive": 3,
+          "documents": 3,
           "unjudged": 0
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 1,
+          "falsePositive": 2,
           "documents": 1,
           "unjudged": 0
         }
@@ -769,73 +899,57 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 9
+          "unjudged": 8
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 3,
-          "documents": 3,
-          "unjudged": 7
-        }
-      },
-      "docs": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 2,
-          "documents": 2,
-          "unjudged": 1
-        }
-      },
-      "legal": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 3
         }
       },
       "technical": {
         "en": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 7
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 6
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 4
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 2
         }
       }
     },
     "concrete-evidence-density": {
       "blog": {
         "en": {
-          "correct": 3,
-          "falsePositive": 38,
-          "documents": 10,
-          "unjudged": 4
+          "correct": 0,
+          "falsePositive": 21,
+          "documents": 7,
+          "unjudged": 1
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 48,
-          "documents": 7,
-          "unjudged": 14
+          "falsePositive": 23,
+          "documents": 5,
+          "unjudged": 4
         }
       },
       "business": {
         "en": {
-          "correct": 0,
-          "falsePositive": 5,
-          "documents": 1,
-          "unjudged": 113
+          "correct": 7,
+          "falsePositive": 11,
+          "documents": 2,
+          "unjudged": 0
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 5,
-          "documents": 2,
-          "unjudged": 85
+          "falsePositive": 3,
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -868,68 +982,68 @@
     "contraction-consistency": {
       "academic": {
         "en": {
-          "correct": 4,
-          "falsePositive": 2,
-          "documents": 3,
-          "unjudged": 1
+          "correct": 5,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 2
         }
       },
       "blog": {
         "en": {
-          "correct": 20,
-          "falsePositive": 2,
-          "documents": 11,
-          "unjudged": 6
+          "correct": 28,
+          "falsePositive": 0,
+          "documents": 14,
+          "unjudged": 3
         }
       },
       "business": {
         "en": {
-          "correct": 14,
-          "falsePositive": 2,
-          "documents": 7,
-          "unjudged": 27
+          "correct": 19,
+          "falsePositive": 0,
+          "documents": 9,
+          "unjudged": 21
         }
       },
       "docs": {
         "en": {
-          "correct": 52,
+          "correct": 60,
           "falsePositive": 0,
-          "documents": 24,
-          "unjudged": 19
+          "documents": 28,
+          "unjudged": 13
         }
       },
       "legal": {
         "en": {
-          "correct": 12,
+          "correct": 22,
           "falsePositive": 0,
-          "documents": 7,
-          "unjudged": 12
+          "documents": 10,
+          "unjudged": 7
         }
       },
       "speech": {
         "en": {
-          "correct": 3,
+          "correct": 6,
           "falsePositive": 0,
-          "documents": 3,
+          "documents": 4,
           "unjudged": 0
         }
       },
       "technical": {
         "en": {
-          "correct": 18,
-          "falsePositive": 1,
-          "documents": 8,
-          "unjudged": 29
+          "correct": 38,
+          "falsePositive": 0,
+          "documents": 14,
+          "unjudged": 17
         }
       }
     },
     "contrast-framing": {
       "blog": {
         "en": {
-          "correct": 4,
-          "falsePositive": 2,
-          "documents": 2,
-          "unjudged": 1
+          "correct": 11,
+          "falsePositive": 0,
+          "documents": 4,
+          "unjudged": 0
         }
       }
     },
@@ -944,10 +1058,10 @@
       },
       "blog": {
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "business": {
@@ -964,14 +1078,6 @@
           "falsePositive": 0,
           "documents": 2,
           "unjudged": 0
-        }
-      },
-      "speech": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
         }
       }
     },
@@ -994,14 +1100,6 @@
       }
     },
     "dangling-participle": {
-      "academic": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
       "business": {
         "en": {
           "correct": 0,
@@ -1012,56 +1110,20 @@
       }
     },
     "dangling-reference": {
-      "academic": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
       "business": {
         "en": {
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 2
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 3
-        }
-      },
-      "docs": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
+          "unjudged": 1
         }
       },
       "legal": {
         "en": {
-          "correct": 0,
-          "falsePositive": 51,
-          "documents": 7,
-          "unjudged": 80
-        },
-        "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 31
-        }
-      },
-      "speech": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 77
         }
       },
       "technical": {
@@ -1076,43 +1138,31 @@
     "date-format-consistency": {
       "academic": {
         "en": {
-          "correct": 0,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 3
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 6,
-          "documents": 4,
-          "unjudged": 13
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 0,
+          "correct": 6,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 67
+          "documents": 2,
+          "unjudged": 59
         },
         "ja": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 2,
+          "falsePositive": 0,
           "documents": 1,
-          "unjudged": 8
+          "unjudged": 0
         }
       },
       "docs": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 2,
-          "documents": 2,
+          "documents": 1,
           "unjudged": 0
         }
       },
@@ -1121,7 +1171,7 @@
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 6
+          "unjudged": 0
         }
       },
       "literature": {
@@ -1134,10 +1184,10 @@
       },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -1152,12 +1202,12 @@
       }
     },
     "date-weekday-mismatch": {
-      "speech": {
-        "en": {
-          "correct": 0,
+      "business": {
+        "ja": {
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -1165,15 +1215,15 @@
       "blog": {
         "en": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 1
         },
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 1
         }
       },
       "business": {
@@ -1187,23 +1237,7 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 11
-        }
-      },
-      "legal": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 3,
-          "documents": 1,
-          "unjudged": 1
-        }
-      },
-      "speech": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 17
+          "unjudged": 2
         }
       }
     },
@@ -1219,23 +1253,17 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 13
+          "unjudged": 2
         }
       }
     },
     "defined-term-form": {
       "legal": {
         "en": {
-          "correct": 1,
-          "falsePositive": 1,
-          "documents": 2,
-          "unjudged": 108
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 1
+          "correct": 16,
+          "falsePositive": 0,
+          "documents": 7,
+          "unjudged": 7
         }
       }
     },
@@ -1250,10 +1278,10 @@
       },
       "blog": {
         "ja": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 2,
+          "unjudged": 0
         }
       },
       "business": {
@@ -1269,7 +1297,7 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 4
+          "unjudged": 3
         },
         "ja": {
           "correct": 0,
@@ -1281,9 +1309,9 @@
       "legal": {
         "en": {
           "correct": 1,
-          "falsePositive": 4,
-          "documents": 5,
-          "unjudged": 4
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 3
         },
         "ja": {
           "correct": 1,
@@ -1295,23 +1323,23 @@
       "speech": {
         "en": {
           "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 5
+          "falsePositive": 2,
+          "documents": 1,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 6
+          "documents": 2,
+          "unjudged": 5
         }
       },
       "technical": {
         "en": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 1
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
@@ -1326,9 +1354,9 @@
       },
       "blog": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
+          "documents": 1,
           "unjudged": 1
         },
         "ja": {
@@ -1344,6 +1372,14 @@
           "falsePositive": 0,
           "documents": 0,
           "unjudged": 1
+        }
+      },
+      "docs": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -1360,16 +1396,10 @@
     "doubled-punctuation": {
       "academic": {
         "en": {
-          "correct": 2,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 2,
+          "documents": 3,
           "unjudged": 1
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
         }
       },
       "blog": {
@@ -1388,34 +1418,32 @@
       },
       "business": {
         "en": {
-          "correct": 2,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 1
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "docs": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
+          "documents": 1,
           "unjudged": 3
         }
       },
       "legal": {
         "en": {
-          "correct": 4,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 15
-        }
-      },
-      "literature": {
-        "en": {
-          "correct": 0,
+          "documents": 4,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "technical": {
@@ -1434,17 +1462,9 @@
       }
     },
     "doubled-word": {
-      "academic": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
       "blog": {
         "en": {
-          "correct": 2,
+          "correct": 3,
           "falsePositive": 0,
           "documents": 2,
           "unjudged": 0
@@ -1452,16 +1472,16 @@
       },
       "business": {
         "en": {
-          "correct": 6,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 2
+          "documents": 5,
+          "unjudged": 1
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 2,
-          "documents": 2,
-          "unjudged": 5
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 1
         }
       },
       "docs": {
@@ -1492,25 +1512,17 @@
           "unjudged": 1
         }
       },
-      "speech": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 2,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
+          "documents": 1,
           "unjudged": 1
         }
       }
@@ -1524,32 +1536,18 @@
           "unjudged": 1
         },
         "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
-        }
-      },
-      "legal": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
-        },
-        "ja": {
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 22
+          "unjudged": 0
         }
       },
-      "technical": {
-        "en": {
-          "correct": 0,
+      "legal": {
+        "ja": {
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
@@ -1563,17 +1561,17 @@
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 2,
-          "documents": 2,
-          "unjudged": 1
+          "falsePositive": 1,
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "docs": {
         "en": {
           "correct": 0,
-          "falsePositive": 6,
-          "documents": 1,
-          "unjudged": 4
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 3
         }
       },
       "legal": {
@@ -1582,14 +1580,6 @@
           "falsePositive": 0,
           "documents": 0,
           "unjudged": 1
-        }
-      },
-      "literature": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 20,
-          "documents": 2,
-          "unjudged": 0
         }
       },
       "technical": {
@@ -1609,11 +1599,13 @@
           "documents": 0,
           "unjudged": 1
         }
-      },
-      "docs": {
+      }
+    },
+    "ellipsis-consistency": {
+      "literature": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 0
         }
@@ -1623,25 +1615,35 @@
       "business": {
         "en": {
           "correct": 0,
-          "falsePositive": 4,
-          "documents": 2,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 1
         },
         "ja": {
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 1
+          "unjudged": 2
+        }
+      }
+    },
+    "email-stock-courtesy": {
+      "business": {
+        "en": {
+          "correct": 10,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 0
         }
       }
     },
     "email-subject-length": {
       "business": {
         "en": {
-          "correct": 8,
-          "falsePositive": 1,
-          "documents": 9,
-          "unjudged": 2
+          "correct": 11,
+          "falsePositive": 0,
+          "documents": 11,
+          "unjudged": 1
         }
       }
     },
@@ -1656,20 +1658,28 @@
       }
     },
     "empty-intensifier": {
+      "academic": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
       "blog": {
         "ja": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 1,
-          "documents": 2,
-          "unjudged": 1
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "business": {
         "ja": {
-          "correct": 13,
+          "correct": 24,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 10
+          "documents": 9,
+          "unjudged": 3
         }
       },
       "docs": {
@@ -1696,9 +1706,9 @@
           "unjudged": 1
         },
         "ja": {
-          "correct": 2,
+          "correct": 3,
           "falsePositive": 1,
-          "documents": 2,
+          "documents": 3,
           "unjudged": 4
         }
       },
@@ -1710,10 +1720,10 @@
           "unjudged": 1
         },
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -1728,10 +1738,10 @@
       },
       "business": {
         "en": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 1
+          "documents": 2,
+          "unjudged": 0
         }
       },
       "technical": {
@@ -1744,28 +1754,20 @@
       }
     },
     "empty-section": {
-      "academic": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 6
-        }
-      },
       "blog": {
         "ja": {
-          "correct": 1,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 6
+          "documents": 2,
+          "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 2,
-          "falsePositive": 1,
-          "documents": 2,
-          "unjudged": 6
+          "correct": 9,
+          "falsePositive": 0,
+          "documents": 6,
+          "unjudged": 1
         }
       },
       "docs": {
@@ -1792,10 +1794,10 @@
       },
       "speech": {
         "en": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "technical": {
@@ -1803,7 +1805,7 @@
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 1
+          "unjudged": 0
         }
       }
     },
@@ -1821,7 +1823,7 @@
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 1
+          "unjudged": 0
         }
       },
       "technical": {
@@ -1833,15 +1835,17 @@
         }
       }
     },
-    "excessive-hedging": {
-      "blog": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
+    "enumeration-marker-mix": {
+      "legal": {
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 0
         }
-      },
+      }
+    },
+    "excessive-hedging": {
       "business": {
         "en": {
           "correct": 0,
@@ -1880,10 +1884,10 @@
       },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 6
+          "documents": 1,
+          "unjudged": 5
         }
       }
     },
@@ -1891,9 +1895,9 @@
       "blog": {
         "ja": {
           "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 3
+          "falsePositive": 1,
+          "documents": 1,
+          "unjudged": 2
         }
       },
       "technical": {
@@ -1908,46 +1912,30 @@
     "expletive-construction": {
       "blog": {
         "en": {
-          "correct": 9,
+          "correct": 15,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 6
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 154
+          "correct": 77,
+          "falsePositive": 1,
+          "documents": 8,
+          "unjudged": 92
         }
       },
       "speech": {
         "en": {
-          "correct": 0,
+          "correct": 11,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 5
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
     "fact-conflict": {
-      "academic": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
-      "docs": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
       "technical": {
         "en": {
           "correct": 0,
@@ -1961,77 +1949,69 @@
       "academic": {
         "en": {
           "correct": 5,
-          "falsePositive": 1,
-          "documents": 3,
-          "unjudged": 16
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 5
         }
       }
     },
     "footnote-mismatch": {
       "business": {
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 1
         }
       }
     },
     "fullwidth-alnum-consistency": {
       "blog": {
         "ja": {
-          "correct": 1,
-          "falsePositive": 1,
-          "documents": 2,
-          "unjudged": 2
+          "correct": 7,
+          "falsePositive": 0,
+          "documents": 5,
+          "unjudged": 1
         }
       },
       "business": {
         "ja": {
-          "correct": 29,
-          "falsePositive": 1,
-          "documents": 10,
-          "unjudged": 157
+          "correct": 50,
+          "falsePositive": 0,
+          "documents": 20,
+          "unjudged": 43
         }
       },
       "docs": {
         "ja": {
-          "correct": 19,
-          "falsePositive": 7,
-          "documents": 10,
-          "unjudged": 25
+          "correct": 25,
+          "falsePositive": 1,
+          "documents": 11,
+          "unjudged": 13
         }
       },
       "legal": {
         "ja": {
-          "correct": 93,
+          "correct": 94,
           "falsePositive": 0,
-          "documents": 13,
-          "unjudged": 25
-        }
-      },
-      "literature": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
+          "documents": 14,
+          "unjudged": 24
         }
       },
       "speech": {
         "ja": {
-          "correct": 22,
+          "correct": 16,
           "falsePositive": 0,
-          "documents": 5,
-          "unjudged": 5
+          "documents": 4,
+          "unjudged": 0
         }
       },
       "technical": {
         "ja": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 3
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
@@ -2062,9 +2042,9 @@
       },
       "legal": {
         "ja": {
-          "correct": 9,
+          "correct": 10,
           "falsePositive": 0,
-          "documents": 3,
+          "documents": 4,
           "unjudged": 2
         }
       }
@@ -2072,16 +2052,16 @@
     "heading-echo": {
       "blog": {
         "en": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 2
+          "documents": 2,
+          "unjudged": 1
         },
         "ja": {
-          "correct": 0,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "business": {
@@ -2089,7 +2069,7 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 27
+          "unjudged": 26
         },
         "ja": {
           "correct": 0,
@@ -2098,12 +2078,20 @@
           "unjudged": 5
         }
       },
+      "speech": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 7
+          "documents": 2,
+          "unjudged": 3
         },
         "ja": {
           "correct": 2,
@@ -2132,30 +2120,30 @@
       },
       "docs": {
         "en": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 4
+          "documents": 2,
+          "unjudged": 3
         },
         "ja": {
-          "correct": 6,
+          "correct": 8,
           "falsePositive": 0,
-          "documents": 3,
+          "documents": 5,
           "unjudged": 2
         }
       },
       "legal": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 4
+          "documents": 1,
+          "unjudged": 3
         },
         "ja": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "technical": {
@@ -2171,57 +2159,57 @@
       "academic": {
         "en": {
           "correct": 0,
-          "falsePositive": 5,
-          "documents": 4,
-          "unjudged": 11
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 2
         },
         "ja": {
-          "correct": 0,
-          "falsePositive": 9,
+          "correct": 9,
+          "falsePositive": 0,
           "documents": 9,
           "unjudged": 0
         }
       },
       "blog": {
         "en": {
-          "correct": 5,
+          "correct": 10,
           "falsePositive": 0,
-          "documents": 5,
-          "unjudged": 1
+          "documents": 10,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 1,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 1,
+          "documents": 3,
           "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 8,
+          "correct": 24,
           "falsePositive": 0,
-          "documents": 8,
-          "unjudged": 22
+          "documents": 21,
+          "unjudged": 11
         },
         "ja": {
-          "correct": 0,
+          "correct": 10,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 5
+          "documents": 9,
+          "unjudged": 0
         }
       },
       "docs": {
         "en": {
-          "correct": 9,
+          "correct": 13,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 12
+          "documents": 4,
+          "unjudged": 11
         },
         "ja": {
-          "correct": 6,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 6,
-          "unjudged": 1
+          "documents": 7,
+          "unjudged": 0
         }
       },
       "legal": {
@@ -2232,72 +2220,68 @@
           "unjudged": 5
         },
         "ja": {
-          "correct": 10,
+          "correct": 12,
           "falsePositive": 0,
-          "documents": 10,
-          "unjudged": 2
+          "documents": 12,
+          "unjudged": 0
         }
       },
       "literature": {
         "ja": {
-          "correct": 0,
-          "falsePositive": 3,
-          "documents": 3,
-          "unjudged": 3
+          "correct": 6,
+          "falsePositive": 0,
+          "documents": 6,
+          "unjudged": 0
         }
       },
       "speech": {
         "ja": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 1
+          "documents": 2,
+          "unjudged": 0
         }
       },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 10
+          "documents": 2,
+          "unjudged": 9
         },
+        "ja": {
+          "correct": 41,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 0
+        }
+      }
+    },
+    "heading-marker-no-space": {
+      "docs": {
+        "en": {
+          "correct": 4,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
+        }
+      },
+      "legal": {
         "ja": {
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 40
+          "unjudged": 0
         }
       }
     },
     "heading-numbering-mix": {
-      "academic": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 5,
-          "documents": 2,
-          "unjudged": 14
-        }
-      },
       "blog": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
-        }
-      },
-      "business": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "docs": {
@@ -2319,15 +2303,15 @@
           "correct": 7,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 4
+          "unjudged": 1
         }
       },
       "technical": {
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -2342,10 +2326,10 @@
       },
       "business": {
         "ja": {
-          "correct": 0,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 5
+          "documents": 2,
+          "unjudged": 1
         }
       },
       "docs": {
@@ -2358,10 +2342,10 @@
       },
       "legal": {
         "ja": {
-          "correct": 4,
+          "correct": 6,
           "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 2
+          "documents": 5,
+          "unjudged": 4
         }
       },
       "speech": {
@@ -2381,6 +2365,46 @@
         }
       }
     },
+    "homophone-slip": {
+      "blog": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      }
+    },
+    "honesty-marker": {
+      "blog": {
+        "en": {
+          "correct": 8,
+          "falsePositive": 0,
+          "documents": 6,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 9,
+          "falsePositive": 0,
+          "documents": 9,
+          "unjudged": 0
+        }
+      },
+      "business": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      }
+    },
     "humble-for-others": {
       "business": {
         "ja": {
@@ -2388,6 +2412,14 @@
           "falsePositive": 0,
           "documents": 0,
           "unjudged": 9
+        }
+      },
+      "technical": {
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -2402,42 +2434,60 @@
       },
       "blog": {
         "en": {
-          "correct": 13,
+          "correct": 14,
           "falsePositive": 0,
-          "documents": 6,
-          "unjudged": 10
+          "documents": 7,
+          "unjudged": 7
         }
       },
       "business": {
         "en": {
-          "correct": 6,
-          "falsePositive": 2,
-          "documents": 5,
-          "unjudged": 126
+          "correct": 13,
+          "falsePositive": 0,
+          "documents": 7,
+          "unjudged": 115
         }
       },
       "docs": {
         "en": {
-          "correct": 43,
-          "falsePositive": 3,
+          "correct": 46,
+          "falsePositive": 0,
           "documents": 15,
-          "unjudged": 24
+          "unjudged": 16
         }
       },
       "legal": {
         "en": {
-          "correct": 19,
-          "falsePositive": 3,
-          "documents": 3,
+          "correct": 26,
+          "falsePositive": 0,
+          "documents": 4,
+          "unjudged": 1
+        }
+      },
+      "speech": {
+        "en": {
+          "correct": 5,
+          "falsePositive": 0,
+          "documents": 2,
           "unjudged": 0
         }
       },
       "technical": {
         "en": {
-          "correct": 27,
+          "correct": 45,
           "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 15
+          "documents": 7,
+          "unjudged": 13
+        }
+      }
+    },
+    "idiom-misuse": {
+      "docs": {
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -2462,10 +2512,10 @@
     "image-file-name-alt": {
       "blog": {
         "ja": {
-          "correct": 3,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 4
+          "documents": 2,
+          "unjudged": 0
         }
       },
       "docs": {
@@ -2487,19 +2537,29 @@
         }
       }
     },
+    "inline-triad": {
+      "blog": {
+        "en": {
+          "correct": 4,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      }
+    },
     "invisible-character": {
       "business": {
         "en": {
-          "correct": 26,
+          "correct": 46,
           "falsePositive": 0,
-          "documents": 5,
+          "documents": 6,
           "unjudged": 5
         },
         "ja": {
-          "correct": 1,
+          "correct": 39,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 38
+          "documents": 2,
+          "unjudged": 0
         }
       },
       "legal": {
@@ -2512,10 +2572,10 @@
       },
       "speech": {
         "en": {
-          "correct": 0,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 5
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -2530,38 +2590,30 @@
       }
     },
     "katakana-density": {
-      "blog": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 1
-        }
-      },
       "docs": {
         "ja": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 3
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 2
         }
       }
     },
     "katakana-long-vowel": {
       "blog": {
         "ja": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 1
+          "documents": 2,
+          "unjudged": 0
         }
       },
       "business": {
         "ja": {
-          "correct": 3,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 3
+          "documents": 4,
+          "unjudged": 2
         }
       },
       "legal": {
@@ -2574,10 +2626,10 @@
       },
       "technical": {
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 11
+          "documents": 1,
+          "unjudged": 10
         }
       }
     },
@@ -2590,10 +2642,10 @@
           "unjudged": 0
         },
         "ja": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "docs": {
@@ -2629,7 +2681,7 @@
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 1
+          "unjudged": 0
         }
       }
     },
@@ -2639,15 +2691,15 @@
           "correct": 2,
           "falsePositive": 0,
           "documents": 2,
-          "unjudged": 22
+          "unjudged": 11
         }
       },
       "business": {
         "ja": {
           "correct": 4,
           "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 4
+          "documents": 4,
+          "unjudged": 1
         }
       },
       "docs": {
@@ -2660,9 +2712,9 @@
       },
       "legal": {
         "ja": {
-          "correct": 0,
-          "falsePositive": 19,
-          "documents": 2,
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
           "unjudged": 0
         }
       }
@@ -2678,10 +2730,10 @@
       },
       "business": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 5
+          "documents": 1,
+          "unjudged": 4
         }
       },
       "docs": {
@@ -2705,41 +2757,41 @@
       "academic": {
         "ja": {
           "correct": 12,
-          "falsePositive": 4,
-          "documents": 5,
-          "unjudged": 29
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 27
         }
       },
       "blog": {
         "ja": {
-          "correct": 0,
+          "correct": 16,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 14
+          "documents": 9,
+          "unjudged": 1
         }
       },
       "business": {
         "ja": {
-          "correct": 19,
-          "falsePositive": 4,
-          "documents": 14,
-          "unjudged": 60
+          "correct": 33,
+          "falsePositive": 0,
+          "documents": 21,
+          "unjudged": 43
         }
       },
       "docs": {
         "ja": {
-          "correct": 10,
+          "correct": 11,
           "falsePositive": 0,
-          "documents": 5,
+          "documents": 6,
           "unjudged": 7
         }
       },
       "legal": {
         "ja": {
-          "correct": 10,
+          "correct": 13,
           "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 6
+          "documents": 6,
+          "unjudged": 4
         }
       },
       "literature": {
@@ -2752,10 +2804,10 @@
       },
       "technical": {
         "ja": {
-          "correct": 10,
-          "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 49
+          "correct": 28,
+          "falsePositive": 1,
+          "documents": 9,
+          "unjudged": 38
         }
       }
     },
@@ -2769,46 +2821,88 @@
         }
       }
     },
-    "list-item-form-mix": {
-      "blog": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 3,
-          "documents": 2,
-          "unjudged": 0
-        },
-        "ja": {
-          "correct": 9,
-          "falsePositive": 5,
-          "documents": 7,
-          "unjudged": 2
-        }
-      },
+    "link-definition-unused": {
       "business": {
         "en": {
           "correct": 1,
-          "falsePositive": 1,
-          "documents": 2,
-          "unjudged": 16
-        },
-        "ja": {
-          "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 21
+          "unjudged": 0
         }
       },
       "docs": {
         "en": {
-          "correct": 4,
-          "falsePositive": 2,
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
-          "unjudged": 8
+          "unjudged": 0
+        }
+      },
+      "technical": {
+        "en": {
+          "correct": 3,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      }
+    },
+    "link-text-url-mismatch": {
+      "legal": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      }
+    },
+    "list-item-form-mix": {
+      "blog": {
+        "en": {
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 14,
+          "falsePositive": 0,
+          "documents": 10,
+          "unjudged": 0
+        }
+      },
+      "business": {
+        "en": {
+          "correct": 4,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 12
+        },
+        "ja": {
+          "correct": 5,
+          "falsePositive": 0,
+          "documents": 4,
+          "unjudged": 3
+        }
+      },
+      "docs": {
+        "en": {
+          "correct": 7,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 7
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 2,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 3
         }
       },
@@ -2817,13 +2911,13 @@
           "correct": 2,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 5
+          "unjudged": 2
         },
         "ja": {
-          "correct": 1,
-          "falsePositive": 2,
-          "documents": 3,
-          "unjudged": 21
+          "correct": 6,
+          "falsePositive": 0,
+          "documents": 4,
+          "unjudged": 16
         }
       }
     },
@@ -2844,10 +2938,10 @@
       },
       "docs": {
         "en": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 0
         },
         "ja": {
           "correct": 1,
@@ -2882,69 +2976,85 @@
       },
       "business": {
         "ja": {
-          "correct": 0,
+          "correct": 10,
           "falsePositive": 0,
-          "documents": 0,
+          "documents": 5,
           "unjudged": 14
+        }
+      },
+      "docs": {
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
+      "legal": {
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
     "max-kanji-continuous": {
       "academic": {
         "ja": {
-          "correct": 1,
-          "falsePositive": 8,
-          "documents": 5,
-          "unjudged": 32
+          "correct": 4,
+          "falsePositive": 1,
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "blog": {
         "ja": {
-          "correct": 0,
-          "falsePositive": 13,
-          "documents": 5,
-          "unjudged": 4
+          "correct": 1,
+          "falsePositive": 2,
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "business": {
         "ja": {
-          "correct": 4,
-          "falsePositive": 25,
-          "documents": 7,
-          "unjudged": 139
+          "correct": 17,
+          "falsePositive": 11,
+          "documents": 14,
+          "unjudged": 0
         }
       },
       "docs": {
         "ja": {
-          "correct": 1,
-          "falsePositive": 23,
-          "documents": 8,
-          "unjudged": 35
+          "correct": 3,
+          "falsePositive": 5,
+          "documents": 5,
+          "unjudged": 0
         }
       },
       "speech": {
         "ja": {
-          "correct": 3,
-          "falsePositive": 15,
-          "documents": 8,
-          "unjudged": 7
+          "correct": 4,
+          "falsePositive": 4,
+          "documents": 5,
+          "unjudged": 0
         }
       },
       "technical": {
         "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 12
+          "correct": 4,
+          "falsePositive": 2,
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
     "max-paragraph-length": {
       "academic": {
         "en": {
-          "correct": 2,
+          "correct": 14,
           "falsePositive": 0,
-          "documents": 2,
+          "documents": 5,
           "unjudged": 24
         },
         "ja": {
@@ -2956,38 +3066,38 @@
       },
       "blog": {
         "en": {
-          "correct": 27,
+          "correct": 48,
           "falsePositive": 0,
-          "documents": 12,
-          "unjudged": 36
+          "documents": 22,
+          "unjudged": 22
         },
         "ja": {
-          "correct": 4,
+          "correct": 13,
           "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 5
+          "documents": 9,
+          "unjudged": 3
         }
       },
       "business": {
         "en": {
-          "correct": 26,
+          "correct": 79,
           "falsePositive": 0,
-          "documents": 8,
-          "unjudged": 123
+          "documents": 20,
+          "unjudged": 72
         },
         "ja": {
-          "correct": 4,
-          "falsePositive": 5,
-          "documents": 9,
-          "unjudged": 69
+          "correct": 13,
+          "falsePositive": 0,
+          "documents": 11,
+          "unjudged": 32
         }
       },
       "docs": {
         "en": {
-          "correct": 12,
+          "correct": 27,
           "falsePositive": 0,
-          "documents": 8,
-          "unjudged": 55
+          "documents": 15,
+          "unjudged": 48
         },
         "ja": {
           "correct": 1,
@@ -2998,38 +3108,38 @@
       },
       "legal": {
         "en": {
-          "correct": 57,
+          "correct": 65,
           "falsePositive": 0,
-          "documents": 9,
-          "unjudged": 46
+          "documents": 13,
+          "unjudged": 43
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 1
         }
       },
       "speech": {
         "en": {
-          "correct": 19,
+          "correct": 29,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 7
+          "documents": 7,
+          "unjudged": 1
         },
         "ja": {
-          "correct": 5,
+          "correct": 7,
           "falsePositive": 1,
-          "documents": 5,
+          "documents": 6,
           "unjudged": 31
         }
       },
       "technical": {
         "en": {
-          "correct": 2,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 37
+          "documents": 3,
+          "unjudged": 34
         },
         "ja": {
           "correct": 1,
@@ -3045,7 +3155,7 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 72
+          "unjudged": 145
         },
         "ja": {
           "correct": 0,
@@ -3056,42 +3166,42 @@
       },
       "blog": {
         "en": {
-          "correct": 32,
-          "falsePositive": 1,
-          "documents": 16,
-          "unjudged": 20
+          "correct": 76,
+          "falsePositive": 0,
+          "documents": 27,
+          "unjudged": 6
         },
         "ja": {
-          "correct": 3,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 4
+          "documents": 5,
+          "unjudged": 2
         }
       },
       "business": {
         "en": {
-          "correct": 103,
-          "falsePositive": 4,
-          "documents": 28,
-          "unjudged": 418
+          "correct": 305,
+          "falsePositive": 0,
+          "documents": 51,
+          "unjudged": 315
         },
         "ja": {
-          "correct": 181,
-          "falsePositive": 2,
-          "documents": 25,
-          "unjudged": 433
+          "correct": 287,
+          "falsePositive": 0,
+          "documents": 56,
+          "unjudged": 330
         }
       },
       "docs": {
         "en": {
-          "correct": 42,
+          "correct": 115,
           "falsePositive": 0,
-          "documents": 16,
-          "unjudged": 188
+          "documents": 23,
+          "unjudged": 106
         },
         "ja": {
           "correct": 22,
-          "falsePositive": 2,
+          "falsePositive": 0,
           "documents": 10,
           "unjudged": 16
         }
@@ -3101,35 +3211,35 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 943
+          "unjudged": 953
         },
         "ja": {
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 82
+          "unjudged": 91
         }
       },
       "speech": {
         "en": {
-          "correct": 212,
+          "correct": 309,
           "falsePositive": 0,
-          "documents": 5,
-          "unjudged": 104
+          "documents": 8,
+          "unjudged": 49
         },
         "ja": {
-          "correct": 48,
+          "correct": 52,
           "falsePositive": 0,
-          "documents": 12,
-          "unjudged": 54
+          "documents": 13,
+          "unjudged": 51
         }
       },
       "technical": {
         "en": {
-          "correct": 4,
-          "falsePositive": 2,
-          "documents": 3,
-          "unjudged": 160
+          "correct": 36,
+          "falsePositive": 0,
+          "documents": 12,
+          "unjudged": 126
         },
         "ja": {
           "correct": 3,
@@ -3141,56 +3251,104 @@
     },
     "max-ten": {
       "academic": {
-        "ja": {
+        "en": {
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 5
+          "unjudged": 1
+        },
+        "ja": {
+          "correct": 3,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 0
+        }
+      },
+      "blog": {
+        "ja": {
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "business": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        },
         "ja": {
-          "correct": 9,
-          "falsePositive": 1,
-          "documents": 4,
-          "unjudged": 32
+          "correct": 42,
+          "falsePositive": 0,
+          "documents": 22,
+          "unjudged": 2
         }
       },
       "docs": {
         "ja": {
           "correct": 3,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 0
+        }
+      },
+      "legal": {
+        "en": {
+          "correct": 122,
+          "falsePositive": 5,
+          "documents": 11,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 68,
           "falsePositive": 1,
-          "documents": 4,
+          "documents": 24,
+          "unjudged": 111
+        }
+      },
+      "literature": {
+        "en": {
+          "correct": 0,
+          "falsePositive": 78,
+          "documents": 24,
+          "unjudged": 498
+        },
+        "ja": {
+          "correct": 0,
+          "falsePositive": 59,
+          "documents": 18,
+          "unjudged": 4
+        }
+      },
+      "speech": {
+        "ja": {
+          "correct": 47,
+          "falsePositive": 0,
+          "documents": 19,
+          "unjudged": 58
+        }
+      }
+    },
+    "misconversion": {
+      "docs": {
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
           "unjudged": 0
         }
       },
       "legal": {
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 182
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "literature": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 32,
-          "documents": 5,
-          "unjudged": 28
-        }
-      },
-      "speech": {
-        "ja": {
-          "correct": 26,
-          "falsePositive": 0,
-          "documents": 13,
-          "unjudged": 78
-        }
-      }
-    },
-    "misconversion": {
-      "legal": {
         "ja": {
           "correct": 1,
           "falsePositive": 0,
@@ -3211,17 +3369,17 @@
       "blog": {
         "ja": {
           "correct": 1,
-          "falsePositive": 7,
-          "documents": 3,
-          "unjudged": 1
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "business": {
         "ja": {
-          "correct": 0,
-          "falsePositive": 2,
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
-          "unjudged": 4
+          "unjudged": 1
         }
       },
       "docs": {
@@ -3234,17 +3392,17 @@
       },
       "legal": {
         "ja": {
-          "correct": 2,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 2,
+          "documents": 4,
           "unjudged": 1
         }
       },
       "technical": {
         "ja": {
-          "correct": 2,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 2,
+          "documents": 3,
           "unjudged": 1
         }
       }
@@ -3278,10 +3436,10 @@
       },
       "legal": {
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 1
         }
       }
     },
@@ -3290,8 +3448,8 @@
         "en": {
           "correct": 1,
           "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 3
+          "documents": 2,
+          "unjudged": 0
         },
         "ja": {
           "correct": 0,
@@ -3302,38 +3460,32 @@
       },
       "blog": {
         "en": {
-          "correct": 0,
+          "correct": 6,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 5
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 4,
+          "correct": 27,
           "falsePositive": 1,
-          "documents": 5,
-          "unjudged": 36
+          "documents": 13,
+          "unjudged": 0
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "falsePositive": 1,
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "docs": {
         "en": {
-          "correct": 2,
-          "falsePositive": 2,
-          "documents": 4,
-          "unjudged": 15
+          "correct": 10,
+          "falsePositive": 4,
+          "documents": 6,
+          "unjudged": 0
         },
         "ja": {
           "correct": 1,
@@ -3344,10 +3496,10 @@
       },
       "legal": {
         "en": {
-          "correct": 5,
-          "falsePositive": 0,
-          "documents": 5,
-          "unjudged": 3
+          "correct": 7,
+          "falsePositive": 1,
+          "documents": 8,
+          "unjudged": 0
         },
         "ja": {
           "correct": 1,
@@ -3358,18 +3510,18 @@
       },
       "literature": {
         "en": {
-          "correct": 1,
-          "falsePositive": 2,
-          "documents": 2,
-          "unjudged": 14
+          "correct": 3,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "speech": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 5
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
         },
         "ja": {
           "correct": 0,
@@ -3380,34 +3532,34 @@
       },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 10
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
     "ngram-repetition": {
       "academic": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
-          "unjudged": 1
+          "unjudged": 0
         },
         "ja": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 0
         }
       },
       "blog": {
         "ja": {
-          "correct": 1,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 3
+          "documents": 4,
+          "unjudged": 0
         }
       },
       "business": {
@@ -3415,13 +3567,13 @@
           "correct": 2,
           "falsePositive": 0,
           "documents": 2,
-          "unjudged": 11
+          "unjudged": 3
         },
         "ja": {
-          "correct": 3,
-          "falsePositive": 6,
-          "documents": 9,
-          "unjudged": 26
+          "correct": 8,
+          "falsePositive": 0,
+          "documents": 8,
+          "unjudged": 15
         }
       },
       "docs": {
@@ -3429,13 +3581,13 @@
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 5
+          "unjudged": 0
         },
         "ja": {
           "correct": 1,
-          "falsePositive": 1,
-          "documents": 2,
-          "unjudged": 4
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 3
         }
       },
       "speech": {
@@ -3449,89 +3601,97 @@
       "technical": {
         "en": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 8
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 4
         },
         "ja": {
-          "correct": 3,
-          "falsePositive": 2,
-          "documents": 5,
-          "unjudged": 7
+          "correct": 7,
+          "falsePositive": 1,
+          "documents": 8,
+          "unjudged": 3
         }
       }
     },
     "no-doubled-joshi": {
       "academic": {
         "ja": {
-          "correct": 6,
-          "falsePositive": 1,
-          "documents": 5,
-          "unjudged": 10
+          "correct": 12,
+          "falsePositive": 2,
+          "documents": 9,
+          "unjudged": 0
         }
       },
       "blog": {
         "ja": {
-          "correct": 7,
+          "correct": 15,
           "falsePositive": 2,
-          "documents": 5,
-          "unjudged": 7
+          "documents": 12,
+          "unjudged": 0
         }
       },
       "business": {
         "ja": {
-          "correct": 46,
-          "falsePositive": 4,
-          "documents": 16,
-          "unjudged": 164
+          "correct": 125,
+          "falsePositive": 24,
+          "documents": 54,
+          "unjudged": 59
         }
       },
       "docs": {
         "ja": {
-          "correct": 10,
-          "falsePositive": 1,
-          "documents": 6,
-          "unjudged": 32
+          "correct": 36,
+          "falsePositive": 4,
+          "documents": 15,
+          "unjudged": 0
         }
       },
       "speech": {
         "ja": {
-          "correct": 5,
-          "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 12
+          "correct": 10,
+          "falsePositive": 6,
+          "documents": 8,
+          "unjudged": 0
         }
       },
       "technical": {
         "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 25
+          "correct": 11,
+          "falsePositive": 6,
+          "documents": 8,
+          "unjudged": 1
         }
       }
     },
     "no-em-dash": {
+      "academic": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
       "blog": {
+        "en": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        },
         "ja": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
@@ -3545,9 +3705,9 @@
         }
       },
       "docs": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 0
         }
@@ -3559,30 +3719,30 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 3
+          "unjudged": 2
         }
       },
       "blog": {
         "ja": {
-          "correct": 1,
-          "falsePositive": 7,
-          "documents": 4,
-          "unjudged": 5
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 1
         }
       },
       "business": {
         "ja": {
           "correct": 3,
-          "falsePositive": 7,
-          "documents": 8,
-          "unjudged": 17
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 7
         }
       },
       "docs": {
         "ja": {
           "correct": 1,
-          "falsePositive": 5,
-          "documents": 4,
+          "falsePositive": 0,
+          "documents": 1,
           "unjudged": 6
         }
       },
@@ -3591,51 +3751,59 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 3
+          "unjudged": 1
         }
       },
       "speech": {
         "ja": {
           "correct": 2,
-          "falsePositive": 10,
-          "documents": 6,
+          "falsePositive": 0,
+          "documents": 1,
           "unjudged": 0
         }
       },
       "technical": {
         "ja": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 10
+          "documents": 2,
+          "unjudged": 7
         }
       }
     },
     "no-nakaguro-parallel": {
       "business": {
         "ja": {
-          "correct": 0,
-          "falsePositive": 3,
-          "documents": 2,
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
           "unjudged": 1
         }
       },
       "legal": {
         "ja": {
-          "correct": 1,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 7
+          "documents": 3,
+          "unjudged": 2
         }
       }
     },
     "nominalization": {
       "business": {
         "ja": {
-          "correct": 81,
-          "falsePositive": 5,
-          "documents": 4,
-          "unjudged": 63
+          "correct": 139,
+          "falsePositive": 2,
+          "documents": 10,
+          "unjudged": 53
+        }
+      },
+      "docs": {
+        "ja": {
+          "correct": 6,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -3656,17 +3824,17 @@
       },
       "docs": {
         "en": {
-          "correct": 1,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 1,
+          "documents": 2,
           "unjudged": 1
         }
       },
       "legal": {
         "en": {
-          "correct": 3,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 2,
+          "documents": 4,
           "unjudged": 0
         }
       },
@@ -3682,48 +3850,46 @@
     "number-style-consistency": {
       "academic": {
         "en": {
-          "correct": 2,
-          "falsePositive": 1,
+          "correct": 6,
+          "falsePositive": 25,
           "documents": 2,
-          "unjudged": 35
+          "unjudged": 0
         }
       },
       "blog": {
         "ja": {
-          "correct": 1,
-          "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 4
+          "correct": 9,
+          "falsePositive": 1,
+          "documents": 7,
+          "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 0,
+          "correct": 17,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 19
+          "documents": 6,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "docs": {
         "en": {
+          "correct": 11,
+          "falsePositive": 1,
+          "documents": 4,
+          "unjudged": 0
+        },
+        "ja": {
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 15
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 4,
-          "documents": 1,
-          "unjudged": 7
-        }
-      },
-      "technical": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "unjudged": 0
         }
       }
     },
@@ -3750,52 +3916,46 @@
     "numbering-gap": {
       "business": {
         "en": {
-          "correct": 1,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 3
+          "documents": 3,
+          "unjudged": 0
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 1
         }
       },
       "docs": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 2,
-          "documents": 1,
-          "unjudged": 1
-        },
         "ja": {
           "correct": 0,
-          "falsePositive": 2,
-          "documents": 1,
-          "unjudged": 3
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 2
         }
       },
       "legal": {
         "en": {
           "correct": 1,
-          "falsePositive": 6,
-          "documents": 3,
-          "unjudged": 31
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 5,
+          "correct": 6,
           "falsePositive": 0,
-          "documents": 5,
-          "unjudged": 3
+          "documents": 6,
+          "unjudged": 2
         }
       },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 5
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -3810,9 +3970,9 @@
       },
       "blog": {
         "en": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
+          "documents": 1,
           "unjudged": 1
         }
       },
@@ -3827,8 +3987,8 @@
       "docs": {
         "en": {
           "correct": 3,
-          "falsePositive": 2,
-          "documents": 3,
+          "falsePositive": 0,
+          "documents": 2,
           "unjudged": 2
         }
       },
@@ -3844,16 +4004,16 @@
     "obligation-without-deadline": {
       "legal": {
         "en": {
-          "correct": 0,
+          "correct": 16,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 25
+          "documents": 10,
+          "unjudged": 8
         },
         "ja": {
-          "correct": 0,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 7
+          "documents": 3,
+          "unjudged": 0
         }
       }
     },
@@ -3871,35 +4031,35 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 8
+          "unjudged": 3
         },
         "ja": {
-          "correct": 3,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 2
+          "documents": 3,
+          "unjudged": 1
         }
       },
       "docs": {
         "en": {
           "correct": 0,
-          "falsePositive": 7,
-          "documents": 4,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 2
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 1
         }
       },
       "technical": {
         "en": {
           "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 12
+          "falsePositive": 1,
+          "documents": 1,
+          "unjudged": 6
         },
         "ja": {
           "correct": 0,
@@ -3922,103 +4082,103 @@
     "orthographic-variant": {
       "academic": {
         "en": {
-          "correct": 3,
-          "falsePositive": 3,
-          "documents": 3,
-          "unjudged": 12
-        },
-        "ja": {
-          "correct": 3,
+          "correct": 8,
           "falsePositive": 0,
           "documents": 3,
-          "unjudged": 14
+          "unjudged": 4
+        },
+        "ja": {
+          "correct": 12,
+          "falsePositive": 0,
+          "documents": 7,
+          "unjudged": 0
         }
       },
       "blog": {
         "ja": {
-          "correct": 19,
+          "correct": 41,
           "falsePositive": 5,
-          "documents": 10,
-          "unjudged": 28
+          "documents": 17,
+          "unjudged": 5
         }
       },
       "business": {
         "en": {
-          "correct": 4,
+          "correct": 11,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 58
+          "documents": 11,
+          "unjudged": 52
         },
         "ja": {
-          "correct": 21,
-          "falsePositive": 4,
-          "documents": 11,
-          "unjudged": 99
+          "correct": 98,
+          "falsePositive": 2,
+          "documents": 38,
+          "unjudged": 18
         }
       },
       "docs": {
         "en": {
-          "correct": 0,
-          "falsePositive": 3,
+          "correct": 4,
+          "falsePositive": 0,
           "documents": 3,
-          "unjudged": 16
+          "unjudged": 12
         },
         "ja": {
-          "correct": 34,
+          "correct": 81,
           "falsePositive": 3,
-          "documents": 13,
-          "unjudged": 59
+          "documents": 23,
+          "unjudged": 7
         }
       },
       "legal": {
         "en": {
-          "correct": 13,
-          "falsePositive": 2,
-          "documents": 9,
-          "unjudged": 17
+          "correct": 16,
+          "falsePositive": 0,
+          "documents": 10,
+          "unjudged": 5
         },
         "ja": {
-          "correct": 136,
-          "falsePositive": 2,
-          "documents": 22,
-          "unjudged": 55
+          "correct": 188,
+          "falsePositive": 0,
+          "documents": 36,
+          "unjudged": 16
         }
       },
       "speech": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
-          "unjudged": 1
+          "unjudged": 0
         },
         "ja": {
-          "correct": 20,
-          "falsePositive": 9,
-          "documents": 13,
-          "unjudged": 44
+          "correct": 39,
+          "falsePositive": 5,
+          "documents": 17,
+          "unjudged": 11
         }
       },
       "technical": {
         "en": {
-          "correct": 1,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 11
+          "documents": 3,
+          "unjudged": 9
         },
         "ja": {
-          "correct": 13,
+          "correct": 33,
           "falsePositive": 0,
-          "documents": 8,
-          "unjudged": 25
+          "documents": 17,
+          "unjudged": 5
         }
       }
     },
-    "outside-announced-list": {
-      "literature": {
+    "over-general-claim": {
+      "blog": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "correct": 11,
+          "falsePositive": 0,
+          "documents": 3,
           "unjudged": 0
         }
       }
@@ -4027,65 +4187,71 @@
       "academic": {
         "en": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 1
         }
       },
       "blog": {
         "en": {
-          "correct": 6,
-          "falsePositive": 8,
-          "documents": 12,
+          "correct": 9,
+          "falsePositive": 0,
+          "documents": 8,
           "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 6,
+          "correct": 14,
           "falsePositive": 0,
-          "documents": 6,
-          "unjudged": 24
+          "documents": 12,
+          "unjudged": 17
         }
       },
       "docs": {
         "en": {
-          "correct": 6,
+          "correct": 10,
           "falsePositive": 0,
-          "documents": 6,
-          "unjudged": 7
+          "documents": 9,
+          "unjudged": 5
         }
       },
       "legal": {
         "en": {
-          "correct": 6,
-          "falsePositive": 2,
-          "documents": 7,
-          "unjudged": 8
+          "correct": 11,
+          "falsePositive": 0,
+          "documents": 8,
+          "unjudged": 2
         }
       },
       "speech": {
         "en": {
           "correct": 0,
-          "falsePositive": 2,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 2
         }
       },
       "technical": {
         "en": {
-          "correct": 3,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 7
+          "documents": 4,
+          "unjudged": 1
         }
       }
     },
     "padded-intro": {
       "blog": {
+        "en": {
+          "correct": 6,
+          "falsePositive": 0,
+          "documents": 6,
+          "unjudged": 0
+        },
         "ja": {
-          "correct": 1,
-          "falsePositive": 1,
+          "correct": 2,
+          "falsePositive": 0,
           "documents": 2,
           "unjudged": 0
         }
@@ -4093,9 +4259,19 @@
       "business": {
         "ja": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 1
+        }
+      }
+    },
+    "paragraph-length-variance": {
+      "blog": {
+        "ja": {
+          "correct": 3,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 0
         }
       }
     },
@@ -4104,14 +4280,6 @@
         "ja": {
           "correct": 1,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
-      "business": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 1,
           "documents": 1,
           "unjudged": 0
         }
@@ -4131,8 +4299,8 @@
       "legal": {
         "en": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 1
         }
       }
@@ -4173,8 +4341,8 @@
       "speech": {
         "ja": {
           "correct": 1,
-          "falsePositive": 1,
-          "documents": 2,
+          "falsePositive": 0,
+          "documents": 1,
           "unjudged": 0
         }
       },
@@ -4191,53 +4359,73 @@
       "business": {
         "en": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 7
-        },
-        "ja": {
-          "correct": 0,
           "falsePositive": 2,
           "documents": 2,
-          "unjudged": 6
+          "unjudged": 4
+        },
+        "ja": {
+          "correct": 1,
+          "falsePositive": 2,
+          "documents": 3,
+          "unjudged": 0
         }
       }
     },
-    "proper-noun-density": {
+    "pseudo-heading": {
       "blog": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
-        },
         "ja": {
-          "correct": 0,
-          "falsePositive": 3,
-          "documents": 3,
-          "unjudged": 1
+          "correct": 3,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 0,
-          "falsePositive": 8,
-          "documents": 8,
-          "unjudged": 4
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
+      "docs": {
+        "en": {
+          "correct": 8,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
+      "legal": {
+        "en": {
+          "correct": 21,
+          "falsePositive": 0,
+          "documents": 4,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 22,
+          "falsePositive": 0,
           "documents": 1,
-          "unjudged": 1
+          "unjudged": 0
         }
       },
       "technical": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
+        "ja": {
+          "correct": 51,
+          "falsePositive": 0,
           "documents": 1,
-          "unjudged": 1
+          "unjudged": 0
+        }
+      }
+    },
+    "q-fragment-answer": {
+      "blog": {
+        "en": {
+          "correct": 2,
+          "falsePositive": 2,
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
@@ -4254,26 +4442,26 @@
     "quote-style-consistency": {
       "academic": {
         "en": {
-          "correct": 1,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 1,
+          "documents": 3,
           "unjudged": 0
         }
       },
       "blog": {
         "en": {
-          "correct": 30,
+          "correct": 53,
           "falsePositive": 0,
-          "documents": 12,
-          "unjudged": 24
+          "documents": 15,
+          "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 9,
+          "correct": 15,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 54
+          "documents": 6,
+          "unjudged": 48
         }
       },
       "docs": {
@@ -4281,23 +4469,23 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 86
+          "unjudged": 89
         }
       },
       "legal": {
         "en": {
-          "correct": 37,
+          "correct": 45,
           "falsePositive": 0,
-          "documents": 16,
-          "unjudged": 49
+          "documents": 19,
+          "unjudged": 41
         }
       },
       "speech": {
         "en": {
-          "correct": 12,
+          "correct": 16,
           "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 4
+          "documents": 5,
+          "unjudged": 2
         }
       },
       "technical": {
@@ -4305,7 +4493,7 @@
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 7
+          "unjudged": 5
         }
       }
     },
@@ -4313,23 +4501,23 @@
       "academic": {
         "ja": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 4
         }
       },
       "blog": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "falsePositive": 2,
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
@@ -4356,10 +4544,10 @@
     "range-notation-consistency": {
       "business": {
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "docs": {
@@ -4388,10 +4576,10 @@
           "unjudged": 0
         },
         "ja": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "business": {
@@ -4404,18 +4592,24 @@
       },
       "docs": {
         "en": {
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
+        },
+        "ja": {
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 1
+          "unjudged": 0
         }
       },
       "legal": {
         "en": {
-          "correct": 7,
+          "correct": 8,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 3
+          "documents": 5,
+          "unjudged": 2
         },
         "ja": {
           "correct": 2,
@@ -4426,10 +4620,10 @@
       },
       "speech": {
         "en": {
-          "correct": 1,
+          "correct": 9,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 1
+          "documents": 6,
+          "unjudged": 0
         },
         "ja": {
           "correct": 2,
@@ -4440,9 +4634,9 @@
       },
       "technical": {
         "en": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
+          "documents": 2,
           "unjudged": 1
         }
       }
@@ -4450,10 +4644,16 @@
     "reference-title-mismatch": {
       "legal": {
         "en": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 9
+          "documents": 2,
+          "unjudged": 8
+        },
+        "ja": {
+          "correct": 3,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
@@ -4464,14 +4664,6 @@
           "falsePositive": 0,
           "documents": 0,
           "unjudged": 6
-        }
-      },
-      "technical": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
         }
       }
     },
@@ -4494,9 +4686,9 @@
       },
       "business": {
         "ja": {
-          "correct": 1,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 1,
+          "documents": 2,
           "unjudged": 2
         }
       },
@@ -4520,98 +4712,86 @@
     "repeated-sentence-ending": {
       "academic": {
         "ja": {
-          "correct": 1,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 3
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "blog": {
         "ja": {
-          "correct": 3,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 1
+          "documents": 4,
+          "unjudged": 0
         }
       },
       "business": {
         "ja": {
-          "correct": 7,
-          "falsePositive": 2,
-          "documents": 8,
-          "unjudged": 83
+          "correct": 62,
+          "falsePositive": 4,
+          "documents": 24,
+          "unjudged": 0
         }
       },
       "docs": {
         "ja": {
-          "correct": 1,
-          "falsePositive": 1,
+          "correct": 3,
+          "falsePositive": 0,
           "documents": 2,
-          "unjudged": 2
+          "unjudged": 0
         }
       },
       "literature": {
         "ja": {
           "correct": 0,
-          "falsePositive": 46,
-          "documents": 13,
-          "unjudged": 11
+          "falsePositive": 60,
+          "documents": 21,
+          "unjudged": 0
         }
       },
       "speech": {
         "ja": {
-          "correct": 5,
-          "falsePositive": 3,
-          "documents": 6,
-          "unjudged": 33
+          "correct": 35,
+          "falsePositive": 4,
+          "documents": 14,
+          "unjudged": 0
         }
       },
       "technical": {
         "ja": {
-          "correct": 2,
+          "correct": 8,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 6
+          "documents": 6,
+          "unjudged": 0
         }
       }
     },
     "repeated-sentence-head": {
+      "blog": {
+        "en": {
+          "correct": 0,
+          "falsePositive": 2,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
       "business": {
         "en": {
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
           "unjudged": 1
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 1
-        }
-      },
-      "docs": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 2,
-          "documents": 2,
-          "unjudged": 0
         }
       }
     },
     "request-without-deadline": {
       "business": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
-        },
         "ja": {
-          "correct": 0,
-          "falsePositive": 7,
-          "documents": 3,
-          "unjudged": 23
+          "correct": 4,
+          "falsePositive": 2,
+          "documents": 6,
+          "unjudged": 18
         }
       }
     },
@@ -4625,49 +4805,71 @@
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 10
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 9
         }
       },
       "legal": {
         "en": {
-          "correct": 5,
+          "correct": 9,
           "falsePositive": 0,
           "documents": 4,
-          "unjudged": 35
+          "unjudged": 32
         },
         "ja": {
-          "correct": 1,
-          "falsePositive": 2,
+          "correct": 5,
+          "falsePositive": 1,
           "documents": 3,
-          "unjudged": 20
+          "unjudged": 3
         }
       },
       "technical": {
         "en": {
           "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "falsePositive": 1,
+          "documents": 1,
+          "unjudged": 1
         },
         "ja": {
           "correct": 2,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 1
+          "unjudged": 0
         }
       }
     },
     "rule-of-three": {
       "blog": {
         "en": {
-          "correct": 0,
-          "falsePositive": 2,
+          "correct": 2,
+          "falsePositive": 0,
           "documents": 2,
           "unjudged": 0
         },
         "ja": {
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
+        }
+      },
+      "business": {
+        "en": {
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
+        }
+      },
+      "technical": {
+        "en": {
           "correct": 0,
           "falsePositive": 1,
           "documents": 1,
@@ -4678,18 +4880,42 @@
     "sasete-itadaku": {
       "business": {
         "ja": {
-          "correct": 4,
+          "correct": 8,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 46
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
     "section-length-uniformity": {
       "blog": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 14,
+          "falsePositive": 0,
+          "documents": 14,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 9,
+          "falsePositive": 0,
+          "documents": 9,
+          "unjudged": 0
+        }
+      },
+      "technical": {
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      }
+    },
+    "section-reflection-ending": {
+      "blog": {
+        "ja": {
+          "correct": 3,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 0
         }
@@ -4731,9 +4957,9 @@
       "speech": {
         "ja": {
           "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "falsePositive": 1,
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -4748,10 +4974,10 @@
       },
       "blog": {
         "en": {
-          "correct": 3,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 1
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "business": {
@@ -4764,32 +4990,24 @@
       },
       "docs": {
         "en": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 3
+          "documents": 2,
+          "unjudged": 2
         }
       }
     },
     "sentence-rhythm": {
-      "technical": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+      "blog": {
+        "ja": {
+          "correct": 11,
+          "falsePositive": 5,
+          "documents": 16,
+          "unjudged": 0
         }
       }
     },
     "sentence-spacing-consistency": {
-      "academic": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
       "blog": {
         "en": {
           "correct": 4,
@@ -4800,58 +5018,52 @@
       },
       "business": {
         "en": {
-          "correct": 2,
+          "correct": 18,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 93
+          "documents": 8,
+          "unjudged": 78
         }
       },
       "docs": {
         "en": {
-          "correct": 5,
+          "correct": 16,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 34
+          "documents": 6,
+          "unjudged": 23
         }
       },
       "legal": {
         "en": {
-          "correct": 9,
+          "correct": 24,
           "falsePositive": 0,
-          "documents": 5,
-          "unjudged": 42
+          "documents": 10,
+          "unjudged": 27
         }
       },
       "literature": {
         "en": {
           "correct": 7,
-          "falsePositive": 2,
-          "documents": 2,
+          "falsePositive": 0,
+          "documents": 1,
           "unjudged": 0
         }
       },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 14,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 14
+          "documents": 5,
+          "unjudged": 0
         }
       }
     },
     "shell-prompt-mix": {
       "blog": {
         "en": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 0
         }
       }
     },
@@ -4859,8 +5071,8 @@
       "academic": {
         "en": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 1
         }
       },
@@ -4874,10 +5086,10 @@
       },
       "business": {
         "en": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 5
+          "documents": 2,
+          "unjudged": 4
         }
       },
       "docs": {
@@ -4890,24 +5102,16 @@
       },
       "legal": {
         "en": {
-          "correct": 8,
+          "correct": 10,
           "falsePositive": 0,
-          "documents": 6,
-          "unjudged": 4
+          "documents": 7,
+          "unjudged": 2
         }
       },
       "literature": {
         "en": {
           "correct": 1,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 2
-        }
-      },
-      "technical": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 3,
           "documents": 1,
           "unjudged": 0
         }
@@ -4916,10 +5120,10 @@
     "spelling-consistency": {
       "academic": {
         "en": {
-          "correct": 0,
-          "falsePositive": 5,
+          "correct": 14,
+          "falsePositive": 0,
           "documents": 3,
-          "unjudged": 28
+          "unjudged": 25
         }
       },
       "blog": {
@@ -4932,10 +5136,10 @@
       },
       "business": {
         "en": {
-          "correct": 4,
-          "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 20
+          "correct": 6,
+          "falsePositive": 1,
+          "documents": 3,
+          "unjudged": 17
         }
       },
       "docs": {
@@ -4956,10 +5160,10 @@
       },
       "speech": {
         "en": {
-          "correct": 1,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 1
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "technical": {
@@ -4985,33 +5189,33 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 3
+          "unjudged": 2
         }
       }
     },
     "stray-space": {
       "academic": {
         "ja": {
-          "correct": 3,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 2,
+          "documents": 3,
           "unjudged": 1
         }
       },
       "blog": {
         "ja": {
-          "correct": 1,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 8
+          "documents": 4,
+          "unjudged": 5
         }
       },
       "business": {
         "ja": {
-          "correct": 4,
+          "correct": 9,
           "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 6
+          "documents": 8,
+          "unjudged": 4
         }
       },
       "docs": {
@@ -5024,18 +5228,18 @@
       },
       "legal": {
         "ja": {
-          "correct": 6,
+          "correct": 8,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 2
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "technical": {
         "ja": {
-          "correct": 3,
+          "correct": 6,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 1
+          "documents": 5,
+          "unjudged": 0
         }
       }
     },
@@ -5046,14 +5250,6 @@
           "falsePositive": 0,
           "documents": 0,
           "unjudged": 1
-        }
-      },
-      "technical": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
         }
       }
     },
@@ -5070,26 +5266,26 @@
     "taigen-dome-in-prose": {
       "blog": {
         "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "correct": 1,
+          "falsePositive": 3,
+          "documents": 4,
+          "unjudged": 0
         }
       },
       "business": {
         "ja": {
           "correct": 0,
-          "falsePositive": 2,
-          "documents": 2,
-          "unjudged": 3
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 2
         }
       },
       "speech": {
         "ja": {
           "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "falsePositive": 2,
+          "documents": 2,
+          "unjudged": 0
         }
       }
     },
@@ -5104,9 +5300,9 @@
       },
       "blog": {
         "ja": {
-          "correct": 2,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 2,
+          "documents": 4,
           "unjudged": 0
         }
       },
@@ -5128,10 +5324,10 @@
       },
       "legal": {
         "ja": {
-          "correct": 13,
+          "correct": 14,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 3
+          "documents": 5,
+          "unjudged": 2
         }
       },
       "speech": {
@@ -5144,10 +5340,10 @@
       },
       "technical": {
         "ja": {
-          "correct": 1,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 3
+          "documents": 3,
+          "unjudged": 1
         }
       }
     },
@@ -5155,7 +5351,7 @@
       "academic": {
         "ja": {
           "correct": 1,
-          "falsePositive": 1,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 3
         }
@@ -5170,34 +5366,34 @@
       },
       "business": {
         "ja": {
-          "correct": 11,
-          "falsePositive": 1,
-          "documents": 9,
-          "unjudged": 35
+          "correct": 21,
+          "falsePositive": 0,
+          "documents": 16,
+          "unjudged": 26
         }
       },
       "legal": {
         "ja": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 11
+          "documents": 2,
+          "unjudged": 9
         }
       },
       "literature": {
         "ja": {
           "correct": 1,
-          "falsePositive": 3,
-          "documents": 3,
-          "unjudged": 6
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "speech": {
         "ja": {
-          "correct": 6,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 5,
-          "unjudged": 7
+          "documents": 6,
+          "unjudged": 4
         }
       },
       "technical": {
@@ -5220,34 +5416,34 @@
       },
       "business": {
         "en": {
-          "correct": 1,
-          "falsePositive": 1,
-          "documents": 2,
-          "unjudged": 9
+          "correct": 7,
+          "falsePositive": 0,
+          "documents": 5,
+          "unjudged": 2
         }
       },
       "docs": {
         "en": {
-          "correct": 8,
+          "correct": 12,
           "falsePositive": 0,
-          "documents": 6,
-          "unjudged": 8
+          "documents": 8,
+          "unjudged": 3
         }
       },
       "legal": {
         "en": {
-          "correct": 9,
+          "correct": 10,
           "falsePositive": 0,
-          "documents": 5,
-          "unjudged": 4
+          "documents": 6,
+          "unjudged": 3
         }
       },
       "technical": {
         "en": {
-          "correct": 2,
+          "correct": 6,
           "falsePositive": 1,
-          "documents": 3,
-          "unjudged": 6
+          "documents": 7,
+          "unjudged": 3
         }
       }
     },
@@ -5260,33 +5456,25 @@
           "unjudged": 1
         }
       },
-      "blog": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
       "business": {
         "en": {
-          "correct": 2,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 6
+          "documents": 7,
+          "unjudged": 3
         },
         "ja": {
-          "correct": 6,
+          "correct": 9,
           "falsePositive": 0,
-          "documents": 5,
-          "unjudged": 8
+          "documents": 7,
+          "unjudged": 3
         }
       },
       "docs": {
         "ja": {
           "correct": 2,
-          "falsePositive": 4,
-          "documents": 3,
+          "falsePositive": 0,
+          "documents": 2,
           "unjudged": 1
         }
       },
@@ -5322,66 +5510,76 @@
     "topic-predicate-distance": {
       "academic": {
         "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 40
+          "correct": 24,
+          "falsePositive": 5,
+          "documents": 10,
+          "unjudged": 3
         }
       },
       "blog": {
         "ja": {
-          "correct": 10,
+          "correct": 17,
           "falsePositive": 1,
-          "documents": 7,
-          "unjudged": 8
+          "documents": 13,
+          "unjudged": 0
         }
       },
       "business": {
         "ja": {
-          "correct": 43,
-          "falsePositive": 4,
-          "documents": 17,
-          "unjudged": 220
+          "correct": 158,
+          "falsePositive": 21,
+          "documents": 59,
+          "unjudged": 51
         }
       },
       "docs": {
         "ja": {
-          "correct": 11,
-          "falsePositive": 2,
-          "documents": 8,
-          "unjudged": 32
+          "correct": 26,
+          "falsePositive": 11,
+          "documents": 16,
+          "unjudged": 0
         }
       },
       "legal": {
         "ja": {
-          "correct": 5,
-          "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 68
+          "correct": 43,
+          "falsePositive": 3,
+          "documents": 12,
+          "unjudged": 22
         }
       },
       "literature": {
         "ja": {
           "correct": 0,
-          "falsePositive": 19,
-          "documents": 3,
-          "unjudged": 40
+          "falsePositive": 36,
+          "documents": 7,
+          "unjudged": 33
         }
       },
       "speech": {
         "ja": {
-          "correct": 16,
-          "falsePositive": 6,
-          "documents": 11,
-          "unjudged": 116
+          "correct": 51,
+          "falsePositive": 49,
+          "documents": 19,
+          "unjudged": 0
         }
       },
       "technical": {
         "ja": {
-          "correct": 5,
-          "falsePositive": 2,
-          "documents": 3,
-          "unjudged": 21
+          "correct": 24,
+          "falsePositive": 1,
+          "documents": 8,
+          "unjudged": 0
+        }
+      }
+    },
+    "touten-uniformity": {
+      "blog": {
+        "ja": {
+          "correct": 15,
+          "falsePositive": 0,
+          "documents": 15,
+          "unjudged": 0
         }
       }
     },
@@ -5397,87 +5595,87 @@
     },
     "unbalanced-bracket": {
       "academic": {
-        "ja": {
+        "en": {
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 3
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 4,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
         }
       },
       "blog": {
         "en": {
+          "correct": 6,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 0
+        },
+        "ja": {
           "correct": 1,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 1
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 1,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 1,
+          "documents": 3,
           "unjudged": 10
         },
         "ja": {
-          "correct": 8,
-          "falsePositive": 1,
-          "documents": 7,
-          "unjudged": 79
+          "correct": 93,
+          "falsePositive": 0,
+          "documents": 19,
+          "unjudged": 0
         }
       },
       "docs": {
         "en": {
-          "correct": 13,
+          "correct": 15,
           "falsePositive": 0,
-          "documents": 6,
-          "unjudged": 24
+          "documents": 8,
+          "unjudged": 22
         },
         "ja": {
-          "correct": 8,
-          "falsePositive": 1,
-          "documents": 5,
-          "unjudged": 3
+          "correct": 16,
+          "falsePositive": 0,
+          "documents": 9,
+          "unjudged": 0
         }
       },
       "legal": {
         "en": {
-          "correct": 11,
+          "correct": 12,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 7
+          "documents": 5,
+          "unjudged": 6
         },
         "ja": {
-          "correct": 8,
+          "correct": 34,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 27
+          "documents": 8,
+          "unjudged": 0
         }
       },
       "literature": {
         "en": {
-          "correct": 2,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 6
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 3
+          "documents": 3,
+          "unjudged": 0
         }
       },
       "technical": {
         "en": {
-          "correct": 1,
-          "falsePositive": 1,
+          "correct": 2,
+          "falsePositive": 0,
           "documents": 2,
           "unjudged": 1
         }
@@ -5486,126 +5684,132 @@
     "undefined-acronym": {
       "academic": {
         "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 153
+          "correct": 121,
+          "falsePositive": 33,
+          "documents": 11,
+          "unjudged": 0
         },
         "ja": {
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 62
+          "unjudged": 57
         }
       },
       "business": {
         "en": {
-          "correct": 15,
-          "falsePositive": 14,
-          "documents": 12,
-          "unjudged": 441
+          "correct": 358,
+          "falsePositive": 30,
+          "documents": 37,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 14,
-          "falsePositive": 21,
-          "documents": 9,
-          "unjudged": 73
+          "correct": 84,
+          "falsePositive": 0,
+          "documents": 27,
+          "unjudged": 26
         }
       },
       "docs": {
         "en": {
-          "correct": 29,
-          "falsePositive": 12,
-          "documents": 12,
-          "unjudged": 161
+          "correct": 166,
+          "falsePositive": 6,
+          "documents": 35,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 37
+          "correct": 12,
+          "falsePositive": 2,
+          "documents": 6,
+          "unjudged": 4
         }
       },
       "legal": {
         "en": {
-          "correct": 17,
-          "falsePositive": 11,
-          "documents": 9,
-          "unjudged": 140
+          "correct": 91,
+          "falsePositive": 20,
+          "documents": 21,
+          "unjudged": 0
         },
         "ja": {
           "correct": 4,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 10
+          "unjudged": 4
         }
       },
       "speech": {
         "en": {
-          "correct": 1,
-          "falsePositive": 4,
-          "documents": 3,
-          "unjudged": 1
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 2,
+          "unjudged": 0
         }
       },
       "technical": {
         "en": {
-          "correct": 5,
-          "falsePositive": 9,
-          "documents": 3,
-          "unjudged": 139
+          "correct": 51,
+          "falsePositive": 17,
+          "documents": 9,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 4,
-          "falsePositive": 1,
+          "correct": 17,
+          "falsePositive": 0,
           "documents": 2,
-          "unjudged": 45
+          "unjudged": 25
         }
       }
     },
     "undefined-term": {
       "legal": {
         "en": {
-          "correct": 1,
+          "correct": 9,
           "falsePositive": 3,
-          "documents": 2,
-          "unjudged": 76
+          "documents": 6,
+          "unjudged": 20
         },
         "ja": {
-          "correct": 0,
+          "correct": 6,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 4,
+          "unjudged": 0
         }
       }
     },
     "unfilled-placeholder": {
       "business": {
         "en": {
-          "correct": 4,
+          "correct": 22,
           "falsePositive": 0,
-          "documents": 1,
+          "documents": 6,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 94,
+          "falsePositive": 0,
+          "documents": 29,
           "unjudged": 0
         }
       },
       "docs": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 2,
           "unjudged": 2
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 2,
-          "documents": 1,
-          "unjudged": 0
         }
       },
-      "legal": {
+      "technical": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        },
+        "ja": {
+          "correct": 1,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 0
         }
@@ -5625,57 +5829,67 @@
       "academic": {
         "en": {
           "correct": 0,
-          "falsePositive": 8,
-          "documents": 4,
-          "unjudged": 16
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 12
         }
       },
       "blog": {
         "en": {
-          "correct": 1,
-          "falsePositive": 2,
+          "correct": 3,
+          "falsePositive": 0,
           "documents": 3,
-          "unjudged": 4
+          "unjudged": 2
         }
       },
       "business": {
         "en": {
-          "correct": 16,
-          "falsePositive": 14,
-          "documents": 5,
-          "unjudged": 23
+          "correct": 24,
+          "falsePositive": 1,
+          "documents": 8,
+          "unjudged": 16
         }
       },
       "docs": {
         "en": {
-          "correct": 2,
-          "falsePositive": 2,
-          "documents": 4,
-          "unjudged": 21
+          "correct": 6,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 16
         }
       },
       "legal": {
         "en": {
-          "correct": 23,
-          "falsePositive": 3,
-          "documents": 10,
+          "correct": 26,
+          "falsePositive": 0,
+          "documents": 9,
           "unjudged": 11
         }
       },
       "speech": {
         "en": {
-          "correct": 0,
-          "falsePositive": 2,
-          "documents": 2,
-          "unjudged": 1
+          "correct": 1,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         }
       },
       "technical": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
+          "correct": 4,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 7
+        }
+      }
+    },
+    "unprompted-denial": {
+      "blog": {
+        "en": {
+          "correct": 2,
+          "falsePositive": 0,
           "documents": 1,
-          "unjudged": 14
+          "unjudged": 0
         }
       }
     },
@@ -5690,16 +5904,16 @@
       },
       "blog": {
         "en": {
-          "correct": 7,
-          "falsePositive": 16,
-          "documents": 9,
-          "unjudged": 2
+          "correct": 9,
+          "falsePositive": 0,
+          "documents": 6,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 0,
-          "falsePositive": 2,
+          "correct": 1,
+          "falsePositive": 1,
           "documents": 1,
-          "unjudged": 3
+          "unjudged": 0
         }
       },
       "business": {
@@ -5707,25 +5921,19 @@
           "correct": 0,
           "falsePositive": 0,
           "documents": 0,
-          "unjudged": 15
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
-        }
-      },
-      "speech": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 12,
-          "documents": 4,
-          "unjudged": 2
+          "unjudged": 12
         }
       }
     },
     "unrendered-emphasis": {
+      "docs": {
+        "ja": {
+          "correct": 2,
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
+        }
+      },
       "legal": {
         "en": {
           "correct": 2,
@@ -5746,32 +5954,24 @@
     "unused-definition": {
       "business": {
         "ja": {
-          "correct": 6,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 3,
+          "documents": 4,
           "unjudged": 3
-        }
-      },
-      "docs": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 3,
-          "documents": 2,
-          "unjudged": 0
         }
       },
       "legal": {
         "en": {
-          "correct": 15,
+          "correct": 21,
           "falsePositive": 0,
-          "documents": 8,
-          "unjudged": 11
+          "documents": 10,
+          "unjudged": 5
         },
         "ja": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 6
+          "documents": 2,
+          "unjudged": 5
         }
       },
       "technical": {
@@ -5794,13 +5994,21 @@
       },
       "business": {
         "ja": {
-          "correct": 1,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 5
+          "documents": 5,
+          "unjudged": 1
         }
       },
       "docs": {
+        "ja": {
+          "correct": 0,
+          "falsePositive": 0,
+          "documents": 0,
+          "unjudged": 1
+        }
+      },
+      "legal": {
         "ja": {
           "correct": 0,
           "falsePositive": 0,
@@ -5821,54 +6029,46 @@
       "business": {
         "ja": {
           "correct": 3,
-          "falsePositive": 2,
-          "documents": 2,
+          "falsePositive": 0,
+          "documents": 1,
           "unjudged": 4
         }
       },
       "docs": {
         "ja": {
           "correct": 2,
-          "falsePositive": 1,
-          "documents": 3,
+          "falsePositive": 0,
+          "documents": 2,
           "unjudged": 0
         }
       },
       "legal": {
         "en": {
-          "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
-          "unjudged": 30
+          "correct": 7,
+          "falsePositive": 0,
+          "documents": 4,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 1,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 19
-        }
-      },
-      "technical": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 1
+          "documents": 3,
+          "unjudged": 14
         }
       }
     },
     "vague-deadline": {
       "legal": {
         "en": {
-          "correct": 10,
+          "correct": 17,
           "falsePositive": 0,
-          "documents": 8,
-          "unjudged": 29
+          "documents": 12,
+          "unjudged": 22
         },
         "ja": {
-          "correct": 1,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 1,
+          "documents": 2,
           "unjudged": 0
         }
       }
@@ -5895,9 +6095,9 @@
       "business": {
         "en": {
           "correct": 6,
-          "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 2
+          "falsePositive": 1,
+          "documents": 4,
+          "unjudged": 1
         },
         "ja": {
           "correct": 1,
@@ -5908,26 +6108,26 @@
       },
       "docs": {
         "en": {
-          "correct": 1,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 10
+          "documents": 3,
+          "unjudged": 8
         }
       },
       "legal": {
         "en": {
-          "correct": 5,
+          "correct": 6,
           "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 3
+          "documents": 4,
+          "unjudged": 2
         }
       },
       "technical": {
         "en": {
-          "correct": 0,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "documents": 1,
+          "unjudged": 0
         },
         "ja": {
           "correct": 0,
@@ -5938,34 +6138,42 @@
       }
     },
     "vague-word-density": {
-      "business": {
-        "en": {
-          "correct": 2,
+      "blog": {
+        "ja": {
+          "correct": 3,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 20
+          "unjudged": 0
+        }
+      },
+      "business": {
+        "en": {
+          "correct": 6,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 16
         },
         "ja": {
           "correct": 0,
-          "falsePositive": 1,
-          "documents": 1,
+          "falsePositive": 0,
+          "documents": 0,
           "unjudged": 43
         }
       },
       "docs": {
         "en": {
-          "correct": 13,
-          "falsePositive": 2,
-          "documents": 2,
-          "unjudged": 8
+          "correct": 20,
+          "falsePositive": 0,
+          "documents": 4,
+          "unjudged": 0
         }
       },
       "legal": {
         "en": {
-          "correct": 3,
-          "falsePositive": 0,
+          "correct": 5,
+          "falsePositive": 1,
           "documents": 1,
-          "unjudged": 10
+          "unjudged": 0
         },
         "ja": {
           "correct": 2,
@@ -5983,29 +6191,21 @@
         }
       }
     },
-    "very-adjective": {
-      "blog": {
-        "en": {
-          "correct": 0,
-          "falsePositive": 2,
-          "documents": 1,
-          "unjudged": 0
-        }
-      },
+    "version-notation-variant": {
       "business": {
         "en": {
-          "correct": 2,
+          "correct": 4,
           "falsePositive": 0,
-          "documents": 1,
+          "documents": 3,
           "unjudged": 0
         }
       }
     },
-    "warning-without-action": {
-      "technical": {
-        "ja": {
-          "correct": 0,
-          "falsePositive": 2,
+    "very-adjective": {
+      "business": {
+        "en": {
+          "correct": 2,
+          "falsePositive": 0,
           "documents": 1,
           "unjudged": 0
         }
@@ -6029,31 +6229,31 @@
       "blog": {
         "en": {
           "correct": 1,
-          "falsePositive": 1,
-          "documents": 2,
-          "unjudged": 1
+          "falsePositive": 0,
+          "documents": 1,
+          "unjudged": 0
         },
         "ja": {
-          "correct": 4,
-          "falsePositive": 0,
-          "documents": 3,
-          "unjudged": 3
+          "correct": 7,
+          "falsePositive": 1,
+          "documents": 7,
+          "unjudged": 0
         }
       },
       "business": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 3
+          "documents": 1,
+          "unjudged": 2
         }
       },
       "docs": {
         "en": {
-          "correct": 0,
+          "correct": 1,
           "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 7
+          "documents": 1,
+          "unjudged": 6
         },
         "ja": {
           "correct": 0,
@@ -6074,9 +6274,9 @@
     "which-that-consistency": {
       "academic": {
         "en": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
+          "documents": 2,
           "unjudged": 1
         }
       },
@@ -6090,43 +6290,43 @@
       },
       "business": {
         "en": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 5
+          "documents": 2,
+          "unjudged": 4
         }
       },
       "docs": {
         "en": {
-          "correct": 4,
+          "correct": 5,
           "falsePositive": 0,
-          "documents": 4,
-          "unjudged": 5
+          "documents": 5,
+          "unjudged": 4
         }
       },
       "legal": {
         "en": {
-          "correct": 6,
+          "correct": 8,
           "falsePositive": 0,
-          "documents": 5,
-          "unjudged": 15
+          "documents": 7,
+          "unjudged": 12
         }
       },
       "technical": {
         "en": {
-          "correct": 3,
+          "correct": 6,
           "falsePositive": 0,
-          "documents": 2,
-          "unjudged": 7
+          "documents": 4,
+          "unjudged": 6
         }
       }
     },
     "wordy-phrase": {
       "academic": {
         "en": {
-          "correct": 0,
+          "correct": 3,
           "falsePositive": 0,
-          "documents": 0,
+          "documents": 1,
           "unjudged": 10
         },
         "ja": {
@@ -6138,17 +6338,17 @@
       },
       "blog": {
         "en": {
-          "correct": 7,
+          "correct": 9,
           "falsePositive": 0,
-          "documents": 3,
+          "documents": 4,
           "unjudged": 2
         }
       },
       "business": {
         "en": {
-          "correct": 5,
+          "correct": 7,
           "falsePositive": 0,
-          "documents": 3,
+          "documents": 4,
           "unjudged": 31
         },
         "ja": {
@@ -6160,10 +6360,10 @@
       },
       "docs": {
         "en": {
-          "correct": 16,
+          "correct": 19,
           "falsePositive": 0,
-          "documents": 6,
-          "unjudged": 56
+          "documents": 8,
+          "unjudged": 53
         },
         "ja": {
           "correct": 2,
@@ -6174,26 +6374,26 @@
       },
       "technical": {
         "en": {
+          "correct": 8,
+          "falsePositive": 0,
+          "documents": 3,
+          "unjudged": 26
+        },
+        "ja": {
           "correct": 2,
           "falsePositive": 0,
           "documents": 1,
-          "unjudged": 32
-        },
-        "ja": {
-          "correct": 0,
-          "falsePositive": 0,
-          "documents": 0,
-          "unjudged": 2
+          "unjudged": 0
         }
       }
     },
     "yori-as-from": {
       "business": {
         "ja": {
-          "correct": 1,
+          "correct": 2,
           "falsePositive": 0,
-          "documents": 1,
-          "unjudged": 3
+          "documents": 2,
+          "unjudged": 2
         }
       },
       "legal": {
