@@ -5,6 +5,7 @@ import type { Detector, Finding, ProseDocument, Span } from "../plugin.ts";
 import { readMarkdown } from "../markdown-read.ts";
 import { spanOf, type MarkdownNode } from "../markdown-node.ts";
 import { findingAt, markupOf } from "./markup-finding.ts";
+import { loneShortRow } from "./table-short-row.ts";
 
 /** Quotations are someone else's text, and their markup is theirs. */
 const QUOTED = "blockquote";
@@ -42,11 +43,17 @@ export const tableRowOverflow: Detector = (doc): Finding[] => {
   return nodesOf(root, "table").flatMap((table) => {
     const [header, ...body] = table.children ?? [];
     const columns = header?.children?.length ?? 0;
-    return body.flatMap((row) => {
+    const short = loneShortRow(
+      body.map((row) => row.children?.length ?? 0),
+      columns,
+    );
+    return body.flatMap((row, at) => {
       const cells = row.children ?? [];
       const span = spanOf(row);
+      if (span === undefined) return [];
+      if (at === short) return [findingAt(doc, span, { cells: cells.length, columns }, "short")];
       const lost = cells.slice(columns).some((cell) => cellShows(doc.source, cell));
-      return lost && span !== undefined ? [findingAt(doc, span, { cells: cells.length, columns })] : [];
+      return lost ? [findingAt(doc, span, { cells: cells.length, columns })] : [];
     });
   });
 };

@@ -9,6 +9,7 @@ import { prefixGroupsOf, prefixVariants } from "../structure/term-prefix.ts";
 import { quoteAt } from "./structure-tree.ts";
 import { capitalisedTerms, namedWords, readableText, setApartSpans, type Defined } from "./capitalised-term.ts";
 import type { Detector, Finding, ProseDocument, Token } from "../plugin.ts";
+import { unlistedPlaceholders } from "../placeholder-terms.ts";
 
 export type UndefinedTerm = { readonly offset: number; readonly term: string };
 
@@ -198,5 +199,6 @@ export const undefinedTerm: Detector = (doc): Finding[] => {
   const dictionary = doc.dictionary?.() ?? new Set<string>();
   // A term holding a run-together word (Space Includingspecified Description) is text a conversion joined, not a term.
   const capitalised = capitalisedUses(doc, sentences, definitions).filter((use) => !use.term.split(/\s+/u).some((word) => isRunTogether(word, dictionary)));
-  return [...prefixed, ...capitalised].map((use) => findingOf(doc, use));
+  const placeholders = unlistedPlaceholders(doc.source).map((use) => ({ ...findingOf(doc, use), variant: "placeholder" }));
+  return [...[...prefixed, ...capitalised].map((use) => findingOf(doc, use)), ...placeholders];
 };

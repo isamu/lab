@@ -28,7 +28,7 @@ import {
   PASSIVE_AUX,
   restatesTopic,
 } from "./topic-tokens.ts";
-import { closesFirstPredicate } from "./topic-first-predicate.ts";
+import { closesFirstPredicate, isContentTopic } from "./topic-first-predicate.ts";
 import { closesEarly } from "./topic-early-end.ts";
 
 /** The nouns a restrictive であって leads to: 失業者であって、支援の必要がある者. */
@@ -264,7 +264,7 @@ export type TopicClauseWords = {
 const NO_WORDS: TopicClauseWords = { closers: [] };
 
 /** The first of the words that spell text when they end at at (こと + から for ことから), or -1 when no run of words does. */
-const wordsStart = (tokens: readonly Token[], at: number, text: string, spelled = ""): number => {
+export const wordsStart = (tokens: readonly Token[], at: number, text: string, spelled = ""): number => {
   const token = tokens[at];
   if (token === undefined) return -1;
   const joined = token.surface + spelled;
@@ -299,11 +299,22 @@ const clauseTopicSetOff = (tokens: readonly Token[], at: number, last: number): 
   );
 
 /**
+ * 〜ますが、…を行うかどうかの判断は、…: the first は of the next clause stands on a noun a question narrows (かどうかの, かの), and a
+ * comma sets it off. A noun a clause modifies (先月に決めた配当の方針は) is still the old topic's story.
+ */
+const questionTopicOpens = (tokens: readonly Token[], comma: number, last: number): boolean => {
+  const clause = nextClause(tokens, comma, last);
+  const wa = clause.findIndex((token) => isParticle(token, "は"));
+  const of = clause[wa - 2];
+  return wa > 2 && isOwnNoun(clause[wa - 1]) && of !== undefined && isParticle(of, "の") && clause[wa - 3]?.surface === "か" && isComma(clause[wa + 1]);
+};
+
+/**
  * 当社は…を営んでおりますが、…の重要性が乏しいため、…の記載は行っておりません: after 〜ますが、 the words up to the next comma
  * say something of a subject of their own (が) and a new topic (bare, or on に or で: 〜プログラムには) takes what comes after
  * that subject, so the predicate before が was the topic's, when no other subject stands between the topic and it
  * (需要の停滞がありましたが is not). A clause with no subject of its own there is read to the end, unless a name stands as a new
- * topic straight after the comma (〜ましたが、B大臣は…, or a の phrase set off by a comma: 〜ておりますが、当社の配当方針は、…), or the topic is an act made a noun (つまびらかにすることは差し控えますが、…):
+ * topic straight after the comma (〜ましたが、B大臣は…, or a の phrase set off by a comma: 〜ておりますが、当社の配当方針は、…), or the topic is an act made a noun (つまびらかにすることは差し控えますが、…) or words made a noun by という (〜という事は):
  * what is said of an act ends there, and the rest is the speaker's. A topic that sets the time or the case (普及以前は、決定後は)
  * frames only its clause: when a subject of its own follows the comma, its clause ends at 〜ますが even with a subject between.
  */
@@ -311,7 +322,9 @@ const closesWithPoliteGa = (tokens: readonly Token[], topic: number, at: number,
   if (!isPoliteGa(tokens, at) || !isComma(tokens[at + 1])) return false;
   if (isSettingTopic(tokens, topic)) return newTopicAfter(tokens, at + 1, last) || subject > at || finalGaAfter(tokens, at, last);
   if (subjectBetween(tokens, topic, at)) return false;
-  if (isActTopic(tokens, topic) || newNameTopicRunsToEnd(tokens, at + 1, last) || newPhraseTopicSetOff(tokens, at + 1)) return true;
+  if (isActTopic(tokens, topic) || isContentTopic(tokens, topic)) return true;
+  if (newNameTopicRunsToEnd(tokens, at + 1, last) || newPhraseTopicSetOff(tokens, at + 1)) return true;
+  if (questionTopicOpens(tokens, at + 1, last)) return true;
   const comma = tokens.findIndex((token, index) => index > at + 1 && index < last && isComma(token));
   const ga = tokens.findIndex(
     (token, index) => index > at + 1 && index < (comma === -1 ? last : comma) && isParticle(token, "が") && headsSubject(tokens, index),
@@ -365,13 +378,15 @@ const closesCleftInNounPhrase = (tokens: readonly Token[], topic: number, at: nu
  * 食の大部分は家庭が担っているという実態を踏まえれば、食に関する指導は、…: a topic inside a clause that という makes a noun's
  * content, with no comma between, and a new topic of its own after the comma that ends that noun's phrase. The topic is said
  * within the phrase; the new topic takes the rest of the sentence. Without a new topic (本書は…という問題を扱い、…) the noun
- * phrase is more often what the topic's own predicate takes.
+ * phrase is more often what the topic's own predicate takes. A nominaliser there (〜を持たないという中で、) closes it before a new
+ * topic of a place too (欧州では).
  */
 const closesTopicInNounClause = (tokens: readonly Token[], topic: number, at: number, last: number): boolean => {
-  if (tokens[at]?.surface !== "という" || !PREDICATE.has(tokens[at - 1]?.pos ?? "") || !isOwnNoun(tokens[at + 1])) return false;
+  if (tokens[at]?.surface !== "という" || !PREDICATE.has(tokens[at - 1]?.pos ?? "") || !NOMINAL.has(tokens[at + 1]?.pos ?? "")) return false;
   if (tokens.slice(topic + 1, at).some(isComma)) return false;
   const comma = tokens.findIndex((token, index) => index > at && index < last && isComma(token));
-  return comma !== -1 && ownTopicAfter(tokens, comma, last);
+  if (comma === -1) return false;
+  return isOwnNoun(tokens[at + 1]) ? ownTopicAfter(tokens, comma, last) : frameTopicAfter(tokens, comma, last);
 };
 
 /** After at, a subject of its own (the last one is at subject), a request, or a topic on a clause made a noun takes the rest. */

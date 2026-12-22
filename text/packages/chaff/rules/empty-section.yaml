@@ -10,12 +10,16 @@ name:
   en: Empty section
 
 why:
-  ja: 見出しのすぐ後ろに、同じ深さか浅い見出しが来ると、その節には何も書かれていません。書くつもりで見出しだけ立てたか、中身を消したときに見出しが残ったものです。目次には載るので、読み手は開いて何も無いことに気づきます。深い見出しが続く（節を小さな節に分けた）ときは中身があるので指摘しません。文書の最後の見出しも、後ろに何も無ければ指摘します。HTML のコメントだけの節は空と数えます。
-  en: A heading followed straight away by a heading of the same or a higher level has nothing under it. A heading was put up to be filled in later, or its content was deleted and the heading left behind. It still shows in the table of contents, and a reader who opens it finds nothing. A heading followed by a deeper one (a section split into subsections) has content and is not reported. The last heading of the document is reported if nothing follows it. A section holding only an HTML comment counts as empty.
+  ja: 見出しのすぐ後ろに、同じ深さか浅い見出しが来ると、その節には何も書かれていません。書くつもりで見出しだけ立てたか、中身を消したときに見出しが残ったものです。目次には載るので、読み手は開いて何も無いことに気づきます。深い見出しが続く（節を小さな節に分けた）ときは中身があるので指摘しません。文書の最後の見出しも、後ろに何も無ければ指摘します。HTML のコメントだけの節は空と数えます。英語の文書では、節の最後の文が、文を終えられない語（are、of、the）の後ろのコロンで止まり（「The steps differ if you are:」）、その後ろに何も無いまま次の見出しが来る所も指します。文を終える続きが書かれていないか、抜け落ちています。
+  en: A heading followed straight away by a heading of the same or a higher level has nothing under it. A heading was put up to be filled in later, or its content was deleted and the heading left behind. It still shows in the table of contents, and a reader who opens it finds nothing. A heading followed by a deeper one (a section split into subsections) has content and is not reported. The last heading of the document is reported if nothing follows it. A section holding only an HTML comment counts as empty. In English it also points at a section whose last sentence stops at a colon after a word that cannot end it (are, of, the), as in "The steps differ if you are:", with nothing after it before the next heading; what completes it was never written, or was lost.
 
 message:
   ja: 見出し「{heading}」の下に中身がありません
   en: 'Nothing under the heading "{heading}"'
+messages:
+  lead-in:
+    ja: 前置き「{lead}」がコロンで終わっていますが、次の見出しまでに続きがありません
+    en: 'The lead-in "{lead}" ends with a colon, but nothing follows it before the next heading'
 
 how_to_fix:
   ja: 節の中身を書くか、見出しを消してください。
@@ -70,5 +74,5 @@ example:
       Fit the parts.
 
 not_flagged:
-  ja: すぐ後ろに深い見出しが来る節（小さな節に分けたもの）は指しません。同じ深さの見出しでも、番号が節の下の番号（3. の後の 3.1、4. の後の (1)）なら同じです。変更履歴で版の見出しが続く中の、書くことの無い版（プレリリースを正式にしただけの 2.1.0）も指しません。Markdown の文書でだけ動きます。
-  en: A heading followed by a deeper heading (a section split into subsections) is not reported, nor one followed by a heading of the same depth numbered under it (3. then 3.1, 4. then (1)). Nor is a release in a changelog's run of version headings that has nothing to note (2.1.0 that only promotes its pre-release). It runs on Markdown only.
+  ja: すぐ後ろに深い見出しが来る節（小さな節に分けたもの）は指しません。同じ深さの見出しでも、番号が節の下の番号（3. の後の 3.1、4. の後の (1)）なら同じです。変更履歴で版の見出しが続く中の、書くことの無い版（プレリリースを正式にしただけの 2.1.0）も指しません。そうした前置きの後ろに、箇条書き、表、コード、深い見出し（場合ごとの小さな節）、引用符で始まる見出し（法令が引く別の法律の条）が来るときと、文として終わっている前置き（as follows:、次の節を導くもの）は指しません。文を終えられない語は言語ごとの語彙表にあります。Markdown の文書でだけ動きます。
+  en: A heading followed by a deeper heading (a section split into subsections) is not reported, nor one followed by a heading of the same depth numbered under it (3. then 3.1, 4. then (1)). Nor is a release in a changelog's run of version headings that has nothing to note (2.1.0 that only promotes its pre-release). Such a lead-in followed by a list, a table, code, a deeper heading (the cases as subsections) or a heading that opens a quotation (a statute quoting the sections of an act) is not reported, nor is a lead-in that ends complete (as follows:), which may introduce the next sections; the words that cannot end a sentence are in the language's word list. It runs on Markdown only.

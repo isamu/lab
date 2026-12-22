@@ -1,5 +1,5 @@
 # 読み手に何かを頼む・勧める・誘う文の終わり。topic-predicate-distance は、丁寧な理由（〜ですので、〜ますので）の後ろがこう終わる文では、
-# 理由の節で主題の述語が閉じたと読む。文末の句点を除いた終わりと比べる。
+# 理由の節で主題の述語が閉じたと読む。読点を挟まない「〜は〜の話で、」の後ろがこう終わる文も同じ。文末の句点を除いた終わりと比べる。
 id: topic-request-ending
 language: ja
 entries:
@@ -12,3 +12,5 @@ entries:
   - pattern: お勧めします
   - pattern: おすすめします
   - pattern: ましょう
+  - pattern: てほしい
+  - pattern: でほしい

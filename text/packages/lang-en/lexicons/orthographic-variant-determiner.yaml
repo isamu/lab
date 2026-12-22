@@ -1,0 +1,26 @@
+# Words that open a noun phrase, so that a compound right after them stands before its noun ("a tax-exempt shop", "all
+# VAT-registered businesses"). orthographic-variant compares a compound's hyphened and spaced forms only in that place.
+# Matched in lower case.
+id: orthographic-variant-determiner
+language: en
+entries:
+  - pattern: a
+  - pattern: an
+  - pattern: the
+  - pattern: this
+  - pattern: that
+  - pattern: these
+  - pattern: those
+  - pattern: each
+  - pattern: every
+  - pattern: all
+  - pattern: any
+  - pattern: some
+  - pattern: no
+  - pattern: my
+  - pattern: your
+  - pattern: our
+  - pattern: their
+  - pattern: its
+  - pattern: his
+  - pattern: her

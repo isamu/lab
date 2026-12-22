@@ -10,6 +10,7 @@ import {
   type NumberingMinority,
   type NumberLabel,
 } from "../heading-numbering.ts";
+import { widthIslands } from "../heading-number-width.ts";
 
 const labelsOf = (entries: readonly LexiconEntry[]): NumberLabel[] =>
   entries.map((entry) => ({ word: entry.pattern, position: entry.position === "after" ? "after" : "before" }));
@@ -35,10 +36,21 @@ export const headingNumbering: Detector = (doc): Finding[] => {
     opens: opensNumbering(heading.text, labels),
     mark: numberMarkOf(heading.text, labels),
   }));
-  return numberingMinorities(read).flatMap((minority) => {
+  const flagged = new Set<number>();
+  const minorities = numberingMinorities(read).flatMap((minority) => {
     const heading = headings[minority.at];
     if (heading === undefined) return [];
+    flagged.add(minority.at);
     const values = { heading: heading.text.trim(), count: minority.count, example: headings[minority.example]?.text.trim() ?? "" };
     return [findingAt(doc, heading, values, variantOf(minority))];
   });
+  const widths = widthIslands(read.map((heading) => ({ depth: heading.depth, mark: heading.skipped ? "" : heading.mark })))
+    .filter((island) => !flagged.has(island.at))
+    .flatMap((island) => {
+      const heading = headings[island.at];
+      if (heading === undefined) return [];
+      const values = { heading: heading.text.trim(), count: island.count, example: headings[island.example]?.text.trim() ?? "" };
+      return [findingAt(doc, heading, values, "width")];
+    });
+  return [...minorities, ...widths];
 };

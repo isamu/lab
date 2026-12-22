@@ -1,0 +1,7 @@
+# The nouns after a chemical group written after a bond (R is --H or a --CHO group). undefined-acronym reads the capitals
+# between the bond and the noun as a formula, not an acronym. Matched as written.
+id: chemical-group-noun
+language: en
+entries:
+  - pattern: group
+  - pattern: groups

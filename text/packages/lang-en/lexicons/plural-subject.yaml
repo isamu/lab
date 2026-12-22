@@ -1,0 +1,48 @@
+# A plural noun opening a clause, as its subject, with a singular verb: "Graduation criteria is in place". agreement-slip reads these words.
+#   plural-verb: a noun the invariant-noun list leaves uncounted for its determiner, that still takes a plural verb.
+#   quantity: a plural noun of amount, time or kind; the verb agrees with what follows "of" ("Years of experience is required",
+#             "Lots of work is done"), or the amount is one sum ("Ten dollars is enough").
+#   singular: a determiner, besides singular-determiner's, that says the writer counts the noun as one ("that criteria"),
+#             or an interrogative one, which opens an inverted question ("What steps is the agency taking").
+id: plural-subject
+language: en
+entries:
+  - { pattern: criteria, group: plural-verb }
+  - { pattern: lots, group: quantity }
+  - { pattern: tons, group: quantity }
+  - { pattern: loads, group: quantity }
+  - { pattern: heaps, group: quantity }
+  - { pattern: plenty, group: quantity }
+  - { pattern: dozens, group: quantity }
+  - { pattern: hundreds, group: quantity }
+  - { pattern: thousands, group: quantity }
+  - { pattern: millions, group: quantity }
+  - { pattern: billions, group: quantity }
+  - { pattern: halves, group: quantity }
+  - { pattern: thirds, group: quantity }
+  - { pattern: quarters, group: quantity }
+  - { pattern: fifths, group: quantity }
+  - { pattern: tenths, group: quantity }
+  - { pattern: percent, group: quantity }
+  - { pattern: seconds, group: quantity }
+  - { pattern: minutes, group: quantity }
+  - { pattern: hours, group: quantity }
+  - { pattern: days, group: quantity }
+  - { pattern: weeks, group: quantity }
+  - { pattern: months, group: quantity }
+  - { pattern: years, group: quantity }
+  - { pattern: decades, group: quantity }
+  - { pattern: centuries, group: quantity }
+  - { pattern: dollars, group: quantity }
+  - { pattern: kinds, group: quantity }
+  - { pattern: sorts, group: quantity }
+  - { pattern: types, group: quantity }
+  - { pattern: that, group: singular }
+  - { pattern: either, group: singular }
+  - { pattern: neither, group: singular }
+  - { pattern: one, group: singular }
+  - { pattern: what, group: singular }
+  - { pattern: which, group: singular }
+  - { pattern: whose, group: singular }
+  - { pattern: whatever, group: singular }
+  - { pattern: whichever, group: singular }
