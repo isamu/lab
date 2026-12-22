@@ -196,6 +196,8 @@ export type HeadContext = {
   readonly instructionVerbs: ReadonlySet<string>;
   /** Words that open an instruction or an adjective phrase (Secure the server, Secure configuration), from verb-or-adjective. */
   readonly verbOrAdjective: ReadonlySet<string>;
+  /** Adjectives that need a possessive before them (our own), so a verb at an item's head, from possessive-bound-adjective. */
+  readonly possessiveBound: ReadonlySet<string>;
   /** The lemmas the tagger read as nouns anywhere in the item's list. */
   readonly nounsInList: ReadonlySet<string>;
   /** Words that end a Japanese item as a headline does after a noun (翻訳あり), from headline-ending. */
@@ -213,6 +215,7 @@ export type HeadContext = {
 export const NO_HEAD_CONTEXT: HeadContext = {
   instructionVerbs: new Set(),
   verbOrAdjective: new Set(),
+  possessiveBound: new Set(),
   nounsInList: new Set(),
   headlineEndings: new Set(),
   listContinues: new Set(),
@@ -285,8 +288,12 @@ const hyphenCompound: HeadReader = (tokens, at) => {
   return after?.pos === "NOUN" ? "noun" : "unjudged";
 };
 
+/** Own with no possessive before it: the adjective needs one (our own), so at an item's head the word is a verb. */
+const possessiveBound: HeadReader = (tokens, at, context) => (context.possessiveBound.has(tokens[at]?.surface.toLowerCase() ?? "") ? "verb" : undefined);
+
 const HEAD_READERS: readonly HeadReader[] = [
   subjectContraction,
+  possessiveBound,
   prohibition,
   hyphenCompound,
   verbOrAdjective,
@@ -405,6 +412,7 @@ const headContext = (doc: ProseDocument, items: readonly (readonly Sentence[])[]
   numbered,
   instructionVerbs: wordsOf(doc, "instruction-verb"),
   verbOrAdjective: wordsOf(doc, "verb-or-adjective"),
+  possessiveBound: wordsOf(doc, "possessive-bound-adjective"),
   headlineEndings: wordsOf(doc, "headline-ending"),
   listContinues: wordsOf(doc, "list-continues"),
   subjectPronouns: wordsOf(doc, "subject-pronoun"),
