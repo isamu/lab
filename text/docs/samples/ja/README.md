@@ -114,7 +114,7 @@ English samples: [../en/README.md](../en/README.md)
 | [リンクの言葉の URL と行き先が違う](link-text-url-mismatch.md)（`link-text-url-mismatch`） | 見えている URL と、実際の行き先のサイトが違うリンク |
 | [見た目が同じで別の字](lookalike-character.md)（`lookalike-character`） | 部首の字（⼈）、互換漢字、分かれた濁点（か＋゛）、長音に見えるダッシュ（ニュ－ス）など、同じに見える別の字 |
 | [変換の誤り](misconversion.md)（`misconversion`） | 「以外と簡単」「始めて会う」「不可決」のような、仮名漢字変換の取り違え |
-| [助詞の書き損じ](particle-slip.md)（`particle-slip`） | 「英語を会話ができる」のように、「を」で受けた語を受ける動詞が無い所 |
+| [助詞の書き損じ](particle-slip.md)（`particle-slip`） | 「英語を会話ができる」「料金ついて」のような、助詞の書き損じ |
 | [語句の途中に空白がある](stray-space.md)（`stray-space`） | 「確認 しました」のように、ひとつながりの語句の途中に空白が紛れこんだ所 |
 | [括弧が組になっていない](unbalanced-bracket.md)（`unbalanced-bracket`） | 閉じ忘れた「（」や開きの無い「」」のように、組になっていない括弧と引用符 |
 | [埋め忘れた空欄](unfilled-placeholder.md)（`unfilled-placeholder`） | 「【会社名】」「TODO」のように、雛形の空欄が埋まらないまま残っている所 |
