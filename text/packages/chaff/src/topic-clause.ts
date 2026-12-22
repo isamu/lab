@@ -242,7 +242,7 @@ export type TopicClauseWords = {
 const NO_WORDS: TopicClauseWords = { closers: [] };
 
 /** The first of the words that spell text when they end at at (こと + から for ことから), or -1 when no run of words does. */
-const wordsStart = (tokens: readonly Token[], at: number, text: string, spelled = ""): number => {
+export const wordsStart = (tokens: readonly Token[], at: number, text: string, spelled = ""): number => {
   const token = tokens[at];
   if (token === undefined) return -1;
   const joined = token.surface + spelled;
