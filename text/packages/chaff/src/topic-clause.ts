@@ -258,12 +258,15 @@ const frameTopicAfter = (tokens: readonly Token[], at: number, last: number): bo
     return isOwnNoun(tokens[head]);
   });
 
-/** 〜ますが、…を行うかどうかの判断は、…: the first は of the next clause stands on a noun a の phrase narrows, and a comma sets it off. */
-const narrowedTopicOpens = (tokens: readonly Token[], comma: number, last: number): boolean => {
+/**
+ * 〜ますが、…を行うかどうかの判断は、…: the first は of the next clause stands on a noun a question narrows (かどうかの, かの), and a
+ * comma sets it off. A noun a clause modifies (先月に決めた配当の方針は) is still the old topic's story.
+ */
+const questionTopicOpens = (tokens: readonly Token[], comma: number, last: number): boolean => {
   const clause = nextClause(tokens, comma, last);
   const wa = clause.findIndex((token) => isParticle(token, "は"));
   const of = clause[wa - 2];
-  return wa > 1 && isOwnNoun(clause[wa - 1]) && of !== undefined && isParticle(of, "の") && isComma(clause[wa + 1]);
+  return wa > 2 && isOwnNoun(clause[wa - 1]) && of !== undefined && isParticle(of, "の") && clause[wa - 3]?.surface === "か" && isComma(clause[wa + 1]);
 };
 
 /**
@@ -280,7 +283,7 @@ const closesWithPoliteGa = (tokens: readonly Token[], topic: number, at: number,
   if (isSettingTopic(tokens, topic)) return newTopicAfter(tokens, at + 1, last) || subject > at || finalGaAfter(tokens, at, last);
   if (subjectBetween(tokens, topic, at)) return false;
   if (isActTopic(tokens, topic) || newNameTopicRunsToEnd(tokens, at + 1, last) || newPhraseTopicSetOff(tokens, at + 1)) return true;
-  if (narrowedTopicOpens(tokens, at + 1, last)) return true;
+  if (questionTopicOpens(tokens, at + 1, last)) return true;
   const comma = tokens.findIndex((token, index) => index > at + 1 && index < last && isComma(token));
   const ga = tokens.findIndex(
     (token, index) => index > at + 1 && index < (comma === -1 ? last : comma) && isParticle(token, "が") && headsSubject(tokens, index),
