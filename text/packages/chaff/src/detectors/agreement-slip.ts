@@ -6,6 +6,7 @@ import { partitiveListsOf, partitiveVerbAt, type PartitiveLists } from "./agreem
 import { modalVerbAt } from "./agreement-modal.ts";
 import { auxiliaryFormAt, auxiliaryListsOf, type AuxiliaryLists } from "./agreement-auxiliary.ts";
 import { quantityListsOf, quantityOfAt, type QuantityLists } from "./agreement-quantity.ts";
+import { pluralSubjectVerbAt, subjectListsOf, type SubjectLists } from "./agreement-subject.ts";
 
 /**
  * 語の形が合っていない（a significant changes / one of the most important feature / Your can check）。
@@ -41,10 +42,12 @@ export type AgreementLists = {
   readonly auxiliary?: AuxiliaryLists;
   /** 数の語と、その後ろに of を取らない数え方（a few million of jobs）。 */
   readonly quantity?: QuantityLists;
+  /** 節の頭の複数の主語と、それに続く単数の動詞（Graduation criteria is）。 */
+  readonly subject?: SubjectLists;
 };
 
 export type Slip = {
-  readonly variant: "number" | "possessive" | "determiner" | "conjunct" | "modal" | "partitive" | "able" | "perfect" | "auxiliary" | "quantity";
+  readonly variant: "number" | "possessive" | "determiner" | "conjunct" | "modal" | "partitive" | "able" | "perfect" | "auxiliary" | "quantity" | "subject";
   readonly first: Token;
   readonly last: Token;
   readonly word: string;
@@ -297,6 +300,12 @@ const quantitySlipAt = (source: string, tokens: readonly Token[], at: number, li
   return slipOf("quantity", source, first, last);
 };
 
+const subjectSlipAt = (source: string, tokens: readonly Token[], at: number, lists: AgreementLists): Slip | undefined => {
+  const verbAt = lists.subject === undefined ? undefined : pluralSubjectVerbAt(tokens, at, lists.subject);
+  const [first, last] = [tokens[at], verbAt === undefined ? undefined : tokens[verbAt]];
+  return first === undefined || last === undefined ? undefined : slipOf("subject", source, first, last);
+};
+
 export const agreementIn = (source: string, tokens: readonly Token[], lists: AgreementLists): Slip[] =>
   tokens.flatMap((_, at) => {
     const slip =
@@ -309,7 +318,8 @@ export const agreementIn = (source: string, tokens: readonly Token[], lists: Agr
       partitiveSlipAt(source, tokens, at, lists) ??
       ableSlipAt(source, tokens, at) ??
       auxiliarySlipAt(source, tokens, at, lists) ??
-      quantitySlipAt(source, tokens, at, lists);
+      quantitySlipAt(source, tokens, at, lists) ??
+      subjectSlipAt(source, tokens, at, lists);
     return slip === undefined ? [] : [slip];
   });
 
@@ -318,22 +328,27 @@ const setOf = (lexicon: Lexicon | undefined): ReadonlySet<string> => new Set((le
 const rewritesOf = (lexicon: Lexicon | undefined): ReadonlyMap<string, string> =>
   new Map((lexicon ?? []).flatMap((entry): [string, string][] => (entry.rewrite === undefined ? [] : [[entry.pattern.toLowerCase(), entry.rewrite]])));
 
-const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists => ({
-  singular: lexicons["singular-determiner"] ?? [],
-  plural: lexicons["plural-determiner"] ?? [],
-  invariant: setOf(lexicons["invariant-noun"]),
-  count: setOf(lexicons["count-adjective"]),
-  possessive: setOf(lexicons["dependent-possessive"]),
-  finite: setOf(lexicons["finite-auxiliary"]),
-  misnumbered: lexicons["misnumbered-phrase"] ?? [],
-  afterArticle: setOf(lexicons["determiner-after-article"]),
-  prepositions: setOf(lexicons["object-preposition"]),
-  homophones: setOf(lexicons["homophone-slip"]),
-  nounForVerb: rewritesOf(lexicons["noun-for-verb"]),
-  partitive: partitiveListsOf(lexicons["partitive-subject"]),
-  auxiliary: auxiliaryListsOf(lexicons["auxiliary-verb-form"], lexicons["auxiliary-context"]),
-  quantity: quantityListsOf(lexicons["quantity-of"]),
-});
+const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists => {
+  const [singular, count, invariant] = [lexicons["singular-determiner"] ?? [], setOf(lexicons["count-adjective"]), setOf(lexicons["invariant-noun"])];
+  const partitive = partitiveListsOf(lexicons["partitive-subject"]);
+  return {
+    singular,
+    plural: lexicons["plural-determiner"] ?? [],
+    invariant,
+    count,
+    possessive: setOf(lexicons["dependent-possessive"]),
+    finite: setOf(lexicons["finite-auxiliary"]),
+    misnumbered: lexicons["misnumbered-phrase"] ?? [],
+    afterArticle: setOf(lexicons["determiner-after-article"]),
+    prepositions: setOf(lexicons["object-preposition"]),
+    homophones: setOf(lexicons["homophone-slip"]),
+    nounForVerb: rewritesOf(lexicons["noun-for-verb"]),
+    partitive,
+    auxiliary: auxiliaryListsOf(lexicons["auxiliary-verb-form"], lexicons["auxiliary-context"]),
+    quantity: quantityListsOf(lexicons["quantity-of"]),
+    subject: subjectListsOf(lexicons["plural-subject"], { openers: partitive.openers, singular: setOf(singular), count, invariant }),
+  };
+};
 
 export const agreementSlip: Detector = (doc): Finding[] => {
   const lists = listsOf(doc.lexicons);
