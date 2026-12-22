@@ -15,6 +15,15 @@ const AFTER_ABBREVIATION = /^\.[,;]$/u;
 
 const WORD = /[\p{L}\p{N}]/u;
 
+/** 点を内に持つ節の番号（5.1、12.3）。その後ろの「.,」は略語の点ではなく、番号に付けた余分な点。 */
+const SECTION_NUMBER_BEFORE = /(?:^|[^\p{L}\p{N}.])\d+(?:\.\d+)+$/u;
+
+/** 番号を探す、印の前の字数。 */
+const NUMBER_REACH = 20;
+
+const isAfterAbbreviation = (text: string, { start, run }: DoubledMarks): boolean =>
+  AFTER_ABBREVIATION.test(run) && !SECTION_NUMBER_BEFORE.test(text.slice(Math.max(0, start - NUMBER_REACH), start));
+
 /** 「..」の前後が字か数字か「/」なら、範囲や道のり（1..10、a..b、../）で、書き損じではない。 */
 const JOINED = /[\p{L}\p{N}/]/u;
 
@@ -112,7 +121,7 @@ const isSlip = (text: string, found: DoubledMarks, names: readonly Span[]): bool
     !isDrawnOut(run) &&
     !isDrawnOutThenClosed(run) &&
     !isClauseMarkThenEllipsis(run) &&
-    !AFTER_ABBREVIATION.test(run) &&
+    !isAfterAbbreviation(text, found) &&
     !isJoinedDots(text, start, run) &&
     !isCitationSeparator(text, found)
   );
