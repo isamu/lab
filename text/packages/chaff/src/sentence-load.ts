@@ -1,7 +1,7 @@
 // How much one sentence asks the reader to hold at once: brackets inside brackets, clauses chained one after another, and how
 // far the topic stands from the end where its predicate is. Pure: a sentence's text and tokens come in, numbers go out.
 import type { Token } from "./plugin.ts";
-import { topicClauseEnd, type TopicClauseWords } from "./topic-clause.ts";
+import { topicClauseEnd, wordsStart, type TopicClauseWords } from "./topic-clause.ts";
 
 /**
  * Opening brackets and the mark that closes each. Quotation marks that open and close with the same character are left out, and
@@ -430,9 +430,15 @@ const isSettingAt = (tokens: readonly Token[], at: number): boolean => {
   return before < at - 1 && !narrows(tokens[before], tokens[at - 1]);
 };
 
-/** は on a listed noun standing alone (最後は, in the end): an adverb, not a topic. 交渉の最後は is a noun phrase, and a topic. */
+/**
+ * は on a listed noun standing alone (最後は, in the end; 事実上は, spelt over two words): an adverb, not a topic. 交渉の最後は is a
+ * noun phrase, and a topic.
+ */
 const isAdverbAt = (tokens: readonly Token[], at: number, adverbs: ReadonlySet<string>): boolean =>
-  adverbs.has(tokens[at - 1]?.surface ?? "") && !narrows(tokens[at - 2], tokens[at - 1]);
+  [...adverbs].some((adverb) => {
+    const start = wordsStart(tokens, at - 1, adverb);
+    return start !== -1 && !narrows(tokens[start - 1], tokens[start]);
+  });
 
 /** The sentence's topic: the first は on a noun, past a setting (今夜は、…死ぬといふことは) when a topic of another kind follows it. -1 when none. */
 const firstTopic = (tokens: readonly Token[], adverbs: ReadonlySet<string>): number => {
