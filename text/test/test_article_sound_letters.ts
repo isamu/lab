@@ -54,3 +54,16 @@ describe("article-sound: words read by their letters", () => {
     });
   });
 });
+
+describe("article-sound: the letter A as a headword", () => {
+  ["A Index\n\nA daily index of activity.", "A AMS\n\nArctic Air Mass"].forEach((source) => {
+    it(`valid: ${JSON.stringify(source)}`, () => {
+      assert.equal(found(source), 0);
+    });
+  });
+  ["An User\n\nSomeone who signs in.", "A Index of the terms used here.", "A index\n\nA daily index of activity."].forEach((source) => {
+    it(`invalid: ${JSON.stringify(source)}`, () => {
+      assert.equal(found(source), 1);
+    });
+  });
+});

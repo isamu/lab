@@ -28,7 +28,7 @@ import { isHeadwordGenre } from "./headword-genre.ts";
 import { type BreakMarks, holdsKnown, isBreakMark, isTitledPerson, repeatedTerms, standaloneNames, surfaceWithin, unknownPieces } from "./kanji-run-pieces.ts";
 import { inBibliographyEntry, isJoinedCells } from "./kanji-run-source.ts";
 import { fillsFormEntry, isQuotedName, opensByline, restOfLine } from "./kanji-name-line.ts";
-import { isNamedByContext } from "./named-by-context.ts";
+import { isNamedByContext, type ContextWords } from "./named-by-context.ts";
 
 /**
  * 文字の並びを見る検出。漢字の連なりが住所か名前かだけは、形態素解析の固有名詞と数で決める。
@@ -120,7 +120,7 @@ const runsOf = (sentence: Sentence, profile: DocumentProfile | undefined, names:
 };
 
 /** 連なりを数えないと決める語彙: 住所の先頭にしか来ない単位（都道府県）と、組織の名前の形と単位と、題の名前を閉じる語。 */
-type NameWords = {
+type NameWords = ContextWords & {
   readonly topUnits: ReadonlySet<string>;
   readonly organisation: OrganisationWords;
   readonly title: TitleWords;
@@ -138,12 +138,6 @@ type NameWords = {
   readonly listSuffixes: readonly string[];
   /** 連なりを閉じる、読み手が一つの語と知っている長い語（内閣総理大臣、許可事業者）。その前で連なりを割る。 */
   readonly knownWords: ReadonlySet<string>;
-  /** 制度が区分に入れることを言う句（として認定）。連なりのすぐ後ろに続けば、連なりは区分の名前。 */
-  readonly designations: readonly string[];
-  /** 後ろに正式な名前を置く札（（項））。 */
-  readonly nameLeads: readonly string[];
-  /** お知らせやメールの題を閉じる語（お知らせ、ご案内）。 */
-  readonly noticeEndings: readonly string[];
   /** 漢数字の後ろで街区を言う単位（丁目）。漢数字と合わせた番地は、連なりの中でも切れ目を見せる。 */
   readonly blockUnits: readonly string[];
   /** 元号（令和）。表をつぶした文の、行の日付を読む。 */
@@ -362,6 +356,7 @@ const nameWordsOf = (doc: ProseDocument): NameWords => {
     blockUnits: patterns("address-block-unit"),
     knownWords: new Set(patterns("kanji-known-word")),
     designations: patterns("designation-phrase"),
+    establishments: patterns("establishment-phrase"),
     nameLeads: patterns("name-lead"),
     noticeEndings: patterns("notice-title-ending"),
     eras: patterns("calendar-era"),

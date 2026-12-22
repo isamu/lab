@@ -1,6 +1,5 @@
 mext-heatstroke-after-holidays  1
 mhlw-kokuji-h18-107-keiji-jiko  1
 ppc-guidelines-tsusoku  7
-rust-rfc-2094-nll  1
 sre-next-bunsho-kanri  1
 tokyoapp-service-terms  1

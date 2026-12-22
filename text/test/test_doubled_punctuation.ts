@@ -52,6 +52,11 @@ describe("doubled-punctuation: 句読点が重なっている", () => {
     assert.deepEqual(runsOf("e.g., etc.; Inc., すでに、.NET を入れ、.well-known に置く"), []);
   });
 
+  it("節の番号（5.1）の後ろの点と読点は、略語の点ではなく重なり", () => {
+    assert.deepEqual(runsOf("as set out in section 5.1., above, and in 12.3.; and"), [".,", ".;"]);
+    assert.deepEqual(runsOf("in 2005., p. 166., No. 5., (1., ①"), []);
+  });
+
   it("範囲と道のり（1..10、a..b、../）", () => {
     assert.deepEqual(runsOf("1..10 a..b ../docs /..x path/.. up"), []);
   });

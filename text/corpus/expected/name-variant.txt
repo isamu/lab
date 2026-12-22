@@ -1,6 +1,6 @@
 18f-handbook-travel-faq  1
 aoml-hurricane-faq  8
-arxiv-astro-ph-new-2025-01-03  3
+arxiv-astro-ph-new-2025-01-03  1
 asf-board-minutes-2025-01  4
 automattic-privacy-policy  1
 bonterms-cloud-terms  1
@@ -8,7 +8,6 @@ cloudgov-security-ir-guide  1
 crs-r47585-subcontracting  1
 gutenberg-great-expectations  1
 gutenberg-whitman-leaves-of-grass  1
-ietf-draft-httpapi-ratelimit-headers-10  3
 jstage-jniph-74-1-2-rehabilitation  2
 jstage-jniph-74-2-157-heat-policy  1
 kantei-unga81-general-debate-speech  1
