@@ -334,14 +334,20 @@ const textPlace = (written: Sentence, names: Names, heading: boolean): Place => 
   return { sentence, isOpen: isOpenIn(sentence, names), readsLatin: true, readsJapanese: !heading, cited: citedSpans(sentence, names) };
 };
 
+/** Where a place's Japanese words are the writer's: a cited work's title and its publisher's name are spelled as the cited side wrote them. */
+const isOwnJapanese =
+  ({ isOpen, cited }: Place): IsOpen =>
+  (start, end) =>
+    isOpen(start, end) && !isWithinAny(cited, { start, end });
+
 /** The odd spellings among places that speak in one voice. */
 const findingsIn = (placed: readonly Place[], skips: Skips, readWith: Reading, limit: number): Finding[] => {
   const japanese = placed.filter((place) => place.readsJapanese);
   const reading = byKanji(
-    withTeFormFullVerbs(japanese.flatMap(({ sentence, isOpen }) => readingWords(withCutNounsJoined(sentence, skips.nouns), isOpen, skips))),
+    withTeFormFullVerbs(japanese.flatMap((place) => readingWords(withCutNounsJoined(place.sentence, skips.nouns), isOwnJapanese(place), skips))),
   );
-  const katakana = placed.flatMap(({ sentence, isOpen }) => katakanaWords(sentence, isOpen));
-  const runs = placed.flatMap(({ sentence, isOpen }) => katakanaRunWords(sentence, isOpen));
+  const katakana = placed.flatMap((place) => katakanaWords(place.sentence, isOwnJapanese(place)));
+  const runs = placed.flatMap((place) => katakanaRunWords(place.sentence, isOwnJapanese(place)));
   const latin = withoutQuotedSpellings(
     withoutCoinedNames(
       placed.flatMap((place) => (place.readsLatin ? latinWords(place, skips.skip, readWith) : [])),
