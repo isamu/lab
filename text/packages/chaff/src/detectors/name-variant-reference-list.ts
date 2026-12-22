@@ -1,6 +1,7 @@
 // A reference list names each work's own authors: two surnames a letter apart there (Tsang and Tseng, Freedman and
 // Friedman) are two people, not one name written two ways. A name is read as an author by its initials beside it
-// ("A. Freedman", "Freedman, A."); a journal's misspelt name (Occupatiional) has none and is still reported. Pure.
+// ("A. Freedman", "Freedman, A."); a journal's misspelt name (Occupatiional) has none and is still reported. A list of works
+// ("- Gale Warning (1977) by Anna Barlow") likewise names each entry's own title and maker. Pure.
 import type { ProseDocument, Span } from "../plugin.ts";
 import { referenceListSpans } from "../reference-lists.ts";
 
@@ -26,9 +27,32 @@ export const isAnotherAuthor = (source: string, found: Reported, referenceLists:
   referenceLists.some((list) => list.start <= found.offset && found.offset < list.end) &&
   isAuthorName(source, found.offset, found.name.length);
 
-/** A filter keeping every reported name but another author's in the document's reference lists. */
+const LINE = /^[^\n]*/gmu;
+/** A list item: "- ", "* ", "+ ". */
+const LIST_ITEM = /^[ \t]*[-*+][ \t]+\S/u;
+/** A work's year in brackets and its maker: "(1977) by Anna", "(1962) directed by Peter". */
+const YEAR_AND_MAKER = /\(\d{4}\)[ \t]+(?:\p{Ll}+[ \t]+)?[Bb]y[ \t]+\p{Lu}/u;
+
+/** Fewer such items than this are a sentence that happens to hold a year, not a list of works. */
+const MIN_WORK_ENTRIES = 3;
+
+/** The lines of the document's list of works ("- Gale Warning (1977) by Anna P. Barlow."), when it has one. */
+export const workEntrySpans = (source: string): Span[] => {
+  const entries = [...source.matchAll(LINE)]
+    .filter((line) => LIST_ITEM.test(line[0]) && YEAR_AND_MAKER.test(line[0]))
+    .map((line) => ({ start: line.index ?? 0, end: (line.index ?? 0) + line[0].length }));
+  return entries.length < MIN_WORK_ENTRIES ? [] : entries;
+};
+
+const isInAny = (spans: readonly Span[], offset: number): boolean => spans.some((span) => span.start <= offset && offset < span.end);
+
+/**
+ * A filter keeping every reported name but another author's in the document's reference lists, and a title or a maker in
+ * its list of works: each entry names its own work and person.
+ */
 export const notAnotherAuthorIn = (doc: ProseDocument): ((found: Reported) => boolean) => {
   const headings = (doc.lexicons["reference-list-heading"] ?? []).map((entry) => entry.pattern);
   const referenceLists = referenceListSpans(doc.source, headings);
-  return (found) => !isAnotherAuthor(doc.source, found, referenceLists);
+  const workEntries = workEntrySpans(doc.source);
+  return (found) => !isAnotherAuthor(doc.source, found, referenceLists) && !(ANOTHER_PERSON_KINDS.has(found.kind) && isInAny(workEntries, found.offset));
 };
