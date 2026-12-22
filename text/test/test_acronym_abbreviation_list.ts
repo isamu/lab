@@ -26,6 +26,16 @@ describe("abbreviationListAcronyms", () => {
     assert.deepEqual(listed(source), ["BA", "GCSE"]);
   });
 
+  it("valid: the rows of a two-column table of abbreviations under such a lead line (letters, a wide gap, the name)", () => {
+    const source = "The following abbreviations are used here:\n\n   QPV        Quay Port Village\n\n   HB-2       Harbour\n              Board, second\n\nNext.";
+    assert.deepEqual(listed(source), ["QPV", "HB"]);
+  });
+
+  it("invalid: rows of two columns under a lead line about something else, and a row with a single space", () => {
+    assert.deepEqual(listed("The following teams are on call:\n\n   QPV        Quay Port Village\n"), []);
+    assert.deepEqual(listed("The following abbreviations are used here:\n\n   QPV Quay Port Village\n"), []);
+  });
+
   it("invalid: a list about something else, a lead without a colon, prose about abbreviations, no words, empty text", () => {
     assert.deepEqual(listed("Our teams:\n\n- SRE\n- QA\n"), []);
     assert.deepEqual(listed("The cases are spelled out below:\n\n- SRE\n- QA\n"), []);
