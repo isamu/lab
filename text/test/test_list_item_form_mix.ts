@@ -387,6 +387,25 @@ describe("list-item-form-mix: words whose part of speech the tagger gets wrong a
     assert.deepEqual(flagged(en, list("Write the release notes", "Answer questions from users", "Reviewing the changes other people send")), []);
   });
 
+  it("judges a gerund with its object among enough imperatives, and not among noun phrases", () => {
+    const duties = list(
+      "Building a search page for the shop",
+      "Improve the indexing of new items",
+      "Own the speed of the search",
+      "Write the guides for the team",
+      "Answer questions from users",
+    );
+    assert.deepEqual(flagged(en, duties), ["head-gerund:Building a search page for the shop"]);
+    const things = list(
+      "Doctor and dentist visits",
+      "Mental health care",
+      "Building a search page for the shop",
+      "Any other health need",
+      "Dental cover for children",
+    );
+    assert.deepEqual(flagged(en, things), []);
+  });
+
   it("reads you're as opening with its subject, as you love does", () => {
     assert.deepEqual(flagged(en, list("you're patient and explain things well", "you love solving new problems", "you enjoy working with people")), []);
     assert.deepEqual(flagged(en, list("Explain things well", "Solve new problems", "Help the people you work with", "you're patient with them")), [
