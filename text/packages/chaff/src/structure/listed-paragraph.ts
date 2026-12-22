@@ -6,6 +6,8 @@ import type { StructureNode } from "../plugin.ts";
 const LIST_MARK = /^[ \t\u3000]*(?<n>[0-9０-９]{1,3})[.．]/u;
 /** 号の印: 「1.」のほか「(1)」「（１）」「1)」「①」。 */
 const ITEM_MARK = /^[ \t\u3000]*(?:(?<n>[0-9０-９]{1,3})[.．)）]|[(（](?<p>[0-9０-９]{1,3})[)）]|(?<c>[①-⑳]))/u;
+/** 行頭の「2」にタブか全角の空白が続けば項（「2\t契約社員は」）。 */
+const TAB_PARAGRAPH = /^(?<t>[0-9０-９]{1,3})[\t\u3000]/u;
 const CIRCLED_ONE = "①".codePointAt(0) ?? 0;
 /** 字下げの幅。タブは空白 4 つ、全角の空白は 2 つに数える。 */
 const INDENT_WIDTH: Readonly<Record<string, number>> = { "\t": 4, "\u3000": 2 };
@@ -30,17 +32,24 @@ export const articleParagraph = (target: string): { readonly article: string; re
 /** 条の箇条書き: 項の番号と、項ごとの号の番号。 */
 export type ListedArticle = { readonly paragraphs: ReadonlySet<number>; readonly items: ReadonlyMap<number, ReadonlySet<number>> };
 
-type Mark = { readonly indent: number; readonly number: number; readonly dotted: boolean };
+type Mark = { readonly indent: number; readonly number: number; readonly dotted: boolean; readonly form: string };
 
 const indentOf = (line: string): number => [...(/^[ \t\u3000]*/u.exec(line)?.[0] ?? "")].reduce((width, char) => width + (INDENT_WIDTH[char] ?? 1), 0);
 
 const markOf = (line: string): Mark | undefined => {
-  const groups = ITEM_MARK.exec(line)?.groups;
+  const groups = ITEM_MARK.exec(line)?.groups ?? TAB_PARAGRAPH.exec(line)?.groups;
   if (groups === undefined) return undefined;
   const circled = groups["c"]?.codePointAt(0);
-  const written = groups["n"] ?? groups["p"];
+  const written = groups["n"] ?? groups["p"] ?? groups["t"];
   const number = circled === undefined ? Number(written?.normalize("NFKC")) : circled - CIRCLED_ONE + 1;
-  return { indent: indentOf(line), number, dotted: LIST_MARK.test(line) };
+  const form = ["n", "p", "c", "t"].find((name) => groups[name] !== undefined) ?? "";
+  return { indent: indentOf(line), number, dotted: LIST_MARK.test(line) || groups["t"] !== undefined, form };
+};
+
+/** 最初の印と同じ書き方で、番号が一つずつ続く印。字下げは見ない（①の行ごとに字下げが違う規程がある）。 */
+const numberedRun = (marks: readonly Mark[]): Mark[] => {
+  const form = marks[0]?.form;
+  return marks.filter((mark) => mark.form === form).reduce<Mark[]>((run, mark) => (mark.number === (run.at(-1)?.number ?? 0) + 1 ? [...run, mark] : run), []);
 };
 
 type Row = { readonly mark: Mark | undefined; readonly text: boolean };
@@ -58,8 +67,11 @@ const paragraphTest = (rows: readonly Row[]): ((mark: Mark) => boolean) => {
   return (mark) => !itemsOfFirst && mark.dotted && mark.indent === top;
 };
 
-/** 項ごとの号。号は項の中の印のうち一番浅いもの。その下の細目（号の中の「1.」）は号に数えない。 */
-const itemsOf = (rows: readonly Row[]): Map<number, Set<number>> => {
+/**
+ * 項ごとの号。号は項の中の最初の印と同じ書き方で、1, 2, 3 と続く印。その下の細目（号の中で 1 から数え直す「1.」）は号に数えない。
+ * anyDepth なら字下げを見ずに全部。木が号を読んだ条の字下げは揃っていないことがあり（①の行ごとに違う）、そこでは引ける番号を増やすだけに使う。
+ */
+const itemsOf = (rows: readonly Row[], anyDepth: boolean): Map<number, Set<number>> => {
   const opensParagraph = paragraphTest(rows);
   const marksByParagraph = new Map<number, Mark[]>();
   rows.reduce((paragraph, row) => {
@@ -70,19 +82,19 @@ const itemsOf = (rows: readonly Row[]): Map<number, Set<number>> => {
   }, 1);
   return new Map(
     [...marksByParagraph].map(([paragraph, marks]) => {
-      const shallowest = Math.min(...marks.map((mark) => mark.indent));
-      return [paragraph, new Set(marks.filter((mark) => mark.indent === shallowest).map((mark) => mark.number))];
+      return [paragraph, new Set((anyDepth ? marks : numberedRun(marks)).map((mark) => mark.number))];
     }),
   );
 };
 
 /** 条の本文（見出しの行を除く）の箇条書き。Pure. */
-export const listedArticle = (body: string): ListedArticle => {
+export const listedArticle = (body: string, anyDepth = false): ListedArticle => {
   const rows = body
     .split("\n")
     .slice(1)
     .map((line) => ({ mark: markOf(line), text: line.trim() !== "" }));
-  return { paragraphs: listedNumbers(body), items: itemsOf(rows) };
+  const tabbed = rows.flatMap((row) => (row.mark?.dotted === true ? [row.mark.number] : []));
+  return { paragraphs: new Set([...listedNumbers(body), ...tabbed]), items: itemsOf(rows, anyDepth) };
 };
 
 const merged = (left: ListedArticle | undefined, right: ListedArticle): ListedArticle => {
@@ -93,15 +105,17 @@ const merged = (left: ListedArticle | undefined, right: ListedArticle): ListedAr
 };
 
 /**
- * 木が項も号も一つも読まなかった条ごとの箇条書き。条の本文は一度だけ読む。同じ番地の条が二つあれば、どちらかに書いてあればよい。
- * nodes は木を平らにしたもの。Pure.
+ * 条ごとの箇条書き。条の本文は一度だけ読む。同じ番地の条が二つあれば、どちらかに書いてあればよい。
+ * 木が項や号を読んだ条でも、木の読み落とし（タブで区切った「2」の項、字下げの揃わない号）を補うために読む。nodes は木を平らにしたもの。Pure.
  */
 export const listedArticles = (nodes: readonly StructureNode[], source: string): ReadonlyMap<string, ListedArticle> => {
   const byArticle = new Map<string, ListedArticle>();
   nodes
-    .filter((node) => node.kind === "article" && !node.children.some((child) => child.kind === "item"))
+    .filter((node) => node.kind === "article")
     .forEach((article) => {
-      byArticle.set(article.address, merged(byArticle.get(article.address), listedArticle(source.slice(article.span.start, article.span.end))));
+      const treeRead = article.children.some((child) => child.kind === "item");
+      const written = listedArticle(source.slice(article.span.start, article.span.end), treeRead);
+      byArticle.set(article.address, merged(byArticle.get(article.address), written));
     });
   return byArticle;
 };

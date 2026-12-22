@@ -82,7 +82,7 @@ describe("listedArticles と isListedParagraph", () => {
     const article = { kind: "article", address: "2", attrs: {}, children: [], line: 1, span: { start: 0, end: source.length } } as const;
     return listedArticles([article], source);
   };
-  it("項ごとに、番号の付いた号だけを、一番浅い深さで読む", () => assert.deepEqual([...(listed().get("2")?.items.get(2) ?? [])], [1, 2]));
+  it("項ごとに、最初の号と同じ書き方で続く番号だけを読む", () => assert.deepEqual([...(listed().get("2")?.items.get(2) ?? [])], [1, 2]));
   it("号の無い項は号を持たない", () => assert.equal(listed().get("2")?.items.get(1)?.size ?? 0, 0));
   it("項と号を引く", () => {
     assert.equal(isListedParagraph("2.2", listed()), true);
@@ -110,4 +110,35 @@ describe("条で数えない文書の相対の参照", () => {
     "- ２　第2項の届出には、写しを添える。",
   );
   it("報告しない", () => assert.deepEqual(danglingTargets(guideline), []));
+});
+
+describe("木が読み落とした項と号", () => {
+  // 項の番号をタブで区切り、号を「(1)」で書いた規程。木は「2」「3」の行を項に読まない。
+  const tabbed = lines(
+    "第1条\tこの規程は、出張の旅費を定める。",
+    "第2条\tこの規程は、社員に適用する。",
+    "2\t契約社員にも、第３項に該当するときは適用する。",
+    "3\t前項にかかわらず、次の者には適用しない。",
+    "(1)\t入社した月の者",
+    "第3条\t次の各号のどれかに当たれば、旅費を返す。",
+    "(1)\t出張を取りやめたとき",
+    "(2)\t日程を短くしたとき",
+    "2　前項１号のときは、その日のうちに届け出る。",
+  );
+  it("タブで区切った項と、条の行に続く号は報告しない", () => assert.deepEqual(danglingTargets(tabbed), []));
+  it("無い号は報告する", () => assert.deepEqual(danglingTargets(tabbed.replace("前項１号", "前項３号")), ["3.1.3"]));
+});
+
+describe("字下げの揃わない①の号", () => {
+  const ragged = lines(
+    "第1条（目的）",
+    "１．この規則は、社員の働き方を定める。",
+    "第2条（解雇）",
+    "１．社員が次の各号のどれかに当たれば解雇とする。",
+    "①　長く欠勤したとき。",
+    "　　　　②　指導しても改めないとき。",
+    "　　　③　能力を欠くとき。",
+    "④　第１号から第３号に当たり、改める見込みが無いとき。",
+  );
+  it("報告しない", () => assert.deepEqual(danglingTargets(ragged), []));
 });
