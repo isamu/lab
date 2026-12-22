@@ -160,13 +160,14 @@ const subjectSetOffAfter = (tokens: readonly Token[], comma: number, last: numbe
  * the topic's clause when a new topic of its own, or a subject of its own that a comma sets off (〜が期待され、…の養成が、…), takes
  * the rest of the sentence and no other topic stands between. A setting after it (〜と見込まれ、今後は…) frames the same topic's
  * next clause, and does not count. A passive with a noun of its own as its subject (労働組合は…と称し、支部が置かれ、…所属しております)
- * is said of that noun, and the topic goes on.
+ * is said of that noun, and the topic goes on, unless a topic of a place or a body set off by a comma takes the rest (この問題は…
+ * 議論が行われ、…、本部会では、…).
  */
-const closesWithContinuingPassive = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
-  isContinuingPassive(tokens, at) &&
-  !newTopicAfter(tokens, topic, at) &&
-  !ownGaInClause(tokens, topic, at) &&
-  (ownTopicAfter(tokens, at + 1, last) || subjectSetOffAfter(tokens, at + 1, last));
+const closesWithContinuingPassive = (tokens: readonly Token[], topic: number, at: number, last: number): boolean => {
+  if (!isContinuingPassive(tokens, at) || newTopicAfter(tokens, topic, at)) return false;
+  if (ownGaInClause(tokens, topic, at)) return frameTopicSetOff(tokens, at, last);
+  return ownTopicAfter(tokens, at + 1, last) || subjectSetOffAfter(tokens, at + 1, last);
+};
 
 /** The conjunctions that give a reason (から, ので). */
 const REASONS = new Set(["から", "ので"]);
@@ -258,6 +259,24 @@ const frameTopicAfter = (tokens: readonly Token[], at: number, last: number): bo
     return isOwnNoun(tokens[head]);
   });
 
+/** A new topic on a noun, bare or on に or で, that a comma sets off (本部会では、), after at and before the last word. */
+const frameTopicSetOff = (tokens: readonly Token[], at: number, last: number): boolean =>
+  tokens.some(
+    (token, index) => index > at && index < last && isParticle(token, "は") && isComma(tokens[index + 1]) && frameTopicAfter(tokens, index - 1, index + 1),
+  );
+
+/** 〜と定められており、…しようとする方は、: a topic on a clause made a noun, set off by a comma, after at. */
+const clauseTopicSetOff = (tokens: readonly Token[], at: number, last: number): boolean =>
+  tokens.some(
+    (token, index) =>
+      index > at + 1 &&
+      index < last &&
+      isParticle(token, "は") &&
+      isComma(tokens[index + 1]) &&
+      tokens[index - 1]?.features?.["NounType"] === "Dependent" &&
+      PREDICATE.has(tokens[index - 2]?.pos ?? ""),
+  );
+
 /**
  * 当社は…を営んでおりますが、…の重要性が乏しいため、…の記載は行っておりません: after 〜ますが、 the words up to the next comma
  * say something of a subject of their own (が) and a new topic (bare, or on に or で: 〜プログラムには) takes what comes after
@@ -279,16 +298,43 @@ const closesWithPoliteGa = (tokens: readonly Token[], topic: number, at: number,
   return ga !== -1 && frameTopicAfter(tokens, ga, last);
 };
 
+/** The verbs of a belief the passive reports (〜と考えられる, 〜とされる). */
+const BELIEVED = new Set(["考える", "する", "見る", "思う"]);
+
+/**
+ * 時期は、…危険が高い時期と考えられることから、: the topic's own noun said again before と and a passive of belief, just before start. The
+ * subjects between are inside what that noun is said to be.
+ */
+const restatesTopic = (tokens: readonly Token[], topic: number, start: number): boolean =>
+  isBeliefBefore(tokens, start) && isOwnNoun(tokens[topic - 1]) && tokens[start - 4]?.surface === tokens[topic - 1]?.surface;
+
+/** と and a passive of belief just before start (〜と考えられる, 〜とされる). */
+const isBeliefBefore = (tokens: readonly Token[], start: number): boolean => {
+  const passive = tokens[start - 1];
+  const quote = tokens[start - 3];
+  return (
+    passive?.pos === "AUX" &&
+    PASSIVE_AUX.has(passive.lemma ?? "") &&
+    BELIEVED.has(tokens[start - 2]?.lemma ?? "") &&
+    quote !== undefined &&
+    isParticle(quote, "と")
+  );
+};
+
 /**
  * 学校は地域の核となることから、…: a closer after a predicate, then a comma, with no subject of its own
  * between the topic and it. That predicate is the topic's; what follows is said of something else, or by the writer. A topic set
  * off by a comma (AISIは、…連携しつつ、…行っていく) usually runs to the end, so then only a copula's closer counts (〜であることから、).
+ * The topic's noun said again before と考えられる (時期は、…高い時期と考えられることから、) closes it past subjects and commas, when the
+ * final predicate has a subject of its own.
  */
-const closesAfterPredicate = (tokens: readonly Token[], topic: number, at: number, words: TopicClauseWords): boolean => {
+const closesAfterPredicate = (tokens: readonly Token[], topic: number, at: number, last: number, words: TopicClauseWords): boolean => {
   if (!isComma(tokens[at + 1])) return false;
   return words.closers.some((connective) => {
     const start = wordsStart(tokens, at, connective);
-    if (start <= topic + 1 || !PREDICATE.has(tokens[start - 1]?.pos ?? "") || subjectBetween(tokens, topic, start)) return false;
+    if (start <= topic + 1 || !PREDICATE.has(tokens[start - 1]?.pos ?? "")) return false;
+    if (restatesTopic(tokens, topic, start) && finalGaAfter(tokens, at, last)) return true;
+    if (subjectBetween(tokens, topic, start)) return false;
     return copulaBefore(tokens, start) || !tokens.slice(topic + 1, start).some(isComma);
   });
 };
@@ -330,6 +376,10 @@ const closesTopicInNounClause = (tokens: readonly Token[], topic: number, at: nu
   return comma !== -1 && ownTopicAfter(tokens, comma, last);
 };
 
+/** After at, a subject of its own (the last one is at subject), a request, or a topic on a clause made a noun takes the rest. */
+const takesNewSubject = (tokens: readonly Token[], at: number, last: number, subject: number): boolean =>
+  subject > at || requestAfter(tokens, at, last) || clauseTopicSetOff(tokens, at, last);
+
 /**
  * The index of the word that ends the topic's own clause, between the topic and the sentence's last word, or undefined when the
  * topic's predicate is the one the sentence ends on.
@@ -338,13 +388,13 @@ export const topicClauseEnd = (tokens: readonly Token[], topic: number, last: nu
   const subject = lastOwnSubject(tokens, last, words.phraseParticles ?? []);
   const closes = (at: number): boolean =>
     closesSurely(tokens, at, last) ||
-    (closesIfNewSubject(tokens, at) && (subject > at || requestAfter(tokens, at, last))) ||
+    (closesIfNewSubject(tokens, at) && takesNewSubject(tokens, at, last, subject)) ||
     closesWithCopulaContinuing(tokens, topic, at, last, subject) ||
     closesWithContinuingPassive(tokens, topic, at, last) ||
     closesWithCopulaReason(tokens, topic, at, last) ||
     closesFirstClauseWithNoun(tokens, topic, at, last) ||
     closesWithPoliteGa(tokens, topic, at, last, subject) ||
-    closesAfterPredicate(tokens, topic, at, words) ||
+    closesAfterPredicate(tokens, topic, at, last, words) ||
     closesWithItemMark(tokens, at) ||
     closesCleftInNounPhrase(tokens, topic, at, last) ||
     closesTopicInNounClause(tokens, topic, at, last) ||

@@ -138,12 +138,12 @@ const isNameWord = (token: Token): boolean => NOMINAL.has(token.pos) && token.fe
 const isNounPrefix = (token: Token | undefined): boolean => token?.pos === "ADJ" && token.features?.["Bound"] === "Yes";
 
 /**
- * 石破総理大臣は…明らかにしましたが、赤澤大臣は…どう考えているか / 〜しておりますが、本事業は、…: a noun (a prefix may stand before
- * it) and は straight after the comma is a topic of its own that the rest of the sentence is said of, when no subject of its own
+ * 石破総理大臣は…明らかにしましたが、赤澤大臣は…どう考えているか / 〜しておりますが、本事業は、…: a noun (a prefix or a determiner,
+ * その差額は, may stand before it) and は straight after the comma is a topic of its own that the rest of the sentence is said of, when no subject of its own
  * (が) follows it. A phrase before は (〜した行為は) is not one.
  */
 export const newNameTopicRunsToEnd = (tokens: readonly Token[], comma: number, last: number): boolean => {
-  const start = isNounPrefix(tokens[comma + 1]) ? comma + 2 : comma + 1;
+  const start = isNounPrefix(tokens[comma + 1]) || tokens[comma + 1]?.pos === "DET" ? comma + 2 : comma + 1;
   const topic = tokens.findIndex((token, index) => index >= start && !isNameWord(token));
   const wa = tokens[topic];
   return topic > start && wa !== undefined && isParticle(wa, "は") && lastOwnSubject(tokens, last, []) <= topic;
