@@ -34,7 +34,7 @@ supplier-review.md   business/report · English   genre from --genre
   ⚠  Table row with more cells than the header
 
      This row has 4 cells; past the header's 3 columns they are not shown
-     A Markdown table (GFM) shows only as many cells as its header row has, and silently drops the rest. It happens when a value holds a "|", or when a column was added to the rows but not to the header, and the reader never sees the value that was written.
+     A Markdown table (GFM) shows only as many cells as its header row has, and silently drops the rest. It happens when a value holds a "|", or when a column was added to the rows but not to the header, and the reader never sees the value that was written. The one row of a table that stops short of the columns every other row writes is reported too; nothing is lost, but a cell was dropped by accident.
 
      → Add the column to the header row, or remove the extra cell. Write a "|" inside a value as "\|".
 
@@ -88,7 +88,7 @@ $ npx chaffjs explain table-row-overflow --genre business/report
 
   Table row with more cells than the header   (table-row-overflow)
 
-  A Markdown table (GFM) shows only as many cells as its header row has, and silently drops the rest. It happens when a value holds a "|", or when a column was added to the rows but not to the header, and the reader never sees the value that was written.
+  A Markdown table (GFM) shows only as many cells as its header row has, and silently drops the rest. It happens when a value holds a "|", or when a column was added to the rows but not to the header, and the reader never sees the value that was written. The one row of a table that stops short of the columns every other row writes is reported too; nothing is lost, but a cell was dropped by accident.
 
   How to fix: Add the column to the header row, or remove the extra cell. Write a "|" inside a value as "\|".
 
