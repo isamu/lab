@@ -15,8 +15,8 @@ why:
   en: In a document titled 賃金規程 (Wage Regulations), writing 本規則は…施行する ("these Rules take effect…") makes the reader check whether "these Rules" means this document or another one, such as the work rules. It happens when articles are copied from another rule or a template and keep that document's name for itself. The word a Japanese title ends in (規程, 規則, 規約, 要綱, 細則, 基準; the title is front matter's title, the top heading, or the first line of a document with no heading) is compared with the words the body names the document by (本規則, この規程, 当規約), and a different word is reported. The words are in the language's word list.
 
 message:
-  ja: 「{written}」と書いていますが、題名は「{title}」です（この語は {count} 箇所）
-  en: '"{written}" names this document, but its title calls it a {title} ({count} {count|place|places})'
+  ja: 「{written}」と書いていますが、題名の語は「{title}」です（{count} 箇所）
+  en: '"{written}" names this document, but its title ends in {title} ({count} {count|place|places})'
 
 how_to_fix:
   ja: 題名と同じ語（題名が「〜規程」なら「本規程」「この規程」）にそろえてください。別の規則を指しているなら、「就業規則」のようにその規則の名前で書きます。
