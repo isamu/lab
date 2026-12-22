@@ -1,6 +1,5 @@
 18f-handbook-travel-faq  1
 aoml-hurricane-faq  1
-arxiv-astro-ph-new-2025-01-03  1
 dailymed-advil-otc-label  1
 nsf-19-582-reu-solicitation  1
 nws-glossary-a  2
