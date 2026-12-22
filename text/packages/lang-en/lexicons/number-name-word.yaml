@@ -14,6 +14,8 @@ entries:
   - pattern: Platform
   - pattern: Level
   - pattern: Category
+  # Never an ordinary noun before a count, so also in lower case (a category 4 hurricane).
+  - pattern: category
   - pattern: Hour
   - pattern: Floor
   - pattern: Chapter
