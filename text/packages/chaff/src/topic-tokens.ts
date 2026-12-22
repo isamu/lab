@@ -188,3 +188,29 @@ export const copulaEndsBefore = (tokens: readonly Token[], at: number): boolean 
 /** The nominaliser の a cleft's topic stands on (来てほしいのは). */
 export const isCleftTopic = (tokens: readonly Token[], topic: number): boolean =>
   tokens[topic - 1]?.surface === "の" && tokens[topic - 1]?.features?.["NounType"] === "Dependent";
+
+/** The passive auxiliary (予想され, 求められ). */
+export const PASSIVE_AUX = new Set(["れる", "られる"]);
+
+/** The verbs of a belief the passive reports (〜と考えられる, 〜とされる). */
+const BELIEVED = new Set(["考える", "する", "見る", "思う"]);
+
+/**
+ * 時期は、…危険が高い時期と考えられることから、: the topic's own noun said again before と and a passive of belief, just before start. The
+ * subjects between are inside what that noun is said to be.
+ */
+export const restatesTopic = (tokens: readonly Token[], topic: number, start: number): boolean =>
+  isBeliefBefore(tokens, start) && isOwnNoun(tokens[topic - 1]) && tokens[start - 4]?.surface === tokens[topic - 1]?.surface;
+
+/** と and a passive of belief just before start (〜と考えられる, 〜とされる). */
+const isBeliefBefore = (tokens: readonly Token[], start: number): boolean => {
+  const passive = tokens[start - 1];
+  const quote = tokens[start - 3];
+  return (
+    passive?.pos === "AUX" &&
+    PASSIVE_AUX.has(passive.lemma ?? "") &&
+    BELIEVED.has(tokens[start - 2]?.lemma ?? "") &&
+    quote !== undefined &&
+    isParticle(quote, "と")
+  );
+};

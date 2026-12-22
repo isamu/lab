@@ -25,6 +25,8 @@ import {
   copulaEndsBefore,
   isCleftTopic,
   endsOnCopulaOrBeing,
+  PASSIVE_AUX,
+  restatesTopic,
 } from "./topic-tokens.ts";
 import { closesFirstPredicate } from "./topic-first-predicate.ts";
 import { closesEarly } from "./topic-early-end.ts";
@@ -140,9 +142,6 @@ const closesWithCopulaContinuing = (tokens: readonly Token[], topic: number, at:
     ((subject > at || finalGaAfter(tokens, at, last)) && (!endsOnCopulaOrBeing(tokens, last) || isActTopic(tokens, topic))) ||
     predicateNounTakesGa(tokens, at, last) ||
     finalCopulaTakesAct(tokens, at, last));
-
-/** The passive auxiliary (予想され, 求められ). */
-const PASSIVE_AUX = new Set(["れる", "られる"]);
 
 /**
  * A passive in its continuing form before a comma (減少することが予想され、): the auxiliary's form differs from the dictionary
@@ -318,29 +317,6 @@ const closesWithPoliteGa = (tokens: readonly Token[], topic: number, at: number,
     (token, index) => index > at + 1 && index < (comma === -1 ? last : comma) && isParticle(token, "が") && headsSubject(tokens, index),
   );
   return ga !== -1 && frameTopicAfter(tokens, ga, last);
-};
-
-/** The verbs of a belief the passive reports (〜と考えられる, 〜とされる). */
-const BELIEVED = new Set(["考える", "する", "見る", "思う"]);
-
-/**
- * 時期は、…危険が高い時期と考えられることから、: the topic's own noun said again before と and a passive of belief, just before start. The
- * subjects between are inside what that noun is said to be.
- */
-const restatesTopic = (tokens: readonly Token[], topic: number, start: number): boolean =>
-  isBeliefBefore(tokens, start) && isOwnNoun(tokens[topic - 1]) && tokens[start - 4]?.surface === tokens[topic - 1]?.surface;
-
-/** と and a passive of belief just before start (〜と考えられる, 〜とされる). */
-const isBeliefBefore = (tokens: readonly Token[], start: number): boolean => {
-  const passive = tokens[start - 1];
-  const quote = tokens[start - 3];
-  return (
-    passive?.pos === "AUX" &&
-    PASSIVE_AUX.has(passive.lemma ?? "") &&
-    BELIEVED.has(tokens[start - 2]?.lemma ?? "") &&
-    quote !== undefined &&
-    isParticle(quote, "と")
-  );
 };
 
 /**
