@@ -84,6 +84,19 @@ export const writtenAsWordIn = (text: string, acronym: string): boolean => {
   return [...text.matchAll(written)].some((match) => INSIDE_SENTENCE.test(text.slice(Math.max(0, match.index - LOOK_BEHIND), match.index)));
 };
 
+/** Capitals joined by hyphens, each part two letters or more (ON-CALL); a lone word (SAFE) may be an acronym that is also a word. */
+const HYPHENED_CAPITALS = /^[A-Z]{2,}(?:-[A-Z]{2,})+$/u;
+
+/**
+ * Whether the text writes the hyphened capitals as the same word in lower case inside a sentence (STAND-BY beside "on a stand-by
+ * basis"). The capitals are then the word written loud, with nothing to expand.
+ */
+export const writtenInLowerCaseIn = (text: string, acronym: string): boolean => {
+  if (!HYPHENED_CAPITALS.test(acronym)) return false;
+  const written = new RegExp(String.raw`(?<![\p{L}\p{N}-])${escapeRegExp(acronym.toLowerCase())}(?![\p{L}\p{N}-])`, "gu");
+  return [...text.matchAll(written)].some((match) => INSIDE_SENTENCE.test(text.slice(Math.max(0, match.index - LOOK_BEHIND), match.index)));
+};
+
 /**
  * Whether the text also writes the capitals as one capital and a capitalised word (QBerth for QBERTH): a product's name, whose
  * capitals only set it loud. Two letters before the word, or capitals inside it (SdCode, TCoP), may be an acronym's own.

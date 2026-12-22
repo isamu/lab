@@ -17,7 +17,7 @@ import { headingSeries } from "./acronym-series.ts";
 import { citationSpans } from "./acronym-name.ts";
 import { referenceEntryLabels } from "./reference-entry.ts";
 import { designationSpans } from "./designation.ts";
-import { caseVariantsIn, spelledOutAcronyms, writtenAsLetterAndWordIn, writtenAsWordIn } from "./acronym-mention.ts";
+import { caseVariantsIn, spelledOutAcronyms, writtenAsLetterAndWordIn, writtenAsWordIn, writtenInLowerCaseIn } from "./acronym-mention.ts";
 import { conjugatedForms } from "./conjugated-form.ts";
 import { knownByDocument } from "./acronym-known.ts";
 import { explainedInText, headingsSpellingOut, namesWrittenOut, paragraphPassages } from "./acronym-gloss.ts";
@@ -328,7 +328,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
     isExpanded(body, word, expandedAt) ||
     headings.some((heading) => expandsInHeading(heading, word, expandedAt));
   // 大文字の違うだけの書き方（TCoP と TCOP）は同じ略語と読む。どちらかで説明してあれば説明済み。
-  // 文の中で頭だけ大文字の語に書いた名前（a hotel / Airbnb）を大文字で書いた AIRBNB は、語を大きく書いただけで略語ではない。
+  // 文の中で頭だけ大文字の語に書いた名前（a hotel / Airbnb）を大文字で書いた AIRBNB と、文の中で小文字で書いた語（on-call）を大文字で書いた ON-CALL は、語を大きく書いただけで略語ではない。
   const wholeText = [body, ...headings].join("\n");
   const explained = new Map<string, boolean>();
   const explainedAlone = (word: string): boolean => {
@@ -336,6 +336,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
       explained.get(word) ??
       (explainedAsWritten(word) ||
         writtenAsWordIn(wholeText, word) ||
+        writtenInLowerCaseIn(wholeText, word) ||
         writtenAsLetterAndWordIn(wholeText, word) ||
         caseVariantsIn(wholeText, word).some(explainedAsWritten));
     explained.set(word, known);
