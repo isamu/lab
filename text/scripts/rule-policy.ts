@@ -137,6 +137,7 @@ export const keptBySkips = (measure: Pick<RuleMeasure, "groups" | "skipped">): s
  * handOff: the groups the rule's off_for already turns it off for (a written reason, not a measurement), as off_for keys.
  * lowPrecision: the groups lowPrecisionGroups names for the rule.
  * keepOn: the off_for keys the rule file's keep_on keeps it on for, with a written reason; no off is written for them.
+ * keepSeverity: the rule file's keep_severity gives a reason to run at its own level past the share line; the bench still decides.
  */
 export const standingOf = (
   rule: RuleFacts,
@@ -144,6 +145,7 @@ export const standingOf = (
   handOff: ReadonlySet<string>,
   lowPrecision: readonly string[] = [],
   keepOn: readonly string[] = [],
+  keepSeverity = false,
 ): Standing => {
   if (rule.layer === "L4") return { kind: "judge" };
   const kept = measure === undefined ? undefined : keptBySkips(measure);
@@ -154,7 +156,7 @@ export const standingOf = (
   const groupOffs = [...crowded, ...lowPrecision.filter((group) => !crowded.includes(group))];
   const off = [...groupOffs, ...languageOffs(measure.languages, groupOffs)].filter((key) => !isKeptOn(key, keepOn));
   const worst = Math.max(0, ...runningShares(measure, [...off, ...handOff]));
-  return { kind: worst <= NORMAL_MAX_SHARE && benchPasses(measure) ? "normal" : "info", off };
+  return { kind: (keepSeverity || worst <= NORMAL_MAX_SHARE) && benchPasses(measure) ? "normal" : "info", off };
 };
 
 /**

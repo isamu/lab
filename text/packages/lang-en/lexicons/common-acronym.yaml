@@ -111,6 +111,7 @@ entries:
   - pattern: HIV
   - pattern: UV
   - pattern: FYI
+  - pattern: ASAP
   - pattern: NB # nota bene, a Latin abbreviation read like i.e. and e.g.
   - pattern: LGBTQ
   - pattern: CD

@@ -76,7 +76,7 @@ The direction is tracked in isamu/lab#130.
   recorded per kind, CI fails only on a regression (a drop, a new clean finding, a manifest edit) and prints a rise. This found real gaps (contracts). Extend a set before fixing a miss.
 - **Place rules by measurement** on the pinned human corpus (`yarn rules:measure --apply`), not by hand. Retune a
   limit rather than turn a core rule off.
-- **A rule touches only its own files**: its YAML (with `off_for`, where a key like `legal (ja)` holds in one language only, and `keep_on`, which keeps a measured off from being written), its registry file, its own expectations and
+- **A rule touches only its own files**: its YAML (with `off_for`, where a key like `legal (ja)` holds in one language only, `keep_on`, which keeps a measured off from being written, and `keep_severity`, which keeps a mistake-finding rule from being lowered to info by the share line), its registry file, its own expectations and
   plants, the generated guide screens. Shared hand-edited lists caused most merge conflicts.
 - **Small PRs, landed as soon as CI is green.** Parallel agents split by rule and file, never two in one file.
 - **Light local checks:** `yarn typecheck`, the changed test files (`node --test test/test_<name>.ts`), and

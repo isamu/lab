@@ -2,7 +2,7 @@
 
 Posted on Thursday, 1 October 2026
 
-Last month our build cache became the slowest part of CI. This post describes how we moved it from a disk cache to Redis 7.4, and what we measured. See [the results](#results) if you only want the numbers.
+Last month our build cache became the slowest part of CI. This post describes how we had took it from a disk cache to Redis 7.4, and what we measured. See [the results](#results) if you only want the numbers.
 
 ## Setting up Redis
 
