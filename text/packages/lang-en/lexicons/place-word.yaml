@@ -33,3 +33,4 @@ entries:
   - { pattern: Residence, group: residence }
   - { pattern: Apartments, group: apartments }
   - { pattern: Court, group: court }
+  - { pattern: Ranch, group: ranch }
