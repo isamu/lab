@@ -42,6 +42,8 @@ type Context = {
   readonly articles: readonly Place[];
   /** 条の深さ。同の番地を切るときの起点。 */
   readonly articleLevel: number | undefined;
+  /** 条を数える語（条）。条とその中（項・号）を指す前条・第二項も、この語で数えた条を指す。 */
+  readonly articleUnit: string | undefined;
   /** 最初のものに番号を振らない深さ（法令の項）。 */
   readonly implicitLevel: number | undefined;
   /** 深さごとに、最後に名指しされた番地。「前項」は項だけを名指しするので、「同条」の行き先を変えない。 */
@@ -165,10 +167,12 @@ const citedOf = (way: string, node: StructureNode, last: Last | undefined, conte
   return way === "continue" ? continued(Number(node.attrs["level"]), node, context) : undefined;
 };
 
-const citedAttrs = (cited: Cited | undefined): Record<string, string> => ({
-  ...(cited?.document === undefined ? {} : { document: cited.document }),
-  ...(cited?.unitWord === undefined ? {} : { unitWord: cited.unitWord }),
-});
+/** 引き継いだ単位の語が無ければ、条とその中を指す参照は条を数える語で数える（unit-word.ts が、条の無い指針の「前条」を法律の条と決める）。 */
+const citedAttrs = (cited: Cited | undefined, level: number, context: Context): Record<string, string> => {
+  const inArticle = context.articleLevel !== undefined && level >= context.articleLevel;
+  const unitWord = cited?.unitWord ?? (inArticle ? context.articleUnit : undefined);
+  return { ...(cited?.document === undefined ? {} : { document: cited.document }), ...(unitWord === undefined ? {} : { unitWord }) };
+};
 
 const resolveOne = (node: StructureNode, path: readonly StructureNode[], context: Context): StructureNode | undefined => {
   const way = String(node.attrs["relative"]);
@@ -183,7 +187,7 @@ const resolveOne = (node: StructureNode, path: readonly StructureNode[], context
     target: place.address,
     label: String(node.attrs["label"]),
     ...(fallback === undefined ? {} : { fallback }),
-    ...citedAttrs(citedOf(way, node, last, context)),
+    ...citedAttrs(citedOf(way, node, last, context), level, context),
   };
   return { ...node, attrs };
 };
@@ -265,7 +269,10 @@ const articlesOf = (root: StructureNode): Place[] =>
     return place === undefined ? [] : [place];
   });
 
-export const resolveRelative = (tree: StructureNode, implicitLevel: number | undefined): StructureNode => {
+/** units は単位の語から深さへの対応（条: 1）。条の深さの語が、条を数える語。 */
+export const resolveRelative = (tree: StructureNode, implicitLevel: number | undefined, units: Readonly<Record<string, number>> = {}): StructureNode => {
   const articles = articlesOf(tree);
-  return walk(tree, { articles, articleLevel: articles[0]?.level, implicitLevel, last: new Map(), byStart: new Map() }) ?? tree;
+  const articleLevel = articles[0]?.level;
+  const articleUnit = Object.entries(units).find(([, depth]) => depth === articleLevel)?.[0];
+  return walk(tree, { articles, articleLevel, articleUnit, implicitLevel, last: new Map(), byStart: new Map() }) ?? tree;
 };
