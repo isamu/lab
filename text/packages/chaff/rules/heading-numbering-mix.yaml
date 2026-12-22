@@ -10,8 +10,8 @@ name:
   en: Heading numbering mixed
 
 why:
-  ja: 「1. 概要」「3. 費用」と番号を付けた見出しのあいだに番号の無い「手順」があったり、「1.」「2.」の隣に「3）」や「第4章」があったりすると、読み手は番号の無い見出しが別の扱いなのか、番号が抜けたのか迷います。目次や参照（「3 章で述べた」）とも合わなくなります。どちらの付け方が正しいかは決めず、同じ親の下の同じ深さの見出し（兄弟）のうち少ないほうを指します。番号を持つ語（第1章、Chapter 1）と、番号を付けないのがふつうの前後の見出し（目次、参考文献）は言語ごとの語彙表にあります。
-  en: An unnumbered "Steps" between a numbered "1. Overview" and "3. Costs", or "1." and "2." next to "3)" or "Chapter 4", leave the reader unsure whether the odd one is meant to be different or lost its number, and the numbers stop matching the table of contents and cross-references. chaff does not pick a style; among headings with the same parent and depth (siblings) it points at the minority. Words that carry a number (Chapter 1, 第1章) and front and back matter that is never numbered (Contents, References) are in each language's lexicon.
+  ja: 「1. 概要」「3. 費用」と番号を付けた見出しのあいだに番号の無い「手順」があったり、「1.」「2.」の隣に「3）」や「第4章」があったりすると、読み手は番号の無い見出しが別の扱いなのか、番号が抜けたのか迷います。目次や参照（「3 章で述べた」）とも合わなくなります。どちらの付け方が正しいかは決めず、同じ親の下の同じ深さの見出し（兄弟）のうち少ないほうを指します。番号の並びの途中の一続きだけが、前後と違う幅の数字（「1.」「2.」「3.」の後の「４.」〜「９.」）で書かれている所も指します。番号を持つ語（第1章、Chapter 1）と、番号を付けないのがふつうの前後の見出し（目次、参考文献）は言語ごとの語彙表にあります。
+  en: An unnumbered "Steps" between a numbered "1. Overview" and "3. Costs", or "1." and "2." next to "3)" or "Chapter 4", leave the reader unsure whether the odd one is meant to be different or lost its number, and the numbers stop matching the table of contents and cross-references. chaff does not pick a style; among headings with the same parent and depth (siblings) it points at the minority. It also points at a stretch in the middle of a numbering whose digits are another width than those before and after it (full-width "４." to "９." after "1." to "3."). Words that carry a number (Chapter 1, 第1章) and front and back matter that is never numbered (Contents, References) are in each language's lexicon.
 
 message:
   ja: 見出し「{heading}」の番号の付け方が、兄弟の見出し（「{example}」など {count} 個）と違います
@@ -26,6 +26,9 @@ messages:
   style:
     ja: 見出し「{heading}」の番号の書き方が、兄弟の見出し（「{example}」など {count} 個）と違います
     en: 'The heading "{heading}" writes its number differently from {count} of its siblings ("{example}")'
+  width:
+    ja: 見出し「{heading}」から {count} 個の番号が、前後の兄弟の見出し（「{example}」など）と違う幅の字で書かれています
+    en: 'The headings from "{heading}" ({count}) write their numbers in another width than the siblings before and after them ("{example}")'
 
 how_to_fix:
   ja: 兄弟の見出しで番号の付け方を揃えてください。番号の無い見出しを本文の外に置くつもりなら、親を分けてください。
@@ -111,8 +114,8 @@ example:
       The costs.
 
 not_flagged:
-  ja: 兄弟が三つ未満の所、少ないほうと多いほうが同じ数の所、深さや親の違う見出しどうし（「1.」の下の「1.1」）は比べません。前後の見出し（目次、参考文献、付録、末尾の「担当」「お問い合わせ先」）、見出しにした図と表の題（「図　データモデル」）、1 から始まる番号の並びの前と後ろに置いた番号の無い見出し（文書の題、「はじめに」、締めの「まとめ」「次回」）は兄弟に数えません。言うのは、番号の並びの途中で番号の無い見出しです。ページが段の違う番号（「1.」と「1.1」、「1.」の下で始め直す「(1)」）を同じ深さの見出しにしたときは、段ごとに比べます。見出しの頭の数でも、区切りの記号の無い数（「2026年の計画」「3つの理由」）は番号と読みません。期間や催しを名指す番号（「第1週」「1日目」「第3回」「Week 1」）も番号と読みません。兄弟がみな同じ字を頭に付けた見出し（「Q. 〜」「Q. 2.0 と同じ挙動にするには?」）の字は、質問の印で番号ではありません。
-  en: Fewer than three siblings, a tie between the two sides, and headings at different depths or under different parents ("1." and "1.1") are not compared. Front and back matter (Contents, References, Appendix, a closing Contact), and unnumbered headings placed before or after a numbering that starts at 1 (the page title, "Applies to England", a closing "Still not working?"), are not counted among the siblings; only an unnumbered heading inside the numbered run is reported. When a page puts numbers of different levels at one heading depth ("1." beside "1.1", or a "(1)" that restarts under each "1."), each level is compared on its own. A number at the head of a heading without a separator ("2026 roadmap", "3 reasons") is not read as a heading number. Nor is a number that names a period or an event ("Week 1", "Day 2", "Phase 3", "第3回"). A letter that every sibling repeats ("Q. Why …?", "Q. 2.0 behaviour, how?") marks a question, and is not a number.
+  ja: 兄弟が三つ未満の所、少ないほうと多いほうが同じ数の所、深さや親の違う見出しどうし（「1.」の下の「1.1」）は比べません。前後の見出し（目次、参考文献、付録、末尾の「担当」「お問い合わせ先」）、見出しにした図と表の題（「図　データモデル」）、1 から始まる番号の並びの前と後ろに置いた番号の無い見出し（文書の題、「はじめに」、締めの「まとめ」「次回」）は兄弟に数えません。言うのは、番号の並びの途中で番号の無い見出しです。ページが段の違う番号（「1.」と「1.1」、「1.」の下で始め直す「(1)」）を同じ深さの見出しにしたときは、段ごとに比べます。見出しの頭の数でも、区切りの記号の無い数（「2026年の計画」「3つの理由」）は番号と読みません。期間や催しを名指す番号（「第1週」「1日目」「第3回」「Week 1」）も番号と読みません。兄弟がみな同じ字を頭に付けた見出し（「Q. 〜」「Q. 2.0 と同じ挙動にするには?」）の字は、質問の印で番号ではありません。数字の幅が並びの端で変わる所（「１.」〜「９.」の後の「10.」）は、一桁を全角、二桁を半角で書く決まりもあるので言いません。
+  en: Fewer than three siblings, a tie between the two sides, and headings at different depths or under different parents ("1." and "1.1") are not compared. Front and back matter (Contents, References, Appendix, a closing Contact), and unnumbered headings placed before or after a numbering that starts at 1 (the page title, "Applies to England", a closing "Still not working?"), are not counted among the siblings; only an unnumbered heading inside the numbered run is reported. When a page puts numbers of different levels at one heading depth ("1." beside "1.1", or a "(1)" that restarts under each "1."), each level is compared on its own. A number at the head of a heading without a separator ("2026 roadmap", "3 reasons") is not read as a heading number. Nor is a number that names a period or an event ("Week 1", "Day 2", "Phase 3", "第3回"). A letter that every sibling repeats ("Q. Why …?", "Q. 2.0 behaviour, how?") marks a question, and is not a number. A change of digit width at an end of the numbering (full-width "１." to "９.", then "10.") is not reported, since some write single digits full-width and longer numbers half-width.
 rewrite:
   depth: light
   ja:
