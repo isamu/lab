@@ -37,9 +37,9 @@ course.md   business/proposal · English   genre from --genre
   ·  Ranges written with two marks
 
      The range "450-500" here, where the document usually writes ranges like "8–12" (1 of 4)
-     When one document writes ranges with two marks ("10–20" and "10-20", "10〜20" and "10-20"), the reader wonders whether the difference means something, a hyphen being also a minus sign or part of a number. It happens when texts are pasted together or typed by different people. chaff does not decide which mark is right; it points at the one the document uses less.
+     When one document writes ranges with two marks ("10–20" and "10-20", "10〜20" and "10-20"), the reader wonders whether the difference means something, a hyphen being also a minus sign or part of a number. It happens when texts are pasted together or typed by different people. chaff does not decide which mark is right; it points at the one the document uses less. A range opened by a word and closed by a mark ("from Sept-May", "between $5-$30") is pointed at wherever it is, since the opening word asks for its own closing word ("to", "and").
 
-     → Match the mark the rest of the document uses. If the team has decided, write it in the style guide.
+     → Match the mark the rest of the document uses. If the team has decided, write it in the style guide. A range opened with "from" or "between" takes the word that closes it ("from May to October", "between $5 and $30"), or drop the opening word and keep the mark ("May–October").
 
      Relax this rule:  npx chaffjs relax range-notation-consistency
 
@@ -92,9 +92,9 @@ $ npx chaffjs explain range-notation-consistency --genre business/proposal
 
   Ranges written with two marks   (range-notation-consistency)
 
-  When one document writes ranges with two marks ("10–20" and "10-20", "10〜20" and "10-20"), the reader wonders whether the difference means something, a hyphen being also a minus sign or part of a number. It happens when texts are pasted together or typed by different people. chaff does not decide which mark is right; it points at the one the document uses less.
+  When one document writes ranges with two marks ("10–20" and "10-20", "10〜20" and "10-20"), the reader wonders whether the difference means something, a hyphen being also a minus sign or part of a number. It happens when texts are pasted together or typed by different people. chaff does not decide which mark is right; it points at the one the document uses less. A range opened by a word and closed by a mark ("from Sept-May", "between $5-$30") is pointed at wherever it is, since the opening word asks for its own closing word ("to", "and").
 
-  How to fix: Match the mark the rest of the document uses. If the team has decided, write it in the style guide.
+  How to fix: Match the mark the rest of the document uses. If the team has decided, write it in the style guide. A range opened with "from" or "between" takes the word that closes it ("from May to October", "between $5 and $30"), or drop the opening word and keep the mark ("May–October").
 
   Levels:
     strict   reported when the less common mark is 49% of the ranges or less

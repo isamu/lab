@@ -9,16 +9,21 @@ name:
   en: Ranges written with two marks
 
 why:
-  ja: 数の範囲を「10〜20」と「10-20」、「10–20」と「10-20」のように二通りの記号で書くと、読み手は記号の違いに意味があるのか（ハイフンは引き算や番号か）と迷います。資料を寄せ集めたときや、入力のしかたが人によって違うときに起きます。どの記号が正しいかは決めず、文書の中で少ないほうを指します。
-  en: When one document writes ranges with two marks ("10–20" and "10-20", "10〜20" and "10-20"), the reader wonders whether the difference means something, a hyphen being also a minus sign or part of a number. It happens when texts are pasted together or typed by different people. chaff does not decide which mark is right; it points at the one the document uses less.
+  ja: 数の範囲を「10〜20」と「10-20」、「10–20」と「10-20」のように二通りの記号で書くと、読み手は記号の違いに意味があるのか（ハイフンは引き算や番号か）と迷います。資料を寄せ集めたときや、入力のしかたが人によって違うときに起きます。どの記号が正しいかは決めず、文書の中で少ないほうを指します。英語で範囲を語で始めて記号で閉じた所（from Sept-May、between $5-$30）は、どこにあっても指します。始めの語が、閉じる語（to、and）を求めるからです。
+  en: When one document writes ranges with two marks ("10–20" and "10-20", "10〜20" and "10-20"), the reader wonders whether the difference means something, a hyphen being also a minus sign or part of a number. It happens when texts are pasted together or typed by different people. chaff does not decide which mark is right; it points at the one the document uses less. A range opened by a word and closed by a mark ("from Sept-May", "between $5-$30") is pointed at wherever it is, since the opening word asks for its own closing word ("to", "and").
 
 message:
   ja: 範囲を「{written}」と書いています（この文書はふつう「{usual}」のように書きます。{of} 箇所のうち {count} 箇所が違う）
   en: 'The range "{written}" here, where the document usually writes ranges like "{usual}" ({count} of {of})'
 
+messages:
+  frame:
+    ja: 「{written}」は範囲を「{lead}」で始めて記号で閉じています。記号の代わりに「{joint}」と書いてください
+    en: '"{written}" opens the range with "{lead}" and closes it with a mark; write "{joint}" in place of the mark'
+
 how_to_fix:
-  ja: 文書の多いほうの記号に合わせてください。チームで決めているなら、STYLE.md に書いておくと迷いません。
-  en: Match the mark the rest of the document uses. If the team has decided, write it in the style guide.
+  ja: 文書の多いほうの記号に合わせてください。チームで決めているなら、STYLE.md に書いておくと迷いません。英語で「from」や「between」で始めた範囲は、閉じる語で書くか（from May to October、between $5 and $30）、始めの語を消して記号を残してください（May–October）。
+  en: Match the mark the rest of the document uses. If the team has decided, write it in the style guide. A range opened with "from" or "between" takes the word that closes it ("from May to October", "between $5 and $30"), or drop the opening word and keep the mark ("May–October").
 
 # 少ないほうが、範囲の何パーセントまでなら「混ざっている」と見るか。これを超えたら、文書が使い分けている。
 levels: { strict: 49, normal: 34, relaxed: 20 }
@@ -42,8 +47,8 @@ example:
       Groups of 10–20 meet for 30–40 minutes, at 5–8 dollars each. Children aged 6–12 are welcome.
 
 not_flagged:
-  ja: 前後にさらに数の続く並び（日付の 2026-10-02、電話番号、時刻の 10:00〜12:00、版）と、終わりが始まりより小さいもの（郵便番号の 100-0001、試合の 3-2）、漢字の語に詰めて書いた文書の番号（直資4－5ほか）は範囲と読みません。「10から20」のような言葉の範囲は比べません。少ないほうが範囲の三分の一を超える文書と、二つの記号が同じ数の文書は、使い分けと読んで言いません。コードの中は読みません。
-  en: Runs with more numbers around them (the date 2026-10-02, phone numbers, times such as 10:00–12:00, versions) and pairs whose end is smaller than the start (a score of 3-2, a postcode such as 100-0001), and Japanese document numbers written against a kanji word (直資4－5ほか) are not read as ranges. Words ("10 to 20") are not compared. When the less common mark is over a third of the ranges, or the two are equally common, the document is read as using both on purpose. Code is not read.
+  ja: 前後にさらに数の続く並び（日付の 2026-10-02、電話番号、時刻の 10:00〜12:00、版）と、終わりが始まりより小さいもの（郵便番号の 100-0001、試合の 3-2）、漢字の語に詰めて書いた文書の番号（直資4－5ほか）は範囲と読みません。「10から20」のような言葉の範囲は比べません。英語の from は月と曜日の名前の前だけを読み（figures from 2019-2021 は出どころ）、後ろに閉じる語が続く範囲（between 2019-20 and 2021-22）は大きな範囲の片端と読みます。少ないほうが範囲の三分の一を超える文書と、二つの記号が同じ数の文書は、使い分けと読んで言いません。コードの中は読みません。
+  en: Runs with more numbers around them (the date 2026-10-02, phone numbers, times such as 10:00–12:00, versions) and pairs whose end is smaller than the start (a score of 3-2, a postcode such as 100-0001), and Japanese document numbers written against a kanji word (直資4－5ほか) are not read as ranges. Words ("10 to 20") are not compared. "from" is read only before month and weekday names ("figures from 2019-2021" says where they come from), and a range followed by the closing word ("between 2019-20 and 2021-22") is one end of a larger range. When the less common mark is over a third of the ranges, or the two are equally common, the document is read as using both on purpose. Code is not read.
 level_meaning:
   ja: 少ないほうの記号が、範囲の {limit}% 以下のとき指摘
   en: reported when the less common mark is {limit}% of the ranges or less

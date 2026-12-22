@@ -1,0 +1,9 @@
+# A word that opens a range and the word that closes it ("from May to October", "between 5 and 30").
+# range-notation-consistency points at a range the word opens and a mark closes ("from Sept-May", "between $5-$30").
+# group says what the two ends may be: name (a month or a weekday) or any (a name, a number or an amount).
+# "from" takes names only: "figures from 2019-2021" names where the figures come from, not a span to close.
+id: range-mark-frame
+language: en
+entries:
+  - { pattern: from … to, group: name }
+  - { pattern: between … and, group: any }
