@@ -45,6 +45,16 @@ describe("max-ten: series whose items run on", () => {
     );
   });
 
+  it("does not count the commas between single bare verbs, even with no joining word before the last", () => {
+    isClean(
+      "The tenant may not, and may not let any guest, do anything that would slow the repairs, or stop, delay, block, seriously hinder the work of the builder, or in any way spoil the garden.",
+    );
+    isCounted(
+      "The tenant may not, and may not let any guest, do anything that would slow the repairs, or stop, seriously hinder the work of the builder, or in any way spoil the garden.",
+      5,
+    );
+  });
+
   it("does not count a row of predicates after a copula", () => {
     isClean(
       "The clerk may sell any chair to the extent that the chairs are surplus, broken, obsolete, unsafe, worn-out or no longer useful in the work of the club, as the board sees fit.",
