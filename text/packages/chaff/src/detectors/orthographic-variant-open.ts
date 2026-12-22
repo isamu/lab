@@ -30,6 +30,8 @@ const COMPANY_FORM = "company-form";
 const NAME_ENDING = "orthographic-variant-name-ending";
 /** Lexicon: a statute's number in brackets (（平成20年法律第83号）), as regular expressions: the title before it is the statute's. */
 const LAW_NUMBER = "orthographic-variant-law-number";
+/** Lexicon: the words that close a statute's title (に関する法律), as regular expressions: a title cited without its number. */
+const LAW_TITLE = "orthographic-variant-law-title";
 /** Lexicon shared with other rules: the headings of a reference list. */
 const REFERENCE_LIST_HEADING = "reference-list-heading";
 
@@ -57,7 +59,8 @@ export type Names = {
   readonly mentions: readonly string[];
   /** Reference lists: their entries are cited works, spelled as their authors spelled them. */
   readonly referenceLists: readonly Span[];
-  readonly lawNumbers: readonly RegExp[];
+  /** What a statute's title ends with: its number in brackets, or the words that close it (に関する法律). */
+  readonly lawTitleEnds: readonly RegExp[];
   readonly nameEndings: readonly string[];
   /** The facilities' and organisations' names the document writes one way only (こども動物園). */
   readonly oneWayNames: ReadonlySet<string>;
@@ -73,7 +76,7 @@ export const namesOf = (doc: ProseDocument, genre: string | undefined): Names =>
   singleQuoted: singleQuotedSpans(doc.source),
   mentions: allPatternsOf(doc, SPELLING_MENTION),
   referenceLists: referenceListSpans(doc.source, allPatternsOf(doc, REFERENCE_LIST_HEADING)),
-  lawNumbers: patternsOf(doc, LAW_NUMBER, genre).map((pattern) => new RegExp(pattern, "u")),
+  lawTitleEnds: [...patternsOf(doc, LAW_NUMBER, genre), ...patternsOf(doc, LAW_TITLE, genre)].map((pattern) => new RegExp(pattern, "u")),
   nameEndings: patternsOf(doc, NAME_ENDING, genre),
   oneWayNames: namesWrittenOneWay(
     [...doc.sentences, ...(doc.tableCells?.() ?? [])].flatMap(({ tokens }) => nameEndingRuns(tokens ?? [], patternsOf(doc, NAME_ENDING, genre))),
@@ -97,7 +100,7 @@ export const citedSpans = (sentence: Sentence, names: Names): Span[] => [...inSe
 /** What keeps a spelling of its own: a quotation's gloss, a statute's title, an acronym's expansion, a facility's name. */
 const ownSpellingSpans = (sentence: Sentence, names: Names): Span[] => [
   ...quoteGlossSpans(sentence.text),
-  ...lawTitleSpans(sentence.text, names.lawNumbers),
+  ...lawTitleSpans(sentence.text, names.lawTitleEnds),
   ...acronymExpansionSpans(sentence.text),
   ...inSentence(
     sentence,

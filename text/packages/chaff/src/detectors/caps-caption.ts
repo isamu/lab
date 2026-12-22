@@ -34,10 +34,18 @@ const endsCaption = (rest: string): boolean => {
   return !rest.includes("\n") || BLANK_LINE.test(next);
 };
 
-/** Whether the capital run at [start, end) of the source is a caption: it opens its paragraph and ends in a colon or the paragraph's end. */
+/** A list mark and one capitalised word before a run that ends in a colon: the item's label (- Fetch FULL REPORT FILES: CSV). */
+const LIST_LABEL_LEAD = /^[ \t]*[-*+][ \t]+\p{Lu}\p{Ll}+[ \t]+$/u;
+
+/**
+ * Whether the capital run at [start, end) of the source is a caption: it opens its paragraph and ends in a colon or the
+ * paragraph's end, or it ends in a colon after a list item's first word.
+ */
 export const isCaptionAt = (source: string, start: number, end: number): boolean => {
   const lineStart = source.lastIndexOf("\n", start - 1) + 1;
-  return LINE_LEAD.test(source.slice(lineStart, start)) && opensParagraph(source, lineStart) && endsCaption(source.slice(end));
+  const lead = source.slice(lineStart, start);
+  if (LIST_LABEL_LEAD.test(lead)) return source.slice(end).startsWith(":");
+  return LINE_LEAD.test(lead) && opensParagraph(source, lineStart) && endsCaption(source.slice(end));
 };
 
 /** The capital run that opens a line, after its heading or list mark, with where it starts in the source. */

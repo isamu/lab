@@ -112,6 +112,14 @@ const isArticle = (token: Token, at: number, tokens: readonly Token[]): boolean 
 /** No article "a" stands before a plural: "the eight a indices" names the index by its letter. */
 const isPlural = (token: Token): boolean => token.pos === "NOUN" && token.features?.["Number"] === "Plur";
 
+const UPPER_START = /^\p{Lu}/u;
+
+/** A line of just "A" and a capitalised word ("A Index", "A AMS") is a headword named by its letter, not an article. */
+const isLetterHeadword = (tokens: readonly Token[], at: number): boolean => {
+  const words = tokens.filter((token) => WORD.test(token.surface));
+  return words.length === 2 && words[0] === tokens[at] && tokens[at]?.surface === "A" && UPPER_START.test(words[1]?.surface ?? "");
+};
+
 /** An article and the word after it, with whether the article is "an" and whether the word starts with a vowel sound. */
 type ArticlePair = { readonly article: Token; readonly next: Token; readonly takesAn: boolean; readonly vowel: boolean };
 
@@ -121,7 +129,7 @@ const articlePairAt = (source: string, tokens: readonly Token[], at: number, sou
   const takesAn = ARTICLES[article?.surface.toLowerCase() ?? ""];
   if (article === undefined || next === undefined || takesAn === undefined || !isArticle(article, at, tokens)) return undefined;
   if (!CONTENT.has(next.pos) || !LETTER_START.test(next.surface)) return undefined;
-  if (isPlural(next)) return undefined;
+  if (isPlural(next) || isLetterHeadword(tokens, at)) return undefined;
   if (!adjacent(source, article, next) || isGlued(source, article) || isSlashAbbreviation(source, next)) return undefined;
   const vowel = startsWithVowelSound(next.surface, sounds);
   return vowel === undefined ? undefined : { article, next, takesAn, vowel };

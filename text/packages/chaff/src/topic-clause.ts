@@ -21,6 +21,7 @@ import {
   isPoliteGa,
   isSettingTopic,
   newNameTopicRunsToEnd,
+  newPhraseTopicSetOff,
   copulaEndsBefore,
   isCleftTopic,
   endsOnCopulaOrBeing,
@@ -262,7 +263,7 @@ const frameTopicAfter = (tokens: readonly Token[], at: number, last: number): bo
  * say something of a subject of their own (が) and a new topic (bare, or on に or で: 〜プログラムには) takes what comes after
  * that subject, so the predicate before が was the topic's, when no other subject stands between the topic and it
  * (需要の停滞がありましたが is not). A clause with no subject of its own there is read to the end, unless a name stands as a new
- * topic straight after the comma (〜ましたが、B大臣は…), or the topic is an act made a noun (つまびらかにすることは差し控えますが、…):
+ * topic straight after the comma (〜ましたが、B大臣は…, or a の phrase set off by a comma: 〜ておりますが、当社の配当方針は、…), or the topic is an act made a noun (つまびらかにすることは差し控えますが、…):
  * what is said of an act ends there, and the rest is the speaker's. A topic that sets the time or the case (普及以前は、決定後は)
  * frames only its clause: when a subject of its own follows the comma, its clause ends at 〜ますが even with a subject between.
  */
@@ -270,7 +271,7 @@ const closesWithPoliteGa = (tokens: readonly Token[], topic: number, at: number,
   if (!isPoliteGa(tokens, at) || !isComma(tokens[at + 1])) return false;
   if (isSettingTopic(tokens, topic)) return newTopicAfter(tokens, at + 1, last) || subject > at || finalGaAfter(tokens, at, last);
   if (subjectBetween(tokens, topic, at)) return false;
-  if (isActTopic(tokens, topic) || newNameTopicRunsToEnd(tokens, at + 1, last)) return true;
+  if (isActTopic(tokens, topic) || newNameTopicRunsToEnd(tokens, at + 1, last) || newPhraseTopicSetOff(tokens, at + 1)) return true;
   const comma = tokens.findIndex((token, index) => index > at + 1 && index < last && isComma(token));
   const ga = tokens.findIndex(
     (token, index) => index > at + 1 && index < (comma === -1 ? last : comma) && isParticle(token, "が") && headsSubject(tokens, index),

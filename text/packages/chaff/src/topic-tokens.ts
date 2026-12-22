@@ -149,6 +149,35 @@ export const newNameTopicRunsToEnd = (tokens: readonly Token[], comma: number, l
   return topic > start && wa !== undefined && isParticle(wa, "は") && lastOwnSubject(tokens, last, []) <= topic;
 };
 
+/** A noun after の: one that sets the time on its own (結果, 最後) names a thing once a の phrase narrows it (実際の結果, 交渉の最後). */
+const isNarrowedNoun = (tokens: readonly Token[], at: number): boolean => {
+  const before = tokens[at - 1];
+  return NOMINAL.has(tokens[at]?.pos ?? "") && before !== undefined && isParticle(before, "の");
+};
+
+/** A word of a phrase that only names: a name word, の between two of them, or an adverb that の makes a noun of (実際の). */
+const isPhraseWord = (tokens: readonly Token[], at: number): boolean => {
+  const [before, token, after] = [tokens[at - 1], tokens[at], tokens[at + 1]];
+  if (token === undefined || after === undefined) return false;
+  if (isParticle(token, "の")) return before !== undefined && (isNameWord(before) || before.pos === "ADV") && NOMINAL.has(after.pos);
+  return isNameWord(token) || isNarrowedNoun(tokens, at) || (token.pos === "ADV" && isParticle(after, "の"));
+};
+
+/**
+ * 〜ておりますが、当社の配当方針は、… / 実際の結果は、…: a phrase of nouns joined by の (a prefix may stand before it) and は, set
+ * off by its own comma, straight after the comma: a topic of its own that the rest of the sentence is said of, whatever subject
+ * follows. A clause before the noun (先月に決めた方針は) is not one; a bare name (営業部長は、) is newNameTopicRunsToEnd's.
+ */
+export const newPhraseTopicSetOff = (tokens: readonly Token[], comma: number): boolean => {
+  const start = isNounPrefix(tokens[comma + 1]) ? comma + 2 : comma + 1;
+  const wa = tokens.findIndex((token, index) => index >= start && !isPhraseWord(tokens, index));
+  const topic = tokens[wa];
+  const head = tokens[wa - 1];
+  const names = head !== undefined && (isNameWord(head) || isNarrowedNoun(tokens, wa - 1));
+  const narrowed = tokens.slice(start, wa).some((token) => isParticle(token, "の"));
+  return wa > start && topic !== undefined && names && narrowed && isParticle(topic, "は") && isComma(tokens[wa + 1]);
+};
+
 /** A copula, past or not, just before at: 日本であった, 日本だ, 日本です. */
 export const copulaEndsBefore = (tokens: readonly Token[], at: number): boolean => {
   const end = tokens[at - 1]?.surface === "た" && tokens[at - 1]?.pos === "AUX" ? at - 1 : at;

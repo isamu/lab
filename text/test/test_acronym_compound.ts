@@ -38,6 +38,22 @@ describe("undefined-acronym: - で繋いだ略語は 1 語", () => {
     assert.deepEqual(reportedAcronyms(en, "# Tests\n\nWe run RT-PCR and then PCR again."), ["RT-PCR", "PCR"]);
   });
 
+  it("invalid: 略語どうしを繋いだ語は、部品が単独で現れても繋いだ形で数える（一つの名前のことがある）", () => {
+    assert.deepEqual(reportedAcronyms(en, "# Links\n\nThe QPV-KMS link joins the QPV gate and the KMS store."), ["QPV-KMS", "QPV", "KMS"]);
+  });
+
+  it("valid: 頭が接頭辞（NON-）で、残りが単独でも現れる繋いだ語は、残りの方を数える", () => {
+    assert.deepEqual(reportedAcronyms(en, "# Costs\n\nThe NON-QPV costs and the QPV costs are split."), ["QPV"]);
+  });
+
+  it("invalid: 接頭辞の後ろの略語がどこにも単独で現れなければ、繋いだ語を数える", () => {
+    assert.deepEqual(reportedAcronyms(en, "# Costs\n\nThe NON-QPV costs are split."), ["NON-QPV"]);
+  });
+
+  it("invalid: 接頭辞は頭にだけ読む（QPV-NON の NON は略語の部品）", () => {
+    assert.deepEqual(reportedAcronyms(en, "# Costs\n\nThe QPV-NON costs and the QPV costs are split."), ["QPV-NON", "QPV"]);
+  });
+
   it("valid: 繋いだ形のまま括弧で展開してある", () => {
     assert.deepEqual(reportedAcronyms(en, "# Tests\n\nWe use reverse transcription PCR (RT-PCR). The RT-PCR run is short."), []);
   });

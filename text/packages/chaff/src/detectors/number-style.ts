@@ -23,6 +23,8 @@ export type NumberWords = {
   readonly figureNouns: readonly string[];
   /** Words written before a number to name one of a series (Grade 5, Room 12): the number after one is not a count. */
   readonly nameWords: readonly string[];
+  /** What joins a series of numbers one name word names (Level 6 and 7; Level 6 to 8). */
+  readonly nameJoiners: readonly string[];
   /** Kanji counts read the native way (二通り, ふたとおり): written in kanji whatever the document's style for counts. */
   readonly nativeCounts: readonly string[];
   /** Words that make a number and its counter the name of a thing (十円玉, 千円札): written either way, not a count. */
@@ -220,9 +222,15 @@ const valueOf = (surface: string, words: readonly string[]): number | undefined 
 const isCountedNoun = (token: Token | undefined, figureNouns: readonly string[]): boolean =>
   token?.pos === "NOUN" && token.features?.["Number"] === "Plur" && !figureNouns.includes(token.surface.toLowerCase());
 
-/** Whether the text ends in one of the name words, standing as a word of its own (Grade 5, No. 5). */
-const endsInNameWord = (before: string, nameWords: readonly string[]): boolean =>
-  nameWords.length > 0 && new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternation(nameWords)})\\s*$`, "u").test(before);
+/**
+ * Whether the text ends in one of the name words, standing as a word of its own (Grade 5, No. 5), or in one and a series of
+ * numbers it names (Level 6 and 7): joiners are the words that join such a series.
+ */
+const endsInNameWord = (before: string, nameWords: readonly string[], joiners: readonly string[]): boolean => {
+  if (nameWords.length === 0) return false;
+  const series = joiners.length === 0 ? "" : `(?:\\d+\\s*(?:${alternation(joiners)})\\s*)*`;
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternation(nameWords)})\\s*${series}$`, "u").test(before);
+};
 
 /** A figure glued to the word or the dot before it (php7.4-fpm, v2) is part of a name or a version, not a count. */
 const GLUED_TO_NAME = /[\p{L}\p{N}._]$/u;
@@ -245,7 +253,7 @@ const englishCountMarks = (sentence: Sentence, words: NumberWords): NumberMark[]
     if (value === undefined || value < SMALL_FROM || value > words.countWords.length || index === 0 || !isCountedNoun(tokens[index + 1], words.figureNouns))
       return [];
     const before = sentence.text.slice(0, token.span.start - sentence.span.start);
-    if (endsInNameWord(before, words.nameWords) || GLUED_TO_NAME.test(before) || OPENS_LOG_ENTRY.test(before)) return [];
+    if (endsInNameWord(before, words.nameWords, words.nameJoiners) || GLUED_TO_NAME.test(before) || OPENS_LOG_ENTRY.test(before)) return [];
     if (isFigureByConvention(before, sentence.text.slice(token.span.end - sentence.span.start))) return [];
     const style = /^\d+$/u.test(token.surface) ? "digits" : "words";
     return [{ kind: value < LARGE_FROM ? "count-small" : "count-large", style, written: token.surface, offset: token.span.start }];
@@ -292,6 +300,7 @@ const wordsOf = (doc: ProseDocument): NumberWords => {
     countWords: patterns("count-number"),
     figureNouns: patterns("figure-noun"),
     nameWords: patterns("number-name-word"),
+    nameJoiners: patterns("figure-number-joiner"),
     nativeCounts: patterns("numeral-native-count"),
     nameSuffixes: patterns("numeral-name-suffix"),
   };
