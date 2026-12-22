@@ -54,10 +54,7 @@ const isContentTopic = (clause: readonly Token[], wa: number): boolean =>
 const nextClauseHasTopic = (tokens: readonly Token[], comma: number, last: number): boolean => {
   const clause = nextClause(tokens, comma, last);
   const wa = clause.findIndex((token) => isParticle(token, "は"));
-  return (
-    wa > 0 &&
-    (isCleftTopic(clause, wa) || isContentTopic(clause, wa) || (isOwnNoun(clause[wa - 1]) && clause[wa - 1]?.features?.["Adverbial"] !== "Yes"))
-  );
+  return wa > 0 && (isCleftTopic(clause, wa) || isContentTopic(clause, wa) || (isOwnNoun(clause[wa - 1]) && clause[wa - 1]?.features?.["Adverbial"] !== "Yes"));
 };
 
 /**
