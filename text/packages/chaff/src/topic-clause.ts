@@ -63,9 +63,24 @@ const closesWithTokoro = (tokens: readonly Token[], at: number): boolean =>
 const closesWithCondition = (tokens: readonly Token[], at: number): boolean =>
   tokens[at]?.surface === "ば" && tokens[at]?.pos === "SCONJ" && tokens[at - 1]?.surface === "なら" && tokens[at - 1]?.lemma === "だ";
 
+/** The words a predicate is made of after its subject (疑われている; a noun only before する: 指摘されている). */
+const PREDICATE_WORDS = new Set(["VERB", "AUX", "SCONJ"]);
+
+/**
+ * Past at and past the last comma, a が on a noun with nothing but the final predicate after it (〜行為の存在が疑われている): the
+ * final predicate's own subject. A が inside a clause on a noun (相手方が指定した担当者に説明を行う) is not one.
+ */
+const gaTakesFinalPredicate = (tokens: readonly Token[], at: number, last: number): boolean => {
+  const ga = tokens.findLastIndex((token, index) => index > at && index < last && isParticle(token, "が"));
+  const lastComma = tokens.findLastIndex((token, index) => index < last && isComma(token));
+  const predicate = tokens.slice(ga + 1, last + 1);
+  const isPredicateWord = (token: Token, index: number): boolean => PREDICATE_WORDS.has(token.pos) || predicate[index + 1]?.lemma === "する";
+  return ga > Math.max(at, lastComma) && NOMINAL.has(tokens[ga - 1]?.pos ?? "") && predicate.every(isPredicateWord);
+};
+
 /**
  * それは…水車小屋で、ゴーシュは…: a noun and the copula's continuing で that end the topic's first clause, with no comma between
- * them, and a new topic after. Past a comma (お梶は、火のような瞳で、 / 〜ましたが、…相手に無断で、) a noun with で is more often a
+ * them, and a new topic after, or a subject the final predicate follows at once (〜のは混雑で、…といった不便の多さが指摘されている). Past a comma (お梶は、火のような瞳で、 / 〜ましたが、…相手に無断で、) a noun with で is more often a
  * manner or a means, and so it is before a mere が (本件を電子メールで、相手方が指定した担当者に説明する).
  */
 const closesFirstClauseWithNoun = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
@@ -74,7 +89,7 @@ const closesFirstClauseWithNoun = (tokens: readonly Token[], topic: number, at: 
   isOwnNoun(tokens[at - 1]) &&
   isComma(tokens[at + 1]) &&
   !tokens.slice(topic + 1, at).some(isComma) &&
-  newTopicAfter(tokens, at + 1, last);
+  (newTopicAfter(tokens, at + 1, last) || gaTakesFinalPredicate(tokens, at, last));
 
 /** The sentence ends on a noun and a copula, and a が straight before the noun is its subject (〜を図ることが必要である), past at. */
 const predicateNounTakesGa = (tokens: readonly Token[], at: number, last: number): boolean => {

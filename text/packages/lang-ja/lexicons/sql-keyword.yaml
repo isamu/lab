@@ -1,4 +1,4 @@
-# データベースの文書の地の文に大文字で書く SQL（ISO/IEC 9075）のキーワード（VIEW、WHERE 句）。略語ではなく語なので、展開するものが無い。
+# データベースの文書の地の文に大文字で書く SQL（ISO/IEC 9075 と、それに加えて ASOF 結合を持つエンジン）のキーワード（VIEW、WHERE 句）。略語ではなく語なので、展開するものが無い。
 # DELETE は http-method にある。字面どおりに照らす。
 id: sql-keyword
 language: ja
@@ -30,3 +30,4 @@ entries:
   - pattern: CALL
   - pattern: ROLE
   - pattern: "NULL"
+  - pattern: ASOF
