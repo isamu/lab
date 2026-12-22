@@ -1,0 +1,8 @@
+# 結合の印の後ろに元素記号で書いた基（R は --H か --CHO 基）の後ろに置く名詞。undefined-acronym は結合の印と名詞の間の大文字を
+# 化学式と読み、略語として数えない。字面どおりに照らす。
+id: chemical-group-noun
+language: ja
+entries:
+  - pattern: 基
+  - pattern: group
+  - pattern: groups
