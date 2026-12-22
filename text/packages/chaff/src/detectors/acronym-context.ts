@@ -69,7 +69,8 @@ export type NotationWords = {
   readonly patentOffices?: readonly string[];
 };
 
-const MINUTES = String.raw`:[0-5]\d`;
+/** 分と、続けてよい秒と秒の端数（4:05:09.250 PM）。 */
+const MINUTES = String.raw`:[0-5]\d(?::[0-5]\d(?:\.\d+)?)?`;
 const CLOCK_12 = String.raw`(?<![\d:.])(?:1[0-2]|0?[1-9])(?:${MINUTES})?`;
 const CLOCK_24 = String.raw`(?<![\d:.])(?:[01]?\d|2[0-3])${MINUTES}`;
 /** 時間帯の前の午前・午後は書き方を問わない（pm、p.m.、P.M.、PM）。 */
