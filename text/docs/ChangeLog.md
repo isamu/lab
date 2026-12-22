@@ -2,6 +2,94 @@
 
 Newest first.
 
+## 1.7.0 — 2026-12-23
+
+Two new rules and many fixes from reading real documents in isamu/chaff-corpus. particle-slip reports a Japanese
+particle that no word takes, and self-name-mismatch reports a rule document that calls itself by another word than its
+title's. A rule file can now keep its level with `keep_severity` when placement is re-measured. Fixes cover misses that
+a machine can decide, and fewer false positives for English acronyms, English agreement, name variants and the distance
+between a Japanese topic and its predicate. @chaffjs/lang-en moves to 0.57.0 and @chaffjs/lang-ja to 0.60.0.
+
+📦 [`chaffjs@1.7.0`](https://www.npmjs.com/package/chaffjs/v/1.7.0) ·
+[`@chaffjs/lang-en@0.57.0`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.57.0) ·
+[`@chaffjs/lang-ja@0.60.0`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.60.0)
+
+### New rules
+
+- particle-slip reports a Japanese particle that no word takes: an object marked with を that no verb takes
+  (「英語を会話ができる」, #3338), a heading's について without its に (「料金ついて」, #3341), and a stray に between a
+  predicate and こと (「重要であるにことに」, #3358).
+- self-name-mismatch reports a rule document that calls itself by another word than its title's (本規則 in a 賃金規程,
+  #3348).
+
+### Rule placement
+
+- Placement was re-measured; the new `keep_severity` field keeps agreement-slip at warning (#3347).
+- Judged precision was re-measured; max-kanji-continuous's spent `precision_hold` is dropped (#3360).
+
+### Fewer misses
+
+- agreement-slip reports:
+  - a verb not in its plain form after a modal (will sent, #3321);
+  - a plural verb after one of / each of as the subject (#3324);
+  - be able with no to before its verb (#3327);
+  - an irregular past form after have, did or to (had went, #3339);
+  - a third-person verb after an inverted modal and its subject (Should GitHub amends, #3379);
+  - of after a number word before a bare noun (a few million of jobs, #3380);
+  - a singular verb after a plural subject (Graduation criteria is, #3386).
+- dangling-reference reads the 号 a regulation lists under its 項 (#3345).
+- known-misspelling reports ない followed by ず (ならないず, #3352).
+- number-style-consistency reads every number of a series a name word opens (#3330), and compares a numbered term with
+  its numeral evened out (#3356).
+- orthographic-variant reads a phrasal verb spelled as its noun and a number word hyphened to hundred (#3359), and a
+  compound spaced once where the document hyphens it before its noun (#3390).
+- name-variant reports a link label written with other spaces (#3346), and a lower-case command name capitalised once
+  inside a sentence (#3391).
+- redundant-expression reads "hereinafter ... below" (#3329).
+- range-notation-consistency reads ranges opened by from or between and closed by a mark (#3350).
+- missing-space-after-comma reads a colon set tight after an abbreviation (ex.:by, #3382).
+- heading-numbering-mix reads a stretch of headings whose digits change width (#3383).
+- empty-section reads a lead-in left unfinished at a colon before the next heading (#3384).
+- list-item-form-mix reads a gerund with its object among imperative items (#3355), and Own with no possessive before it
+  as a verb (#3385).
+- undefined-term reads a placeholder the document's table of placeholders does not list (#3387), and a plural name word
+  no longer hides its singular (Terms and Renewal Term, #3353).
+- table-row-overflow reads the one row of a table that stops short of the columns (#3388).
+- undefined-acronym counts the acronym after a prefix in capitals (NON-COGS, #3343).
+
+### Fewer false positives
+
+- undefined-acronym reads as not an unexplained acronym:
+  - AM/PM after a clock time with seconds (#3334), the rows of a two-column list of abbreviations (#3335), the compass
+    point that ends a street (#3336), ASAP as an everyday word (#3337), and letters that shorten a name written in full
+    (#3340);
+  - a linked video's title followed by its running time (#3364), DAC and SOFOM after a company's name, ASOF as a SQL
+    keyword and OG as a cited gazette (#3366), a quoted label cut from a quoted word (#3369), a hyphenated word in
+    capitals the document writes in lower case (#3370), a joiner on its own line inside a title in capitals (#3372),
+    series letters between a publisher and a report number (#3373), two acronyms joined by a hyphen where the paragraph
+    writes them as a pair (#3374), a chemical group after a bond (#3375), a department code above an address's postcode
+    line (#3376), "X" shall have the meaning … as a definition (#3377), and a defined name in a bracket that goes on with
+    and, with its plural (#3378).
+- topic-predicate-distance stops counting at 〜ますが before a の phrase as a new topic (#3328), a passive 〜され before
+  a subject set off by a comma (#3332), 〜は名詞で、 before a subject the final predicate follows at once (#3333), an
+  adverb spelt over two words (事実上は, #3362), a value led by a prefix in a row of topics (計1億円, #3363), a question put
+  to someone, words reported with とか, 〜という中で and a reading table (#3365), 〜が before a topic made of a quoted clause
+  or a noun a question narrows (#3367), a noun with で before a request and 〜というもので before a new topic (#3368), and
+  a continuing form before a new topic or subject (#3371).
+- name-variant leaves a title or maker in a list of works (#3342), reads Ranch as a place word and place names in
+  headings (#3344), and leaves a name in a list of names with years (#3389).
+- orthographic-variant leaves cited and statute titles to their authors, and tells からみて and compound verbs apart
+  (#3331).
+- max-kanji-continuous reads a dated notice's 付, a name after NPO, a body a document sets up (#3326), a statute name with
+  上, an organisation with a head title, and a term defined in brackets (#3351).
+- article-sound leaves a headword named by the letter A (#3319).
+- numbering-gap reads an "and" step set one space before its capital (#3320).
+- all-caps-shouting leaves a capital label after a list item's first word (#3322).
+- doubled-punctuation reads ".," after a section number as doubled (#3323).
+- no-doubled-joshi reads 同好の士 as one set word (#3349).
+- max-ten does not count commas after single bare verbs in a row (#3354).
+- number-without-unit reads a bare number glossed in brackets in another unit (#3357).
+
 ## 1.6.1 — 2026-12-22
 
 Fixes from reading real documents in isamu/chaff-corpus: misses that a machine can decide are now reported (an English
