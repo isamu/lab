@@ -27,6 +27,7 @@ import { pronunciationSpans } from "./pronunciation.ts";
 import { fixedShapeSpans } from "./acronym-fixed-shape.ts";
 import { definedNameSpans } from "./acronym-defined-name.ts";
 import { compassPointSpans, streetDirectionSpans, streetEndDirectionSpans } from "./compass-point.ts";
+import { addressDepartmentSpans } from "./address-department.ts";
 
 /**
  * 大文字の語が略語ではなく、決まった書き方の一部として読める所（3:30 PM、1pm ET、USD 1,000、Kansas City, MO 64108、Fort Lauderdale FL 33304）。
@@ -297,7 +298,7 @@ const clockZoneSpans = (source: string, timeZones: readonly string[]): Span[] =>
 const CODE_NAME_LETTERS = 6;
 
 /** 文書全体で読む、略語として数えない範囲。文献一覧の誌名や会議名、番号の付いた区切りの見出し、ABNF の文法、文に切れ目の入る所在地（Rd. NE）、値段表の品名、環境変数やコマンドの名前（環境変数PGDATA、VACUUMコマンド）、
- * 文書が一語でも書く名前を空けて書いたときの頭の大文字（JSConf と書く文書の JS Conf）。 */
+ * 文書が一語でも書く名前を空けて書いたときの頭の大文字（JSConf と書く文書の JS Conf）、郵便番号の行のすぐ上の部署の符号（HW QR 3）。 */
 export const sourceNotAcronymSpans = (source: string, wordsOf: (id: string) => string[]): Span[] => [
   ...postalAddressSpans(source, wordsOf("street-suffix"), wordsOf("us-state-code")),
   ...placedStateSpans(source, wordsOf("us-state-code"), wordsOf("place-preposition")),
@@ -311,6 +312,7 @@ export const sourceNotAcronymSpans = (source: string, wordsOf: (id: string) => s
   ...compassPointSpans(source, wordsOf("compass-point")),
   ...streetDirectionSpans(source, wordsOf("compass-point"), wordsOf("us-state-code")),
   ...streetEndDirectionSpans(source, wordsOf("compass-point")),
+  ...addressDepartmentSpans(source),
 ];
 
 /**
