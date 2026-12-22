@@ -6,8 +6,9 @@ import { scopedSentencesOf } from "../scoped-sentences.ts";
  * 日本語の助詞の書き損じ。品詞解析で並びが一通りに決まる形だけ。
  * wo-ga-dekiru: 「英語を会話ができる」。「を」で受けた語を受ける動詞が無い（英語の会話ができる / 英語を会話できる の混ざった跡）。
  * tsuite-heading: 見出しの「料金ついて」。「について」の「に」が抜けた。
+ * ni-koto: 「重要であるにことに」。述語の終わりと「こと」のあいだに、余計な「に」がある。
  */
-export type ParticleSlip = { readonly variant: "wo-ga-dekiru" | "tsuite-heading"; readonly first: Token; readonly last: Token };
+export type ParticleSlip = { readonly variant: "wo-ga-dekiru" | "tsuite-heading" | "ni-koto"; readonly first: Token; readonly last: Token };
 
 /** 「〜ができる」「〜が可能」。できる は活用するので原形で、可能 は名詞なので書いた形で比べる。 */
 const ABLE_LEMMA = "できる";
@@ -77,7 +78,24 @@ const tsuiteHeadingAt = (tokens: readonly Token[], at: number): ParticleSlip | u
 
 export const tsuiteHeadingsIn = (tokens: readonly Token[]): ParticleSlip[] => tokens.flatMap((_, at) => tsuiteHeadingAt(tokens, at) ?? []);
 
-export const particleSlipsIn = (tokens: readonly Token[]): ParticleSlip[] => tokens.flatMap((_, at) => woGaDekiruAt(tokens, at) ?? []);
+/** 述語の終わり。動詞・助動詞・形容詞。 */
+const PREDICATE: ReadonlySet<string> = new Set(["VERB", "AUX", "ADJ"]);
+/** 解析器は「ことに」を一語の副詞に読むことがある。「事欠く」は一語の動詞なので入らない。 */
+const KOTO: ReadonlySet<string> = new Set(["こと", "事", "ことに"]);
+/** 「言うに事欠いて」の「欠く」。「にこと」の正しい形はこの言い回しだけ。 */
+const KOTO_IDIOM_LEMMA = "欠く";
+
+/** 述語の終わりのすぐ後ろの「に」と「こと」（重要であるにことに）。 */
+const niKotoAt = (tokens: readonly Token[], at: number): ParticleSlip | undefined => {
+  const [predicate, ni, koto] = [tokens[at - 1], tokens[at], tokens[at + 1]];
+  if (predicate === undefined || !PREDICATE.has(predicate.pos) || !isParticle(ni, "に") || koto === undefined || !KOTO.has(koto.surface)) return undefined;
+  if (!touches(predicate, ni) || !touches(ni, koto) || tokens[at + 2]?.lemma === KOTO_IDIOM_LEMMA) return undefined;
+  const auxiliary = tokens[at - 2];
+  const first = auxiliary !== undefined && auxiliary.pos === "AUX" && touches(auxiliary, predicate) ? auxiliary : predicate;
+  return { variant: "ni-koto", first, last: koto };
+};
+
+export const particleSlipsIn = (tokens: readonly Token[]): ParticleSlip[] => tokens.flatMap((_, at) => woGaDekiruAt(tokens, at) ?? niKotoAt(tokens, at) ?? []);
 
 const spanOf = (slip: ParticleSlip): Span => ({ start: slip.first.span.start, end: slip.last.span.end });
 

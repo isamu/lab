@@ -56,7 +56,7 @@ that reads meaning runs only under `npx chaffjs test` (below).
 Some rules read only one language and say so when they do not run: `ra-nuki` (見れる for 見られる) and `sa-ire`
 (読まさせて for 読ませて) are Japanese only, as is `honorific-for-own-side` (an honorific verb used for the writer's own
 side: 私がご覧になりました, 弊社の担当者がお越しになります) and `particle-slip` (an object marked with を that no verb
-takes: 英語を会話ができる; a heading's について without its に: 料金ついて).
+takes: 英語を会話ができる; a heading's について without its に: 料金ついて; a stray に before こと: 重要であるにことに).
 
 A run over several files prints only the files that have findings. To call one file clean, run chaff on that
 file alone and read its list.
