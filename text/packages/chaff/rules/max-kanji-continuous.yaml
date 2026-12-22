@@ -31,6 +31,9 @@ uses: [pos]
 # 漢数字と address-block-unit（丁目）の番地（駅前大通二丁目）は、算用数字なら連なりを切るので、その前と後ろを別に数える。
 # 文書が文の中で単独で繰り返す語（長周期地震動階級）が連なりを閉じれば（最大長周期地震動階級）、その前で割る。頭に立つだけなら割らない。
 # 組織の語で閉じる名前の尻の decision-suffix（人事管理運営協議会決定の「決定」）は、その会議が決めたことを言う語なので外す。
+# 法令・制度の名前の尻の standpoint-suffix（旧金融先物取引法上の「上」）は、名前の後ろに付いた語なので外す。
+# 組織の名前に、その長を言う役職（addressee-title）が付いた連なり（厚生労働省健康局長）は、文の中でも数えない。
+# すぐ後ろの括弧で定義した連なり（〜書面（…をいいます。）、bracket-definition-ending）は、文書が決めた名前なので文書のどこでも数えない。
 extra_word_lists:
   [
     prefecture-unit,
@@ -51,6 +54,8 @@ extra_word_lists:
     notice-title-ending,
     address-block-unit,
     decision-suffix,
+    standpoint-suffix,
+    bracket-definition-ending,
   ]
 languages: [ja]
 severity: info
