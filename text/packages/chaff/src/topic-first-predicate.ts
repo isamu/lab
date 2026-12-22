@@ -44,7 +44,7 @@ const subjectTakesPredicate = (tokens: readonly Token[], topic: number, at: numb
 };
 
 /** 〜というのは, 〜といった点は: a nominaliser a quoting particle makes a noun of the clause before it. */
-const isContentTopic = (clause: readonly Token[], wa: number): boolean =>
+export const isContentTopic = (clause: readonly Token[], wa: number): boolean =>
   clause[wa - 1]?.features?.["NounType"] === "Dependent" && clause[wa - 2]?.pos === "ADP" && ["という", "といった"].includes(clause[wa - 2]?.surface ?? "");
 
 /**
