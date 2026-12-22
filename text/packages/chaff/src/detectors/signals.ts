@@ -282,6 +282,22 @@ const unexplainedOf = (acronyms: readonly string[], explainedAlone: (word: strin
   return new Set(acronyms.filter((acronym) => !isExplained(acronym, explainedAlone) && !isCoveredByParts(acronym, coveredPart, prefixes)));
 };
 
+/** 書いたままで説明済みか、文書が語として・小文字で・字と語に分けて書いたか、大文字の違うだけの書き方で説明済みか。語ごとに一度だけ調べる。 */
+const explainedAloneOf = (wholeText: string, explainedAsWritten: (word: string) => boolean): ((word: string) => boolean) => {
+  const explained = new Map<string, boolean>();
+  return (word) => {
+    const known =
+      explained.get(word) ??
+      (explainedAsWritten(word) ||
+        writtenAsWordIn(wholeText, word) ||
+        writtenInLowerCaseIn(wholeText, word) ||
+        writtenAsLetterAndWordIn(wholeText, word) ||
+        caseVariantsIn(wholeText, word).some(explainedAsWritten));
+    explained.set(word, known);
+    return known;
+  };
+};
+
 /**
  * 説明のない略語が上限に届かなくても、この文書が自分で上限の数だけ略語を展開しているなら、展開しなかった 1 つも指す。
  * 書き手が展開する文書では、展開の抜けは抜けとして読める。名前の一部の略語（SRI International）は、そのときも指さない。
@@ -333,18 +349,7 @@ export const undefinedAcronym: Detector = (doc, options): Finding[] => {
   // 大文字の違うだけの書き方（TCoP と TCOP）は同じ略語と読む。どちらかで説明してあれば説明済み。
   // 文の中で頭だけ大文字の語に書いた名前（a hotel / Airbnb）を大文字で書いた AIRBNB と、文の中で小文字で書いた語（on-call）を大文字で書いた ON-CALL は、語を大きく書いただけで略語ではない。
   const wholeText = [body, ...headings].join("\n");
-  const explained = new Map<string, boolean>();
-  const explainedAlone = (word: string): boolean => {
-    const known =
-      explained.get(word) ??
-      (explainedAsWritten(word) ||
-        writtenAsWordIn(wholeText, word) ||
-        writtenInLowerCaseIn(wholeText, word) ||
-        writtenAsLetterAndWordIn(wholeText, word) ||
-        caseVariantsIn(wholeText, word).some(explainedAsWritten));
-    explained.set(word, known);
-    return known;
-  };
+  const explainedAlone = explainedAloneOf(wholeText, explainedAsWritten);
   const hits = outsideSpans(
     counted,
     unreportedAcronymSpans(doc.source, doc.sentences, doc.links, (id) => patternsOf(doc, id)),
