@@ -114,13 +114,25 @@ const opensWithPrefix = (rest: string): boolean => {
   return first?.pos === "接頭詞" && first.detail1 === "名詞接続" && second?.pos === "名詞";
 };
 
-const unitAfterSpace = (number: string, rest: string): string | undefined => {
-  const next = rereadAfterSpace(number, rest).find((morph) => morph.start >= number.length);
-  return next !== undefined && isCounter(next) ? next.surface : undefined;
-};
-
 /** ordinal: 単位のすぐ後ろが順番の「目」「め」。空白を詰めて読み直したときは、読み直した語で見る（「3 つめ」の「つめ」は詰めると つ + め）。 */
 type Unit = { readonly unit: string; readonly end: number; readonly ordinal: boolean };
+
+/** 「営業日」の後ろ半分。後ろの語とつながって一語（日間、日毎、日当たり）になることもある。「日目」は順番で、二語に切られる。 */
+const DAY_WORDS: ReadonlySet<string> = new Set(["日", "日間", "日毎", "日当たり", "日あたり"]);
+
+/** 「営業日」は IPADIC の辞書に無く、営業 + 日 と切られる。数の直後なら一つの単位。 */
+const businessDays = (morphs: readonly Morph[], index: number): Unit | undefined => {
+  const [business, day] = [morphs[index], morphs[index + 1]];
+  if (business?.surface !== "営業" || day === undefined || !DAY_WORDS.has(day.surface)) return undefined;
+  return { unit: "営業日", end: day.start + 1, ordinal: isOrdinalSuffix(morphs[index + 2]) };
+};
+
+const unitAfterSpace = (number: string, rest: string): string | undefined => {
+  const morphs = rereadAfterSpace(number, rest);
+  const index = morphs.findIndex((morph) => morph.start >= number.length);
+  const next = morphs[index];
+  return next !== undefined && isCounter(next) ? next.surface : businessDays(morphs, index)?.unit;
+};
 
 /** Punctuation and symbols only: what the analyser glues to a percent sign as one unknown word (「%、」「%）」「%。」). */
 const MARKS_ONLY = /^[\p{P}\p{S}]+$/u;
@@ -135,7 +147,7 @@ const gluedPercent = (morph: Morph | undefined): Unit | undefined => {
 const counterAt = (text: string, morphs: readonly Morph[], number: string, end: number): Unit | undefined => {
   const next = morphs[end];
   if (next !== undefined && isCounter(next)) return { unit: next.surface, end: next.end, ordinal: isOrdinalSuffix(morphs[end + 1]) };
-  const glued = gluedPercent(next);
+  const glued = gluedPercent(next) ?? businessDays(morphs, end);
   if (glued !== undefined) return glued;
   if (!isSpace(next)) return undefined;
   const rest = text.slice(next.end);
