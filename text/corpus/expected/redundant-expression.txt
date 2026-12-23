@@ -7,4 +7,5 @@ kokkai-217-sangiin-shohisha-7  1
 logingov-help-face-or-touch-unlock  1
 ppc-guidelines-tsusoku  1
 qiita-jnchito-good-sample-code  1
+sre-next-bunsho-kanri  2
 us-6285999-node-ranking  2

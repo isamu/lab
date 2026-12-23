@@ -12,7 +12,7 @@ name:
   en: Redundant pair
 
 why:
-  ja: 「頭痛が痛い」「一番最初」「後で後悔する」のように同じ意味の語を重ねると、読み手は二度目の語に意味を探してつまずき、書き手が言葉を選んでいないように読めます。重ねを外しても意味は変わりません。英語で数の前と後ろに同じ限りを書いた「within 90 days or fewer」「at least a year or more」も同じ重なりです。言い回しの一覧は言語ごとの語彙表にあり、それぞれに重ねを外した形が付いています。辞書が一語として載せる慣用（排気ガス、射程距離）は数えません。
+  ja: 「頭痛が痛い」「一番最初」「後で後悔する」のように同じ意味の語を重ねると、読み手は二度目の語に意味を探してつまずき、書き手が言葉を選んでいないように読めます。重ねを外しても意味は変わりません。数の前と後ろに同じ限りを書いた「最低2名以上」「最長30日以内」（英語の within 90 days or fewer）も同じ重なりです。言い回しの一覧は言語ごとの語彙表にあり、それぞれに重ねを外した形が付いています。辞書が一語として載せる慣用（排気ガス、射程距離）は数えません。
   en: Two words that say the same thing ("end result", "each and every", "revert back") make the reader look for a meaning in the second word that is not there, and read as unedited. Dropping the repeat changes nothing. A limit written on both sides of a quantity ("within 90 days or fewer", "at least a year or more") is the same repeat. The pairs are listed in each language's lexicon, each with the form to use instead. Idioms that are sometimes needed ("whether or not", "period of time") are not counted.
 
 message:
@@ -20,7 +20,7 @@ message:
   en: '"{matched}" says the same thing twice'
 
 how_to_fix:
-  ja: 重ねた語の一方を消してください（一番最初 → 最初、後で後悔する → 後悔する）。
+  ja: 重ねた語の一方を消してください（一番最初 → 最初、後で後悔する → 後悔する、最低2名以上 → 2名以上）。
   en: Drop the repeat ("end result" → "result", "revert back" → "revert", "within 90 days or fewer" → "within 90 days").
 
 # 何回あれば指摘するか。1 は一つ目から。
@@ -47,7 +47,7 @@ example:
       The result is a shorter build.
 
 not_flagged:
-  ja: 辞書が一語として載せる慣用（排気ガス、射程距離、製造メーカー）、重ねて強める書き方として定着したもの（犯罪を犯す、あらかじめ予約）は指しません。英語で、限りの後ろに別の数量が続く文（at least one lead or more engineers）と「or sooner」も指しません。文学のジャンルでは既定で止めています。
+  ja: 辞書が一語として載せる慣用（排気ガス、射程距離、製造メーカー）、重ねて強める書き方として定着したもの（犯罪を犯す、あらかじめ予約）は指しません。数の限りは、「最低」「最大」「最長」などが数のすぐ前にあり、人・回・時間のような数える単位が付いたものだけを読みます。「少なくとも3回以上参加した人は」のように文全体に掛かる「少なくとも」、温度や寸法や年齢（最低10度以上、最大20mm以下）、範囲（最低2名以上10名以下）、「最長6か月まで」は指しません。英語では、限りの後ろに別の数量が続く文（at least one lead or more engineers）と「or sooner」も指しません。文学のジャンルでは既定で止めています。
   en: Idioms that are sometimes needed ("whether or not", "period of time", "past experience", "plan ahead") are not reported. Nor is a second quantity after a limit ("at least one lead or more engineers", "within 5 days or less than a week"), or "or sooner". The literature preset turns it off.
 level_meaning:
   ja: 重言を含む文が {limit} 文あれば指摘

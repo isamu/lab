@@ -1,4 +1,63 @@
-# 数の前と後ろに同じ限りを書いた形（英語の within 90 days or fewer）。日本語の「最低 2 名以上」は語のあいだに空白が無く、別の形なので、ここでは読まない。
+# 数の前と後ろに同じ限りを書いた形（最低2名以上、最大でも5名以下、最長30日以内）。redundant-expression が読む。
+# group at-least / at-most: 数のすぐ前の語。-tail: 単位のすぐ後ろの、同じ向きの語。向きの違う組（最低3名以下）は重なりではない。
+# 入れない語:
+#   少なくとも: 「少なくとも3回以上参加した人は対象です」のように、文全体に掛かる正しい使い方がある。
+#   多くても・多くとも・長くても・長くとも: 「列が長くても10分以内に入れます」のように、逆接の正しい使い方がある。
+#   最低で・最大で・最長で、最高: 測った値の端（最低で10度以上、最高5度以下）を言う使い方がある。
+#   まで: 「最長6か月まで」は定着した書き方。
+# group unit: 数えた量の単位だけ。度・歳・点・円・mm は、最低や最大が「最低気温」「最大の粒径」の略になる（最大20mm以下の砂利）ので入れない。
+# group not-tail: 後ろのものを指す「以下」（最大5名、以下の条件で の読点の抜けた形）と、範囲の始まり。
 id: doubled-bound
 language: ja
-entries: []
+entries:
+  - { pattern: 最低, group: at-least }
+  - { pattern: 最低でも, group: at-least }
+  - { pattern: 最少, group: at-least }
+  - { pattern: 以上, group: at-least-tail }
+  - { pattern: 最大, group: at-most }
+  - { pattern: 最大でも, group: at-most }
+  - { pattern: 最長, group: at-most }
+  - { pattern: 最長でも, group: at-most }
+  - { pattern: 以下, group: at-most-tail }
+  - { pattern: 以内, group: at-most-tail }
+  - { pattern: 以下の, group: not-tail }
+  - { pattern: 以下に示, group: not-tail }
+  - { pattern: 以下に記, group: not-tail }
+  - { pattern: 以下に掲, group: not-tail }
+  - { pattern: 以上〜, group: not-tail }
+  - { pattern: 以上～, group: not-tail }
+  - { pattern: 名, group: unit }
+  - { pattern: 名様, group: unit }
+  - { pattern: 人, group: unit }
+  - { pattern: 回, group: unit }
+  - { pattern: 件, group: unit }
+  - { pattern: 個, group: unit }
+  - { pattern: 社, group: unit }
+  - { pattern: 枚, group: unit }
+  - { pattern: 冊, group: unit }
+  - { pattern: 台, group: unit }
+  - { pattern: 組, group: unit }
+  - { pattern: 行, group: unit }
+  - { pattern: 文字, group: unit }
+  - { pattern: 桁, group: unit }
+  - { pattern: 泊, group: unit }
+  - { pattern: 種類, group: unit }
+  - { pattern: 店舗, group: unit }
+  - { pattern: か所, group: unit }
+  - { pattern: カ所, group: unit }
+  - { pattern: ヶ所, group: unit }
+  - { pattern: 箇所, group: unit }
+  - { pattern: 分, group: unit }
+  - { pattern: 分間, group: unit }
+  - { pattern: 時間, group: unit }
+  - { pattern: 日, group: unit }
+  - { pattern: 日間, group: unit }
+  - { pattern: 営業日, group: unit }
+  - { pattern: 週間, group: unit }
+  - { pattern: か月, group: unit }
+  - { pattern: カ月, group: unit }
+  - { pattern: ヶ月, group: unit }
+  - { pattern: ヵ月, group: unit }
+  - { pattern: か月間, group: unit }
+  - { pattern: 年, group: unit }
+  - { pattern: 年間, group: unit }
