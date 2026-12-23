@@ -27,6 +27,7 @@ import {
   endsOnCopulaOrBeing,
   PASSIVE_AUX,
   restatesTopic,
+  topicOfItsOwnAfter,
 } from "./topic-tokens.ts";
 import { closesFirstPredicate, isContentTopic } from "./topic-first-predicate.ts";
 import { closesEarly } from "./topic-early-end.ts";
@@ -253,6 +254,8 @@ const requestAfter = (tokens: readonly Token[], at: number, last: number): boole
 export type TopicClauseWords = {
   /** Words that end a clause right after its predicate (ことから, つつ, としても): the topic-clause-close lexicon. */
   readonly closers: readonly string[];
+  /** The closers that set what the topic is as a premise (ことにかんがみれば): the lexicon's premise group. */
+  readonly premises?: readonly string[];
   /** Nouns that は makes an adverb of (最後は, in the end): the topic-adverb lexicon. Such a は is no topic. */
   readonly adverbs?: readonly string[];
   /** Compound particles a topic stands on (について, に関して): the topic-phrase-particle lexicon. */
@@ -337,16 +340,23 @@ const closesWithPoliteGa = (tokens: readonly Token[], topic: number, at: number,
  * between the topic and it. That predicate is the topic's; what follows is said of something else, or by the writer. A topic set
  * off by a comma (AISIは、…連携しつつ、…行っていく) usually runs to the end, so then only a copula's closer counts (〜であることから、).
  * The topic's noun said again before と考えられる (時期は、…高い時期と考えられることから、) closes it past subjects and commas, when the
- * final predicate has a subject of its own.
+ * final predicate has a subject of its own. So does a copula's premise (大学等は、学生が…目指す場であることにかんがみれば、), when a new
+ * topic follows as well: the subjects between are inside what the topic is said to be. 〜状況であることから、…については may still
+ * go on about the topic, so ことから does not count.
  */
 const closesAfterPredicate = (tokens: readonly Token[], topic: number, at: number, last: number, words: TopicClauseWords): boolean => {
   if (!isComma(tokens[at + 1])) return false;
   return words.closers.some((connective) => {
     const start = wordsStart(tokens, at, connective);
     if (start <= topic + 1 || !PREDICATE.has(tokens[start - 1]?.pos ?? "")) return false;
-    if (restatesTopic(tokens, topic, start) && finalGaAfter(tokens, at, last)) return true;
+    const copula = copulaBefore(tokens, start);
+    const otherSubjectTakesRest =
+      finalGaAfter(tokens, at, last) &&
+      (restatesTopic(tokens, topic, start) ||
+        (copula && words.premises?.includes(connective) === true && topicOfItsOwnAfter(tokens, at, last, words.phraseParticles ?? [])));
+    if (otherSubjectTakesRest) return true;
     if (subjectBetween(tokens, topic, start)) return false;
-    return copulaBefore(tokens, start) || !tokens.slice(topic + 1, start).some(isComma);
+    return copula || !tokens.slice(topic + 1, start).some(isComma);
   });
 };
 

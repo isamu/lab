@@ -8,6 +8,8 @@ import { auxiliaryFormAt, auxiliaryListsOf, type AuxiliaryLists } from "./agreem
 import { quantityListsOf, quantityOfAt, type QuantityLists } from "./agreement-quantity.ts";
 import { pluralSubjectVerbAt, subjectListsOf, type SubjectLists } from "./agreement-subject.ts";
 import { subjectCommaAt } from "./agreement-comma.ts";
+import { laterThanListsOf, laterThanOfAt, type LaterThanLists } from "./agreement-later-than.ts";
+import { articlePhraseAt, articlePhrasesOf, type ArticlePhrase } from "./agreement-article.ts";
 
 /**
  * 語の形が合っていない（a significant changes / one of the most important feature / Your can check）。
@@ -45,11 +47,28 @@ export type AgreementLists = {
   readonly quantity?: QuantityLists;
   /** 節の頭の複数の主語と、それに続く単数の動詞（Graduation criteria is）。 */
   readonly subject?: SubjectLists;
+  /** no later than と期間の後ろの of（no later than 30 days of the start date）。 */
+  readonly laterThan?: LaterThanLists;
+  /** the を落とした決まった句と、the のある形（in absence of → in the absence of）。 */
+  readonly article?: readonly ArticlePhrase[];
 };
 
 export type Slip = {
   readonly variant:
-    "number" | "possessive" | "determiner" | "conjunct" | "modal" | "partitive" | "able" | "perfect" | "auxiliary" | "quantity" | "subject" | "comma";
+    | "number"
+    | "possessive"
+    | "determiner"
+    | "conjunct"
+    | "modal"
+    | "partitive"
+    | "able"
+    | "perfect"
+    | "auxiliary"
+    | "quantity"
+    | "subject"
+    | "article"
+    | "deadline"
+    | "comma";
   readonly first: Token;
   readonly last: Token;
   readonly word: string;
@@ -308,6 +327,23 @@ const subjectSlipAt = (source: string, tokens: readonly Token[], at: number, lis
   return first === undefined || last === undefined ? undefined : slipOf("subject", source, first, last);
 };
 
+const articleSlipAt = (source: string, tokens: readonly Token[], at: number, lists: AgreementLists): Slip | undefined => {
+  const found = lists.article === undefined ? undefined : articlePhraseAt(tokens, at, lists.article);
+  const span = found === undefined ? [] : tokens.slice(at, found.last + 2);
+  const [first, last] = [span[0], span.at(-2)];
+  if (found === undefined || first === undefined || last === undefined || !joinedBySpace(source, span)) return undefined;
+  return { ...slipOf("article", source, first, last), verb: found.meant };
+};
+
+const deadlineSlipAt = (source: string, tokens: readonly Token[], at: number, lists: AgreementLists): Slip | undefined => {
+  const found = lists.laterThan === undefined ? undefined : laterThanOfAt(tokens, at, lists.laterThan);
+  const [first, unit, last] = found === undefined ? [] : [tokens[at], tokens[found.of - 1], tokens[found.of]];
+  if (found === undefined || first === undefined || unit === undefined || last === undefined) return undefined;
+  // A number in brackets (ten (10) days) is written without spaces; the words around it must still be plain text.
+  if (!joinedBySpace(source, tokens.slice(at, found.leadEnd + 1)) || !joinedBySpace(source, [unit, last])) return undefined;
+  return slipOf("deadline", source, first, last);
+};
+
 const commaSlipAt = (source: string, tokens: readonly Token[], at: number): Slip | undefined => {
   const [head, modal] = [tokens[at - 1], tokens[at + 1]];
   if (subjectCommaAt(tokens, at) === undefined || head === undefined || modal === undefined) return undefined;
@@ -328,6 +364,8 @@ export const agreementIn = (source: string, tokens: readonly Token[], lists: Agr
       auxiliarySlipAt(source, tokens, at, lists) ??
       quantitySlipAt(source, tokens, at, lists) ??
       subjectSlipAt(source, tokens, at, lists) ??
+      articleSlipAt(source, tokens, at, lists) ??
+      deadlineSlipAt(source, tokens, at, lists) ??
       commaSlipAt(source, tokens, at);
     return slip === undefined ? [] : [slip];
   });
@@ -355,6 +393,8 @@ const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists =>
     partitive,
     auxiliary: auxiliaryListsOf(lexicons["auxiliary-verb-form"], lexicons["auxiliary-context"]),
     quantity: quantityListsOf(lexicons["quantity-of"]),
+    article: articlePhrasesOf(lexicons["article-phrase"]),
+    laterThan: laterThanListsOf(lexicons["later-than-of"]),
     subject: subjectListsOf(lexicons["plural-subject"], { openers: partitive.openers, singular: setOf(singular), count, invariant }),
   };
 };

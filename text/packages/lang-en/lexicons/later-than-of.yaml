@@ -1,0 +1,24 @@
+# "no later than 30 days of the start date": "of" where "after" belongs, left from "within 30 days of". agreement-slip
+# reads a lead, a number, a unit of time and "of" before a determiner ("the", "its", "any"); a bare noun after "of"
+# ("five years of service") is left alone.
+#   lead: the words that open the deadline.
+#   qualifier: a word between the number and the unit ("ten business days").
+#   unit: the units of time.
+id: later-than-of
+language: en
+entries:
+  - { pattern: no later than, group: lead }
+  - { pattern: not later than, group: lead }
+  - { pattern: business, group: qualifier }
+  - { pattern: calendar, group: qualifier }
+  - { pattern: working, group: qualifier }
+  - { pattern: hour, group: unit }
+  - { pattern: hours, group: unit }
+  - { pattern: day, group: unit }
+  - { pattern: days, group: unit }
+  - { pattern: week, group: unit }
+  - { pattern: weeks, group: unit }
+  - { pattern: month, group: unit }
+  - { pattern: months, group: unit }
+  - { pattern: year, group: unit }
+  - { pattern: years, group: unit }
