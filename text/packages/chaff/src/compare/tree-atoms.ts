@@ -22,7 +22,7 @@ const NUMBERED: ReadonlySet<string> = new Set(["chapter", "article"]);
 const attr = (node: StructureNode, name: string): string => String(node.attrs[name] ?? "");
 
 /** The unit as one spelling: ＧＢ and GB, ％ and % are one unit. */
-const unitKey = (unit: string): string => unit.normalize("NFKC");
+export const unitKey = (unit: string): string => unit.normalize("NFKC");
 
 const quantityAtom = (node: StructureNode, text: string, line: number): Atom => {
   const value = attr(node, "value");

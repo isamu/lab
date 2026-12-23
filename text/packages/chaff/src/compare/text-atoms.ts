@@ -3,6 +3,7 @@ import type { Span } from "../plugin.ts";
 import type { Atom } from "./atom.ts";
 import { coversOffset, overlapsAny, spanIndex, type SpanIndex } from "./spans.ts";
 import { factKey } from "./fact-key.ts";
+import { numberOf, type RangeStartReader } from "./range-start.ts";
 import { misopenedQuotes } from "./misopened-quotes.ts";
 
 /** Where a reader looks, and how it says where it found something. */
@@ -47,14 +48,18 @@ export const footnotes = (text: string): Found[] =>
 /** 1,200 or 12.5 or ３: the digits, a thousands separator only between groups of three, and a decimal part. */
 const NUMBER = /[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?/gu;
 
-const valueOf = (written: string): string => String(Number(written.normalize("NFKC").replace(/,/gu, "")));
-
-/** Numbers no other reader took: written with no unit the language package knows, or with none at all. */
-export const bareNumbers = (input: TextInput, taken: SpanIndex): Atom[] =>
+/**
+ * Numbers no other reader took: written with no unit the language package knows, or with none at all. The number that
+ * opens a range (2〜3分) has the unit of its end, so it is a quantity like any other.
+ */
+export const bareNumbers = (input: TextInput, taken: SpanIndex, rangeStart: RangeStartReader): Atom[] =>
   [...input.text.matchAll(NUMBER)].flatMap((match): Atom[] => {
     if (coversOffset(taken, match.index)) return [];
-    const value = valueOf(match[0]);
-    return [{ kind: "number", key: `${value} `, text: match[0], line: input.lineOf(match.index), unitless: true, value }];
+    const written = { kind: "number", text: match[0], line: input.lineOf(match.index) } as const;
+    const opening = rangeStart(match[0], match.index + match[0].length);
+    if (opening !== undefined) return [{ ...written, key: `${opening.value} ${opening.unit}`, value: opening.value, opensRange: true }];
+    const value = String(numberOf(match[0]));
+    return [{ ...written, key: `${value} `, unitless: true, value }];
   });
 
 /** A paragraph break: a quotation does not run over one, and reading paragraph by paragraph keeps each read short. */
