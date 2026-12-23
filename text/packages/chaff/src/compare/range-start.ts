@@ -9,7 +9,10 @@ type Quantity = { readonly value: number; readonly unit: string };
 export type RangeStartReader = (written: string, end: number) => { readonly value: string; readonly unit: string } | undefined;
 
 const MARKS = ["〜", "～", "~", "-", "‐", "－", "–", "—"];
-const GAP = "[ \\t\\u3000]*";
+/** At most two spaces: code is blanked with spaces, at least three for its marks and one letter, and a range does not run over code. */
+const GAP = "[ \\t\\u3000]{0,2}";
+/** A digit glued to a letter is part of a name (A2 — 3 minutes), not the start of a range. */
+const LATIN_LETTER = /[A-Za-z]/u;
 const REGEXP_SPECIAL = /[.*+?^${}()|[\]\\]/gu;
 const LEADING_NUMBER = /[0-9０-９][0-9０-９,，.．]*/uy;
 
@@ -27,7 +30,7 @@ const quantitiesByStart = (tree: StructureNode, taken: ReadonlySet<number>): Rea
 
 const connectorOf = (words: Lexicon): RegExp => {
   const joiners = [...MARKS, ...words.map((entry) => entry.pattern)].map((joiner) => joiner.replace(REGEXP_SPECIAL, "\\$&"));
-  return new RegExp(`${GAP}(?:${joiners.join("|")})${GAP}`, "uy");
+  return new RegExp(`${GAP}(?:${joiners.join("|")})${GAP}`, "iuy");
 };
 
 /**
@@ -54,6 +57,7 @@ export const rangeStarts = (text: string, tree: StructureNode | undefined, facts
   const quantities = tree === undefined ? new Map<number, Quantity>() : quantitiesByStart(tree, taken);
   const connector = connectorOf(words);
   return (written, end) => {
+    if (LATIN_LETTER.test(text.charAt(end - written.length - 1))) return undefined;
     connector.lastIndex = end;
     const joiner = connector.exec(text)?.[0];
     const at = end + (joiner?.length ?? 0);
