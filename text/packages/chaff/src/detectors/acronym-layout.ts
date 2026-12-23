@@ -40,14 +40,13 @@ const WORD = /\p{L}+/gu;
 /** The word begins with the part's first letter, holds the rest in order, and is longer (WND and window). */
 const isClippedFrom = (part: string, word: string): boolean => word.length > part.length && abbreviates(word, part);
 
-/** The parts of a variable's name, when the next cell writes out a word for each, in the same order. */
+/** The parts of a variable's name, when the next cell opens with a word for each, in the same order. */
 const variableParts = (line: string): string[] => {
   const row = VARIABLE_ROW.exec(line)?.groups;
   if (row === undefined) return [];
   const parts = (row["name"] ?? "").split(/[._]/u);
   const words = (row["text"] ?? "").match(WORD) ?? [];
-  const matched = words.reduce((count, word) => (count < parts.length && isClippedFrom(parts[count] ?? "", word) ? count + 1 : count), 0);
-  return matched === parts.length ? parts : [];
+  return parts.every((part, index) => isClippedFrom(part, words[index] ?? "")) ? parts : [];
 };
 
 /** Every acronym the document explains by its layout. */

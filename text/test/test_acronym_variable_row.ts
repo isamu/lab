@@ -13,7 +13,7 @@ describe("layoutAcronyms: a row of a table of variables", () => {
   const explained: readonly (readonly [string, readonly string[]])[] = [
     ["| BRT.DPT | berth depth |", ["BRT", "DPT"]],
     ["   | BRT.DPT  | berth depth at low tide      |", ["BRT", "DPT"]],
-    ["| `BRT_DPT` | the berth's planned depth |", ["BRT", "DPT"]],
+    ["| `BRT_DPT` | Berth depth |", ["BRT", "DPT"]],
     ["| BRT.QUE.LEN | berth queue length |", ["BRT", "QUE", "LEN"]],
   ];
   explained.forEach(([row, parts]) => {
@@ -25,6 +25,7 @@ describe("layoutAcronyms: a row of a table of variables", () => {
   const unexplained: readonly string[] = [
     "| BRT.DPT | berth width |",
     "| BRT.DPT | depth of the berth |",
+    "| BRT.DPT | the berth's planned depth |",
     "| BRT.DPT | BRT DPT |",
     "| DPT | depth |",
     "| BRT.DPT | |",
