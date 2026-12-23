@@ -25,7 +25,10 @@ const failing = (changes: readonly Change[]): number => changes.filter((change) 
 /** A heading over allowed changes only does not fail the comparison, so it does not look like a failure. */
 const markOf = (changes: readonly Change[]): string => (failing(changes) > 0 ? "✗" : "i");
 
-const verdict = (outcome: Outcome, text: CompareText): string => (outcome.ok ? text.clean : text.failed(failing(outcome.dropped), failing(outcome.added)));
+const verdict = (outcome: Outcome, text: CompareText): string => {
+  if (!outcome.ok) return text.failed(failing(outcome.dropped), failing(outcome.added));
+  return outcome.dropped.length + outcome.added.length > 0 ? text.cleanButAllowed : text.clean;
+};
 
 const kindColumn = (kind: AtomKind, text: CompareText): string => `${text.kind[kind]}: `;
 

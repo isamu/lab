@@ -20,6 +20,8 @@ export type CompareText = {
   readonly checked: (before: number, after: number, perKind: string) => string;
   readonly separator: string;
   readonly clean: string;
+  /** ok, with changes of an allowed kind listed above. */
+  readonly cleanButAllowed: string;
   readonly failed: (dropped: number, added: number) => string;
   /** The tally of the compact output. */
   readonly tally: (dropped: number, added: number, reformed: number, respelled: number) => string;
@@ -104,6 +106,7 @@ export const COMPARE_TEXT: Texts<CompareText> = {
     checked: (before, after, perKind) => `照合した事実 ${String(before)} 件 → ${String(after)} 件: ${perKind}`,
     separator: "、",
     clean: "落ちた事実も足された事実もありません",
+    cleanButAllowed: "許可した種類のほかに、落ちた事実も足された事実もありません",
     failed: (dropped, added) => `落ちた事実 ${String(dropped)} 件、足された事実 ${String(added)} 件`,
     tally: (dropped, added, reformed, respelled) =>
       `落ちた ${String(dropped)} 件、足された ${String(added)} 件、書き方だけ ${String(reformed)} 件${respelledJa(respelled)}`,
@@ -124,6 +127,7 @@ export const COMPARE_TEXT: Texts<CompareText> = {
     checked: (before, after, perKind) => `Facts checked: ${String(before)} → ${String(after)}: ${perKind}`,
     separator: ", ",
     clean: "No fact dropped or added",
+    cleanButAllowed: "No fact dropped or added, other than of the allowed kinds",
     failed: (dropped, added) => `${counted(dropped, "fact")} dropped, ${counted(added, "fact")} added`,
     tally: (dropped, added, reformed, respelled) =>
       `${String(dropped)} dropped, ${String(added)} added, ${String(reformed)} written another way${respelledEn(respelled)}`,

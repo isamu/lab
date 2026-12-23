@@ -36,27 +36,6 @@ const isCommonWord = (run: Run, written: string, lowerCase: ReadonlySet<string>)
   return run.words === 1 && lowered !== written && lowerCase.has(lowered);
 };
 
-const KATAKANA = /[\p{Script=Katakana}ー]/u;
-
-/** The tagger cuts a katakana word it does not know after a letter or two: スマ of スマホ, クラ of クラウド. */
-const LONGEST_FRAGMENT = 2;
-
-/** Whether the letters, read from an end of the run inward, start with a fragment, with the word going on in beyond. */
-const isFragment = (inward: readonly string[], beyond: string): boolean => {
-  const length = inward.findIndex((letter) => !KATAKANA.test(letter));
-  const katakana = length === -1 ? inward.length : length;
-  return katakana > 0 && katakana <= LONGEST_FRAGMENT && KATAKANA.test(beyond);
-};
-
-/**
- * Whether an end of the run is a piece of a longer katakana word (あいだスマ in 散歩のあいだスマホを). A longer piece is
- * kept: it may be a name written together with what follows (トヨタカローラ).
- */
-const cutsKatakanaWord = (run: Run, source: string): boolean => {
-  const letters = [...source.slice(run.start, run.end)];
-  return isFragment(letters.toReversed(), source.charAt(run.end)) || isFragment(letters, source.charAt(run.start - 1));
-};
-
 export type NounInput = {
   readonly doc: ProseDocument;
   /** Facts other readers took and what is not prose: a proper noun inside one is read as that, not again here. */
@@ -76,13 +55,13 @@ export const readsProperNouns = (doc: ProseDocument): boolean => doc.sentences.l
 export const properNouns = (input: NounInput): Atom[] => {
   const { source } = input.doc;
   return nameSpans(input.doc).flatMap((run): Atom[] => {
-    if (overlapsAny(input.taken, run) || cutsKatakanaWord(run, source)) return [];
+    if (overlapsAny(input.taken, run)) return [];
     return [{ kind: "name", key: factKey(source, run, input.unseen), text: source.slice(run.start, run.end), line: input.lineOf(run.start) }];
   });
 };
 
 /** Where the tagger's proper nouns are written, each run of them one name, without the common words that began a sentence. */
-export const nameSpans = (doc: ProseDocument): Run[] => {
+export const nameSpans = (doc: ProseDocument): Span[] => {
   const lowerCase = lowerCaseWords(doc.source);
   return doc.sentences.flatMap((sentence) =>
     runsOf(sentence.tokens ?? [], doc.source).filter((run) => !isCommonWord(run, doc.source.slice(run.start, run.end), lowerCase)),
