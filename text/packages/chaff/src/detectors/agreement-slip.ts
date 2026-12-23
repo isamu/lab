@@ -2,7 +2,7 @@ import type { Detector, Finding, Lexicon, ProseDocument, Sentence, Token } from 
 import { isPartOfAddress } from "./address-word.ts";
 import { isPartOfLongerWord } from "./doubled-word.ts";
 import { ableWithoutToAt } from "./agreement-able.ts";
-import { partitiveListsOf, partitiveVerbAt, type PartitiveLists } from "./agreement-partitive.ts";
+import { followsShare, partitiveListsOf, partitiveVerbAt, type PartitiveLists } from "./agreement-partitive.ts";
 import { beforeCounted, COMPOUND_TOKENS, compoundLengthAt, numberCompoundAt } from "./agreement-compound.ts";
 import { modalVerbAt } from "./agreement-modal.ts";
 import { auxiliaryFormAt, auxiliaryListsOf, type AuxiliaryLists } from "./agreement-auxiliary.ts";
@@ -149,6 +149,10 @@ const followsPreposition = (tokens: readonly Token[], at: number, prepositions: 
   return before !== undefined && (prepositions?.has(lower(before)) ?? false);
 };
 
+/** 前置詞の目的語の頭に立ち、主語になれない限定詞か。some of の後ろは、限定詞だけで主語になれる（some of those had nothing）。 */
+const isBound = (tokens: readonly Token[], at: number, determiner: Determiner, lists: AgreementLists): boolean =>
+  standsAlone(determiner) && followsPreposition(tokens, at, lists.prepositions) && !followsShare(tokens, at, lists.partitive);
+
 const mayBeNoun = (token: Token): boolean => token.features?.["AlsoNoun"] === "Yes" || isGuessed(token);
 
 /**
@@ -188,7 +192,7 @@ const endsAfterNoun = (tokens: readonly Token[], opened: number, nounAt: number,
 const numberSlipAt = (source: string, tokens: readonly Token[], at: number, lists: AgreementLists): Slip | undefined => {
   const determiner = determinerAt(tokens, at, lists);
   if (determiner === undefined || isNamePart(tokens, at) || isLetterName(tokens, at, determiner)) return undefined;
-  const bound = standsAlone(determiner) && followsPreposition(tokens, at, lists.prepositions);
+  const bound = isBound(tokens, at, determiner, lists);
   const opened = at + determiner.length;
   const modifiersAt = opened + compoundLengthAt(tokens, opened);
   const modifiers = modifiersAfter(tokens, modifiersAt, lists.count, bound);

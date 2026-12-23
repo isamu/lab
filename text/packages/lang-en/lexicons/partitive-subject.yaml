@@ -2,12 +2,29 @@
 # phrase that names one thing out of several. group opener: a word after which the phrase starts a clause as its
 # subject (after any other word, as in "Results of one of the tests show", the head is elsewhere). group subjunctive:
 # an opener after which a plain verb may be a subjunctive ("requires that one of the parties be present"), so only
-# "are" and "were" are counted there.
+# "are" and "were" are counted there. group share: a phrase that takes some out of several, so that a "these" after it
+# may stand alone as the subject of the verb that follows ("some of those had nothing to report").
 id: partitive-subject
 language: en
 entries:
   - { pattern: one of, group: head }
   - { pattern: each of, group: head }
+  - { pattern: some of, group: share }
+  - { pattern: most of, group: share }
+  - { pattern: many of, group: share }
+  - { pattern: few of, group: share }
+  - { pattern: several of, group: share }
+  - { pattern: all of, group: share }
+  - { pattern: any of, group: share }
+  - { pattern: none of, group: share }
+  - { pattern: both of, group: share }
+  - { pattern: either of, group: share }
+  - { pattern: neither of, group: share }
+  - { pattern: half of, group: share }
+  - { pattern: one of, group: share }
+  - { pattern: two of, group: share }
+  - { pattern: three of, group: share }
+  - { pattern: each of, group: share }
   - { pattern: if, group: opener }
   - { pattern: when, group: opener }
   - { pattern: whenever, group: opener }

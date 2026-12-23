@@ -280,6 +280,21 @@ describe("agreement-slip — 英語", () => {
     assert.deepEqual(findingsOf("Of these, flagged post counts rose."), []);
   });
 
+  it("some of の後ろの these は主語になれるので、続く過去形を修飾語と読まない", () => {
+    ["Some of those had nothing to report.", "None of these made sense.", "Two of those had progress to show.", "Few of these showed improvement."].forEach(
+      (text) => assert.deepEqual(findingsOf(text), [], text),
+    );
+  });
+
+  it("some of の後ろでも、形容詞を挟んだ単数の名詞は数える", () => {
+    assert.deepEqual(findingsOf("Some of these new version of the tool are slow."), ["1:9 these new version"]);
+  });
+
+  it("a thumbs up の thumbs は単数でも使う", () => {
+    assert.deepEqual(findingsOf("One got a thumbs up and nothing else."), []);
+    assert.deepEqual(findingsOf("He gave the plan a big thumbs down."), []);
+  });
+
   it("invalid: 限定詞と名詞の数の食い違い", () => {
     assert.deepEqual(findingsOf("We saw a changes in the log."), ["1:8 a changes"]);
     assert.deepEqual(findingsOf("An studies of this kind are rare."), ["1:1 An studies"]);
