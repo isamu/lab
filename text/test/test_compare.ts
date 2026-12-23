@@ -173,6 +173,9 @@ describe("the number that opens a range counts what its end counts", () => {
     [ja, "2〜3万円。", "2円〜3万円。", "number:2", "number:2円"],
     [en, "Wait 2-3 minutes and 4 hours.", "Wait 3 minutes and 2-4 hours.", "number:2", "number:2"],
     [en, "Wait 2 to 3 minutes.", "Wait 2 hours and 3 minutes.", "number:2", "number:2"],
+    [en, "Wait 2  through  3 minutes.", "Wait 2 hours and 3 minutes.", "number:2", "number:2"],
+    [en, "Wait 2-3 minutes.", "Wait 3 minutes at gate 2.", "number:2", "number:2"],
+    [ja, "2〜3万円。", "第20000。3万円。", "number:2", "number:20000"],
   ];
   lost.forEach(([adapter, before, after, dropped, added]) => {
     it(`${before} → ${after} loses it, both ways`, () => {
@@ -189,12 +192,23 @@ describe("the number that opens a range counts what its end counts", () => {
     [ja, "2〜3分。2〜4斤。", "2〜4斤。2分〜3分。"],
     [en, "Wait 2-3 minutes and 2-4 hours.", "Wait 2 minutes-3 minutes and 2-4 hours."],
     [en, "Wait 2-3 minutes.", "Wait 2 to 3 minutes."],
+    [en, "Wait 0.1-3 minutes.", "Wait 0.1 minutes to 3 minutes."],
   ];
   kept.forEach(([adapter, before, after]) => {
     it(`${before} → ${after} keeps it, both ways`, () => {
       assert.equal(compare(adapter, before, after).ok, true);
       assert.equal(compare(adapter, after, before).ok, true);
     });
+  });
+
+  it("the end of a range that is a time of day lends no unit", () => {
+    const keys = factsOf(ja, "a.md", "2〜3時30分。").atoms.map((atom) => atom.key);
+    assert.deepEqual(keys, ["03:30", "2 "]);
+  });
+
+  it("a long end is read whole", () => {
+    const keys = factsOf(ja, "a.md", "1〜1,000,000,000,000,000円。").atoms.map((atom) => atom.key);
+    assert.ok(keys.includes("1 円"), keys.join());
   });
 
   it("a year-month and a phone number are not ranges", () => {

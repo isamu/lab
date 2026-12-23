@@ -1,6 +1,6 @@
 import { preOrder } from "../tree-walk.ts";
 import type { Lexicon, StructureNode } from "../plugin.ts";
-import { unitKey } from "./tree-atoms.ts";
+import { unitKey, type TreeFacts } from "./tree-atoms.ts";
 
 /** A quantity as the language package read it: its value and unit. */
 type Quantity = { readonly value: number; readonly unit: string };
@@ -9,20 +9,19 @@ type Quantity = { readonly value: number; readonly unit: string };
 export type RangeStartReader = (written: string, end: number) => { readonly value: string; readonly unit: string } | undefined;
 
 const MARKS = ["〜", "～", "~", "-", "‐", "－", "–", "—"];
-const GAP = "[ \\t\\u3000]?";
+const GAP = "[ \\t\\u3000]*";
 const REGEXP_SPECIAL = /[.*+?^${}()|[\]\\]/gu;
-/** How much longer than the start the end of a range may be written. */
-const MAX_DIGITS = 16;
-const LEADING_NUMBER = /^[0-9０-９][0-9０-９,，.．]*/u;
+const LEADING_NUMBER = /[0-9０-９][0-9０-９,，.．]*/uy;
 
 /** The digits as one number: １，２００ and 1,200 are 1200. */
 export const numberOf = (written: string): number => Number(written.normalize("NFKC").replace(/,/gu, ""));
 
-const quantitiesByStart = (tree: StructureNode): ReadonlyMap<number, Quantity> =>
+/** Only the quantities compare counts as facts (taken): the 3時 of 3時30分 is part of a time. */
+const quantitiesByStart = (tree: StructureNode, taken: ReadonlySet<number>): ReadonlyMap<number, Quantity> =>
   new Map(
     preOrder(tree).flatMap((node): [number, Quantity][] => {
       const unit = node.kind === "quantity" ? unitKey(String(node.attrs["unit"] ?? "")) : "";
-      return unit === "" ? [] : [[node.span.start, { value: Number(node.attrs["value"]), unit }]];
+      return unit === "" || !taken.has(node.span.start) ? [] : [[node.span.start, { value: Number(node.attrs["value"]), unit }]];
     }),
   );
 
@@ -36,22 +35,30 @@ const connectorOf = (words: Lexicon): RegExp => {
  * the end.
  */
 const shared = (start: number, endWritten: number, end: number): number => {
-  const scaled = (start * end) / endWritten;
-  return Number.isFinite(scaled) && scaled <= end ? scaled : start;
+  const magnitude = end / endWritten;
+  return Number.isInteger(magnitude) && start * magnitude <= end ? start * magnitude : start;
+};
+
+const numberAt = (text: string, at: number): string | undefined => {
+  LEADING_NUMBER.lastIndex = at;
+  return LEADING_NUMBER.exec(text)?.[0];
 };
 
 /**
  * A range writes its unit once, after its end. The number that opens it counts the same thing, so it is the fact 2分,
- * not a bare 2 that any other 2 could stand for. words: the language's words that join two quantities (2 to 3 minutes).
+ * not a bare 2 that any other 2 could stand for. facts: what the structure reader
+ * found. words: the language's words that join two quantities (2 to 3 minutes).
  */
-export const rangeStarts = (text: string, tree: StructureNode | undefined, words: Lexicon): RangeStartReader => {
-  const quantities = tree === undefined ? new Map<number, Quantity>() : quantitiesByStart(tree);
+export const rangeStarts = (text: string, tree: StructureNode | undefined, facts: TreeFacts, words: Lexicon): RangeStartReader => {
+  const taken = new Set(facts.taken.map((span) => span.start));
+  const quantities = tree === undefined ? new Map<number, Quantity>() : quantitiesByStart(tree, taken);
   const connector = connectorOf(words);
   return (written, end) => {
     connector.lastIndex = end;
-    const at = end + (connector.exec(text)?.[0].length ?? 0);
-    const closing = at === end ? undefined : quantities.get(at);
-    const endWritten = LEADING_NUMBER.exec(text.slice(at, at + written.length + MAX_DIGITS))?.[0];
+    const joiner = connector.exec(text)?.[0];
+    const at = end + (joiner?.length ?? 0);
+    const closing = joiner === undefined ? undefined : quantities.get(at);
+    const endWritten = closing === undefined ? undefined : numberAt(text, at);
     if (closing === undefined || endWritten === undefined) return undefined;
     return { value: String(shared(numberOf(written), numberOf(endWritten), closing.value)), unit: closing.unit };
   };

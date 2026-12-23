@@ -45,12 +45,12 @@ const proseFacts = (input: ExtractInput, readers: Readers, tree: TreeFacts, time
   const seen = seenTextOf(facts.text, facts.unseen);
   const names = teamNames(seen.text, input.names).map((found) => wholeSpanOf(seen, found));
   const taken = [...tree.taken, ...times, ...marks, ...dates];
-  const rangeWords = input.doc.lexicons["quantity-range-word"] ?? [];
+  const rangeWords = ["range-connector", "quantity-range-word"].flatMap((id) => input.doc.lexicons[id] ?? []);
   return [
     ...atomsOf(dates, "date", text),
     ...atomsOf(marks, "footnote", text),
     ...atomsOf(names, "name", text),
-    ...bareNumbers(text, spanIndex([...taken, ...facts.listMarkers]), rangeStarts(facts.text, input.doc.structure, rangeWords)),
+    ...bareNumbers(text, spanIndex([...taken, ...facts.listMarkers]), rangeStarts(facts.text, input.doc.structure, tree, rangeWords)),
     ...quotations(text, facts.unseen),
     // "April" in a date and "Section" in a reference are read with them, not again as names.
     ...properNouns({ doc: input.doc, taken: spanIndex([...taken, ...names, ...facts.blanked]), lineOf, unseen: facts.unseen }),

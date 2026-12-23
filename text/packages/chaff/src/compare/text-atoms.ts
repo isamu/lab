@@ -57,7 +57,7 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, rangeStart: Rang
     if (coversOffset(taken, match.index)) return [];
     const written = { kind: "number", text: match[0], line: input.lineOf(match.index) } as const;
     const opening = rangeStart(match[0], match.index + match[0].length);
-    if (opening !== undefined) return [{ ...written, key: `${opening.value} ${opening.unit}`, value: opening.value }];
+    if (opening !== undefined) return [{ ...written, key: `${opening.value} ${opening.unit}`, value: opening.value, opensRange: true }];
     const value = String(numberOf(match[0]));
     return [{ ...written, key: `${value} `, unitless: true, value }];
   });

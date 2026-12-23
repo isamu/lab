@@ -57,19 +57,18 @@ const matchGroup = (before: readonly Atom[], after: readonly Atom[]): Comparison
 
 const unitQueue = (value: string | undefined, unitless: boolean): string => `${value ?? ""}\u0000${unitless ? "bare" : "unit"}`;
 
+const mayLackUnit = (atom: Atom): boolean => atom.kind === "number" && atom.opensRange !== true;
+
 /**
  * A number one side wrote with a unit the language package read (30 ＧＢ) and the other wrote so the unit was not read
  * (30GB) is one number in another form. Two different units (5 件, 5 人) stay a dropped and an added fact.
  */
 const pairUnits = (comparison: Comparison): Comparison => {
-  const addedNumbers = queuesOf(
-    comparison.added.filter((atom) => atom.kind === "number"),
-    (atom) => unitQueue(atom.value, atom.unitless === true),
-  );
+  const addedNumbers = queuesOf(comparison.added.filter(mayLackUnit), (atom) => unitQueue(atom.value, atom.unitless === true));
   const paired = new Set<Atom>();
   const reformed = comparison.dropped.flatMap((atom): Reformed[] => {
     // Two unitless numbers of one value share a key and were already paired; only the other side's kind can match.
-    const found = atom.kind === "number" ? takeFrom(addedNumbers, unitQueue(atom.value, atom.unitless !== true)) : undefined;
+    const found = mayLackUnit(atom) ? takeFrom(addedNumbers, unitQueue(atom.value, atom.unitless !== true)) : undefined;
     if (found === undefined) return [];
     paired.add(atom).add(found);
     return [{ before: atom, after: found }];
