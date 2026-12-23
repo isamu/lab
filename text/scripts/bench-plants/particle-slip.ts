@@ -1,5 +1,5 @@
 // Seeded particle slips for `yarn bench`: a noun of action between を and ができる, with no verb to take the object, and a
-// heading's について without its に, and a stray に before こと. Pure and deterministic.
+// heading's について without its に, a stray に before こと, and a dropped と before する. Pure and deterministic.
 import { isHeading, isProse, rewriteFirst, type Mutation, type Plant } from "../bench-text.ts";
 
 const VERB = "を確認する。";
@@ -35,8 +35,20 @@ const niKoto = (source: string): Plant | undefined =>
     (line) => line.replace(KOTO, STRAY),
   );
 
+const TO_SURU = "目標とする";
+const DROPPED_TO = "目標する";
+
+/** 「とする」の「と」を落とす。「二秒以内を目標とする」を「二秒以内を目標する」に。 */
+const toSuru = (source: string): Plant | undefined =>
+  rewriteFirst(
+    source,
+    (line) => isProse(line) && line.includes(TO_SURU),
+    (line) => line.replace(TO_SURU, DROPPED_TO),
+  );
+
 export const MUTATIONS: readonly Mutation[] = [
   { id: "particle-slip", rule: "particle-slip", languages: ["ja"], plant: woGaDekiru },
   { id: "particle-slip-tsuite", rule: "particle-slip", languages: ["ja"], plant: tsuiteHeading },
   { id: "particle-slip-ni-koto", rule: "particle-slip", languages: ["ja"], plant: niKoto },
+  { id: "particle-slip-to-suru", rule: "particle-slip", languages: ["ja"], plant: toSuru },
 ];

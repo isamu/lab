@@ -7,8 +7,13 @@ import { scopedSentencesOf } from "../scoped-sentences.ts";
  * wo-ga-dekiru: 「英語を会話ができる」。「を」で受けた語を受ける動詞が無い（英語の会話ができる / 英語を会話できる の混ざった跡）。
  * tsuite-heading: 見出しの「料金ついて」。「について」の「に」が抜けた。
  * ni-koto: 「重要であるにことに」。述語の終わりと「こと」のあいだに、余計な「に」がある。
+ * to-suru: 「問題されていない」。「とする」でしか「する」に付かない名詞の後ろで、「と」が抜けた。
  */
-export type ParticleSlip = { readonly variant: "wo-ga-dekiru" | "tsuite-heading" | "ni-koto"; readonly first: Token; readonly last: Token };
+export type ParticleSlip = {
+  readonly variant: "wo-ga-dekiru" | "tsuite-heading" | "ni-koto" | "to-suru";
+  readonly first: Token;
+  readonly last: Token;
+};
 
 /** 「〜ができる」「〜が可能」。できる は活用するので原形で、可能 は名詞なので書いた形で比べる。 */
 const ABLE_LEMMA = "できる";
@@ -95,7 +100,23 @@ const niKotoAt = (tokens: readonly Token[], at: number): ParticleSlip | undefine
   return { variant: "ni-koto", first, last: koto };
 };
 
-export const particleSlipsIn = (tokens: readonly Token[]): ParticleSlip[] => tokens.flatMap((_, at) => woGaDekiruAt(tokens, at) ?? niKotoAt(tokens, at) ?? []);
+/**
+ * 「と」か「に」を挟まないと「する」に付かない名詞。解析器はこれらを「する」の付く名詞と読まない。
+ * 「基本」「原則」は「基本しない」のように副詞として「する」の前に立つので入れない。
+ */
+const TO_SURU_NOUNS: ReadonlySet<string> = new Set(["問題", "対象", "前提", "目的", "目標", "中心"]);
+const SURU_LEMMA = "する";
+
+/** 「問題される」。見せる語は、すぐ後ろに付いた助動詞まで（問題され）。 */
+const toSuruAt = (tokens: readonly Token[], at: number): ParticleSlip | undefined => {
+  const [noun, suru, after] = [tokens[at], tokens[at + 1], tokens[at + 2]];
+  if (noun?.pos !== "NOUN" || !TO_SURU_NOUNS.has(noun.surface) || suru?.pos !== "VERB" || suru.lemma !== SURU_LEMMA || !touches(noun, suru)) return undefined;
+  const last = after?.pos === "AUX" && touches(suru, after) ? after : suru;
+  return { variant: "to-suru", first: noun, last };
+};
+
+export const particleSlipsIn = (tokens: readonly Token[]): ParticleSlip[] =>
+  tokens.flatMap((_, at) => woGaDekiruAt(tokens, at) ?? niKotoAt(tokens, at) ?? toSuruAt(tokens, at) ?? []);
 
 const spanOf = (slip: ParticleSlip): Span => ({ start: slip.first.span.start, end: slip.last.span.end });
 

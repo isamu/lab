@@ -11,8 +11,8 @@ name:
   en: Japanese particle slip
 
 why:
-  ja: 「英語を会話ができる」のように、「を」で受けた語を受ける動詞が無いまま「〜ができる」で終わる文は、「英語の会話ができる」と「英語を会話できる」の二つの書き方が混ざった跡です。読み手はつまずき、急いで書いた文書に見えます。見出しの「料金ついて」のように「について」の「に」が抜けた形と、「重要であるにことに」のように述語と「こと」のあいだに「に」が残った形も、打ち間違いです。品詞解析で形が一通りに決まる並びだけを数えます。
-  en: A Japanese sentence that marks an object with を and then ends in 〜ができる (英語を会話ができる) has no verb left to take the object. It mixes two ways of saying it (英語の会話ができる, 英語を会話できる), and the reader stumbles. A heading such as 料金ついて has dropped the に of について, and 重要であるにことに keeps a stray に before こと. Only sequences the morphological analyser reads one way are counted.
+  ja: 「英語を会話ができる」のように、「を」で受けた語を受ける動詞が無いまま「〜ができる」で終わる文は、「英語の会話ができる」と「英語を会話できる」の二つの書き方が混ざった跡です。読み手はつまずき、急いで書いた文書に見えます。見出しの「料金ついて」のように「について」の「に」が抜けた形、「重要であるにことに」のように述語と「こと」のあいだに「に」が残った形、「問題されていない」のように「問題とされて」の「と」が抜けた形も、打ち間違いです。品詞解析で形が一通りに決まる並びだけを数えます。
+  en: A Japanese sentence that marks an object with を and then ends in 〜ができる (英語を会話ができる) has no verb left to take the object. It mixes two ways of saying it (英語の会話ができる, 英語を会話できる), and the reader stumbles. A heading such as 料金ついて has dropped the に of について, 重要であるにことに keeps a stray に before こと, and 問題されていない has dropped the と of 問題とされていない. Only sequences the morphological analyser reads one way are counted.
 
 message:
   ja: 「{word}」で、「を」で受けた語を受ける動詞がありません
@@ -28,10 +28,13 @@ messages:
   ni-koto:
     ja: 「{word}」で、述語と「こと」のあいだに余計な「に」があります
     en: '"{word}" has a stray に between the predicate and こと'
+  to-suru:
+    ja: 「{word}」で、「する」の前の「と」（または「に」）が抜けています
+    en: '"{word}" drops the と (or に) before する'
 
 how_to_fix:
-  ja: 「を」を「の」にするか（英語の会話ができる）、「が」を消して動詞にしてください（英語を会話できる）。見出しの「料金ついて」は「料金について」に、「重要であるにことに」は「重要であることに」にしてください。
-  en: Change を to の (英語の会話ができる), or drop が so the noun becomes a verb (英語を会話できる). Write a heading 料金ついて as 料金について, and 重要であるにことに as 重要であることに.
+  ja: 「を」を「の」にするか（英語の会話ができる）、「が」を消して動詞にしてください（英語を会話できる）。見出しの「料金ついて」は「料金について」に、「重要であるにことに」は「重要であることに」に、「問題されていない」は「問題とされていない」にしてください。
+  en: Change を to の (英語の会話ができる), or drop が so the noun becomes a verb (英語を会話できる). Write a heading 料金ついて as 料金について, 重要であるにことに as 重要であることに, and 問題されていない as 問題とされていない.
 
 levels: { strict: error, normal: warning, relaxed: info }
 
@@ -50,5 +53,5 @@ example:
     after: 新しい担当者は英語の会話ができる。
 
 not_flagged:
-  ja: 「を」と「〜ができる」「〜が可能」のあいだが、動作を言う名詞（会話・確認）だけのときに限って見ます。動詞を挟んだ形（英語を話すことができる）、読点を挟んだ形（英語を、会話ができる人に）、鉤括弧で引いた言葉の中は見ません。「ついて」は、名詞のすぐ後ろに付き、見出しがそこで終わるか「ついての」と続くときだけ見ます。本文の文（色ついてきた）と、一字の名詞の後ろ（傷ついて・気ついて）は見ません。「にこと」は、動詞・助動詞・形容詞の終わりのすぐ後ろだけを見て、決まった言い回しの「言うに事欠いて」は見ません。
-  en: Only を followed directly by a noun of action (会話, 確認) and が with できる or 可能. A verb in between (英語を話すことができる), a comma in between, or words quoted in 「」 are not reported. ついて is reported only right after a noun in a heading that ends there or goes on with ついての; not in body text (色ついてきた), and not after a one-character noun (傷ついて). A stray に is reported only right after a verb, an auxiliary or an adjective, and never in the set phrase 言うに事欠いて.
+  ja: 「を」と「〜ができる」「〜が可能」のあいだが、動作を言う名詞（会話・確認）だけのときに限って見ます。動詞を挟んだ形（英語を話すことができる）、読点を挟んだ形（英語を、会話ができる人に）、鉤括弧で引いた言葉の中は見ません。「ついて」は、名詞のすぐ後ろに付き、見出しがそこで終わるか「ついての」と続くときだけ見ます。本文の文（色ついてきた）と、一字の名詞の後ろ（傷ついて・気ついて）は見ません。「にこと」は、動詞・助動詞・形容詞の終わりのすぐ後ろだけを見て、決まった言い回しの「言うに事欠いて」は見ません。「する」の前の「と」は、「とする」の形でしか「する」に付かない名詞（問題・対象・前提・目的・目標・中心）の後ろだけを見ます。「基本しない」「原則しない」のように副詞として立つ名詞は見ません。
+  en: Only を followed directly by a noun of action (会話, 確認) and が with できる or 可能. A verb in between (英語を話すことができる), a comma in between, or words quoted in 「」 are not reported. ついて is reported only right after a noun in a heading that ends there or goes on with ついての; not in body text (色ついてきた), and not after a one-character noun (傷ついて). A stray に is reported only right after a verb, an auxiliary or an adjective, and never in the set phrase 言うに事欠いて. A dropped と is reported only after a noun that takes する only as 〜とする (問題, 対象, 前提, 目的, 目標, 中心); not after a noun that also stands as an adverb (基本しない, 原則しない).
