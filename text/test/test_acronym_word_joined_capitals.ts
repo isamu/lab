@@ -14,7 +14,14 @@ const covered = (text: string): string[] => wordJoinedCapitalSpans(text, PREFIXE
 describe("wordJoinedCapitalSpans", () => {
   it("valid: a capitalised word joined by a hyphen to capitals that end the word", () => {
     assert.deepEqual(covered("### Deprecating Quaybase-QN"), ["Quaybase-QN"]);
-    assert.deepEqual(covered("Harbour-WS, Quaybase-QN and others use it."), ["Harbour-WS", "Quaybase-QN"]);
+    assert.deepEqual(covered("They use Harbour-WS, Quaybase-QN, and others."), ["Harbour-WS", "Quaybase-QN"]);
+  });
+
+  it("invalid: before a noun the two parts qualify it, and make no name of their own", () => {
+    assert.deepEqual(covered("The count uses the Reedcount-QPV method."), []);
+    assert.deepEqual(covered("the Lerwick-QPV\nagreement and Harbour-WS Tools"), []);
+    assert.deepEqual(covered("Read Harbour-WS\n\nThe crew signs."), ["Harbour-WS"]);
+    assert.deepEqual(covered("###Retiring Quaybase-QN\nThe crew signs."), ["Quaybase-QN"]);
   });
 
   it("invalid: a prefix, a short word, capitals going on with a hyphen or letters, lower-case word, capitals first", () => {
@@ -29,7 +36,11 @@ describe("wordJoinedCapitalSpans", () => {
 
 describe("undefined-acronym: capitals after a capitalised word", () => {
   it("valid: the capitals of a product's name are not reported; other letters are", () => {
-    assert.deepEqual(reportedAcronyms(en, "# Projects\n\nWe retire Quaybase-QN this year. The LRK desk agrees.\n"), ["LRK"]);
+    assert.deepEqual(reportedAcronyms(en, "# Projects\n\nWe retire Quaybase-QN. The LRK desk agrees.\n"), ["LRK"]);
+  });
+
+  it("invalid: capitals joined to a word before a noun are reported", () => {
+    assert.deepEqual(reportedAcronyms(en, "# Votes\n\nThe clerk counts with the Reedcount-QPV method.\n"), ["QPV"]);
   });
 
   it("invalid: capitals after a prefix, and the same capitals alone, are reported", () => {
