@@ -21,6 +21,7 @@ describe("wordJoinedCapitalSpans", () => {
     assert.deepEqual(covered("The count uses the Reedcount-QPV method."), []);
     assert.deepEqual(covered("the Lerwick-QPV\nagreement and Harbour-WS Tools"), []);
     assert.deepEqual(covered("Read Harbour-WS\n\nThe crew signs."), ["Harbour-WS"]);
+    assert.deepEqual(covered("###Retiring Quaybase-QN\nThe crew signs."), ["Quaybase-QN"]);
   });
 
   it("invalid: a prefix, a short word, capitals going on with a hyphen or letters, lower-case word, capitals first", () => {

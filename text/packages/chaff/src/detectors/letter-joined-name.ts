@@ -32,9 +32,10 @@ export const capitalJoinedNameSpans = (text: string): Span[] =>
  * 頭だけ大文字の語に - で大文字を繋いだ名前（Quaybase-QN、Harbour-WS）。前の語が名前を作るので、後ろの大文字は展開を待つ略語ではない。
  * 前の語が接頭辞（Non-GAAP、Pre-IPO）なら名前ではなく、後ろの大文字は略語のまま。大文字がさらに続く形（Harbour-WS-2）も外さない。
  * 後ろに語が続けば、二つの部品がその名詞を修飾する書き方（the Reedcount-QPV method、the Lerwick-QPV agreement）で、大文字は略語のまま数える。
+ * 行の終わりの後ろの大文字は、次の行の始まりで、続きの語ではない。
  */
 const WORD_JOINED_CAPITALS = new RegExp(
-  String.raw`(?<![${SPACED_WORD_CHAR}.-])(?<word>\p{Lu}\p{Ll}{2,})-[A-Z]{2,6}(?![${SPACED_WORD_CHAR}-]|\.[A-Za-z0-9]|[ \t]*\r?\n?[ \t]*(?<=\s)\p{L})`,
+  String.raw`(?<![${SPACED_WORD_CHAR}.-])(?<word>\p{Lu}\p{Ll}{2,})-[A-Z]{2,6}(?![${SPACED_WORD_CHAR}-]|\.[A-Za-z0-9]|[ \t]+\p{L}|[ \t]*\r?\n[ \t]*\p{Ll})`,
   "gu",
 );
 
