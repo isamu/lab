@@ -7,6 +7,7 @@ import { modalVerbAt } from "./agreement-modal.ts";
 import { auxiliaryFormAt, auxiliaryListsOf, type AuxiliaryLists } from "./agreement-auxiliary.ts";
 import { quantityListsOf, quantityOfAt, type QuantityLists } from "./agreement-quantity.ts";
 import { pluralSubjectVerbAt, subjectListsOf, type SubjectLists } from "./agreement-subject.ts";
+import { subjectCommaAt } from "./agreement-comma.ts";
 
 /**
  * 語の形が合っていない（a significant changes / one of the most important feature / Your can check）。
@@ -47,7 +48,8 @@ export type AgreementLists = {
 };
 
 export type Slip = {
-  readonly variant: "number" | "possessive" | "determiner" | "conjunct" | "modal" | "partitive" | "able" | "perfect" | "auxiliary" | "quantity" | "subject";
+  readonly variant:
+    "number" | "possessive" | "determiner" | "conjunct" | "modal" | "partitive" | "able" | "perfect" | "auxiliary" | "quantity" | "subject" | "comma";
   readonly first: Token;
   readonly last: Token;
   readonly word: string;
@@ -306,6 +308,12 @@ const subjectSlipAt = (source: string, tokens: readonly Token[], at: number, lis
   return first === undefined || last === undefined ? undefined : slipOf("subject", source, first, last);
 };
 
+const commaSlipAt = (source: string, tokens: readonly Token[], at: number): Slip | undefined => {
+  const [head, modal] = [tokens[at - 1], tokens[at + 1]];
+  if (subjectCommaAt(tokens, at) === undefined || head === undefined || modal === undefined) return undefined;
+  return slipOf("comma", source, head, modal);
+};
+
 export const agreementIn = (source: string, tokens: readonly Token[], lists: AgreementLists): Slip[] =>
   tokens.flatMap((_, at) => {
     const slip =
@@ -319,7 +327,8 @@ export const agreementIn = (source: string, tokens: readonly Token[], lists: Agr
       ableSlipAt(source, tokens, at) ??
       auxiliarySlipAt(source, tokens, at, lists) ??
       quantitySlipAt(source, tokens, at, lists) ??
-      subjectSlipAt(source, tokens, at, lists);
+      subjectSlipAt(source, tokens, at, lists) ??
+      commaSlipAt(source, tokens, at);
     return slip === undefined ? [] : [slip];
   });
 
