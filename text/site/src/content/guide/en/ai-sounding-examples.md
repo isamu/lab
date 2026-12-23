@@ -402,9 +402,8 @@ Last, `chaff compare` checks that no fact was lost:
 $ npx chaffjs compare ai.md rewritten.md
 ai.md → rewritten.md
 
-✗ 3 facts dropped (in ai.md, not in rewritten.md)
+✗ 2 facts dropped (in ai.md, not in rewritten.md)
   name: CI  (ai.md:22)
-  name: Workflow  (ai.md:34)
   heading: Conclusion  (ai.md:43)
 
 i 4 facts written another way
@@ -414,7 +413,7 @@ i 4 facts written another way
   heading: The Solution → The fix  (line 29 → line 15)
 
 Facts checked: 26 → 23: numbers 2→2, dates 0→0, times 1→1, URLs 0→0, code 6→6, names 11→9, quotations 0→0, headings 6→5, references 0→0, footnotes 0→0
-3 facts dropped, 0 facts added
+2 facts dropped, 0 facts added
 ```
 
 None of the three is a fact the rewrite lost, so none was restored.
