@@ -3,6 +3,7 @@ import { isPartOfAddress } from "./address-word.ts";
 import { isPartOfLongerWord } from "./doubled-word.ts";
 import { ableWithoutToAt } from "./agreement-able.ts";
 import { partitiveListsOf, partitiveVerbAt, type PartitiveLists } from "./agreement-partitive.ts";
+import { beforeCounted, COMPOUND_TOKENS, compoundLengthAt, numberCompoundAt } from "./agreement-compound.ts";
 import { modalVerbAt } from "./agreement-modal.ts";
 import { auxiliaryFormAt, auxiliaryListsOf, type AuxiliaryLists } from "./agreement-auxiliary.ts";
 import { quantityListsOf, quantityOfAt, type QuantityLists } from "./agreement-quantity.ts";
@@ -171,21 +172,32 @@ const AFTER_MODIFIER = new Set(["ADJ", "NUM"]);
 const isLetterName = (tokens: readonly Token[], at: number, determiner: Determiner): boolean =>
   isArticle(determiner.head) && determiner.head.surface.length === 1 && AFTER_MODIFIER.has(tokens[at - 1]?.pos ?? "");
 
+/** 数の複合の修飾語（3-phase）の中は詰めて書き、ほかの語のあいだは空白。 */
+const isSpacedPhrase = (source: string, tokens: readonly Token[], at: number, opened: number, nounAt: number): boolean => {
+  const compound = numberCompoundAt(tokens, opened);
+  const parts = compound ? [tokens.slice(at, opened + 1), tokens.slice(opened + COMPOUND_TOKENS - 1, nounAt + 1)] : [tokens.slice(at, nounAt + 1)];
+  return parts.every((part) => joinedBySpace(source, part));
+};
+
+const endsAfterNoun = (tokens: readonly Token[], opened: number, nounAt: number, finite: ReadonlySet<string>): boolean =>
+  endsNounPhrase(tokens[nounAt + 1], finite) || (numberCompoundAt(tokens, opened) && beforeCounted(tokens, nounAt + 1));
+
 const numberSlipAt = (source: string, tokens: readonly Token[], at: number, lists: AgreementLists): Slip | undefined => {
   const determiner = determinerAt(tokens, at, lists);
   if (determiner === undefined || isNamePart(tokens, at) || isLetterName(tokens, at, determiner)) return undefined;
   const bound = standsAlone(determiner) && followsPreposition(tokens, at, lists.prepositions);
-  const modifiers = modifiersAfter(tokens, at + determiner.length, lists.count, bound);
+  const opened = at + determiner.length;
+  const modifiersAt = opened + compoundLengthAt(tokens, opened);
+  const modifiers = modifiersAfter(tokens, modifiersAt, lists.count, bound);
   if (modifiers === undefined || !readsAsDeterminer(determiner, modifiers, bound)) return undefined;
-  const nounAt = at + determiner.length + modifiers.length;
+  const nounAt = modifiersAt + modifiers.length;
   const noun = tokens[nounAt];
   if (!isCommonNoun(noun) || !hasOneNumber(noun, lists.invariant) || isPlural(noun) === determiner.plural) return undefined;
   // A file name or a path (a quotes.json, a docs/ folder) is spelled as it must be, not counted.
   if (isPartOfAddress(source, noun.span.start, noun.span.end)) return undefined;
   if (mayBeVerb(determiner, modifiers, noun, tokens[nounAt + 1], lists.finite, bound)) return undefined;
-  const span = tokens.slice(at, nounAt + 1);
-  if (!endsNounPhrase(tokens[nounAt + 1], lists.finite) || !joinedBySpace(source, span) || isPartOfLongerWord(source, determiner.head, noun)) return undefined;
-  return slipOf("number", source, determiner.head, noun);
+  if (!endsAfterNoun(tokens, opened, nounAt, lists.finite) || !isSpacedPhrase(source, tokens, at, opened, nounAt)) return undefined;
+  return isPartOfLongerWord(source, determiner.head, noun) ? undefined : slipOf("number", source, determiner.head, noun);
 };
 
 const isBaseVerb = (token: Token | undefined): boolean => token?.pos === "VERB" && token.features?.["VerbForm"] === undefined;
