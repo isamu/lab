@@ -9,20 +9,25 @@ languages: [ja, en]
 severity: warning
 
 name:
-  ja: 電話番号の数字の入れ違い
-  en: Phone number with two digits swapped
+  ja: 電話番号の数字の入れ違いと区切り方の違い
+  en: Phone number with digits swapped or grouped another way
 
 why:
-  ja: 問合せ先の電話番号は、本文の上と下、申込先と問合せ先のように何度も書かれます。一か所だけ「0120-123-456」が「0120-123-465」になっていると、読み手はどちらが正しいか分からず、間違った方にかけることもあります。隣り合う二つの数字の入れ違いは、打ち間違いで最も多い形です。「電話」「TEL」のような同じ種類の語の後ろに書いた番号どうしを比べ、隣り合う二つの数字だけが入れ違った番号を指します。
-  en: 'A contact number is written more than once: at the top and the bottom, under "How to apply" and under "Contact". When one place reads 0120-123-465 for 0120-123-456, the reader cannot tell which is right and may call the wrong one. Two neighbouring digits swapped is the commonest slip in typing a number. chaff compares the numbers written after labels of the same kind (Phone, Tel, call) and reports one that is another with two neighbouring digits swapped.'
+  ja: 問合せ先の電話番号は、本文の上と下、申込先と問合せ先のように何度も書かれます。一か所だけ「0120-123-456」が「0120-123-465」になっていると、読み手はどちらが正しいか分からず、間違った方にかけることもあります。隣り合う二つの数字の入れ違いは、打ち間違いで最も多い形です。「電話」「TEL」のような同じ種類の語の後ろに書いた番号どうしを比べ、隣り合う二つの数字だけが入れ違った番号を指します。同じ番号を「045-123-4567」と「045 123-4567」のように別の区切り方で書いた所も、少ない方を指します。読み手は同じ番号かどうかを、数字を一つずつ照らして確かめることになります。
+  en: 'A contact number is written more than once: at the top and the bottom, under "How to apply" and under "Contact". When one place reads 0120-123-465 for 0120-123-456, the reader cannot tell which is right and may call the wrong one. Two neighbouring digits swapped is the commonest slip in typing a number. chaff compares the numbers written after labels of the same kind (Phone, Tel, call) and reports one that is another with two neighbouring digits swapped. It also reports the same number with its digits grouped by other marks (045-123-4567 and 045 123-4567), the less used way: the reader has to compare the digits one by one to see that it is one number.'
 
 message:
   ja: 電話番号「{written}」は、「{other}」の隣り合う数字が入れ違っています
   en: "The phone number {written} is {other} with two neighbouring digits swapped"
 
+messages:
+  format:
+    ja: 電話番号「{written}」は、ほかの所では「{other}」と区切っています
+    en: "The phone number {written} is grouped as {other} elsewhere"
+
 how_to_fix:
-  ja: 正しい番号を確かめて、もう一方を直してください。
-  en: Check which number is right and correct the other.
+  ja: 正しい番号を確かめて、もう一方を直してください。区切り方の違いなら、どちらかに揃えてください。
+  en: Check which number is right and correct the other. If only the grouping differs, use one way throughout.
 
 levels: { strict: error, normal: warning, relaxed: warning }
 
@@ -33,8 +38,8 @@ off_for:
 
 group: facts
 summary:
-  ja: 同じ文書で、電話番号の隣り合う数字が一か所だけ入れ違っている所（0120-123-456 と 0120-123-465）
-  en: A phone number written elsewhere with two digits swapped
+  ja: 電話番号の隣り合う数字の入れ違い（0120-123-456 と 0120-123-465）と、区切り方の違い
+  en: A phone number written elsewhere with two digits swapped, or grouped another way
 example:
   ja:
     before: |
@@ -64,5 +69,5 @@ example:
       Contact, phone: 0120-123-456
 
 not_flagged:
-  ja: 番号と同じ行で、前に「電話」「TEL」「お問合せ」のような語か、「お客様窓口」「サポートセンター」のような窓口の名前がある番号だけを読みます（「FAX窓口」の番号はFAXの番号）。「受付番号」の後ろの数字、語の無い数字の並び、種類の違う番号（電話とFAX）、数字が一つだけ違う番号（代表と直通、本店と支店の番号はよくそうなります）、離れた数字の入れ違いは指しません。数字が9桁から13桁で、ハイフンか括弧で区切ったものだけを番号と見ます。
-  en: "Only numbers with a label (phone, tel, call) or a desk's name (Recall Line, Customer Care, Help Desk) before them on their line are read, also when at, on or us joins the label to the number (call us on, our recall line at); a fax line's number is a fax number. Unlabelled runs of digits, numbers of different kinds (a phone and a fax number), numbers that differ in one digit (a main line and a direct line often do) and swaps of digits that are not neighbours are not reported. A number is 9 to 13 digits, grouped by hyphens or brackets."
+  ja: 番号と同じ行で、前に「電話」「TEL」「お問合せ」のような語か、「お客様窓口」「サポートセンター」のような窓口の名前がある番号だけを読みます（「FAX窓口」の番号はFAXの番号）。「受付番号」の後ろの数字、語の無い数字の並び、種類の違う番号（電話とFAX）、数字が一つだけ違う番号（代表と直通、本店と支店の番号はよくそうなります）、離れた数字の入れ違いは指しません。数字が9桁から13桁で、ハイフンか括弧で区切ったものだけを番号と見ます。区切り方は、どこか一か所で語の後ろに書いた番号について、文書の全体で比べます。数字を続けて書いた形（リンクの中の番号）、国番号の付いた形、全角と半角の違い、括弧の後ろの空白は、区切り方の違いに数えません。
+  en: "Only numbers with a label (phone, tel, call) or a desk's name (Recall Line, Customer Care, Help Desk) before them on their line are read, also when at, on or us joins the label to the number (call us on, our recall line at); a fax line's number is a fax number. Unlabelled runs of digits, numbers of different kinds (a phone and a fax number), numbers that differ in one digit (a main line and a direct line often do) and swaps of digits that are not neighbours are not reported. A number is 9 to 13 digits, grouped by hyphens or brackets. Grouping is compared over the whole document for a number that has a label in one place at least; digits run together (as in a link), a number with its country code, the width of a mark and a space after a bracket are not counted as another grouping."

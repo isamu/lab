@@ -260,7 +260,7 @@ A date and its weekday, dates out of order, a total and its items: disagreements
 | [A period other than the one the title reports](period-label-conflict.md) (`period-label-conflict`) | Not the title's period: Q3 in a Q2 release, tax year 2025 in a 2026 statement |
 | [An amount that is not the stated number of payments](period-multiple-mismatch.md) (`period-multiple-mismatch`) | An amount said to be 12 monthly payments that is not 12 times the monthly one |
 | [A part of a period that is longer than the period](period-part-exceeds-whole.md) (`period-part-exceeds-whole`) | A part of a period longer than the whole: 18 months within a 12-month warranty |
-| [Phone number with two digits swapped](phone-number-variant.md) (`phone-number-variant`) | A phone number written elsewhere with two digits swapped |
+| [Phone number with digits swapped or grouped another way](phone-number-variant.md) (`phone-number-variant`) | A phone number written elsewhere with two digits swapped, or grouped another way |
 | [An amount per use times the uses that goes over the stated maximum](product-exceeds-maximum.md) (`product-exceeds-maximum`) | An amount per use times the uses per period that is over that period's maximum |
 | [A measured range whose upper end is below its lower end](quantity-range-reversed.md) (`quantity-range-reversed`) | A measured range that ends lower than it starts, such as "-10 to -40 °C" |
 | [A quotation given to a speaker with no name](quote-unnamed-speaker.md) (`quote-unnamed-speaker`) | A quotation given to a speaker named only by a role ("…," said an analyst) |

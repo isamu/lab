@@ -102,6 +102,23 @@ describe("phone-number-variant", () => {
     assert.deepEqual(found(en1("Support ticket at 1234-5678-90", "", "Support ticket at 1234-5678-09"), en), []);
   });
 
+  it("reports the less used grouping of one number, with a label or on a line of its own", () => {
+    const en1 = (...lines: string[]): string => ["# Notice", "", ...lines, ""].join("\n");
+    assert.deepEqual(found(en1("To book, call 045-123-4567.", "", "## Phone", "", "045 123-4567"), en), [7]);
+    assert.deepEqual(found(en1("Phone: (555) 123-4567", "", "Phone: 555-123-4567", "", "Phone: 555-123-4567"), en), [3]);
+    assert.deepEqual(found(doc("電話：045-123-4567", "", "電話：045（123）4567"), ja), [5]);
+  });
+
+  it("does not report the same grouping, a country code, run-together digits, an id, or a mark of another width", () => {
+    const en1 = (...lines: string[]): string => ["# Notice", "", ...lines, ""].join("\n");
+    assert.deepEqual(found(en1("Phone: 045-123-4567", "", "[045-123-4567](tel:0451234567)", "", "0451234567"), en), []);
+    assert.deepEqual(found(en1("Phone: 45-123-4567", "", "From abroad, call +81 45 123 4567."), en), []);
+    assert.deepEqual(found(en1("Phone: (555) 123-4567", "", "Phone: (555)123-4567"), en), []);
+    assert.deepEqual(found(en1("Order 045-123-4567", "", "Order 045 123 4567"), en), []);
+    assert.deepEqual(found(doc("電話：03（1234）5678", "", "電話：03(1234)5678"), ja), []);
+    assert.deepEqual(found(doc("お客様窓口（0120-123-456）へ。", "", "お客様窓口：0120-123-456"), ja), []);
+  });
+
   it("does not run in literature", () => {
     assert.deepEqual(found(doc("電話：0120-123-456", "", "電話：0120-123-465"), ja, "literature/fiction"), []);
   });

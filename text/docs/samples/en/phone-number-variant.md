@@ -33,12 +33,12 @@ recall.md   business/press-release · English   genre from --genre
 
     1-800-555-0174, open every day from 8 AM to 8 PM Eastern Time.
 
-  ⚠  Phone number with two digits swapped
+  ⚠  Phone number with digits swapped or grouped another way
 
      The phone number 1-800-555-0174 is 1-800-555-0147 with two neighbouring digits swapped
-     A contact number is written more than once: at the top and the bottom, under "How to apply" and under "Contact". When one place reads 0120-123-465 for 0120-123-456, the reader cannot tell which is right and may call the wrong one. Two neighbouring digits swapped is the commonest slip in typing a number. chaff compares the numbers written after labels of the same kind (Phone, Tel, call) and reports one that is another with two neighbouring digits swapped.
+     A contact number is written more than once: at the top and the bottom, under "How to apply" and under "Contact". When one place reads 0120-123-465 for 0120-123-456, the reader cannot tell which is right and may call the wrong one. Two neighbouring digits swapped is the commonest slip in typing a number. chaff compares the numbers written after labels of the same kind (Phone, Tel, call) and reports one that is another with two neighbouring digits swapped. It also reports the same number with its digits grouped by other marks (045-123-4567 and 045 123-4567), the less used way: the reader has to compare the digits one by one to see that it is one number.
 
-     → Check which number is right and correct the other.
+     → Check which number is right and correct the other. If only the grouping differs, use one way throughout.
 
      Relax this rule:  npx chaffjs relax phone-number-variant
 
@@ -92,11 +92,11 @@ A slip in an email or postal address is the job of `contact-variant`.
 ```text chaff-explain
 $ npx chaffjs explain phone-number-variant --genre business/press-release
 
-  Phone number with two digits swapped   (phone-number-variant)
+  Phone number with digits swapped or grouped another way   (phone-number-variant)
 
-  A contact number is written more than once: at the top and the bottom, under "How to apply" and under "Contact". When one place reads 0120-123-465 for 0120-123-456, the reader cannot tell which is right and may call the wrong one. Two neighbouring digits swapped is the commonest slip in typing a number. chaff compares the numbers written after labels of the same kind (Phone, Tel, call) and reports one that is another with two neighbouring digits swapped.
+  A contact number is written more than once: at the top and the bottom, under "How to apply" and under "Contact". When one place reads 0120-123-465 for 0120-123-456, the reader cannot tell which is right and may call the wrong one. Two neighbouring digits swapped is the commonest slip in typing a number. chaff compares the numbers written after labels of the same kind (Phone, Tel, call) and reports one that is another with two neighbouring digits swapped. It also reports the same number with its digits grouped by other marks (045-123-4567 and 045 123-4567), the less used way: the reader has to compare the digits one by one to see that it is one number.
 
-  How to fix: Check which number is right and correct the other.
+  How to fix: Check which number is right and correct the other. If only the grouping differs, use one way throughout.
 
   Levels (there is no limit to count to; a level sets how a finding is marked):
     strict   error
