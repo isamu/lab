@@ -16,6 +16,17 @@ describe("shortNameAcronyms", () => {
     assert.deepEqual(shortened("The HL Office opens. The Harbour Lerwick Office closes."), ["HL"]);
   });
 
+  it("valid: a small word of the name in lower case gives its letter (Harbour of Quays for HOQ)", () => {
+    assert.deepEqual(shortened('Harbour of Quays Media Group, LLC (the "HOQ Media Company")'), ["HOQ"]);
+    assert.deepEqual(shortened("The Port and Harbour Board met. The PAH Board agreed."), ["PAH"]);
+  });
+
+  it("invalid: a small word the letters skip, a lower-case word that is not a small word, a small word first", () => {
+    assert.deepEqual(shortened("Harbour of Quays Media Group. The HQ Media Company."), []);
+    assert.deepEqual(shortened("Harbour old Quays Media Group. The HOQ Media Company."), []);
+    assert.deepEqual(shortened("of Harbour Quays Media Group. The OHQ Media Company."), []);
+  });
+
   it("invalid: no full name, a full name with other initials or another last word, letters alone, empty text", () => {
     assert.deepEqual(shortened("The QP Village map is new."), []);
     assert.deepEqual(shortened("The quay port village. The QP Village map."), []);
@@ -34,6 +45,11 @@ describe("undefined-acronym: a name shortened by its letters", () => {
 
   it("invalid: without the full name the letters are reported", () => {
     assert.deepEqual(reportedAcronyms(en, "# Tools\n\nThe QP Village map shows the SRE desk.\n"), ["QP", "SRE"]);
+  });
+
+  it("valid: letters whose name holds a small word, in the bracket that defines the short name", () => {
+    const source = '# Licence\n\nThe licence is with Harbour of Quays Media Group, LLC (the "HOQ Media Company"). HOQ Media signs with the SRE desk.\n';
+    assert.deepEqual(reportedAcronyms(en, source), ["SRE"]);
   });
 
   it("valid: in a Japanese document as well", () => {

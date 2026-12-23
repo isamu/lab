@@ -17,8 +17,8 @@ export const mentionsAbbreviation = (sentence: string, mentions: readonly string
 
 /** A word with its hyphened parts (medium-sized), which gives one letter in "small and medium-sized enterprises" → SME. */
 const COMPOUND_WORD = /[A-Za-z]{2,}(?:-[A-Za-z]+)*/gu;
-/** Small words a name holds without an initial ("small and medium-sized enterprises"); "date of birth" (DOB) keeps them. */
-const JOINERS: ReadonlySet<string> = new Set(["of", "and", "the", "for", "on", "in", "to"]);
+/** Small words a name writes in lower case: "small and medium-sized enterprises" skips them, "date of birth" (DOB) keeps them. */
+export const JOINERS: ReadonlySet<string> = new Set(["of", "and", "the", "for", "on", "in", "to"]);
 
 const initialsRunFrom = (words: readonly string[], letters: string): boolean =>
   words.some(
