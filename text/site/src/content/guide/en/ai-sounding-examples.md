@@ -416,12 +416,11 @@ Facts checked: 26 → 23: numbers 2→2, dates 0→0, times 1→1, URLs 0→0, c
 2 facts dropped, 0 facts added
 ```
 
-None of the three is a fact the rewrite lost, so none was restored.
+Neither is a fact the rewrite lost, so neither was restored.
 
 | Dropped | Why it stays out |
 | --- | --- |
 | name "CI" | The opening sentence that said "on CI" a third time was cut; the other two mentions remain |
-| name "Workflow" | A bold list label read as a name; the sentence now says "the workflow sets" |
 | heading "Conclusion" | The section went with its stock closing |
 
 This rewrite barely moved the outline: `npx chaffjs outline ai.md rewritten.md` shows six headings becoming five.
