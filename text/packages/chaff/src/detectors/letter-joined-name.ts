@@ -27,3 +27,20 @@ const CAPITAL_JOINED_NAME = new RegExp(
 /** 文の中の、大文字の語を頭だけ大文字の語に繋いだ名前の範囲。 */
 export const capitalJoinedNameSpans = (text: string): Span[] =>
   [...text.matchAll(CAPITAL_JOINED_NAME)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
+
+/**
+ * 頭だけ大文字の語に - で大文字を繋いだ名前（Quaybase-QN、Harbour-WS）。前の語が名前を作るので、後ろの大文字は展開を待つ略語ではない。
+ * 前の語が接頭辞（Non-GAAP、Pre-IPO）なら名前ではなく、後ろの大文字は略語のまま。大文字がさらに続く形（Harbour-WS-2）も外さない。
+ */
+const WORD_JOINED_CAPITALS = new RegExp(
+  String.raw`(?<![${SPACED_WORD_CHAR}.-])(?<word>\p{Lu}\p{Ll}{2,})-[A-Z]{2,6}(?![${SPACED_WORD_CHAR}-]|\.[A-Za-z0-9])`,
+  "gu",
+);
+
+/** 文の中の、頭だけ大文字の語に大文字を繋いだ名前の範囲。prefixes は名前を作らない接頭辞（non、pre）。 */
+export const wordJoinedCapitalSpans = (text: string, prefixes: readonly string[]): Span[] => {
+  const prefix = new Set(prefixes.map((word) => word.toLowerCase()));
+  return [...text.matchAll(WORD_JOINED_CAPITALS)]
+    .filter((match) => !prefix.has((match.groups?.["word"] ?? "").toLowerCase()))
+    .map((match) => ({ start: match.index, end: match.index + match[0].length }));
+};
