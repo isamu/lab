@@ -7,9 +7,10 @@ import { modalVerbAt } from "./agreement-modal.ts";
 import { auxiliaryFormAt, auxiliaryListsOf, type AuxiliaryLists } from "./agreement-auxiliary.ts";
 import { quantityListsOf, quantityOfAt, type QuantityLists } from "./agreement-quantity.ts";
 import { pluralSubjectVerbAt, subjectListsOf, type SubjectLists } from "./agreement-subject.ts";
-import { subjectCommaAt } from "./agreement-comma.ts";
-import { laterThanListsOf, laterThanOfAt, type LaterThanLists } from "./agreement-later-than.ts";
-import { articlePhraseAt, articlePhrasesOf, type ArticlePhrase } from "./agreement-article.ts";
+import { laterThanListsOf, type LaterThanLists } from "./agreement-later-than.ts";
+import { articlePhrasesOf, type ArticlePhrase } from "./agreement-article.ts";
+import { joinedBySpace, slipOf, type Slip, type SlipFinder } from "./agreement-slip-shape.ts";
+import { phraseSlipFinders } from "./agreement-slip-phrase.ts";
 
 /**
  * 語の形が合っていない（a significant changes / one of the most important feature / Your can check）。
@@ -53,29 +54,6 @@ export type AgreementLists = {
   readonly article?: readonly ArticlePhrase[];
 };
 
-export type Slip = {
-  readonly variant:
-    | "number"
-    | "possessive"
-    | "determiner"
-    | "conjunct"
-    | "modal"
-    | "partitive"
-    | "able"
-    | "perfect"
-    | "auxiliary"
-    | "quantity"
-    | "subject"
-    | "article"
-    | "deadline"
-    | "comma";
-  readonly first: Token;
-  readonly last: Token;
-  readonly word: string;
-  readonly verb?: string;
-};
-
-const SPACE_ONLY = /^\s+$/u;
 const UPPER_START = /^\p{Lu}/u;
 const LETTER = /\p{L}/u;
 const LOWER = /\p{Ll}/u;
@@ -113,10 +91,6 @@ const phraseAt = (tokens: readonly Token[], at: number, phrases: Lexicon): numbe
   const matched = phrases.map(wordsOf).find((words) => words.every((word, k) => tokens[at + k]?.surface.toLowerCase() === word));
   return matched?.length ?? 0;
 };
-
-/** first から last まで、語のあいだが空白だけ。コードの印やリンクを挟めば別々の語。 */
-const joinedBySpace = (source: string, tokens: readonly Token[]): boolean =>
-  tokens.slice(1).every((token, k) => SPACE_ONLY.test(source.slice(tokens[k]?.span.end ?? token.span.start, token.span.start)));
 
 const opensSentence = (tokens: readonly Token[], at: number): boolean => !tokens.slice(0, at).some((token) => LETTER.test(token.surface));
 
@@ -213,13 +187,6 @@ const numberSlipAt = (source: string, tokens: readonly Token[], at: number, list
   if (!endsNounPhrase(tokens[nounAt + 1], lists.finite) || !joinedBySpace(source, span) || isPartOfLongerWord(source, determiner.head, noun)) return undefined;
   return slipOf("number", source, determiner.head, noun);
 };
-
-const slipOf = (variant: Slip["variant"], source: string, first: Token, last: Token): Slip => ({
-  variant,
-  first,
-  last,
-  word: source.slice(first.span.start, last.span.end).replace(/\s+/gu, " "),
-});
 
 const isBaseVerb = (token: Token | undefined): boolean => token?.pos === "VERB" && token.features?.["VerbForm"] === undefined;
 
@@ -327,46 +294,25 @@ const subjectSlipAt = (source: string, tokens: readonly Token[], at: number, lis
   return first === undefined || last === undefined ? undefined : slipOf("subject", source, first, last);
 };
 
-const articleSlipAt = (source: string, tokens: readonly Token[], at: number, lists: AgreementLists): Slip | undefined => {
-  const found = lists.article === undefined ? undefined : articlePhraseAt(tokens, at, lists.article);
-  const span = found === undefined ? [] : tokens.slice(at, found.last + 2);
-  const [first, last] = [span[0], span.at(-2)];
-  if (found === undefined || first === undefined || last === undefined || !joinedBySpace(source, span)) return undefined;
-  return { ...slipOf("article", source, first, last), verb: found.meant };
-};
-
-const deadlineSlipAt = (source: string, tokens: readonly Token[], at: number, lists: AgreementLists): Slip | undefined => {
-  const found = lists.laterThan === undefined ? undefined : laterThanOfAt(tokens, at, lists.laterThan);
-  const [first, unit, last] = found === undefined ? [] : [tokens[at], tokens[found.of - 1], tokens[found.of]];
-  if (found === undefined || first === undefined || unit === undefined || last === undefined) return undefined;
-  // A number in brackets (ten (10) days) is written without spaces; the words around it must still be plain text.
-  if (!joinedBySpace(source, tokens.slice(at, found.leadEnd + 1)) || !joinedBySpace(source, [unit, last])) return undefined;
-  return slipOf("deadline", source, first, last);
-};
-
-const commaSlipAt = (source: string, tokens: readonly Token[], at: number): Slip | undefined => {
-  const [head, modal] = [tokens[at - 1], tokens[at + 1]];
-  if (subjectCommaAt(tokens, at) === undefined || head === undefined || modal === undefined) return undefined;
-  return slipOf("comma", source, head, modal);
-};
+/** 見つける順。前のものが見つけた語には、後ろのものを試さない。 */
+const SLIP_FINDERS: readonly SlipFinder<AgreementLists>[] = [
+  numberSlipAt,
+  possessiveSlipAt,
+  misnumberedAt,
+  doubledDeterminerAt,
+  conjunctSlipAt,
+  modalSlipAt,
+  partitiveSlipAt,
+  ableSlipAt,
+  auxiliarySlipAt,
+  quantitySlipAt,
+  subjectSlipAt,
+  ...phraseSlipFinders,
+];
 
 export const agreementIn = (source: string, tokens: readonly Token[], lists: AgreementLists): Slip[] =>
   tokens.flatMap((_, at) => {
-    const slip =
-      numberSlipAt(source, tokens, at, lists) ??
-      possessiveSlipAt(source, tokens, at, lists) ??
-      misnumberedAt(source, tokens, at, lists) ??
-      doubledDeterminerAt(source, tokens, at, lists) ??
-      conjunctSlipAt(source, tokens, at, lists) ??
-      modalSlipAt(source, tokens, at) ??
-      partitiveSlipAt(source, tokens, at, lists) ??
-      ableSlipAt(source, tokens, at) ??
-      auxiliarySlipAt(source, tokens, at, lists) ??
-      quantitySlipAt(source, tokens, at, lists) ??
-      subjectSlipAt(source, tokens, at, lists) ??
-      articleSlipAt(source, tokens, at, lists) ??
-      deadlineSlipAt(source, tokens, at, lists) ??
-      commaSlipAt(source, tokens, at);
+    const slip = SLIP_FINDERS.reduce<Slip | undefined>((found, find) => found ?? find(source, tokens, at, lists), undefined);
     return slip === undefined ? [] : [slip];
   });
 
