@@ -3,6 +3,7 @@ import { andCommaAt } from "./agreement-and-comma.ts";
 import { subjectCommaAt } from "./agreement-comma.ts";
 import { laterThanOfAt, type LaterThanLists } from "./agreement-later-than.ts";
 import { articlePhraseAt, type ArticlePhrase } from "./agreement-article.ts";
+import { bothOfThreeAt } from "./agreement-both.ts";
 import { joinedBySpace, slipOf, type Slip, type SlipFinder } from "./agreement-slip-shape.ts";
 
 /** agreement-slip のうち、決まった句や区切りの形で見つけるもの（in absence of / no later than 30 days of / Each party, may）。 */
@@ -39,5 +40,11 @@ const andCommaSlipAt = (source: string, tokens: readonly Token[], at: number): S
   return slipOf("and-comma", source, first, last);
 };
 
+const bothSlipAt = (source: string, tokens: readonly Token[], at: number): Slip | undefined => {
+  const andAt = bothOfThreeAt(tokens, at);
+  const [first, last] = [tokens[at], andAt === undefined ? undefined : tokens[andAt]];
+  return first === undefined || last === undefined ? undefined : slipOf("both", source, first, last);
+};
+
 /** 見つける順。 */
-export const phraseSlipFinders: readonly SlipFinder<PhraseLists>[] = [articleSlipAt, deadlineSlipAt, commaSlipAt, andCommaSlipAt];
+export const phraseSlipFinders: readonly SlipFinder<PhraseLists>[] = [articleSlipAt, deadlineSlipAt, commaSlipAt, andCommaSlipAt, bothSlipAt];

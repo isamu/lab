@@ -18,7 +18,8 @@ export type Slip = {
     | "article"
     | "deadline"
     | "comma"
-    | "and-comma";
+    | "and-comma"
+    | "both";
   readonly first: Token;
   readonly last: Token;
   readonly word: string;
