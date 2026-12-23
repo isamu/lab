@@ -7,12 +7,12 @@ languages: [en]
 severity: info
 
 name:
-  ja: e.g. と i.e. のピリオドの欠け
-  en: e.g. or i.e. missing a period
+  ja: e.g. や U.S. のピリオドの欠け
+  en: e.g., U.S. or the like missing a period
 
 why:
-  ja: 英語の「e.g.」「i.e.」は、ピリオドを全部付けるか（e.g.）、全部落とすか（eg、イギリスの官公庁の書き方）のどちらかです。一部だけ付けた「e.g」「eg.」は書き損じに見えます。略語は言語ごとの語彙表にあります。
-  en: '"e.g." and "i.e." take all their periods ("e.g.") or none ("eg", as GOV.UK writes it). With only some ("e.g", "eg.") they read as a slip. The abbreviations are listed in the lexicon.'
+  ja: 英語の「e.g.」「i.e.」「a.k.a.」「a.m.」「U.S.」は、ピリオドを全部付けるか（e.g.）、全部落とすか（eg、イギリスの官公庁の書き方）のどちらかです。一部だけ付けた「e.g」「eg.」「U.S」は書き損じに見えます。略語は言語ごとの語彙表にあります。
+  en: '"e.g.", "i.e.", "a.k.a.", "a.m." and "U.S." take all their periods ("e.g.") or none ("eg", as GOV.UK writes it). With only some ("e.g", "eg.", "U.S") they read as a slip. The abbreviations are listed in the lexicon.'
 
 message:
   ja: 「{matched}」はピリオドが一部だけです
@@ -28,8 +28,8 @@ use_for: [business, technical, blog, legal, docs, academic, literature, speech]
 
 group: slips
 summary:
-  ja: 英語で、「e.g」「eg.」のように、e.g. と i.e. のピリオドが一部だけの所
-  en: '"e.g" or "eg." for "e.g.", and the same for "i.e."'
+  ja: 英語で、「e.g」「eg.」のように、e.g. や U.S. などのピリオドが一部だけの所
+  en: '"e.g" or "eg." for "e.g.", and the same for "i.e.", "a.k.a.", "a.m." and "U.S."'
 example:
   en:
     before: |
@@ -38,8 +38,8 @@ example:
       Bring a document, e.g. a passport.
 
 not_flagged:
-  ja: ピリオドを全部落とした「eg」「ie」は、一つの書き方なので指しません。
-  en: '"eg" and "ie" with no periods are a house style and are not reported.'
+  ja: ピリオドを全部落とした「eg」「ie」「US」は、一つの書き方なので指しません。文を閉じる語にもなる「US.」「am.」「aka.」も指しません。
+  en: '"eg", "ie" and "US" with no periods are a house style and are not reported. Nor are "US.", "am." and "aka.", which can close a sentence.'
 level_meaning:
   ja: "{limit} 箇所あれば指摘"
   en: reported once there {limit|is|are} {limit}
