@@ -32,6 +32,6 @@ export type Extraction = {
   readonly unread: readonly Unread[];
   /** The prose spelled as name keys are, so the other document can ask whether a name is written here at all. */
   readonly nameText: string;
-  /** The words written in lower case, so the other document can ask whether a capital only opened a sentence there. */
+  /** The whole words written in small letters, so the other document can ask whether a capital only opened a sentence there. */
   readonly lowerCase: ReadonlySet<string>;
 };

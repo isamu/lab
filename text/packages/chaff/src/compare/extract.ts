@@ -5,8 +5,9 @@ import type { Atom, Extraction, Unread } from "./atom.ts";
 import { clockTimes } from "./clock-time.ts";
 import { factTextOf, type FactText } from "./fact-text.ts";
 import { codeAtoms, headingAtoms, urlAtoms } from "./markup-atoms.ts";
-import { lowerCaseWords, properNouns, readsProperNouns } from "./proper-nouns.ts";
+import { properNouns, readsProperNouns } from "./proper-nouns.ts";
 import { factKey, seenTextOf, wholeSpanOf } from "./fact-key.ts";
+import { smallLetterWords } from "./opened-words.ts";
 import { spanIndex } from "./spans.ts";
 import { atomsOf, bareNumbers, footnotes, numericDates, quotations, teamNames, type TextInput } from "./text-atoms.ts";
 import { treeFacts, type TreeFacts } from "./tree-atoms.ts";
@@ -80,6 +81,6 @@ export const extractFacts = (input: ExtractInput): Extraction => {
     atoms,
     unread: unreadOf(input),
     nameText: factKey(facts.text, { start: 0, end: source.length }, facts.unseen),
-    lowerCase: lowerCaseWords(facts.text),
+    lowerCase: smallLetterWords(facts.text),
   };
 };

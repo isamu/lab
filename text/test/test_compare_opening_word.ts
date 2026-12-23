@@ -35,10 +35,10 @@ const nameChanges = (original: string, rewrite: string): NameChanges => {
 const NONE: NameChanges = { dropped: [], added: [] };
 
 /** Rewrites that keep every fact: the word opens a text in one document and is in lower case in the other. */
-const SAME_FACTS: readonly (readonly [string, string])[] = [
-  ["- **Rinse your bike** with plain water.", "After a wet ride, rinse your bike with plain water."],
-  ["- Notifications when tasks change", "It sends notifications when tasks change."],
-  ["**Cons:** Ongoing subscription costs.", "The downside is the ongoing subscription costs."],
+const SAME_FACTS: readonly (readonly [string, string, string])[] = [
+  ["- **Rinse your bike** with plain water.", "After a wet ride, rinse your bike with plain water.", "Rinse"],
+  ["- Notifications when tasks change", "It sends notifications when tasks change.", "Notifications"],
+  ["**Cons:** Ongoing subscription costs.", "The downside is the ongoing subscription costs.", "Ongoing"],
 ];
 
 /** Names that are also words, or look like a plural or a contraction, where a word would take a capital too. */
@@ -68,15 +68,12 @@ before(async () => {
 });
 
 describe("compare: a common word that opens a text", () => {
-  SAME_FACTS.forEach(([one, other]) => {
+  SAME_FACTS.forEach(([one, other, word]) => {
     it(`${one} ⇄ ${other}`, () => {
       assert.deepEqual(nameChanges(one, other), NONE);
       assert.deepEqual(nameChanges(other, one), NONE);
+      assert.deepEqual(nameChanges(one, "Dry the chain.").dropped, [word], "without the word in the other document it is reported");
     });
-  });
-
-  it("is reported when the other document does not write it", () => {
-    assert.deepEqual(nameChanges("Rinse your bike.", "Dry the chain.").dropped, ["Rinse"]);
   });
 
   it("is a name when its document also capitalises it in the middle of a sentence", () => {
@@ -93,6 +90,31 @@ describe("compare: a name that opens a text is reported when it goes", () => {
     it(source, () => {
       assert.deepEqual(nameChanges(source, "Nothing else changed.").dropped, [name]);
     });
+  });
+});
+
+/** Text in the other document that only looks like the name in lower case. */
+const NO_EVIDENCE: readonly (readonly [string, string, string])[] = [
+  ["Don often travels. We never travel.", "We don't travel.", "Don"],
+  ["Don often travels. We never travel.", "We don’t travel.", "Don"],
+  ["James often travels.", "We write to james_smith.", "James"],
+  ["James often travels.", "We read james.example.", "James"],
+  ["We hired Pros: he starts today.", "We hired him: he starts today.", "Pros"],
+  ["Who did we hire? Pros.", "Who did we hire? Him.", "Pros"],
+  ["eBay users complained. eBay users voted.", "eBay users voted.", "eBay"],
+];
+
+describe("compare: what is not the word in lower case", () => {
+  NO_EVIDENCE.forEach(([one, other, name]) => {
+    it(`${one} → ${other}`, () => {
+      assert.deepEqual(nameChanges(one, other).dropped, [name]);
+      assert.deepEqual(nameChanges(other, one).added, [name]);
+    });
+  });
+
+  it("a brand's capitals corrected are a respelling, not a new name", () => {
+    assert.deepEqual(nameChanges("IPhone users voted.", "iPhone users voted."), NONE);
+    assert.deepEqual(nameChanges("OpenAI workers voted.", "openAI workers voted."), NONE);
   });
 });
 

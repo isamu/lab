@@ -27,7 +27,7 @@ const runsOf = (tokens: readonly Token[], text: string): Run[] =>
 /** Words written in lower case. A capitalised word the same document also writes this way is a common word that began a sentence. */
 const LOWER_CASE_WORD = /(?<![\p{L}\p{M}])\p{Ll}[\p{L}\p{M}]*/gu;
 
-export const lowerCaseWords = (source: string): ReadonlySet<string> => new Set(source.match(LOWER_CASE_WORD) ?? []);
+const lowerCaseWords = (source: string): ReadonlySet<string> => new Set(source.match(LOWER_CASE_WORD) ?? []);
 
 export const withLowerFirst = (word: string): string => `${word.charAt(0).toLowerCase()}${word.slice(1)}`;
 
