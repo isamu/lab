@@ -103,3 +103,26 @@ describe("particle-slip: 「とする」の「と」が抜けた「問題する�
     ].forEach((sentence) => assert.ok(!reported(sentence), sentence));
   });
 });
+
+describe("particle-slip: 名詞として読む「定め」の前の「の」が抜けた形", () => {
+  it("助詞のすぐ後ろの動詞の連用形と、「によらず」「に基づき」「に従い」", () => {
+    assert.deepEqual(findingsOf("前項まで定めによらず、会社が許可した場合は支給する。\n"), [
+      "「前項まで定めによらず」で、助詞と名詞のあいだの「の」が抜けています",
+    ]);
+    ["前項まで定めに従う。", "前項まで定めに基づき、支給する。", "第5条まで定めによらない場合がある。"].forEach((sentence) =>
+      assert.ok(reported(sentence), sentence),
+    );
+  });
+
+  it("正しい形と、「寄る」と読める形は言わない", () => {
+    [
+      "前項までの定めによらず、会社が許可した場合は支給する。",
+      "規程の定めにより支給する。",
+      "委員会の申出に基づいて決める。",
+      "帰りに本を返しによる。",
+      "帰りに母に会いによる。",
+      "駅まで迎えによった。",
+      "駅まで迎えによって帰る。",
+    ].forEach((sentence) => assert.ok(!reported(sentence), sentence));
+  });
+});
