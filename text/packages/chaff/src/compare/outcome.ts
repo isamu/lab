@@ -1,6 +1,7 @@
 import { type Atom, type AtomKind, type Extraction, type Unread } from "./atom.ts";
 import { compareAtoms, type Reformed } from "./match.ts";
 import { unwrittenNames } from "./written-names.ts";
+import { withoutOpenedWords } from "./opened-words.ts";
 import { unstatedChanges } from "./distinct.ts";
 import { pairRespelled } from "./respelled.ts";
 
@@ -63,7 +64,7 @@ export type Compared = { readonly path: string; readonly extraction: Extraction 
 
 /** The changes of one side that the other side does not state: as many times (as-stated), or at all (distinct). */
 const changesOf = (changes: readonly Atom[], own: Extraction, other: Extraction, counting: Counting): Atom[] => {
-  const unwritten = unwrittenNames(changes, own.atoms, other.nameText);
+  const unwritten = unwrittenNames(withoutOpenedWords(changes, own, other), own.atoms, other.nameText);
   return counting === "distinct" ? unstatedChanges(unwritten, other.atoms, other.nameText) : unwritten;
 };
 

@@ -108,20 +108,20 @@ export const isOrdinaryWord = (
   return isCommonWord(tagsOf(word)) || sensesOf(word).some((sense) => !NAME_SENSES.has(sense));
 };
 
-const PLURAL_ENDING = /(?:(?<=[sxz]|ch|sh)es|(?<!s)s)$/u;
-const CONTRACTION = /^(\p{L}+)'\p{Ll}+$/u;
+/** What opens a contraction at the start of a sentence, and the verbs it takes. Closed lists: A'ja and Oakland A's are names. */
+const CONTRACTED: readonly (readonly [readonly string[], readonly string[]])[] = [
+  [["I"], ["m", "d", "ll", "ve"]],
+  [
+    ["You", "We", "They"],
+    ["re", "d", "ll", "ve"],
+  ],
+  [
+    ["He", "She", "It", "That", "This", "There", "Here", "Who", "What", "Where", "When", "Why", "How"],
+    ["s", "d", "ll", "re", "ve"],
+  ],
+  [["Let"], ["s"]],
+];
 
-/** What a contraction's first half is: you, who, that, there, where. */
-const PRONOUN_TAGS: ReadonlySet<string> = new Set(["PRP", "WP", "WDT", "DT", "EX", "WRB"]);
+const CONTRACTIONS: ReadonlySet<string> = new Set(CONTRACTED.flatMap(([heads, verbs]) => heads.flatMap((head) => verbs.map((verb) => `${head}'${verb}`))));
 
-/** A pronoun with its verb (You're, That's), which the tagger reads as a name where a sentence opens with it. */
-export const isPronounContraction = (surface: string, tagsOf: (word: string) => readonly string[] | undefined): boolean => {
-  const head = CONTRACTION.exec(surface)?.[1];
-  return head !== undefined && (tagsOf(head.toLowerCase()) ?? []).some((tag) => PRONOUN_TAGS.has(tag));
-};
-
-/** The plural of an ordinary word (Scoops). isOrdinaryWord does not know it, as the dictionaries list the singular. */
-export const isOrdinaryPlural = (surface: string, isOrdinary: (word: string) => boolean): boolean => {
-  const singular = surface.replace(PLURAL_ENDING, "");
-  return singular !== surface && isOrdinary(singular);
-};
+export const isPronounContraction = (surface: string): boolean => CONTRACTIONS.has(surface);

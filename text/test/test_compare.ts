@@ -355,7 +355,7 @@ describe("--distinct: facts compared as sets", () => {
 
   it("a name the other document writes, though its tagger did not read it as a name, is stated", () => {
     const acme = (line: number): Atom => ({ kind: "name", key: "Acme", text: "Acme", line });
-    const side = (path: string, atoms: Atom[], nameText: string): Compared => ({ path, extraction: { atoms, unread: [], nameText } });
+    const side = (path: string, atoms: Atom[], nameText: string): Compared => ({ path, extraction: { atoms, unread: [], nameText, lowerCase: new Set() } });
     const outcome = outcomeOf(side("before.md", [acme(1), acme(2)], "Acme Acme"), side("after.md", [], "acme Acme"), undefined, "distinct");
     assert.deepEqual(outcome.dropped, []);
   });
