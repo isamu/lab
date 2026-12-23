@@ -10,8 +10,9 @@ export type CompareText = {
   readonly kind: Readonly<Record<AtomKind, string>>;
   readonly unread: (kind: AtomKind, reason: UnreadReason) => string;
   readonly unreadHeading: string;
-  readonly droppedHeading: (count: number, before: string, after: string) => string;
-  readonly addedHeading: (count: number, after: string) => string;
+  /** mark: ✗ when a listed fact fails the comparison, i when every one is of an allowed kind. */
+  readonly droppedHeading: (mark: string, count: number, before: string, after: string) => string;
+  readonly addedHeading: (mark: string, count: number, after: string) => string;
   readonly reformedHeading: (count: number) => string;
   readonly respelledHeading: (count: number) => string;
   readonly allowed: (flag: string) => string;
@@ -94,8 +95,8 @@ export const COMPARE_TEXT: Texts<CompareText> = {
     kind: KINDS_JA,
     unread: (kind, reason) => `${KINDS_JA[kind]}: ${UNREAD_JA[reason](kind)}`,
     unreadHeading: "読めなかったもの",
-    droppedHeading: (count, before, after) => `✗ 落ちた事実 ${String(count)} 件（${before} にあって ${after} に無い）`,
-    addedHeading: (count, after) => `✗ 足された事実 ${String(count)} 件（${after} にだけある）`,
+    droppedHeading: (mark, count, before, after) => `${mark} 落ちた事実 ${String(count)} 件（${before} にあって ${after} に無い）`,
+    addedHeading: (mark, count, after) => `${mark} 足された事実 ${String(count)} 件（${after} にだけある）`,
     reformedHeading: (count) => `i 書き方だけ変わった事実 ${String(count)} 件`,
     respelledHeading: (count) => `i 綴りを直した名前 ${String(count)} 件（大文字と小文字か、一度だけの綴りを多いほうへ一字直したもの）`,
     allowed: (flag) => `（${flag} で許可）`,
@@ -114,8 +115,8 @@ export const COMPARE_TEXT: Texts<CompareText> = {
     kind: KIND_EN,
     unread: (kind, reason) => `${KINDS_EN[kind]}: ${UNREAD_EN[reason](kind)}`,
     unreadHeading: "Not fully read",
-    droppedHeading: (count, before, after) => `✗ ${counted(count, "fact")} dropped (in ${before}, not in ${after})`,
-    addedHeading: (count, after) => `✗ ${counted(count, "fact")} added (only in ${after})`,
+    droppedHeading: (mark, count, before, after) => `${mark} ${counted(count, "fact")} dropped (in ${before}, not in ${after})`,
+    addedHeading: (mark, count, after) => `${mark} ${counted(count, "fact")} added (only in ${after})`,
     reformedHeading: (count) => `i ${counted(count, "fact")} written another way`,
     respelledHeading: (count) => `i ${counted(count, "name")} respelled (a change of case, or one letter, from a spelling written once to the usual one)`,
     allowed: (flag) => ` (allowed by ${flag})`,

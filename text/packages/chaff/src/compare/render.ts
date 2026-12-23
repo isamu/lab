@@ -22,6 +22,9 @@ const checkedLine = (outcome: Outcome, text: CompareText): string => {
 
 const failing = (changes: readonly Change[]): number => changes.filter((change) => !change.allowed).length;
 
+/** A heading over allowed changes only does not fail the comparison, so it does not look like a failure. */
+const markOf = (changes: readonly Change[]): string => (failing(changes) > 0 ? "✗" : "i");
+
 const verdict = (outcome: Outcome, text: CompareText): string => (outcome.ok ? text.clean : text.failed(failing(outcome.dropped), failing(outcome.added)));
 
 const kindColumn = (kind: AtomKind, text: CompareText): string => `${text.kind[kind]}: `;
@@ -46,11 +49,11 @@ export const renderFriendly = (outcome: Outcome, text: CompareText): string => {
   return [
     `${before.path} → ${after.path}`,
     ...block(
-      text.droppedHeading(outcome.dropped.length, before.path, after.path),
+      text.droppedHeading(markOf(outcome.dropped), outcome.dropped.length, before.path, after.path),
       outcome.dropped.map((change) => changeLine(change, before.path, "--allow-dropped", text)),
     ),
     ...block(
-      text.addedHeading(outcome.added.length, after.path),
+      text.addedHeading(markOf(outcome.added), outcome.added.length, after.path),
       outcome.added.map((change) => changeLine(change, after.path, "--allow-added", text)),
     ),
     ...block(
