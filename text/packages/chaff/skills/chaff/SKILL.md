@@ -272,15 +272,15 @@ run the plan with `--all-ai-signs` and loop until it says stop:
    of facts to keep.
 2. Rewrite in the mode the plan recommends (Full for a blog post or an essay, or when `ai-generated-composite` fires).
    Fix every spot of every rule in `rules`, by its direction: the AI-likeness ones and the others, so the rewrite
-   leaves nothing worse. When the plan finds no sign by machine (`mode.reason` is `signs-need-reading`), it is not done:
-   go to 3 with the original, and rewrite if one of the questions fits.
-3. Check the tells only a reader can see. `npx chaffjs test <rewritten> --checks ai-tells --dry-run` lists the
-   questions and the passages each would be asked about: invented specifics, an abstract opening, a denial of what
-   nobody said, a moral at the end, a benefits list that mirrors the problems, a claim restated, inflated significance,
-   generic content, a request recast as the reader's benefit, the same thing renamed. Run it without `--dry-run` only
-   with an API key and the person's yes (the passages leave the machine). Otherwise read the passages yourself against
-   each question. A specific that looks invented (in the original or in your draft) is a question for the writer:
-   keep it marked, 「［105cm］くらい」 / "[on a five-hour flight]", and ask them to confirm or cut it; never replace it
+   leaves nothing worse. When no rule reported a finding (`mode.reason` is `signs-need-reading`), the text is not
+   done yet: do 3 on the file you just planned, and rewrite it only if it fails one of the checks.
+3. Check the tells only a reader can see. `npx chaffjs test <rewritten> --checks ai-tells --dry-run` names the
+   checks and shows the first passage it would send. Read the whole text yourself for what they look for: invented
+   specifics, an abstract opening, a denial of what nobody said, a moral at the end, a benefits list that mirrors the
+   problems, a claim restated, inflated significance, generic content, a request recast as the reader's benefit, the
+   same thing renamed. Run it without `--dry-run` only with an API key and the person's yes (the passages leave the
+   machine). A specific that looks invented (in the original or in your draft) is a question for the writer: keep it
+   marked, 「［105cm］くらい」 / "[on a five-hour flight]", and ask them to confirm or cut it; never replace it
    with another invented one. Then read your draft beside the original, sentence by sentence, for a claim you changed or
    added: an event, a cause, a ranking ("the most likely problem"), a strength ("most of"), advice. `compare` sees facts,
    not claims, so it passes these.
@@ -288,8 +288,8 @@ run the plan with `--all-ai-signs` and loop until it says stop:
    `npx chaffjs compare <file> <rewritten>` (`--distinct --allow-dropped heading --allow-added heading` after a Full
    rewrite).
 5. Repeat from 2 until every line of `stop` holds: `aiRules` is empty; `aiScore.level` is `low`, or the document is too
-   short to score; `since.risen` is empty (no rule has more findings than in the original); `compare` passes; none of
-   the ai-tells questions fits. Three passes at most. List what is left after the third with the reason (a placeholder
+   short to score; `since.risen` is empty (no rule has more findings than in the original); `compare` passes; the
+   text passes every ai-tells check. Three passes at most. List what is left after the third with the reason (a placeholder
    only the writer can fill, a word that is right in context).
 6. Report a table from chaff's output, before and after: `aiRules`, the score, `since.risen`, `compare`.
 

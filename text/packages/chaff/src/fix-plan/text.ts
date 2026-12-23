@@ -95,7 +95,7 @@ export const FIX_PLAN_TEXT: Texts<FixPlanText> = {
       "depth-limit": "chaff だけなら構成から書き直すことを勧めますが、決めてある深さが light なので、構成は残します。",
       "nothing-found": "chaff は何も見つけませんでした。",
       "signs-need-reading":
-        "機械で数えられる AI らしさは見つかりませんでした。人が書いたように読める、という意味ではありません。下の確かめの最後のコマンド（chaff test --checks ai-tells --dry-run）が名を挙げる問いで文書を読み、当てはまるものがあれば、ブログやエッセイは全面書き直し、ほかの文書は節ごとに直します。どれも当てはまらなければ、直すところはありません。",
+        "指摘を出したルールはありませんでした。人が書いたように読める、という意味ではありません。下の確かめの最後のコマンド（chaff test --checks ai-tells --dry-run）が確かめの名前を挙げるので、この文書の全体を読んで一つずつ確かめてください。満たさないものがあれば書き直します。深さが決めてあればその深さで、なければブログやエッセイは構成から、ほかの文書は節ごとに直します。すべて満たせば、残りは下の「止めるとき」です。",
       "all-deeper": "指摘はどれも、決めた深さより深く直すルールのものです。この深さで直すところはありません（下の「決めた深さより深いルール」）。",
       composite: "ai-generated-composite が出ています。文の言い回しを直しても、生成文の骨組みが残ります。",
       structure: "構成の項目のいくつもが、人の記事の 9 割を超えています（下の「構成の目標」）。文を直しても、見出しの立て方と節の形が残ります。",
@@ -151,7 +151,7 @@ export const FIX_PLAN_TEXT: Texts<FixPlanText> = {
       "AI らしさの点が low、または文書が短くて点が付かない。",
       "元の文書より指摘が増えたルールが無い（--before で比べた「元の文書と比べて」が空）。",
       "chaff compare が通る。除いた種類には理由がある。",
-      "chaff test --checks ai-tells が送る（--dry-run では送るはずの）箇所を読み、どの問いにも当てはまらない。",
+      "文書を読んで、chaff test --checks ai-tells（--dry-run で名前が分かる）の確かめをすべて満たしている。",
     ],
   },
   en: {
@@ -180,7 +180,7 @@ export const FIX_PLAN_TEXT: Texts<FixPlanText> = {
       "depth-limit": "On its findings alone chaff would rewrite from the structure up, but the depth set is light, so the structure stays.",
       "nothing-found": "chaff found nothing.",
       "signs-need-reading":
-        "chaff found no sign of generated text that a machine can count. That does not mean the text reads as human. Read it against the questions the last check below names (chaff test --checks ai-tells --dry-run). If one fits, rewrite a blog post or an essay from the structure up, and any other document section by section. If none fits, there is nothing to fix.",
+        "No rule reported a finding. That does not mean the text reads as human. The last command below (chaff test --checks ai-tells --dry-run) names the checks only a reader can make: read this whole document against each. If it fails one, rewrite it: at the depth set, or else a blog post or an essay from the structure up and any other document section by section. If it passes them all, what is left is 'When to stop' below.",
       "all-deeper":
         'Every finding comes from a rule that rewrites deeper than the depth set. There is nothing to fix at this depth (see "Rules deeper than the depth set" below).',
       composite: "ai-generated-composite fires. Fixing the wording would leave the skeleton of generated text.",
@@ -239,7 +239,7 @@ export const FIX_PLAN_TEXT: Texts<FixPlanText> = {
       "The AI-likeness score is low, or the document is too short to score.",
       'No rule has more findings than in the original ("Against the original", from --before, lists none).',
       "chaff compare passes, and every kind left out has a reason.",
-      "You have read the passages chaff test --checks ai-tells sends (or would send, with --dry-run), and none of its questions fits them.",
+      "You have read the document, and it passes every check of chaff test --checks ai-tells (--dry-run names them).",
     ],
   },
 };

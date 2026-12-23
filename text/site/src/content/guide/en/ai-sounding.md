@@ -191,6 +191,7 @@ npx chaffjs compare article.md article.rewritten.md                             
 
 1. `--all-ai-signs` runs every AI-likeness rule, also those the genre turns off or leaves out.
    The plan then carries `aiScore` (the `ai-score` level), `aiRules` (the AI-likeness rules with findings) and `stop` (when to stop).
+   When no rule reported a finding, the plan says to read the document against step 2's checks before deciding whether to rewrite.
    Rewrite in the plan's way and fix every spot of every rule in `rules`, the other rules too, so the rewrite leaves nothing worse.
 2. `--checks ai-tells` asks about the tells no rule can see: invented specifics, an abstract opening, a denial of what nobody said,
    a moral at the end, a benefits list that mirrors the problems, a claim restated, inflated significance, generic content,
@@ -203,7 +204,7 @@ npx chaffjs compare article.md article.rewritten.md                             
    - `aiScore.level` is `low`. A document too short to score is decided by the rules' findings alone.
    - `since.risen` is empty.
    - `compare` passes.
-   - None of the `ai-tells` questions fits.
+   - The document passes every `ai-tells` check.
 
 A blank only the writer can fill ([Client Name]) and a specific only the writer can confirm do not go away by repeating.
 Hand them to the writer as what is left.

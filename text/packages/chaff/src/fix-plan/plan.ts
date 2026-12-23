@@ -67,7 +67,7 @@ export type FixPlan = {
   readonly allSigns: boolean;
   /** The document's AI-likeness score; null without --all-ai-signs. */
   readonly aiScore: AiScoreSummary | null;
-  /** With --all-ai-signs, the AI-likeness rules that have a finding, in the order the plan lists them; empty is done. */
+  /** With --all-ai-signs, the AI-likeness rules that have a finding, in the order the plan lists them; empty is one of the stop conditions. */
   readonly aiRules: readonly string[];
   /** The comparison with the original given by --before; null without it. */
   readonly since: SincePlan | null;
@@ -220,7 +220,8 @@ export const AI_TELLS_CHECKS = "ai-tells";
 /**
  * The commands to run on the rewrite. A rewrite past light cuts repeats and rebuilds headings, which compare is told.
  * With --all-ai-signs the first is the same plan for the rewrite, set against the original, and the last sends the
- * judgement tells (shown with --dry-run first: the passages would leave the machine).
+ * judgement tells (shown with --dry-run first: the passages would leave the machine). When only reading is left, that
+ * last one is about this document: whether there will be a rewrite is what the reading decides.
  */
 const checksOf = (input: PlanInput, choice: ModeChoice): string[] => {
   const original = shellPath(input.path);
@@ -228,6 +229,7 @@ const checksOf = (input: PlanInput, choice: ModeChoice): string[] => {
   const genreFlags = input.genreFlag === undefined ? [] : ["--genre", input.genreFlag];
   const lintFlags = [...(input.experimental ? ["--experimental"] : []), ...genreFlags];
   const compareFlags = choice.depth !== undefined && choice.depth !== "light" ? ["--distinct", "--allow-dropped heading", "--allow-added heading"] : [];
+  const toRead = choice.reason === "signs-need-reading" ? original : rewritten;
   const first =
     input.allSigns === undefined
       ? ["npx chaffjs", rewritten, ...lintFlags]
@@ -236,7 +238,7 @@ const checksOf = (input: PlanInput, choice: ModeChoice): string[] => {
     first.join(" "),
     ["npx chaffjs compare", original, rewritten, ...compareFlags].join(" "),
     ["npx chaffjs outline", original, rewritten].join(" "),
-    ...(input.allSigns === undefined ? [] : [["npx chaffjs test", rewritten, "--checks", AI_TELLS_CHECKS, ...genreFlags, "--dry-run"].join(" ")]),
+    ...(input.allSigns === undefined ? [] : [["npx chaffjs test", toRead, "--checks", AI_TELLS_CHECKS, ...genreFlags, "--dry-run"].join(" ")]),
   ];
 };
 
@@ -262,7 +264,8 @@ export const buildFixPlan = (input: PlanInput): FixPlan => {
   const firedRules = new Set(input.findings.map((finding) => finding.rule).filter((rule) => !setApart.has(rule)));
   const chosen = input.chosenDepth?.depth;
   const aiRules = aiRulesFired(input);
-  const allSigns = input.allSigns === undefined ? {} : { allSigns: { signsLeft: aiRules.length > 0, isRewrite: input.since !== undefined } };
+  const onlySpotsLeft = aiRules.length === 0 && planned.rules.every((rule) => rule.depth === "light");
+  const allSigns = input.allSigns === undefined ? {} : { allSigns: { isRewrite: input.since !== undefined, onlySpotsLeft } };
   const mode = recommendMode({ genre: input.genre, firedRules, signalRules, structure, chosen, setApart: setApart.size, ...allSigns });
   return {
     path: input.path,

@@ -27,24 +27,30 @@ describe("fix-plan — the recommended mode", () => {
   });
 
   describe("with --all-ai-signs", () => {
-    const allSigns = (genre: string, fired: readonly string[], signsLeft: boolean, isRewrite: boolean): string => {
-      const choice = recommendMode({ genre, firedRules: new Set(fired), signalRules: SIGNALS, allSigns: { signsLeft, isRewrite } });
+    const allSigns = (genre: string, fired: readonly string[], onlySpotsLeft: boolean, isRewrite: boolean): string => {
+      const choice = recommendMode({ genre, firedRules: new Set(fired), signalRules: SIGNALS, allSigns: { onlySpotsLeft, isRewrite } });
       return `${choice.mode}/${choice.reason}`;
     };
 
     it("nothing found leaves the signs only a reader sees, before and after the rewrite", () => {
-      assert.equal(allSigns("blog/essay", [], false, false), "none/signs-need-reading");
-      assert.equal(allSigns("business/report", [], false, true), "none/signs-need-reading");
+      assert.equal(allSigns("blog/essay", [], true, false), "none/signs-need-reading");
+      assert.equal(allSigns("business/report", [], true, true), "none/signs-need-reading");
     });
 
     it("a rewrite with only another rule's finding left is mended there, not rewritten in full again", () => {
-      assert.equal(allSigns("blog/essay", ["oxford-comma-consistency"], false, true), "light/spots");
-      assert.equal(allSigns("blog/essay", ["oxford-comma-consistency"], false, false), "full/genre", "the original is still rewritten from its structure");
+      assert.equal(allSigns("blog/essay", ["oxford-comma-consistency"], true, true), "light/spots");
+      assert.equal(allSigns("blog/essay", ["oxford-comma-consistency"], true, false), "full/genre", "the original is still rewritten from its structure");
+    });
+
+    it("a rewrite whose outline is still past human articles is rewritten from the outline", () => {
+      const input = { genre: "blog/essay", firedRules: new Set<string>(), signalRules: SIGNALS, structure: { score: 3, limit: 3 } };
+      const choice = recommendMode({ ...input, allSigns: { onlySpotsLeft: true, isRewrite: true } });
+      assert.equal(`${choice.mode}/${choice.reason}`, "full/structure");
     });
 
     it("a rewrite that still shows a sign goes on as before", () => {
-      assert.equal(allSigns("blog/essay", ["ai-tell"], true, true), "full/genre");
-      assert.equal(allSigns("blog/essay", ["ai-generated-composite"], true, true), "full/composite");
+      assert.equal(allSigns("blog/essay", ["ai-tell"], false, true), "full/genre");
+      assert.equal(allSigns("blog/essay", ["ai-generated-composite"], false, true), "full/composite");
     });
   });
 

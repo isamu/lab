@@ -128,8 +128,21 @@ describe("fix-plan --all-ai-signs on a document", () => {
     const cleaner = REPORT.replace("In conclusion, the quarter went well and the team is ready for the next one.\n", "");
     const all = await runCli({ "report.md": cleaner }, ["fix-plan", "report.md", "--all-ai-signs", "--genre", "business/report"], "en_US.UTF-8");
     assert.match(all.out, /Recommended way: Read it and decide/u);
+    assert.match(all.out, /chaffjs test report\.md --checks ai-tells/u, "there is no rewrite to read yet");
     const plain = await runCli({ "report.md": cleaner }, ["fix-plan", "report.md", "--genre", "business/report"], "en_US.UTF-8");
     assert.match(plain.out, /Recommended way: Nothing to fix/u);
+  });
+
+  it("mends a blog rewrite with one other finding left, and rewrites the same text in full without an original to set it against", async () => {
+    const original = "# Bike care\n\nIn conclusion, wash your bike, oil the chain and pump the tyres.\n";
+    const rewrite = "# Bike care\n\nI rinse the the frame and oil the chain.\n";
+    const files = { "a.md": original, "b.md": rewrite };
+    const wayOf = async (args: readonly string[]): Promise<string> => {
+      const run = await runCli(files, ["fix-plan", "b.md", "--all-ai-signs", "--genre", "blog/essay", ...args], "en_US.UTF-8");
+      return /Recommended way: (.+)/u.exec(run.out)?.[1] ?? run.out;
+    };
+    assert.match(await wayOf(["--before", "a.md"]), /^Light/u);
+    assert.match(await wayOf([]), /^Full/u);
   });
 
   it("says a missing original instead of planning without it", async () => {
