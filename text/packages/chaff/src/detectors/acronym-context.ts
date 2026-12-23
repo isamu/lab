@@ -1,7 +1,7 @@
 import { ROMAN_NUMERAL, romanRangeOf } from "./roman-numeral.ts";
 import { citationKeySpans } from "./citation-key.ts";
 import { dottedNameSpans } from "./dotted-name.ts";
-import { capitalJoinedNameSpans, letterJoinedNameSpans } from "./letter-joined-name.ts";
+import { capitalJoinedNameSpans, letterJoinedNameSpans, wordJoinedCapitalSpans } from "./letter-joined-name.ts";
 import { loneNumeralSpans, nameNumeralSpans } from "./name-numeral.ts";
 import { placeholderSpans } from "./placeholder.ts";
 import { numeralWordSpans } from "./numeral-word.ts";
@@ -71,6 +71,8 @@ export type NotationWords = {
   readonly postBoxLabels?: readonly string[];
   /** 特許の番号の前に置く特許庁の符号（EP 63,879）。5 桁以上の番号のすぐ前でだけ外す。 */
   readonly patentOffices?: readonly string[];
+  /** 大文字の前に - で繋ぐ接頭辞（Non-GAAP）。名前を作らないので、繋いだ大文字は略語のまま。 */
+  readonly capitalPrefixes?: readonly string[];
 };
 
 /** 分と、続けてよい秒と秒の端数（4:05:09.250 PM）。 */
@@ -241,6 +243,7 @@ export const notAcronymSpansOf = (words: NotationWords): NotAcronymSpans => {
     ...dottedNameSpans(text),
     ...letterJoinedNameSpans(text),
     ...capitalJoinedNameSpans(text),
+    ...wordJoinedCapitalSpans(text, words.capitalPrefixes ?? []),
     ...nameNumeralSpans(text),
     ...loneNumeralSpans(text),
     ...seriesLabelSpans(text),
@@ -272,6 +275,7 @@ export const lexiconNotationOf = (wordsOf: (id: string) => string[]): NotAcronym
     pronunciationMarkers: wordsOf("pronunciation-marker"),
     postBoxLabels: wordsOf("post-box-label"),
     patentOffices: wordsOf("patent-office"),
+    capitalPrefixes: wordsOf("capital-prefix"),
   });
   const names = nameSpansOf({
     legalForms: wordsOf("legal-form"),
