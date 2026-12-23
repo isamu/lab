@@ -1,4 +1,5 @@
 import type { Token } from "../plugin.ts";
+import { openAsideVerbAt, type AsideLists } from "./agreement-aside.ts";
 import { andCommaAt } from "./agreement-and-comma.ts";
 import { subjectCommaAt } from "./agreement-comma.ts";
 import { laterThanOfAt, type LaterThanLists } from "./agreement-later-than.ts";
@@ -11,7 +12,7 @@ import { joinedBySpace, slipOf, type Slip, type SlipFinder } from "./agreement-s
 /** agreement-slip のうち、決まった句や区切りの形で見つけるもの（in absence of / no later than 30 days of / Each party, may）。 */
 
 /** 句の slip が読む語彙表。 */
-export type PhraseLists = { readonly article?: readonly ArticlePhrase[]; readonly laterThan?: LaterThanLists };
+export type PhraseLists = { readonly article?: readonly ArticlePhrase[]; readonly laterThan?: LaterThanLists; readonly aside?: AsideLists };
 
 const articleSlipAt = (source: string, tokens: readonly Token[], at: number, lists: PhraseLists): Slip | undefined => {
   const found = lists.article === undefined ? undefined : articlePhraseAt(tokens, at, lists.article);
@@ -34,6 +35,12 @@ const commaSlipAt = (source: string, tokens: readonly Token[], at: number): Slip
   const [head, modal] = [tokens[at - 1], tokens[at + 1]];
   if (subjectCommaAt(tokens, at) === undefined || head === undefined || modal === undefined) return undefined;
   return slipOf("comma", source, head, modal);
+};
+
+const asideSlipAt = (source: string, tokens: readonly Token[], at: number, lists: PhraseLists): Slip | undefined => {
+  const verbAt = lists.aside === undefined ? undefined : openAsideVerbAt(tokens, at, lists.aside);
+  const [head, verb] = [tokens[at - 1], verbAt === undefined ? undefined : tokens[verbAt]];
+  return head === undefined || verb === undefined ? undefined : slipOf("aside", source, head, verb);
 };
 
 const andCommaSlipAt = (source: string, tokens: readonly Token[], at: number): Slip | undefined => {
@@ -69,4 +76,5 @@ export const phraseSlipFinders: readonly SlipFinder<PhraseLists>[] = [
   bothSlipAt,
   spliceSlipAt,
   separatorSlipAt,
+  asideSlipAt,
 ];

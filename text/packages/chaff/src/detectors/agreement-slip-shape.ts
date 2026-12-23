@@ -21,7 +21,8 @@ export type Slip = {
     | "and-comma"
     | "both"
     | "splice"
-    | "separator";
+    | "separator"
+    | "aside";
   readonly first: Token;
   readonly last: Token;
   readonly word: string;

@@ -1,0 +1,13 @@
+# Read by agreement-slip: an example set off by a comma after the subject, with no comma before the verb ("Some shops,
+# such as the bakery have closed").
+# group marker: words that open the example after the comma. "like" is left out: it is also a verb.
+# group verb: forms of have and do that follow the example, beside the forms in finite-auxiliary and the modals.
+id: open-aside
+language: en
+entries:
+  - { pattern: such as, group: marker }
+  - { pattern: including, group: marker }
+  - { pattern: have, group: verb }
+  - { pattern: had, group: verb }
+  - { pattern: does, group: verb }
+  - { pattern: did, group: verb }
