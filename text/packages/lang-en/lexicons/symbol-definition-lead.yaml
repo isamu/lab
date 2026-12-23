@@ -1,0 +1,6 @@
+# The word that opens a clause saying what letters stand for, after a bracket or a comma, as a formula's key does
+# (2*QSS bytes (where QSS is the size the receiver sets)). undefined-acronym reads the letters as defined there.
+id: symbol-definition-lead
+language: en
+entries:
+  - pattern: where

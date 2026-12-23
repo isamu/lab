@@ -1,0 +1,6 @@
+# 括弧か読点の後ろで、文字が何を表すかを言う節を始める語（2*QSS bytes (where QSS is the size the receiver sets)）。undefined-acronym は
+# そこで定義した略語と読む。英文をそのまま載せた文書のために英語の形を置く。
+id: symbol-definition-lead
+language: ja
+entries:
+  - pattern: where

@@ -281,6 +281,17 @@ describe("latin-abbreviation-form", () => {
   it("the full form, the form with no periods, and words that hold the letters are not", () => {
     assert.deepEqual(findingsOf(RULE, "Bring a document, e.g. a passport, or eg a card, i.e. proof. The egg is ripe.\n"), []);
   });
+
+  it("a name with periods and a time are read the same way, and so is a table cell", () => {
+    const partial = (word: string): string[] => [`"${word}" has some of its periods but not all`];
+    assert.deepEqual(findingsOf(RULE, "The desk opens at 9 a.m on Monday.\n"), partial("a.m"));
+    assert.deepEqual(findingsOf(RULE, "Only U.S offices are listed.\n"), partial("U.S"));
+    assert.deepEqual(findingsOf(RULE, "| Type | Meaning |\n| --- | --- |\n| big | wide number (a.k.a jumbo) |\n"), partial("a.k.a"));
+  });
+
+  it("a form that closes a sentence without its inner periods is not", () => {
+    assert.deepEqual(findingsOf(RULE, "Both live in the US. That is who I am. It is a jumbo, also known as aka. The U.S. office opens at 9 a.m. today.\n"), []);
+  });
 });
 
 describe("isShouting: ordinary words in capitals, not acronyms", () => {

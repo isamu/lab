@@ -1,4 +1,4 @@
-import type { Detector, Finding, Lexicon, ProseDocument, Sentence } from "../plugin.ts";
+import type { Detector, Finding, Lexicon, LexiconEntry, ProseDocument, Sentence } from "../plugin.ts";
 import { escapeRegExp } from "../orthography.ts";
 import { isConventionalPhrase } from "./caps-phrase.ts";
 import { disclaimerSpans, isNameList, isSymbol } from "./caps-names.ts";
@@ -384,12 +384,24 @@ export const partialForms = (abbreviation: string): string[] => {
 const partialPattern = (form: string): string =>
   `(?<![\\p{L}.])[${form.charAt(0).toLowerCase()}${form.charAt(0).toUpperCase()}]${escapeRegExp(form.slice(1))}(?![\\p{L}.])`;
 
-/** Latin abbreviations from the lexicon (e.g., i.e.) written with only some of their periods (e.g, eg.). */
+/** An abbreviation whose form without periods can close a sentence (US, am): "in the US." is that form and a full stop. */
+const MAY_END = "may-end";
+const PERIOD_AT_END_ONLY = /^[^.]+\.$/u;
+
+const partialFormsOf = (entry: LexiconEntry): string[] =>
+  partialForms(entry.pattern).filter((form) => entry.group !== MAY_END || !PERIOD_AT_END_ONLY.test(form));
+
+/** The table cells as sentences: an abbreviation is cut short in a cell as it is in the text. */
+const cellSentences = (doc: ProseDocument): Sentence[] =>
+  (doc.tableCells?.() ?? []).map((cell) => ({ span: { start: cell.start, end: cell.end }, text: cell.text }));
+
+/** Abbreviations from the lexicon (e.g., i.e., U.S.) written with only some of their periods (e.g, eg.). */
 export const latinAbbreviation: Detector = (doc, options): Finding[] => {
-  const forms = (options.lexicon ?? []).flatMap((entry) => partialForms(entry.pattern));
+  const forms = (options.lexicon ?? []).flatMap(partialFormsOf);
   if (forms.length === 0) return [];
   const pattern = new RegExp(forms.map(partialPattern).join("|"), "gu");
-  return reportFrom(hitsOf(ownSentences(doc), pattern), options.limit);
+  const hits = hitsOf([...ownSentences(doc), ...cellSentences(doc)], pattern).toSorted((left, right) => left.offset - right.offset);
+  return reportFrom(hits, options.limit);
 };
 
 /** How many all-capital words in a row read as shouting rather than a run of acronyms. */

@@ -18,7 +18,14 @@ import { headingSeries } from "./acronym-series.ts";
 import { citationSpans } from "./acronym-name.ts";
 import { referenceEntryLabels } from "./reference-entry.ts";
 import { designationSpans } from "./designation.ts";
-import { caseVariantsIn, spelledOutAcronyms, writtenAsLetterAndWordIn, writtenAsWordIn, writtenInLowerCaseIn } from "./acronym-mention.ts";
+import {
+  caseVariantsIn,
+  spelledOutAcronyms,
+  writtenAsCamelNameIn,
+  writtenAsLetterAndWordIn,
+  writtenAsWordIn,
+  writtenInLowerCaseIn,
+} from "./acronym-mention.ts";
 import { conjugatedForms } from "./conjugated-form.ts";
 import { knownByDocument } from "./acronym-known.ts";
 import { explainedInText, headingsSpellingOut, namesWrittenOut, paragraphPassages } from "./acronym-gloss.ts";
@@ -235,7 +242,11 @@ const definitionWordsOf = (doc: ProseDocument): DefinitionWords => {
 /** 括弧で展開した略語と、文や記号で定義した略語（QPV is the Quay Port Village scheme、the harbour log (or HARLOG)、“QPV” = Quay Port Village）。 */
 const expandedAtOf = (doc: ProseDocument): ExpandedAt => {
   const bracketed = expansionAt(definitionWordsOf(doc));
-  const stated = statedAt({ copulas: patternsOf(doc, "acronym-copula"), alternatives: patternsOf(doc, "definition-alternative") });
+  const stated = statedAt({
+    copulas: patternsOf(doc, "acronym-copula"),
+    alternatives: patternsOf(doc, "definition-alternative"),
+    leads: patternsOf(doc, "symbol-definition-lead"),
+  });
   return (body, acronym, at) => bracketed(body, acronym, at) || stated(body, acronym, at);
 };
 
@@ -292,6 +303,7 @@ const explainedAloneOf = (wholeText: string, explainedAsWritten: (word: string) 
         writtenAsWordIn(wholeText, word) ||
         writtenInLowerCaseIn(wholeText, word) ||
         writtenAsLetterAndWordIn(wholeText, word) ||
+        writtenAsCamelNameIn(wholeText, word) ||
         caseVariantsIn(wholeText, word).some(explainedAsWritten));
     explained.set(word, known);
     return known;

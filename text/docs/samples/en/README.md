@@ -93,7 +93,7 @@ Words and spaces left over from an edit.
 | [Hyphen used as a dash](hyphen-as-dash.md) (`hyphen-as-dash`) | A spaced hyphen or a double hyphen standing in for a dash |
 | [Invisible character](invisible-character.md) (`invisible-character`) | Characters that do not show on screen, such as a zero-width space |
 | [Common misspelling](known-misspelling.md) (`known-misspelling`) | A common misspelling, such as "definately" or "seperate" |
-| [e.g. or i.e. missing a period](latin-abbreviation-form.md) (`latin-abbreviation-form`) | "e.g" or "eg." for "e.g.", and the same for "i.e." |
+| [e.g., U.S. or the like missing a period](latin-abbreviation-form.md) (`latin-abbreviation-form`) | "e.g" or "eg." for "e.g.", and the same for "i.e.", "a.k.a.", "a.m." and "U.S." |
 | ["Less" with a countable plural](less-for-fewer.md) (`less-for-fewer`) | "Less" before a countable plural, as in "less errors" for "fewer errors" |
 | [Link text shows one address, the link goes to another](link-text-url-mismatch.md) (`link-text-url-mismatch`) | A link whose text is a URL on one site and whose target is on another |
 | [Look-alike character](lookalike-character.md) (`lookalike-character`) | A character that looks like an ordinary one but is a different one |
