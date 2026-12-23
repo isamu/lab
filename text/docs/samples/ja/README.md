@@ -278,7 +278,7 @@ English samples: [../en/README.md](../en/README.md)
 | [題の決算期間と違う期間](period-label-conflict.md)（`period-label-conflict`） | 第2四半期決算の表の「当第3四半期」、令和8年分の明細の「2025年分」のような、題と同じ種類の別の期間 |
 | [月払の何か月分と合わない額](period-multiple-mismatch.md)（`period-multiple-mismatch`） | 「月払の12か月分」とあるのに、月払の12倍と合わない金額 |
 | [全体の期間より長い、その一部の期間](period-part-exceeds-whole.md)（`period-part-exceeds-whole`） | 「保証期間（12か月）のうち無料交換期間は18か月」のような全体より長い一部の期間 |
-| [電話番号の数字の入れ違い](phone-number-variant.md)（`phone-number-variant`） | 同じ文書で、電話番号の隣り合う数字が一か所だけ入れ違っている所（0120-123-456 と 0120-123-465） |
+| [電話番号の数字の入れ違いと区切り方の違い](phone-number-variant.md)（`phone-number-variant`） | 電話番号の隣り合う数字の入れ違い（0120-123-456 と 0120-123-465）と、区切り方の違い |
 | [1回の量と回数を掛けると、書いた上限を超える](product-exceeds-maximum.md)（`product-exceeds-maximum`） | 「1回2錠を1日3回」なのに「1日の最大量は4錠」のように、1回の量×回数が上限を超える所 |
 | [量の範囲の上限が下限より小さい](quantity-range-reversed.md)（`quantity-range-reversed`） | 「使用温度範囲：-10〜-40℃」のように、測った量の範囲の終わりが始まりより小さい所 |
 | [名前の無い話し手の言葉を引いている](quote-unnamed-speaker.md)（`quote-unnamed-speaker`） | 「業界のアナリストは『…』と述べています」のように、名前の無い話し手の言葉を引いた所 |
