@@ -84,6 +84,23 @@ export const writtenAsWordIn = (text: string, acronym: string): boolean => {
   return [...text.matchAll(written)].some((match) => INSIDE_SENTENCE.test(text.slice(Math.max(0, match.index - LOOK_BEHIND), match.index)));
 };
 
+/** A name made of capitalised pieces (QiFi, MiQiFi), with no two capitals side by side. */
+const CAMEL_NAME = /^(?:\p{Lu}\p{Ll}+){2,}$/u;
+
+const writingsOf = (text: string, word: string, flags: string): string[] =>
+  [...text.matchAll(new RegExp(String.raw`(?<![\p{L}\p{N}])${escapeRegExp(word)}(?![\p{L}\p{N}])`, flags))].map((match) => match[0]);
+
+/**
+ * Whether the text spells the capitals as a name of capitalised pieces (QiFi for QIFI) more often than in capitals: the mixed
+ * spelling is the name's own, and the capitals only set it loud. As often or less (SdCode once beside SDCODE once) may be an
+ * acronym's own way to capitalise.
+ */
+export const writtenAsCamelNameIn = (text: string, acronym: string): boolean => {
+  if (!/^\p{Lu}+$/u.test(acronym) || Array.from(acronym).length < MIN_WORD_LETTERS) return false;
+  const camel = writingsOf(text, acronym, "giu").filter((written) => CAMEL_NAME.test(written));
+  return camel.length > writingsOf(text, acronym, "gu").length;
+};
+
 /** Capitals joined by hyphens, each part two letters or more (ON-CALL); a lone word (SAFE) may be an acronym that is also a word. */
 const HYPHENED_CAPITALS = /^[A-Z]{2,}(?:-[A-Z]{2,})+$/u;
 

@@ -18,7 +18,14 @@ import { headingSeries } from "./acronym-series.ts";
 import { citationSpans } from "./acronym-name.ts";
 import { referenceEntryLabels } from "./reference-entry.ts";
 import { designationSpans } from "./designation.ts";
-import { caseVariantsIn, spelledOutAcronyms, writtenAsLetterAndWordIn, writtenAsWordIn, writtenInLowerCaseIn } from "./acronym-mention.ts";
+import {
+  caseVariantsIn,
+  spelledOutAcronyms,
+  writtenAsCamelNameIn,
+  writtenAsLetterAndWordIn,
+  writtenAsWordIn,
+  writtenInLowerCaseIn,
+} from "./acronym-mention.ts";
 import { conjugatedForms } from "./conjugated-form.ts";
 import { knownByDocument } from "./acronym-known.ts";
 import { explainedInText, headingsSpellingOut, namesWrittenOut, paragraphPassages } from "./acronym-gloss.ts";
@@ -292,6 +299,7 @@ const explainedAloneOf = (wholeText: string, explainedAsWritten: (word: string) 
         writtenAsWordIn(wholeText, word) ||
         writtenInLowerCaseIn(wholeText, word) ||
         writtenAsLetterAndWordIn(wholeText, word) ||
+        writtenAsCamelNameIn(wholeText, word) ||
         caseVariantsIn(wholeText, word).some(explainedAsWritten));
     explained.set(word, known);
     return known;
