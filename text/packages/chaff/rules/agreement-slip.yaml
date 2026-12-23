@@ -9,6 +9,7 @@ extra_word_lists:
     singular-determiner,
     plural-determiner,
     invariant-noun,
+    singular-phrase,
     count-adjective,
     dependent-possessive,
     finite-auxiliary,

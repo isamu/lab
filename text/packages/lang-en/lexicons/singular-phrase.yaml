@@ -1,0 +1,7 @@
+# Set phrases that open with a plural form and count as one thing: "a thumbs up", "a big thumbs down". Read by
+# agreement-slip, which does not count the first word as a plural there. Elsewhere it is one ("he broke a thumbs").
+id: singular-phrase
+language: en
+entries:
+  - pattern: thumbs up
+  - pattern: thumbs down

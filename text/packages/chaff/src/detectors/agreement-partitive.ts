@@ -9,14 +9,30 @@ export type PartitiveLists = {
   readonly heads: readonly (readonly string[])[];
   readonly openers: ReadonlySet<string>;
   readonly subjunctive: ReadonlySet<string>;
+  /** いくつかを取り出す句（some of）。後ろの these は、一語で主語になれる。 */
+  readonly shares: readonly (readonly string[])[];
+  /** 数の後ろで、いくつかを取り出す語（10 of these の of）。 */
+  readonly counted: ReadonlySet<string>;
 };
 
 export const partitiveListsOf = (lexicon: Lexicon | undefined): PartitiveLists => {
   const inGroup = (group: string): readonly string[] => (lexicon ?? []).filter((entry) => entry.group === group).map((entry) => entry.pattern.toLowerCase());
-  return { heads: inGroup("head").map((head) => head.split(/\s+/u)), openers: new Set(inGroup("opener")), subjunctive: new Set(inGroup("subjunctive")) };
+  const phrasesIn = (group: string): readonly (readonly string[])[] => inGroup(group).map((phrase) => phrase.split(/\s+/u));
+  return {
+    heads: phrasesIn("head"),
+    openers: new Set(inGroup("opener")),
+    subjunctive: new Set(inGroup("subjunctive")),
+    shares: phrasesIn("share"),
+    counted: new Set(inGroup("counted")),
+  };
 };
 
 const lower = (token: Token | undefined): string => token?.surface.toLowerCase() ?? "";
+
+/** at の語のすぐ前が、いくつかを取り出す句か（some of | those had nothing）。 */
+export const followsShare = (tokens: readonly Token[], at: number, lists: PartitiveLists): boolean =>
+  (tokens[at - 2]?.pos === "NUM" && lists.counted.has(lower(tokens[at - 1]))) ||
+  lists.shares.some((words) => at >= words.length && words.every((word, k) => lower(tokens[at - words.length + k]) === word));
 
 /**
  * 頭の句の前で、主語が始まれる所。副詞（only）と at least は飛ばす。and / or の後ろは、主語を並べた所かもしれない
