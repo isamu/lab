@@ -2,6 +2,7 @@ import type { ProseDocument, Span, Token } from "../plugin.ts";
 import type { Atom } from "./atom.ts";
 import { overlapsAny, type SpanIndex } from "./spans.ts";
 import { factKey } from "./fact-key.ts";
+import { openingWordStarts } from "./opening-words.ts";
 
 const PROPER_NOUN = "PROPN";
 
@@ -54,14 +55,15 @@ export const readsProperNouns = (doc: ProseDocument): boolean => doc.sentences.l
  */
 export const properNouns = (input: NounInput): Atom[] => {
   const { source } = input.doc;
+  const openingWords = openingWordStarts(input.doc);
   return nameSpans(input.doc).flatMap((run): Atom[] => {
-    if (overlapsAny(input.taken, run)) return [];
+    if (overlapsAny(input.taken, run) || (run.words === 1 && openingWords.has(run.start))) return [];
     return [{ kind: "name", key: factKey(source, run, input.unseen), text: source.slice(run.start, run.end), line: input.lineOf(run.start) }];
   });
 };
 
 /** Where the tagger's proper nouns are written, each run of them one name, without the common words that began a sentence. */
-export const nameSpans = (doc: ProseDocument): Span[] => {
+export const nameSpans = (doc: ProseDocument): Run[] => {
   const lowerCase = lowerCaseWords(doc.source);
   return doc.sentences.flatMap((sentence) =>
     runsOf(sentence.tokens ?? [], doc.source).filter((run) => !isCommonWord(run, doc.source.slice(run.start, run.end), lowerCase)),

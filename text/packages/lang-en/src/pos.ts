@@ -2,7 +2,16 @@ import type { Token } from "chaffjs/plugin";
 import { straightApostrophes } from "./apostrophe.ts";
 import { loadLexicons } from "./lexicons.ts";
 import { blankLongRuns } from "./long-runs.ts";
-import { capitalisedGuessedVerbsAsNames, isOrdinaryWord, lowercasedAt, properNounChecked, rereadAt, sentenceInitialCommonWord } from "./proper-noun.ts";
+import {
+  capitalisedGuessedVerbsAsNames,
+  isOrdinaryWord,
+  isOrdinaryPlural,
+  isPronounContraction,
+  lowercasedAt,
+  properNounChecked,
+  rereadAt,
+  sentenceInitialCommonWord,
+} from "./proper-noun.ts";
 import { isStativeParticiple, stativeVocabulary } from "./stative-participle.ts";
 import { comparisonPhrases, inConditionalClause, opensComparison } from "./passive-outside.ts";
 import { readsAsPerfect } from "./contracted-have.ts";
@@ -292,11 +301,27 @@ const withEmphasis = (token: Token, text: string, tagged: readonly Tagged[], at:
   return { ...token, lemma: (token.lemma ?? token.surface).toLowerCase(), features: { ...token.features, Emph: "Yes" } };
 };
 
-/** 名前と読んだ語が、小文字で書けばふつうの語（Green、Course）なら OrdinaryWord=Yes。名前の書き分けが、別の二つの語を比べないため。 */
-const withOrdinaryWord = (token: Token): Token =>
-  token.pos === "PROPN" && isOrdinaryWord(token.surface, state.vocabulary, state.senses)
-    ? { ...token, features: { ...token.features, OrdinaryWord: "Yes" } }
-    : token;
+/** Pros and Cons as labels: plurals of words no dictionary here lists. */
+const LABEL_WORDS: ReadonlySet<string> = new Set((LEXICONS["pro-con-heading"] ?? []).flatMap((entry) => [entry.pattern, entry.instead_of ?? entry.pattern]));
+
+const CALENDAR_NAMES = wordsOf("calendar-name");
+
+const isOrdinary = (word: string): boolean => isOrdinaryWord(word, state.vocabulary, state.senses);
+
+/**
+ * 名前と読んだ語が、小文字で書けばふつうの語（Green、Course）なら OrdinaryWord=Yes。名前の書き分けが、別の二つの語を比べないため。
+ * その複数形（Scoops）、短縮形（You're）、見出しの語（Pros）は OrdinaryForm で分けて伝える。
+ */
+const withOrdinaryWord = (token: Token): Token => {
+  if (token.pos !== "PROPN") return token;
+  if (isOrdinary(token.surface)) {
+    const calendar = CALENDAR_NAMES.has(token.surface.toLowerCase()) ? { CalendarName: "Yes" } : {};
+    return { ...token, features: { ...token.features, OrdinaryWord: "Yes", ...calendar } };
+  }
+  if (isPronounContraction(token.surface, state.vocabulary)) return { ...token, features: { ...token.features, OrdinaryForm: "Contraction" } };
+  if (LABEL_WORDS.has(token.surface.toLowerCase())) return { ...token, features: { ...token.features, OrdinaryForm: "Label" } };
+  return isOrdinaryPlural(token.surface, isOrdinary) ? { ...token, features: { ...token.features, OrdinaryForm: "Plural" } } : token;
+};
 
 /**
  * wink は位置を返さないので、表層を順に照合して復元する。

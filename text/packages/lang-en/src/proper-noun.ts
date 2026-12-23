@@ -107,3 +107,21 @@ export const isOrdinaryWord = (
   const word = surface.toLowerCase();
   return isCommonWord(tagsOf(word)) || sensesOf(word).some((sense) => !NAME_SENSES.has(sense));
 };
+
+const PLURAL_ENDING = /(?:(?<=[sxz]|ch|sh)es|(?<!s)s)$/u;
+const CONTRACTION = /^(\p{L}+)'\p{Ll}+$/u;
+
+/** What a contraction's first half is: you, who, that, there, where. */
+const PRONOUN_TAGS: ReadonlySet<string> = new Set(["PRP", "WP", "WDT", "DT", "EX", "WRB"]);
+
+/** A pronoun with its verb (You're, That's), which the tagger reads as a name where a sentence opens with it. */
+export const isPronounContraction = (surface: string, tagsOf: (word: string) => readonly string[] | undefined): boolean => {
+  const head = CONTRACTION.exec(surface)?.[1];
+  return head !== undefined && (tagsOf(head.toLowerCase()) ?? []).some((tag) => PRONOUN_TAGS.has(tag));
+};
+
+/** The plural of an ordinary word (Scoops). isOrdinaryWord does not know it, as the dictionaries list the singular. */
+export const isOrdinaryPlural = (surface: string, isOrdinary: (word: string) => boolean): boolean => {
+  const singular = surface.replace(PLURAL_ENDING, "");
+  return singular !== surface && isOrdinary(singular);
+};
