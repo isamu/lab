@@ -1,0 +1,10 @@
+# Fixed phrases that keep "the" before their noun, written without it: "in absence of a patch" is "in the absence of a
+# patch". agreement-slip reads these only before a determiner ("a", "the", "any"), where the phrase cannot be read
+# another way; a bare noun after it ("in absence of mind") is left alone. rewrite is the phrase with its article.
+id: article-phrase
+language: en
+entries:
+  - { pattern: in absence of, rewrite: in the absence of }
+  - { pattern: in event of, rewrite: in the event of }
+  - { pattern: with exception of, rewrite: with the exception of }
+  - { pattern: on basis of, rewrite: on the basis of }
