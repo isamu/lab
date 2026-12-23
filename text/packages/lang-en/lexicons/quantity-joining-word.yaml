@@ -1,0 +1,6 @@
+# Words between two quantities that give the first one the unit of the second, beside quantity-range-word's
+# ("2 or 3 minutes"), for chaff compare.
+id: quantity-joining-word
+language: en
+entries:
+  - pattern: or

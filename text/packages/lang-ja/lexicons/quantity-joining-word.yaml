@@ -1,0 +1,8 @@
+# 二つの数量のあいだに置いて、後ろの単位を前の数にも掛ける語（2から3分、2ないし3名）。chaff compare が読む。
+# 「3から2分に短縮」のように範囲でないときも、前の数は後ろと同じものを数える。
+id: quantity-joining-word
+language: ja
+entries:
+  - pattern: から
+  - pattern: ないし
+  - pattern: 乃至

@@ -3,7 +3,7 @@ import type { Span } from "../plugin.ts";
 import type { Atom } from "./atom.ts";
 import { coversOffset, overlapsAny, spanIndex, type SpanIndex } from "./spans.ts";
 import { factKey } from "./fact-key.ts";
-import { numberOf, type RangeStartReader } from "./range-start.ts";
+import type { NumberReader } from "./number-reading.ts";
 import { misopenedQuotes } from "./misopened-quotes.ts";
 
 /** Where a reader looks, and how it says where it found something. */
@@ -52,14 +52,13 @@ const NUMBER = /[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?/
  * Numbers no other reader took: written with no unit the language package knows, or with none at all. The number that
  * opens a range (2〜3分) has the unit of its end, so it is a quantity like any other.
  */
-export const bareNumbers = (input: TextInput, taken: SpanIndex, rangeStart: RangeStartReader): Atom[] =>
+export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberReader["bare"]): Atom[] =>
   [...input.text.matchAll(NUMBER)].flatMap((match): Atom[] => {
     if (coversOffset(taken, match.index)) return [];
-    const written = { kind: "number", text: match[0], line: input.lineOf(match.index) } as const;
-    const opening = rangeStart(match[0], match.index + match[0].length);
-    if (opening !== undefined) return [{ ...written, key: `${opening.value} ${opening.unit}`, value: opening.value, opensRange: true }];
-    const value = String(numberOf(match[0]));
-    return [{ ...written, key: `${value} `, unitless: true, value }];
+    const { value, written, unit, opensRange } = read(match.index, match[0]);
+    const atom = { kind: "number", text: written, line: input.lineOf(match.index), key: `${value} ${unit ?? ""}`, value } as const;
+    if (unit === undefined) return [{ ...atom, unitless: true }];
+    return [opensRange === true ? { ...atom, opensRange } : atom];
   });
 
 /** A paragraph break: a quotation does not run over one, and reading paragraph by paragraph keeps each read short. */

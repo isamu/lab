@@ -9,10 +9,11 @@ import { clockTimes } from "../packages/chaff/src/compare/clock-time.ts";
 import { seenTextOf } from "../packages/chaff/src/compare/fact-key.ts";
 import { factTextOf } from "../packages/chaff/src/compare/fact-text.ts";
 import { bareNumbers, quotations, teamNames } from "../packages/chaff/src/compare/text-atoms.ts";
-import { rangeStarts } from "../packages/chaff/src/compare/range-start.ts";
+import { numberReader } from "../packages/chaff/src/compare/number-reading.ts";
+import { readingText } from "../packages/chaff/src/compare/reading-text.ts";
 import { unwrittenNames } from "../packages/chaff/src/compare/written-names.ts";
 import type { Atom } from "../packages/chaff/src/compare/atom.ts";
-import type { Span, StructureNode } from "../packages/chaff/src/plugin.ts";
+import type { Span } from "../packages/chaff/src/plugin.ts";
 
 // A long document is read in time proportional to its length: each of these took minutes, or would, when read
 // once per span, quotation or atom. The properties keep what the faster code must still do.
@@ -136,16 +137,25 @@ describe("compare on long documents", () => {
     assert.equal(clockTimes(text).length, LONG);
     assert.equal(quotations(input, []).length, LONG);
     assert.equal(teamNames(text, ["Acme", "Acme Cloud"]).length, LONG);
-    assert.equal(bareNumbers(input, [], () => undefined).length, LONG * 3);
+    assert.equal(bareNumbers(input, [], (_start, written) => ({ value: written, written })).length, LONG * 3);
   });
 
   it(`reads the start of ${String(LONG)} ranges`, { timeout: LONG_TIMEOUT_MS }, () => {
-    const text = "2〜3分 ".repeat(LONG);
-    const ends = Array.from({ length: LONG }, (_, index) => ({ start: index * 5 + 2, end: index * 5 + 4 }));
-    const leaf = { address: "", line: 1, attrs: {}, children: [] };
-    const children = ends.map((span): StructureNode => ({ ...leaf, kind: "quantity", span, attrs: { value: 3, unit: "分" } }));
-    const tree: StructureNode = { ...leaf, kind: "doc", span: { start: 0, end: text.length }, children };
-    const starts = bareNumbers({ text, source: text, lineOf: () => 1 }, ends, rangeStarts(text, tree, { atoms: [], taken: ends }, []));
+    const text = "**2**〜3分 ".repeat(LONG);
+    const ends = Array.from({ length: LONG }, (_, index) => ({ start: index * 9 + 6, end: index * 9 + 8 }));
+    const unseen = ends.flatMap(({ start }) => [
+      { start: start - 6, end: start - 4 },
+      { start: start - 3, end: start - 1 },
+    ]);
+    const reader = numberReader({
+      source: text,
+      reading: readingText({ text, blanked: [], unseen, wraps: true }),
+      structure: undefined,
+      quantities: new Map(ends.map((span) => [span.start, { value: 3, unit: "分" }])),
+      isTaken: () => false,
+      words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [] },
+    });
+    const starts = bareNumbers({ text, source: text, lineOf: () => 1 }, ends, reader.bare);
     assert.equal(starts.filter((atom) => atom.key === "2 分").length, LONG);
   });
 

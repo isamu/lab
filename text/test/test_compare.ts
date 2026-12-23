@@ -177,6 +177,16 @@ describe("the number that opens a range counts what its end counts", () => {
     [en, "Wait 2-3 minutes.", "Wait 3 minutes at gate 2.", "number:2", "number:2"],
     [en, "Wait 2 TO 3 minutes.", "Wait 2 hours and 3 minutes.", "number:2", "number:2"],
     [ja, "2〜3万円。", "第20000。3万円。", "number:2", "number:20000"],
+    [ja, "2万〜3万円。", "2万人。3万円。", "number:2万", "number:2万人"],
+    [ja, "2から3分。", "2斤。3分。", "number:2", "number:2斤"],
+    [ja, "2ないし3名。", "2斤。3名。", "number:2", "number:2斤"],
+    [ja, "**2**〜3分。", "2斤。3分。", "number:2", "number:2斤"],
+    [ja, "2〜\n3分。", "2斤。3分。", "number:2", "number:2斤"],
+    [en, "Wait **2**-3 minutes.", "Wait 2 hours and 3 minutes.", "number:2", "number:2"],
+    [en, "Wait 2\nto 3 minutes.", "Wait 2 hours and 3 minutes.", "number:2", "number:2"],
+    [en, "Wait 2 or 3 minutes.", "Wait 2 hours and 3 minutes.", "number:2", "number:2"],
+    [en, "Pay 2-3 million dollars.", "Pay 2 dollars to 3 million dollars.", "number:2", "number:2"],
+    [en, "Pay $2-3 million.", "Pay $2 and then 3 million.", "number:2", "number:2"],
   ];
   lost.forEach(([adapter, before, after, dropped, added]) => {
     it(`${before} → ${after} loses it, both ways`, () => {
@@ -195,12 +205,34 @@ describe("the number that opens a range counts what its end counts", () => {
     [en, "Wait 2-3 minutes.", "Wait 2 to 3 minutes."],
     [en, "A2 — 3 minutes.", "A2: 3 minutes."],
     [en, "Wait 0.1-3 minutes.", "Wait 0.1 minutes to 3 minutes."],
+    [ja, "2万〜3万円。", "2万円〜3万円。"],
+    [ja, "2万〜3万円。", "20,000円〜30,000円。"],
+    [ja, "2百万〜3百万円。", "200万円〜300万円。"],
+    [ja, "1兆〜2兆円。", "1〜2兆円。"],
+    [ja, "2から3分。", "2分から3分。"],
+    [ja, "**2〜3**分。", "2〜3分。"],
+    [en, "Wait 2-3 minutes.", "Wait 2-3  minutes."],
+    [en, "- Wait 2-3 minutes.", "- Wait 2-3\n  minutes."],
+    [en, "Wait 2-3\nminutes.", "Wait **2-3** minutes."],
+    [en, "Pay 2-3 million dollars.", "Pay 2 million to 3 million dollars."],
+    [en, "Pay $2-3 million.", "Pay $2 million to $3 million."],
+    [en, "Pay $2-$3 million.", "Pay $2,000,000 to $3,000,000."],
+    [en, "Pay $800-1 million.", "Pay $800 to $1 million."],
+    [en, "See [2](https://example.com/a)-3 minutes.", "See [2 minutes](https://example.com/a) to 3 minutes."],
+    [en, "Buy 2\n- 3 minutes", "Buy 2.\n\n- 3 minutes"],
+    [en, "Buy 2\n\nto 3 minutes", "Buy 2.\n\nto 3 minutes"],
   ];
   kept.forEach(([adapter, before, after]) => {
     it(`${before} → ${after} keeps it, both ways`, () => {
       assert.equal(compare(adapter, before, after).ok, true);
       assert.equal(compare(adapter, after, before).ok, true);
     });
+  });
+
+  it("a list item, a paragraph break and a plain-text line end the text a range is read in", () => {
+    const keysOf = (source: string, path = "a.md"): string[] => factsOf(en, path, source).atoms.map((atom) => atom.key);
+    ["Buy 2\n- 3 minutes", "Buy 2 -\n\n3 minutes"].forEach((source) => assert.ok(keysOf(source).includes("2 "), source));
+    assert.ok(keysOf("Buy 2\nto 3 minutes", "a.txt").includes("2 "));
   });
 
   it("the end of a range that is a time of day lends no unit", () => {
@@ -221,6 +253,66 @@ describe("the number that opens a range counts what its end counts", () => {
   it("a year-month and a phone number are not ranges", () => {
     const keys = factsOf(ja, "a.md", "2026-04 と 03-1234 を見ます。").atoms.map((atom) => atom.key);
     assert.deepEqual(keys, ["2026 ", "4 ", "3 ", "1234 "]);
+  });
+});
+
+describe("a number is as large as the word after it says, and counts what stands after the marks of bold", () => {
+  const changed: readonly (readonly [LanguageAdapter, string, string])[] = [
+    [en, "Raised $2 million.", "Raised $2 billion."],
+    [en, "Raised $2M.", "Raised $2B."],
+    [en, "Raised 2 million dollars.", "Raised 2 dollars."],
+    [en, "It has 3 million users.", "It has 3 billion users."],
+    [en, "Wait **3** minutes.", "Wait **3** hours."],
+    [en, "Wait 3  minutes.", "Wait 3  hours."],
+    [ja, "利用者は2万を超える。", "利用者は2億を超える。"],
+    [ja, "**3**分待つ。", "**3**時間待つ。"],
+  ];
+  changed.forEach(([adapter, before, after]) => {
+    it(`${before} → ${after} is a change, both ways`, () => {
+      assert.equal(compare(adapter, before, after).ok, false);
+      assert.equal(compare(adapter, after, before).ok, false);
+    });
+  });
+
+  const same: readonly (readonly [LanguageAdapter, string, string])[] = [
+    [en, "Raised $2 million.", "Raised $2,000,000."],
+    [en, "Raised $2M.", "Raised $2 million."],
+    [en, "Raised 2 Million dollars.", "Raised 2 million dollars."],
+    [en, "Raised $1.1 million.", "Raised $1,100,000."],
+    [en, "A 3-million deal.", "A deal of 3 million."],
+    [en, "Wait **3** minutes.", "Wait 3 minutes."],
+    [ja, "利用者は2万を超える。", "利用者は20,000を超える。"],
+    [ja, "3千円です。", "3,000円です。"],
+    [ja, "**3**分待つ。", "3分待つ。"],
+  ];
+  same.forEach(([adapter, before, after]) => {
+    it(`${before} → ${after} is one fact, both ways`, () => {
+      assert.equal(compare(adapter, before, after).ok, true);
+      assert.equal(compare(adapter, after, before).ok, true);
+    });
+  });
+
+  it("the number of a paragraph does not take the word after it for a unit, beside a line that is read again", () => {
+    const keys = factsOf(ja, "a.md", "第一条　目的を定める。\n２　次に掲げる場合には、待つ。\n３　**3**分待つ。\n").atoms.map((atom) => atom.key);
+    assert.ok(keys.includes("2 ") && keys.includes("3 分"), keys.join());
+  });
+
+  it("digits apart by marks of bold are not one number, nor a word of the next column a unit", () => {
+    const numbersOf = (adapter: LanguageAdapter, source: string): string[] =>
+      factsOf(adapter, "a.md", source).atoms.flatMap((atom) => (atom.kind === "number" ? [atom.key] : []));
+    assert.deepEqual(numbersOf(ja, "製品49*728414*0*205(33)"), ["49 ", "728414 ", "0 ", "205 ", "33 "]);
+    assert.deepEqual(numbersOf(en, "Total 30   minutes"), ["30 "]);
+  });
+
+  it("a long identifier keeps its last digits", () => {
+    assert.equal(compare(en, "Order 4831609845862156.", "Order 4831609845862157.").ok, false);
+  });
+
+  it("the letter of a unit is not a letter of scale, and a longer word is not a word of scale", () => {
+    const keys = factsOf(en, "a.md", "Pay $5 more, $5max and 5 millionaires.")
+      .atoms.filter((atom) => atom.kind === "number")
+      .map((atom) => atom.key);
+    assert.deepEqual(keys, ["5 $", "5 $", "5 "]);
   });
 });
 

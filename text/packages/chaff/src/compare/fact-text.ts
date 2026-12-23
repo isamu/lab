@@ -23,6 +23,10 @@ export type FactText = {
   readonly bareUrls: readonly BareUrl[];
   /** Ordered-list markers (`1.`): they number the list, they do not state a number. */
   readonly listMarkers: readonly Span[];
+  /** The brackets and the target of a link: blanked, but a reader of the page sees its text run on. */
+  readonly linkMarks: readonly Span[];
+  /** The rest of what is blanked, which nothing is read across: code, images, bare URLs. */
+  readonly opaque: SpanIndex;
   /**
    * What a reader of the rendered Markdown never sees, sorted: a line break between two wide characters (「系の\nシステム」)
    * and the marks of bold. A plain-text document shows its line breaks, so it has none.
@@ -44,14 +48,14 @@ const listMarker = (node: MarkdownNode, source: string): Span[] => {
   return marker === null ? [] : [{ start: span.start, end: span.start + marker[0].length }];
 };
 
-type MarkdownParts = { readonly chrome: Span[]; readonly linkSpans: Span[]; readonly listMarkers: Span[] };
+type MarkdownParts = { readonly whole: Span[]; readonly chrome: Span[]; readonly linkSpans: Span[]; readonly listMarkers: Span[] };
 
 const markdownParts = (root: MarkdownNode, source: string): MarkdownParts => {
-  const parts: MarkdownParts = { chrome: [], linkSpans: [], listMarkers: [] };
+  const parts: MarkdownParts = { whole: [], chrome: [], linkSpans: [], listMarkers: [] };
   eachPreOrder(root, (node) => {
     const span = spanOf(node);
     if (span === undefined) return;
-    if (WHOLE.has(node.type)) parts.chrome.push(span);
+    if (WHOLE.has(node.type)) parts.whole.push(span);
     if (LINKS.has(node.type)) {
       parts.chrome.push(...linkChrome(node));
       parts.linkSpans.push(span);
@@ -77,11 +81,21 @@ const unseenOf = (source: string, text: string, root: MarkdownNode | undefined):
 export const factTextOf = (source: string, root: MarkdownNode | undefined): FactText => {
   const code = root === undefined ? [] : opaqueSpans(root);
   const codeless = maskSpans(source, code);
-  const parts = root === undefined ? { chrome: [], linkSpans: [], listMarkers: [] } : markdownParts(root, source);
+  const parts = root === undefined ? { whole: [], chrome: [], linkSpans: [], listMarkers: [] } : markdownParts(root, source);
   const insideLinks = spanIndex(parts.linkSpans);
   // An autolink's text is its URL: it is read once, as the link.
   const bare = bareUrls(codeless).filter((url) => !overlapsAny(insideLinks, url));
-  const blanked = [...code, ...parts.chrome, ...bare];
+  const blanked = [...code, ...parts.whole, ...parts.chrome, ...bare];
   const text = maskSpans(source, blanked);
-  return { text, codeless, blanked: spanIndex(blanked), bareUrls: bare, listMarkers: parts.listMarkers, unseen: unseenOf(source, text, root) };
+  const { listMarkers, chrome: linkMarks } = parts;
+  return {
+    text,
+    codeless,
+    blanked: spanIndex(blanked),
+    bareUrls: bare,
+    listMarkers,
+    linkMarks,
+    opaque: spanIndex([...code, ...parts.whole, ...bare]),
+    unseen: unseenOf(source, text, root),
+  };
 };

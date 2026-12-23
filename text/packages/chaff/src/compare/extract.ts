@@ -1,15 +1,16 @@
 import { lineStarts, placeOf } from "../position.ts";
 import type { MarkdownNode } from "../markdown-node.ts";
-import type { ProseDocument, Span, StructurePatterns } from "../plugin.ts";
+import type { Lexicon, ProseDocument, Span, StructurePatterns } from "../plugin.ts";
 import type { Atom, Extraction, Unread } from "./atom.ts";
-import { clockTimes } from "./clock-time.ts";
+import { clockTimes, type ClockTime } from "./clock-time.ts";
 import { factTextOf, type FactText } from "./fact-text.ts";
 import { codeAtoms, headingAtoms, urlAtoms } from "./markup-atoms.ts";
 import { properNouns, readsProperNouns } from "./proper-nouns.ts";
 import { factKey, seenTextOf, wholeSpanOf } from "./fact-key.ts";
 import { smallLetterWords } from "./opened-words.ts";
-import { rangeStarts } from "./range-start.ts";
-import { spanIndex } from "./spans.ts";
+import { numberReader, type NumberReader } from "./number-reading.ts";
+import { readingText } from "./reading-text.ts";
+import { coversOffset, spanIndex, type SpanIndex } from "./spans.ts";
 import { atomsOf, bareNumbers, footnotes, numericDates, quotations, teamNames, type TextInput } from "./text-atoms.ts";
 import { treeFacts, type TreeFacts } from "./tree-atoms.ts";
 
@@ -23,7 +24,7 @@ export type ExtractInput = {
   readonly names: readonly string[];
 };
 
-const NO_TREE_FACTS: TreeFacts = { atoms: [], taken: [] };
+const NO_TREE_FACTS: TreeFacts = { atoms: () => [], taken: [], quantities: new Map() };
 
 const STRUCTURE_KINDS = ["number", "date", "reference"] as const;
 
@@ -37,23 +38,42 @@ const unreadOf = (input: ExtractInput): Unread[] => [
 
 type Readers = { readonly facts: FactText; readonly text: TextInput; readonly lineOf: (offset: number) => number };
 
-/** Facts read from the prose itself. Each reader skips what an earlier one took, so one figure is one fact. */
-const proseFacts = (input: ExtractInput, readers: Readers, tree: TreeFacts, times: readonly Span[]): Atom[] => {
+const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.flatMap((id) => doc.lexicons[id] ?? []);
+
+/** Reads numbers in the prose as a reader sees it. taken: what the structure reader and the clock and date readers found. */
+const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken: SpanIndex): NumberReader =>
+  numberReader({
+    source: input.doc.source,
+    reading: readingText({ ...facts, blanked: facts.opaque, unseen: [...facts.unseen, ...facts.linkMarks], wraps: input.root !== undefined }),
+    structure: input.structure,
+    quantities: tree.quantities,
+    isTaken: (start) => coversOffset(taken, start),
+    words: {
+      joiners: wordsOf(input.doc, ["range-connector", "quantity-range-word", "quantity-joining-word"]),
+      magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
+      letters: wordsOf(input.doc, ["amount-letter-scale"]),
+    },
+  });
+
+/** Facts read from the prose itself, the structure reader's first. Each reader skips what an earlier one took, so one figure is one fact. */
+const proseFacts = (input: ExtractInput, readers: Readers, tree: TreeFacts, times: readonly ClockTime[]): Atom[] => {
   const { facts, text, lineOf } = readers;
   const marks = footnotes(facts.codeless);
   const dates = numericDates(facts.text, spanIndex([...tree.taken, ...times]));
   const seen = seenTextOf(facts.text, facts.unseen);
   const names = teamNames(seen.text, input.names).map((found) => wholeSpanOf(seen, found));
   const taken = [...tree.taken, ...times, ...marks, ...dates];
-  const rangeWords = ["range-connector", "quantity-range-word"].flatMap((id) => input.doc.lexicons[id] ?? []);
+  const numbers = numbersIn(input, facts, tree, spanIndex(taken));
   return [
+    ...tree.atoms(numbers),
+    ...atomsOf(times, "time", text),
     ...atomsOf(dates, "date", text),
     ...atomsOf(marks, "footnote", text),
     ...atomsOf(names, "name", text),
-    ...bareNumbers(text, spanIndex([...taken, ...facts.listMarkers]), rangeStarts(facts.text, input.doc.structure, tree, rangeWords)),
+    ...bareNumbers(text, spanIndex([...taken, ...facts.listMarkers]), numbers.bare),
     ...quotations(text, facts.unseen),
     // "April" in a date and "Section" in a reference are read with them, not again as names.
-    ...properNouns({ doc: input.doc, taken: spanIndex([...taken, ...names, ...facts.blanked]), lineOf, unseen: facts.unseen }),
+    ...properNouns({ doc: input.doc, taken: spanIndex([...taken, ...names, ...facts.blanked, ...numbers.scaleWords()]), lineOf, unseen: facts.unseen }),
   ];
 };
 
@@ -72,8 +92,6 @@ export const extractFacts = (input: ExtractInput): Extraction => {
   const times = clockTimes(facts.text);
   const tree = structureFacts(input, facts, times, lineOf);
   const atoms = [
-    ...tree.atoms,
-    ...atomsOf(times, "time", text),
     ...proseFacts(input, { facts, text, lineOf }, tree, times),
     ...urlAtoms(input.doc.markup, facts.bareUrls, lineOf),
     ...(input.root === undefined ? [] : codeAtoms(input.root, lineOf)),
