@@ -5,6 +5,7 @@ import { laterThanOfAt, type LaterThanLists } from "./agreement-later-than.ts";
 import { articlePhraseAt, type ArticlePhrase } from "./agreement-article.ts";
 import { bothOfThreeAt } from "./agreement-both.ts";
 import { howeverSpliceAt } from "./agreement-however.ts";
+import { missingSeparatorAt } from "./agreement-separator.ts";
 import { joinedBySpace, slipOf, type Slip, type SlipFinder } from "./agreement-slip-shape.ts";
 
 /** agreement-slip のうち、決まった句や区切りの形で見つけるもの（in absence of / no later than 30 days of / Each party, may）。 */
@@ -53,5 +54,19 @@ const spliceSlipAt = (source: string, tokens: readonly Token[], at: number): Sli
   return slipOf("splice", source, first, last);
 };
 
+const separatorSlipAt = (source: string, tokens: readonly Token[], at: number): Slip | undefined => {
+  if (tokens[at + 1]?.surface !== "(" || missingSeparatorAt(tokens) !== at + 1) return undefined;
+  const [first, last] = [tokens[at], tokens[at + 3]];
+  return first === undefined || last === undefined ? undefined : slipOf("separator", source, first, last);
+};
+
 /** 見つける順。 */
-export const phraseSlipFinders: readonly SlipFinder<PhraseLists>[] = [articleSlipAt, deadlineSlipAt, commaSlipAt, andCommaSlipAt, bothSlipAt, spliceSlipAt];
+export const phraseSlipFinders: readonly SlipFinder<PhraseLists>[] = [
+  articleSlipAt,
+  deadlineSlipAt,
+  commaSlipAt,
+  andCommaSlipAt,
+  bothSlipAt,
+  spliceSlipAt,
+  separatorSlipAt,
+];

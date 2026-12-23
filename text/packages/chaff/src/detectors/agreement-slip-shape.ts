@@ -20,7 +20,8 @@ export type Slip = {
     | "comma"
     | "and-comma"
     | "both"
-    | "splice";
+    | "splice"
+    | "separator";
   readonly first: Token;
   readonly last: Token;
   readonly word: string;
