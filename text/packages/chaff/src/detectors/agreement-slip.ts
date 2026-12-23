@@ -1,4 +1,4 @@
-import type { Detector, Finding, Lexicon, Token } from "../plugin.ts";
+import type { Detector, Finding, Lexicon, ProseDocument, Sentence, Token } from "../plugin.ts";
 import { isPartOfAddress } from "./address-word.ts";
 import { isPartOfLongerWord } from "./doubled-word.ts";
 import { ableWithoutToAt } from "./agreement-able.ts";
@@ -345,17 +345,32 @@ const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists =>
   };
 };
 
+type Read = { readonly sentence: Sentence; readonly inCell: boolean };
+
+/** The body's sentences, then each table cell as one: a cell has no sentence ending to split at. */
+const readsOf = (doc: ProseDocument): Read[] => [
+  ...doc.sentences.map((sentence) => ({ sentence, inCell: false })),
+  ...(doc.tableCells?.() ?? []).flatMap(({ start, end, text, tokens }) =>
+    tokens === undefined ? [] : [{ sentence: { span: { start, end }, text, tokens }, inCell: true }],
+  ),
+];
+
+/** A cell writes notes with no subject of their own ("a string, must be unique"), so a comma before its modal splits two notes. */
+const countsIn = (inCell: boolean, slip: Slip): boolean => !(inCell && slip.variant === "comma");
+
 export const agreementSlip: Detector = (doc): Finding[] => {
   const lists = listsOf(doc.lexicons);
-  return doc.sentences.flatMap((sentence) =>
-    agreementIn(doc.source, sentence.tokens ?? [], lists).map((slip): Finding => ({
-      rule: "agreement-slip",
-      severity: "warning",
-      line: 0,
-      column: 0,
-      quote: sentence.text.trim(),
-      values: { word: slip.word, offset: slip.first.span.start, ...(slip.verb === undefined ? {} : { verb: slip.verb }) },
-      variant: slip.variant,
-    })),
+  return readsOf(doc).flatMap(({ sentence, inCell }) =>
+    agreementIn(doc.source, sentence.tokens ?? [], lists)
+      .filter((slip) => countsIn(inCell, slip))
+      .map((slip): Finding => ({
+        rule: "agreement-slip",
+        severity: "warning",
+        line: 0,
+        column: 0,
+        quote: sentence.text.trim(),
+        values: { word: slip.word, offset: slip.first.span.start, ...(slip.verb === undefined ? {} : { verb: slip.verb }) },
+        variant: slip.variant,
+      })),
   );
 };
