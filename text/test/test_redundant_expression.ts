@@ -65,4 +65,30 @@ describe("redundant-expression: 重言", () => {
     assert.deepEqual(redundant("It is the exact same report.", en), ['"exact same" says the same thing twice']);
     assert.deepEqual(redundant("We connected the two services. It is the same report. The exact figures are attached.", en), []);
   });
+
+  it("English: a quantity with the same limit before and after it", () => {
+    const limited = (phrase: string): string[] => [`"${phrase}" says the same thing twice`];
+    assert.deepEqual(redundant("We answer every report within 30 days or less, and post the fix.", en), limited("within 30 days or less"));
+    assert.deepEqual(redundant("The repair takes at least another month or more.", en), limited("at least another month or more"));
+    assert.deepEqual(redundant("Members must be at least 18 years of age or older.", en), limited("at least 18 years of age or older"));
+    assert.deepEqual(redundant("Send at least two or more photos.", en), limited("at least two or more"));
+    assert.deepEqual(redundant("No more than 5 guests or fewer may stay.", en), limited("No more than 5 guests or fewer"));
+  });
+
+  it("English: a limit on one side, a second quantity, and an opposite limit are not repeats", () => {
+    const kept = [
+      "We answer every report within 30 days.",
+      "Bring 5 photos or fewer.",
+      "The data is kept within one or more files.",
+      "Each team has at least one lead or more engineers.",
+      "The fee is at least 5 percent or more than ten dollars.",
+      "Reply within 30 days, or sooner if the law asks for it.",
+      "Send at least 3 copies or fewer originals.",
+      "Holders of at least 5 shares or more of the preferred stock vote.",
+    ];
+    assert.deepEqual(
+      kept.flatMap((source) => redundant(source, en)),
+      [],
+    );
+  });
 });

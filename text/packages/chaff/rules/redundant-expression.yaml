@@ -3,6 +3,7 @@ layer: L2
 status: stable
 how_to_find: redundant-pair
 word_list: redundant-expression
+extra_word_lists: [doubled-bound]
 uses: [pos]
 severity: info
 
@@ -11,8 +12,8 @@ name:
   en: Redundant pair
 
 why:
-  ja: 「頭痛が痛い」「一番最初」「後で後悔する」のように同じ意味の語を重ねると、読み手は二度目の語に意味を探してつまずき、書き手が言葉を選んでいないように読めます。重ねを外しても意味は変わりません。言い回しの一覧は言語ごとの語彙表にあり、それぞれに重ねを外した形が付いています。辞書が一語として載せる慣用（排気ガス、射程距離）は数えません。
-  en: Two words that say the same thing ("end result", "each and every", "revert back") make the reader look for a meaning in the second word that is not there, and read as unedited. Dropping the repeat changes nothing. The pairs are listed in each language's lexicon, each with the form to use instead. Idioms that are sometimes needed ("whether or not", "period of time") are not counted.
+  ja: 「頭痛が痛い」「一番最初」「後で後悔する」のように同じ意味の語を重ねると、読み手は二度目の語に意味を探してつまずき、書き手が言葉を選んでいないように読めます。重ねを外しても意味は変わりません。英語で数の前と後ろに同じ限りを書いた「within 90 days or fewer」「at least a year or more」も同じ重なりです。言い回しの一覧は言語ごとの語彙表にあり、それぞれに重ねを外した形が付いています。辞書が一語として載せる慣用（排気ガス、射程距離）は数えません。
+  en: Two words that say the same thing ("end result", "each and every", "revert back") make the reader look for a meaning in the second word that is not there, and read as unedited. Dropping the repeat changes nothing. A limit written on both sides of a quantity ("within 90 days or fewer", "at least a year or more") is the same repeat. The pairs are listed in each language's lexicon, each with the form to use instead. Idioms that are sometimes needed ("whether or not", "period of time") are not counted.
 
 message:
   ja: 「{matched}」は同じ意味の語を重ねています
@@ -20,7 +21,7 @@ message:
 
 how_to_fix:
   ja: 重ねた語の一方を消してください（一番最初 → 最初、後で後悔する → 後悔する）。
-  en: Drop the repeat ("end result" → "result", "revert back" → "revert").
+  en: Drop the repeat ("end result" → "result", "revert back" → "revert", "within 90 days or fewer" → "within 90 days").
 
 # 何回あれば指摘するか。1 は一つ目から。
 levels: { strict: 1, normal: 1, relaxed: 2 }
@@ -46,8 +47,8 @@ example:
       The result is a shorter build.
 
 not_flagged:
-  ja: 辞書が一語として載せる慣用（排気ガス、射程距離、製造メーカー）、重ねて強める書き方として定着したもの（犯罪を犯す、あらかじめ予約）は指しません。文学のジャンルでは既定で止めています。
-  en: Idioms that are sometimes needed ("whether or not", "period of time", "past experience", "plan ahead") are not reported. The literature preset turns it off.
+  ja: 辞書が一語として載せる慣用（排気ガス、射程距離、製造メーカー）、重ねて強める書き方として定着したもの（犯罪を犯す、あらかじめ予約）は指しません。英語で、限りの後ろに別の数量が続く文（at least one lead or more engineers）と「or sooner」も指しません。文学のジャンルでは既定で止めています。
+  en: Idioms that are sometimes needed ("whether or not", "period of time", "past experience", "plan ahead") are not reported. Nor is a second quantity after a limit ("at least one lead or more engineers", "within 5 days or less than a week"), or "or sooner". The literature preset turns it off.
 level_meaning:
   ja: 重言を含む文が {limit} 文あれば指摘
   en: reported once {limit} {limit|sentence holds|sentences hold} one

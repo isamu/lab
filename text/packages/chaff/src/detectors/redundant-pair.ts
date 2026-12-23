@@ -1,6 +1,7 @@
 // redundant-expression: phrase-match over the language's pairs, except a pair whose last word starts a hyphenated compound
-// ("true fact-check" is a fact-check whose verdict is true, not a true fact).
-import type { Detector, LexiconEntry, Sentence, Token } from "../plugin.ts";
+// ("true fact-check" is a fact-check whose verdict is true, not a true fact), and a quantity limited twice (doubled-bound.ts).
+import type { Detector, Finding, LexiconEntry, ProseDocument, Sentence, Token } from "../plugin.ts";
+import { doubledBoundsIn } from "./doubled-bound.ts";
 import { entryRanges } from "./lexicon-match.ts";
 import { phraseMatchWhere } from "./phrase-match.ts";
 
@@ -22,4 +23,22 @@ const standsAsPair = (sentence: Sentence, entry: LexiconEntry): boolean => {
   return ranges.length === 0 || ranges.some((range) => !hyphenatedOnward(tokens, range.end));
 };
 
-export const redundantPair: Detector = (doc, options) => phraseMatchWhere(doc, options, standsAsPair);
+const boundFindings = (doc: ProseDocument): Finding[] => {
+  const lexicon = doc.lexicons["doubled-bound"] ?? [];
+  return doc.sentences.flatMap((sentence) =>
+    doubledBoundsIn(doc.source, sentence.tokens ?? [], lexicon).map(({ offset, matched }): Finding => ({
+      rule: "",
+      severity: "info",
+      line: 0,
+      column: 0,
+      quote: sentence.text.trim(),
+      values: { matched, offset },
+    })),
+  );
+};
+
+export const redundantPair: Detector = (doc, options): Finding[] => {
+  const found = [...phraseMatchWhere(doc, { ...options, limit: 1 }, standsAsPair), ...boundFindings(doc)];
+  if (found.length < options.limit) return [];
+  return found.map((finding) => ({ ...finding, values: { ...finding.values, count: found.length, limit: options.limit } }));
+};
