@@ -7,6 +7,7 @@ import { modalVerbAt } from "./agreement-modal.ts";
 import { auxiliaryFormAt, auxiliaryListsOf, type AuxiliaryLists } from "./agreement-auxiliary.ts";
 import { quantityListsOf, quantityOfAt, type QuantityLists } from "./agreement-quantity.ts";
 import { pluralSubjectVerbAt, subjectListsOf, type SubjectLists } from "./agreement-subject.ts";
+import { subjectCommaAt } from "./agreement-comma.ts";
 import { laterThanListsOf, laterThanOfAt, type LaterThanLists } from "./agreement-later-than.ts";
 import { articlePhraseAt, articlePhrasesOf, type ArticlePhrase } from "./agreement-article.ts";
 
@@ -66,7 +67,8 @@ export type Slip = {
     | "quantity"
     | "subject"
     | "article"
-    | "deadline";
+    | "deadline"
+    | "comma";
   readonly first: Token;
   readonly last: Token;
   readonly word: string;
@@ -342,6 +344,12 @@ const deadlineSlipAt = (source: string, tokens: readonly Token[], at: number, li
   return slipOf("deadline", source, first, last);
 };
 
+const commaSlipAt = (source: string, tokens: readonly Token[], at: number): Slip | undefined => {
+  const [head, modal] = [tokens[at - 1], tokens[at + 1]];
+  if (subjectCommaAt(tokens, at) === undefined || head === undefined || modal === undefined) return undefined;
+  return slipOf("comma", source, head, modal);
+};
+
 export const agreementIn = (source: string, tokens: readonly Token[], lists: AgreementLists): Slip[] =>
   tokens.flatMap((_, at) => {
     const slip =
@@ -357,7 +365,8 @@ export const agreementIn = (source: string, tokens: readonly Token[], lists: Agr
       quantitySlipAt(source, tokens, at, lists) ??
       subjectSlipAt(source, tokens, at, lists) ??
       articleSlipAt(source, tokens, at, lists) ??
-      deadlineSlipAt(source, tokens, at, lists);
+      deadlineSlipAt(source, tokens, at, lists) ??
+      commaSlipAt(source, tokens, at);
     return slip === undefined ? [] : [slip];
   });
 
