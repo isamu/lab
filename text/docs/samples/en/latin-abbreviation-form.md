@@ -30,10 +30,10 @@ library-card.md   docs/manual · English   genre from --genre
 
     Bring one document that shows your current address, e.g a recent bill or a bank statement.
 
-  ·  e.g. or i.e. missing a period
+  ·  e.g., U.S. or the like missing a period
 
      "e.g" has some of its periods but not all
-     "e.g." and "i.e." take all their periods ("e.g.") or none ("eg", as GOV.UK writes it). With only some ("e.g", "eg.") they read as a slip. The abbreviations are listed in the lexicon.
+     "e.g.", "i.e.", "a.k.a.", "a.m." and "U.S." take all their periods ("e.g.") or none ("eg", as GOV.UK writes it). With only some ("e.g", "eg.", "U.S") they read as a slip. The abbreviations are listed in the lexicon.
 
      → Write all the periods ("e.g.") or none ("eg"), as the rest of the document does.
 
@@ -44,10 +44,10 @@ library-card.md   docs/manual · English   genre from --genre
 
     If yours has run out, ie.
 
-  ·  e.g. or i.e. missing a period
+  ·  e.g., U.S. or the like missing a period
 
      "ie." has some of its periods but not all
-     "e.g." and "i.e." take all their periods ("e.g.") or none ("eg", as GOV.UK writes it). With only some ("e.g", "eg.") they read as a slip. The abbreviations are listed in the lexicon.
+     "e.g.", "i.e.", "a.k.a.", "a.m." and "U.S." take all their periods ("e.g.") or none ("eg", as GOV.UK writes it). With only some ("e.g", "eg.", "U.S") they read as a slip. The abbreviations are listed in the lexicon.
 
      → Write all the periods ("e.g.") or none ("eg"), as the rest of the document does.
 
@@ -95,9 +95,9 @@ The rule runs in every genre.
 ```text chaff-explain
 $ npx chaffjs explain latin-abbreviation-form --genre docs/manual
 
-  e.g. or i.e. missing a period   (latin-abbreviation-form)
+  e.g., U.S. or the like missing a period   (latin-abbreviation-form)
 
-  "e.g." and "i.e." take all their periods ("e.g.") or none ("eg", as GOV.UK writes it). With only some ("e.g", "eg.") they read as a slip. The abbreviations are listed in the lexicon.
+  "e.g.", "i.e.", "a.k.a.", "a.m." and "U.S." take all their periods ("e.g.") or none ("eg", as GOV.UK writes it). With only some ("e.g", "eg.", "U.S") they read as a slip. The abbreviations are listed in the lexicon.
 
   How to fix: Write all the periods ("e.g.") or none ("eg"), as the rest of the document does.
 

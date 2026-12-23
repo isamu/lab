@@ -1,6 +1,7 @@
-# Latin abbreviations written with periods (pattern), and the house style that drops them all (instead_of, as GOV.UK
-# writes "eg"). latin-abbreviation-form reports a form with some of the periods dropped but not all ("e.g" and "eg.");
-# both full ways are fine.
+# Abbreviations written with periods (pattern), and the house style that drops them all (instead_of, as GOV.UK writes
+# "eg"). latin-abbreviation-form reports a form with some of the periods dropped but not all ("e.g" and "eg."); both full
+# ways are fine. group: may-end is an abbreviation whose bare form can close a sentence ("in the US.", "where I am."), so
+# the form with its last period alone is not reported.
 id: latin-abbreviation
 language: en
 entries:
@@ -8,3 +9,18 @@ entries:
     instead_of: eg
   - pattern: i.e.
     instead_of: ie
+  - pattern: a.k.a.
+    instead_of: aka
+    group: may-end
+  - pattern: a.m.
+    instead_of: am
+    group: may-end
+  - pattern: p.m.
+    instead_of: pm
+    group: may-end
+  - pattern: U.S.
+    instead_of: US
+    group: may-end
+  - pattern: U.K.
+    instead_of: UK
+    group: may-end
