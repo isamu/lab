@@ -7,6 +7,7 @@ import { factTextOf, type FactText } from "./fact-text.ts";
 import { codeAtoms, headingAtoms, urlAtoms } from "./markup-atoms.ts";
 import { properNouns, readsProperNouns } from "./proper-nouns.ts";
 import { factKey, seenTextOf, wholeSpanOf } from "./fact-key.ts";
+import { smallLetterWords } from "./opened-words.ts";
 import { spanIndex } from "./spans.ts";
 import { atomsOf, bareNumbers, footnotes, numericDates, quotations, teamNames, type TextInput } from "./text-atoms.ts";
 import { treeFacts, type TreeFacts } from "./tree-atoms.ts";
@@ -76,5 +77,10 @@ export const extractFacts = (input: ExtractInput): Extraction => {
     ...(input.root === undefined ? [] : codeAtoms(input.root, lineOf)),
     ...headingAtoms(input.doc.markup, lineOf),
   ];
-  return { atoms, unread: unreadOf(input), nameText: factKey(facts.text, { start: 0, end: source.length }, facts.unseen) };
+  return {
+    atoms,
+    unread: unreadOf(input),
+    nameText: factKey(facts.text, { start: 0, end: source.length }, facts.unseen),
+    lowerCase: smallLetterWords(facts.text),
+  };
 };

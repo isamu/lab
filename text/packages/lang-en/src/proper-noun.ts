@@ -107,3 +107,21 @@ export const isOrdinaryWord = (
   const word = surface.toLowerCase();
   return isCommonWord(tagsOf(word)) || sensesOf(word).some((sense) => !NAME_SENSES.has(sense));
 };
+
+/** What opens a contraction at the start of a sentence, and the verbs it takes. Closed lists: A'ja and Oakland A's are names. */
+const CONTRACTED: readonly (readonly [readonly string[], readonly string[]])[] = [
+  [["I"], ["m", "d", "ll", "ve"]],
+  [
+    ["You", "We", "They"],
+    ["re", "d", "ll", "ve"],
+  ],
+  [
+    ["He", "She", "It", "That", "This", "There", "Here", "Who", "What", "Where", "When", "Why", "How"],
+    ["s", "d", "ll", "re", "ve"],
+  ],
+  [["Let"], ["s"]],
+];
+
+const CONTRACTIONS: ReadonlySet<string> = new Set(CONTRACTED.flatMap(([heads, verbs]) => heads.flatMap((head) => verbs.map((verb) => `${head}'${verb}`))));
+
+export const isPronounContraction = (surface: string): boolean => CONTRACTIONS.has(surface);

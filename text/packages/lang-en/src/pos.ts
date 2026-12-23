@@ -2,7 +2,15 @@ import type { Token } from "chaffjs/plugin";
 import { straightApostrophes } from "./apostrophe.ts";
 import { loadLexicons } from "./lexicons.ts";
 import { blankLongRuns } from "./long-runs.ts";
-import { capitalisedGuessedVerbsAsNames, isOrdinaryWord, lowercasedAt, properNounChecked, rereadAt, sentenceInitialCommonWord } from "./proper-noun.ts";
+import {
+  capitalisedGuessedVerbsAsNames,
+  isOrdinaryWord,
+  isPronounContraction,
+  lowercasedAt,
+  properNounChecked,
+  rereadAt,
+  sentenceInitialCommonWord,
+} from "./proper-noun.ts";
 import { isStativeParticiple, stativeVocabulary } from "./stative-participle.ts";
 import { comparisonPhrases, inConditionalClause, opensComparison } from "./passive-outside.ts";
 import { readsAsPerfect } from "./contracted-have.ts";
@@ -292,11 +300,23 @@ const withEmphasis = (token: Token, text: string, tagged: readonly Tagged[], at:
   return { ...token, lemma: (token.lemma ?? token.surface).toLowerCase(), features: { ...token.features, Emph: "Yes" } };
 };
 
-/** 名前と読んだ語が、小文字で書けばふつうの語（Green、Course）なら OrdinaryWord=Yes。名前の書き分けが、別の二つの語を比べないため。 */
-const withOrdinaryWord = (token: Token): Token =>
-  token.pos === "PROPN" && isOrdinaryWord(token.surface, state.vocabulary, state.senses)
-    ? { ...token, features: { ...token.features, OrdinaryWord: "Yes" } }
-    : token;
+/** Pros and Cons, which head a list: plurals no dictionary here lists. PROS is a company, so only this spelling counts. */
+const LIST_LABELS: ReadonlySet<string> = new Set((LEXICONS["pro-con-heading"] ?? []).flatMap((entry) => [entry.pattern, entry.instead_of ?? entry.pattern]));
+
+const isListLabel = (surface: string): boolean => surface !== surface.toUpperCase() && LIST_LABELS.has(surface.toLowerCase());
+
+const withFeature = (token: Token, name: string, value: string): Token => ({ ...token, features: { ...token.features, [name]: value } });
+
+/**
+ * 名前と読んだ語が、小文字で書けばふつうの語（Green、Course）なら OrdinaryWord=Yes。名前の書き分けが、別の二つの語を比べないため。
+ * 短縮形（You're）と一覧の見出し（Pros）は OrdinaryForm で伝える。
+ */
+const withOrdinaryWord = (token: Token): Token => {
+  if (token.pos !== "PROPN") return token;
+  if (isOrdinaryWord(token.surface, state.vocabulary, state.senses)) return withFeature(token, "OrdinaryWord", "Yes");
+  if (isPronounContraction(straightApostrophes(token.surface))) return withFeature(token, "OrdinaryForm", "Contraction");
+  return isListLabel(token.surface) ? withFeature(token, "OrdinaryForm", "ListLabel") : token;
+};
 
 /**
  * wink は位置を返さないので、表層を順に照合して復元する。

@@ -2,6 +2,7 @@ import type { ProseDocument, Span, Token } from "../plugin.ts";
 import type { Atom } from "./atom.ts";
 import { overlapsAny, type SpanIndex } from "./spans.ts";
 import { factKey } from "./fact-key.ts";
+import { neverNameStarts, openingNameStarts } from "./opening-words.ts";
 
 const PROPER_NOUN = "PROPN";
 
@@ -28,7 +29,7 @@ const LOWER_CASE_WORD = /(?<![\p{L}\p{M}])\p{Ll}[\p{L}\p{M}]*/gu;
 
 const lowerCaseWords = (source: string): ReadonlySet<string> => new Set(source.match(LOWER_CASE_WORD) ?? []);
 
-const withLowerFirst = (word: string): string => `${word.charAt(0).toLowerCase()}${word.slice(1)}`;
+export const withLowerFirst = (word: string): string => `${word.charAt(0).toLowerCase()}${word.slice(1)}`;
 
 /** A one-word name the document also writes in lower case ("Scammers" opening a sentence, "scammers" elsewhere). */
 const isCommonWord = (run: Run, written: string, lowerCase: ReadonlySet<string>): boolean => {
@@ -54,14 +55,18 @@ export const readsProperNouns = (doc: ProseDocument): boolean => doc.sentences.l
  */
 export const properNouns = (input: NounInput): Atom[] => {
   const { source } = input.doc;
+  const neverNames = neverNameStarts(input.doc);
+  const openings = openingNameStarts(input.doc);
   return nameSpans(input.doc).flatMap((run): Atom[] => {
-    if (overlapsAny(input.taken, run)) return [];
-    return [{ kind: "name", key: factKey(source, run, input.unseen), text: source.slice(run.start, run.end), line: input.lineOf(run.start) }];
+    const isOneWord = run.words === 1;
+    if (overlapsAny(input.taken, run) || (isOneWord && neverNames.has(run.start))) return [];
+    const atom: Atom = { kind: "name", key: factKey(source, run, input.unseen), text: source.slice(run.start, run.end), line: input.lineOf(run.start) };
+    return [isOneWord && openings.has(run.start) ? { ...atom, opens: true } : atom];
   });
 };
 
 /** Where the tagger's proper nouns are written, each run of them one name, without the common words that began a sentence. */
-export const nameSpans = (doc: ProseDocument): Span[] => {
+export const nameSpans = (doc: ProseDocument): Run[] => {
   const lowerCase = lowerCaseWords(doc.source);
   return doc.sentences.flatMap((sentence) =>
     runsOf(sentence.tokens ?? [], doc.source).filter((run) => !isCommonWord(run, doc.source.slice(run.start, run.end), lowerCase)),

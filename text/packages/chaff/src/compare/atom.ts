@@ -18,6 +18,8 @@ export type Atom = {
   readonly unitless?: boolean;
   /** For a number: its value alone, without the unit. */
   readonly value?: string;
+  /** For a one-word name: it stands first in a sentence or after a label, where any word takes a capital. */
+  readonly opens?: boolean;
 };
 
 /** A kind this document could not be fully read for, and why. Zero facts of it then does not mean none were there. */
@@ -30,4 +32,6 @@ export type Extraction = {
   readonly unread: readonly Unread[];
   /** The prose spelled as name keys are, so the other document can ask whether a name is written here at all. */
   readonly nameText: string;
+  /** The whole words written in small letters, so the other document can ask whether a capital only opened a sentence there. */
+  readonly lowerCase: ReadonlySet<string>;
 };
