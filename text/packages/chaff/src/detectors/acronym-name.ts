@@ -70,6 +70,13 @@ export const companyNameSpans = (text: string, forms: readonly string[], determi
   return [...names.map((match) => ({ start: match.index, end: match.index + match[0].length })), ...spansOf(text, bracketed)];
 };
 
+/**
+ * 点で書いた法人の形のすぐ後ろ（読点を挟んでもよい）に重ねた形（Harbour Credit, S. de R.L. SOFOM）。文分けは R.L. の点で文を切ることがあるので、
+ * 文ではなく文書の上で読む。点が一つの大文字（the QPV. SA staff）は文の終わりと見分けられないので、点を二つ以上持つ形の後ろだけ。
+ */
+export const dottedLegalFormSpans = (text: string, forms: readonly string[]): Span[] =>
+  forms.length === 0 ? [] : spansOf(text, new RegExp(String.raw`(?<=${EDGE_BEFORE}(?:\p{Lu}\.){2,}[,，]?[ \t]+)${oneOf(forms)}${EDGE_AFTER}`, "gu"));
+
 /** 日本の会社の名前の英字の語（ADEKA、DOWA）。英字の語と形のあいだに書く名前の続きの片仮名（DOWAホールディングス㈱ の ホールディングス）。 */
 const LATIN_NAME = "[A-Za-zＡ-Ｚａ-ｚ][A-Za-zＡ-Ｚａ-ｚ0-9０-９&＆]*";
 const KATAKANA_TAIL = "[ァ-ヺー・]*";
