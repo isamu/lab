@@ -8,9 +8,10 @@ import { scopedSentencesOf } from "../scoped-sentences.ts";
  * tsuite-heading: 見出しの「料金ついて」。「について」の「に」が抜けた。
  * ni-koto: 「重要であるにことに」。述語の終わりと「こと」のあいだに、余計な「に」がある。
  * to-suru: 「問題されていない」。「とする」でしか「する」に付かない名詞の後ろで、「と」が抜けた。
+ * missing-no: 「前項まで定めによらず」。「の」が抜けたので、解析器が名詞の「定め」を動詞に読んだ。
  */
 export type ParticleSlip = {
-  readonly variant: "wo-ga-dekiru" | "tsuite-heading" | "ni-koto" | "to-suru";
+  readonly variant: "wo-ga-dekiru" | "tsuite-heading" | "ni-koto" | "to-suru" | "missing-no";
   readonly first: Token;
   readonly last: Token;
 };
@@ -115,8 +116,36 @@ const toSuruAt = (tokens: readonly Token[], at: number): ParticleSlip | undefine
   return { variant: "to-suru", first: noun, last };
 };
 
+/** 「〜に基づく」「〜に従う」。前に来るのは名詞だけなので、動詞の連用形が来ていれば名詞の読みが外れている。 */
+const BASED_ON: ReadonlySet<string> = new Set(["基づく", "従う"]);
+/** 「〜による」は「寄る」とも書けて、動詞の連用形を受ける（迎えに寄った）。打ち消しの形（定めによらず）だけ見る。 */
+const BY_LEMMA = "よる";
+const NEGATION: ReadonlySet<string> = new Set(["ず", "ない", "ぬ"]);
+/** 「本を返しに」「母に会いに」は「寄る」の目的なので、その前の助詞は見ない。 */
+const PURPOSE_PARTICLES: ReadonlySet<string> = new Set(["の", "を", "に"]);
+
+const isByNegated = (by: Token, after: Token | undefined): boolean =>
+  by.lemma === BY_LEMMA && after !== undefined && NEGATION.has(after.surface) && touches(by, after);
+
+/** 名詞を受ける「に基づく」「に従う」「によらず」の動詞。 */
+const takesNoun = (head: Token | undefined, after: Token | undefined): head is Token =>
+  head?.pos === "VERB" && ((head.lemma !== undefined && BASED_ON.has(head.lemma)) || isByNegated(head, after));
+
+/** 目的の「に」を受けない助詞のすぐ後ろの、動詞の連用形。 */
+const isStemAfterParticle = (particle: Token | undefined, verb: Token | undefined): particle is Token =>
+  particle?.pos === "ADP" && !PURPOSE_PARTICLES.has(particle.surface) && verb?.pos === "VERB" && verb.features?.["Bound"] !== "Yes";
+
+/** 助詞のすぐ後ろの動詞の連用形と「に」と「基づく・従う・よらず」（前項まで定めによらず）。 */
+const missingNoAt = (tokens: readonly Token[], at: number): ParticleSlip | undefined => {
+  const [particle, verb, ni, head, after] = [tokens[at], tokens[at + 1], tokens[at + 2], tokens[at + 3], tokens[at + 4]];
+  if (verb === undefined || !isStemAfterParticle(particle, verb) || !isParticle(ni, "に") || !takesNoun(head, after)) return undefined;
+  const chain = [particle, verb, ni, head];
+  if (!chain.every((token, index) => index === 0 || touches(chain[index - 1] ?? token, token))) return undefined;
+  return { variant: "missing-no", first: particle, last: after?.pos === "AUX" && touches(head, after) ? after : head };
+};
+
 export const particleSlipsIn = (tokens: readonly Token[]): ParticleSlip[] =>
-  tokens.flatMap((_, at) => woGaDekiruAt(tokens, at) ?? niKotoAt(tokens, at) ?? toSuruAt(tokens, at) ?? []);
+  tokens.flatMap((_, at) => woGaDekiruAt(tokens, at) ?? niKotoAt(tokens, at) ?? toSuruAt(tokens, at) ?? missingNoAt(tokens, at) ?? []);
 
 const spanOf = (slip: ParticleSlip): Span => ({ start: slip.first.span.start, end: slip.last.span.end });
 
