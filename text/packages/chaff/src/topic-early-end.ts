@@ -17,6 +17,7 @@ import {
   nextClause,
   ownTopicAfter,
   subjectBetween,
+  PASSIVE_AUX,
 } from "./topic-tokens.ts";
 
 const OPENING = /[([{（〔［【｛〈《]/gu;
@@ -249,6 +250,51 @@ const closesNounBeforeRequest = (tokens: readonly Token[], topic: number, at: nu
 const closesWithThingCopula = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
   isNounCopula(tokens, at) && tokens[at - 1]?.surface === "もの" && !newTopicAfter(tokens, topic, at) && newTopicAfter(tokens, at + 1, last);
 
+const isPassive = (token: Token | undefined): boolean => token?.pos === "AUX" && PASSIVE_AUX.has(token.lemma ?? "");
+
+/** The words a passive may end on after it: 〜られて, 〜られています, 〜られた. */
+const PASSIVE_TAIL = new Set(["て", "いる", "ます", "た"]);
+
+/** 〜ためと考えられています, 〜ためとされている: the sentence ends on a reason others believe, the passive and only its tail after it. */
+const endsOnBelievedReason = (tokens: readonly Token[], last: number): boolean => {
+  const passive = tokens.findLastIndex((token, index) => index <= last && isPassive(token));
+  return (
+    passive > 2 &&
+    BELIEVING.has(tokens[passive - 1]?.lemma ?? "") &&
+    tokens[passive - 2]?.surface === "と" &&
+    tokens[passive - 3]?.surface === "ため" &&
+    tokens.slice(passive + 1, last + 1).every((token) => PASSIVE_TAIL.has(token.lemma ?? ""))
+  );
+};
+
+/** A word that ends a clause before a noun; the attributive な (細かな汚れ) only modifies it. */
+const isClauseEnd = (token: Token): boolean => PREDICATE.has(token.pos) && token.surface !== "な";
+
+/** 汚れも同じ仕組みで吸い込まれ: the clause after the comma opens on a noun of its own with も, and its predicate is a passive. */
+const alsoPassiveOpens = (tokens: readonly Token[], comma: number, last: number): boolean => {
+  const clause = nextClause(tokens, comma, last);
+  const mo = clause.findIndex((token) => isParticle(token, "も"));
+  const head = clause[mo - 1];
+  const opens = mo > 0 && isOwnNoun(head) && head?.features?.["Adverbial"] !== "Yes" && !clause.slice(0, mo).some(isClauseEnd);
+  return opens && isPassive(clause.at(-1));
+};
+
+/**
+ * 貝は…吐き出していますが、汚れも同じ仕組みで吸い込まれ、…溜まっていくためと考えられています: after a polite 〜ますが, a noun with も is
+ * what a passive is said of, and the sentence ends on the reason for it that others believe. The topic's clause ended at 〜ますが.
+ * An active clause (汚れも吸い込み) or another ending (〜と見られています) may still be the topic's own.
+ */
+const closesBeforeAlsoPassive = (tokens: readonly Token[], topic: number, at: number, last: number): boolean =>
+  isPoliteGa(tokens, at) &&
+  isComma(tokens[at + 1]) &&
+  !subjectBetween(tokens, topic, at) &&
+  alsoPassiveOpens(tokens, at + 1, last) &&
+  endsOnBelievedReason(tokens, last);
+
+/** The rest of the sentence asks the reader something, after a polite reason or a noun and the copula. */
+const closesBeforeAnyRequest = (tokens: readonly Token[], topic: number, at: number, last: number, requests: readonly string[]): boolean =>
+  closesBeforeRequest(tokens, at, last, requests) || closesNounBeforeRequest(tokens, topic, at, last, requests);
+
 /** Whether the topic's own clause ends at at, by one of the marks above. requests: the endings of a request to the reader (the topic-request-ending lexicon). */
 export const closesEarly = (tokens: readonly Token[], topic: number, at: number, last: number, requests: readonly string[] = []): boolean =>
   closesWithItsBracket(tokens, topic, at) ||
@@ -262,6 +308,6 @@ export const closesEarly = (tokens: readonly Token[], topic: number, at: number,
   closesInSaidList(tokens, topic, at, last) ||
   closesWithReading(tokens, topic, at) ||
   closesBeforeRestatedTopic(tokens, topic, at, last) ||
-  closesBeforeRequest(tokens, at, last, requests) ||
-  closesNounBeforeRequest(tokens, topic, at, last, requests) ||
-  closesWithThingCopula(tokens, topic, at, last);
+  closesBeforeAnyRequest(tokens, topic, at, last, requests) ||
+  closesWithThingCopula(tokens, topic, at, last) ||
+  closesBeforeAlsoPassive(tokens, topic, at, last);
