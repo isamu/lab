@@ -9,7 +9,7 @@ import { followsToldQuote, quotationStart } from "../packages/chaff/src/detector
 
 const findingsOf = (source: string, adapter = ja): readonly string[] => namedRuleRun("weasel-word", `${source}\n`, adapter, "a.md", "docs/faq").findings;
 
-const CUES = { occasion: ["たら、", "だら、", "ところ、"], sayer: ["から", "より"] };
+const CUES = { occasion: ["たら、", "だら、", "ところ、"], besideQuote: ["から", "より", "私は"] };
 
 describe("weasel-word: 言われた場面や言った人を名指す引用", () => {
   before(async () => {
@@ -21,6 +21,16 @@ describe("weasel-word: 言われた場面や言った人を名指す引用", () 
     assert.deepEqual(findingsOf("ローンを申し込んだら、「手数料が先に要る」と言われていますが本当ですか。"), []);
     assert.deepEqual(findingsOf("窓口に問い合わせたところ、「書類が足りない」と言われている。"), []);
     assert.deepEqual(findingsOf("業者から「今日中に払えば安くなる」と言われているのですが、払ってよいですか。"), []);
+  });
+
+  it("書き手自身が言われた言葉の引用は指さない", () => {
+    assert.deepEqual(findingsOf("電話を受けた私は「担当がいないと何もわからないのか」と言われています。"), []);
+    assert.deepEqual(findingsOf("弊社も「納期を早めてほしい」と言われている。"), []);
+  });
+
+  it("書き手が主語でも、引用でない言い回しや、引用の直前に無い「私は」は指す", () => {
+    assert.equal(findingsOf("私は、在宅勤務は生産性を上げると言われていると聞いた。").length, 1);
+    assert.equal(findingsOf("私は知らなかったが、「朝食は一日の要だ」と言われている。").length, 1);
   });
 
   it("名指しの無い引用や、引用の無い言い回しは、これまでどおり指す", () => {
@@ -72,6 +82,6 @@ describe("weasel-word: 言われた場面や言った人を名指す引用", () 
     assert.equal(followsToldQuote("業者から『先に払え』", CUES), true);
     assert.equal(followsToldQuote("「先に払え」", CUES), false);
     assert.equal(followsToldQuote("業者から「先に払え」と聞き、", CUES), false);
-    assert.equal(followsToldQuote("申し込んだら、「先に払え」", { occasion: [], sayer: [] }), false);
+    assert.equal(followsToldQuote("申し込んだら、「先に払え」", { occasion: [], besideQuote: [] }), false);
   });
 });

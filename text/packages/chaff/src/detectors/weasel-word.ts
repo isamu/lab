@@ -7,7 +7,7 @@ import { citationMarks, citationWordsOf, referenceListsOf } from "./citation-mar
 const cuesOf = (doc: ProseDocument): TellingCues => {
   const entries = doc.lexicons["telling-cue"] ?? [];
   const inGroup = (group: string): string[] => entries.filter((entry) => entry.group === group).map((entry) => entry.pattern);
-  return { occasion: inGroup("occasion"), sayer: inGroup("sayer") };
+  return { occasion: inGroup("occasion"), besideQuote: [...inGroup("sayer"), ...inGroup("hearer")] };
 };
 
 /** The clause a phrase closes: the text after the last comma before it (…、魚釣りと洗練から作られた造語である). */
@@ -39,8 +39,8 @@ const namesSource = (sources: Sources, sentence: Sentence, phraseStart: number):
   sources.citations.some((citation) => phraseStart <= citation.start && citation.start < sentence.span.end);
 
 /**
- * A weasel phrase counts unless every use of it in the sentence reports a quotation told on a named occasion or by a named
- * sayer (申し込んだら、「…」と言われています), hedges where a word comes from, or names its source. Without tokens the uses cannot be placed, so each one counts.
+ * A weasel phrase counts unless every use of it in the sentence reports a quotation told on a named occasion, by a named
+ * sayer or to the writer (申し込んだら、「…」と言われています), hedges where a word comes from, or names its source. Without tokens the uses cannot be placed, so each one counts.
  */
 const isWeaselUse = (doc: ProseDocument, sources: Sources, sentence: Sentence, entry: LexiconEntry): boolean => {
   const tokens = sentence.tokens ?? [];

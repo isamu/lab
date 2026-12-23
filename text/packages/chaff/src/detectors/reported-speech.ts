@@ -21,17 +21,20 @@ export const quotationStart = (text: string): number => {
   });
 };
 
-/** The cues that name the occasion or the sayer: one anywhere before the quotation (申し込んだら、), one right before it (業者から「). */
-export type TellingCues = { readonly occasion: readonly string[]; readonly sayer: readonly string[] };
+/**
+ * The cues that name the occasion, the sayer or the writer as the hearer: an occasion anywhere before the quotation
+ * (申し込んだら、), the others right before it (業者から「, 私は「).
+ */
+export type TellingCues = { readonly occasion: readonly string[]; readonly besideQuote: readonly string[] };
 
 /**
  * Whether the words a phrase follows (`before`: the sentence up to the phrase) end with a quotation told on a named
- * occasion or by a named sayer. Without a quotation, or with one no cue names (「日本人は勤勉だ」と言われている), the
+ * occasion, by a named sayer or to the writer. Without a quotation, or with one no cue names (「日本人は勤勉だ」と言われている), the
  * phrase still reports a crowd's opinion.
  */
 export const followsToldQuote = (before: string, cues: TellingCues): boolean => {
   const start = quotationStart(before);
   if (start === -1) return false;
   const lead = before.slice(0, start);
-  return cues.occasion.some((cue) => lead.includes(cue)) || cues.sayer.some((cue) => lead.endsWith(cue));
+  return cues.occasion.some((cue) => lead.includes(cue)) || cues.besideQuote.some((cue) => lead.endsWith(cue));
 };
