@@ -242,7 +242,11 @@ const definitionWordsOf = (doc: ProseDocument): DefinitionWords => {
 /** 括弧で展開した略語と、文や記号で定義した略語（QPV is the Quay Port Village scheme、the harbour log (or HARLOG)、“QPV” = Quay Port Village）。 */
 const expandedAtOf = (doc: ProseDocument): ExpandedAt => {
   const bracketed = expansionAt(definitionWordsOf(doc));
-  const stated = statedAt({ copulas: patternsOf(doc, "acronym-copula"), alternatives: patternsOf(doc, "definition-alternative") });
+  const stated = statedAt({
+    copulas: patternsOf(doc, "acronym-copula"),
+    alternatives: patternsOf(doc, "definition-alternative"),
+    leads: patternsOf(doc, "symbol-definition-lead"),
+  });
   return (body, acronym, at) => bracketed(body, acronym, at) || stated(body, acronym, at);
 };
 
