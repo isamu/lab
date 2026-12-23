@@ -290,6 +290,8 @@ describe("agreement-slip — 英語", () => {
       "10 of these made sense.",
       "The rest of these made sense.",
       "A couple of these made sense.",
+      "20% of those had nothing to report.",
+      "A lot of these made sense.",
       "The majority of these made sense.",
     ].forEach((text) => assert.deepEqual(findingsOf(text), [], text));
   });
@@ -301,6 +303,7 @@ describe("agreement-slip — 英語", () => {
     assert.deepEqual(words("We reviewed some of these new report."), ["these new report"]);
     assert.deepEqual(words("We reviewed some of these running program."), ["these running program"]);
     assert.deepEqual(words("Some of these revised plan still are missing."), ["these revised plan"]);
+    assert.deepEqual(words("Some of these revised plan still have errors."), ["these revised plan"]);
     assert.deepEqual(words("Some of these new version of the tool are slow."), ["these new version"]);
   });
 

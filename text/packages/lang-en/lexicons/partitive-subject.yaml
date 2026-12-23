@@ -24,7 +24,13 @@ entries:
   - { pattern: half of, group: share }
   - { pattern: each of, group: share }
   - { pattern: rest of, group: share }
-  - { pattern: couple of, group: share }
+  - { pattern: "couple of", group: share }
+  - { pattern: "lot of", group: share }
+  - { pattern: "plenty of", group: share }
+  - { pattern: "handful of", group: share }
+  - { pattern: "minority of", group: share }
+  - { pattern: "percent of", group: share }
+  - { pattern: "% of", group: share }
   - { pattern: number of, group: share }
   - { pattern: majority of, group: share }
   - { pattern: third of, group: share }

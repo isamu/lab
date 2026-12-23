@@ -193,19 +193,14 @@ const differsInNumber = (noun: Token | undefined, determiner: Determiner, lists:
 type NounPhrase = { readonly at: number; readonly modifiers: readonly Token[]; readonly nounAt: number };
 
 /**
- * some of those の後ろの動詞の形（had nothing / made real money）は、those を主語にした述語とも読める。名詞の後ろに助動詞が
+ * some of those の後ろの動詞の形（had nothing / made real money）は、those を主語にした述語とも読める。名詞の後ろに動詞か助動詞が
  * 続けば（some of these flagged post are）、動詞はそちらなので、名詞の前の語は修飾語。
  */
 const predicatesShare = (tokens: readonly Token[], phrase: NounPhrase, determiner: Determiner, lists: AgreementLists): boolean => {
   const opening = phrase.modifiers.find((token) => token.pos !== "ADV");
   const shared = standsAlone(determiner) && lists.partitive !== undefined && followsShare(tokens, phrase.at, lists.partitive);
   const next = tokens.slice(phrase.nounAt + 1).find((token) => token.pos !== "ADV");
-  return (
-    shared &&
-    opening?.pos === "VERB" &&
-    opening.features?.["VerbForm"] !== "Ger" &&
-    !(next !== undefined && (next.pos === "AUX" || lists.finite.has(lower(next))))
-  );
+  return shared && opening?.pos === "VERB" && opening.features?.["VerbForm"] !== "Ger" && !(next?.pos === "AUX" || next?.pos === "VERB");
 };
 
 /** 形は合っていなくても、限定詞と名詞の書き違いではない所。 */
