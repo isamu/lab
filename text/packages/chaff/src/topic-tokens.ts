@@ -99,6 +99,11 @@ export const ownTopicAfter = (tokens: readonly Token[], at: number, last: number
       index > at && index < last && isParticle(token, "は") && isOwnNoun(tokens[index - 1]) && tokens[index - 1]?.features?.["Adverbial"] !== "Yes",
   );
 
+/** A new topic after at, before the last word: on a noun of its own that does not set the time, or on a compound particle (〜については). */
+export const topicOfItsOwnAfter = (tokens: readonly Token[], at: number, last: number, phraseParticles: readonly string[]): boolean =>
+  ownTopicAfter(tokens, at, last) ||
+  tokens.some((token, index) => index > at && index < last && isParticle(token, "は") && isPhraseTopicAt(tokens, index, phraseParticles));
+
 /** Whether another subject (が or は on a noun, or on a clause made a noun: 行うことは) stands between from and to. */
 export const subjectBetween = (tokens: readonly Token[], from: number, to: number): boolean =>
   tokens.some(
