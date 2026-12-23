@@ -55,21 +55,30 @@ const matchGroup = (before: readonly Atom[], after: readonly Atom[]): Comparison
   };
 };
 
-const unitQueue = (value: string | undefined, unitless: boolean): string => `${value ?? ""}\u0000${unitless ? "bare" : "unit"}`;
+/** The queue a number waits in, and the one its other form would wait in. undefined: this pass does not pair it. */
+type UnitSides = { readonly own: string; readonly other: string } | undefined;
 
-/**
- * A number one side wrote with a unit the language package read (30 ＧＢ) and the other wrote so the unit was not read
- * (30GB) is one number in another form. Two different units (5 件, 5 人) stay a dropped and an added fact.
- */
-const pairUnits = (comparison: Comparison): Comparison => {
-  const addedNumbers = queuesOf(
-    comparison.added.filter((atom) => atom.kind === "number"),
-    (atom) => unitQueue(atom.value, atom.unitless === true),
-  );
+const sidesOf = (atom: Atom, group: string): UnitSides => {
+  const [bare, unit] = [`${group}\u0000bare`, `${group}\u0000unit`];
+  return atom.unitless === true ? { own: bare, other: unit } : { own: unit, other: bare };
+};
+
+/** The opening number of a range has a unit, its other end's: the 2 of 2〜3分 is 2分 and never 2斤. */
+const byRangeUnit = (atom: Atom): UnitSides => {
+  if (atom.unitless !== true) return sidesOf(atom, atom.key);
+  return atom.rangeUnit === undefined ? undefined : sidesOf(atom, `${atom.value ?? ""} ${atom.rangeUnit}`);
+};
+
+const byValue = (atom: Atom): UnitSides => (atom.rangeUnit === undefined ? sidesOf(atom, atom.value ?? "") : undefined);
+
+const pairNumbers = (comparison: Comparison, sides: (atom: Atom) => UnitSides): Comparison => {
+  const waiting = comparison.added.filter((atom) => atom.kind === "number" && sides(atom) !== undefined);
+  const queues = queuesOf(waiting, (atom) => sides(atom)?.own ?? "");
   const paired = new Set<Atom>();
   const reformed = comparison.dropped.flatMap((atom): Reformed[] => {
     // Two unitless numbers of one value share a key and were already paired; only the other side's kind can match.
-    const found = atom.kind === "number" ? takeFrom(addedNumbers, unitQueue(atom.value, atom.unitless !== true)) : undefined;
+    const other = atom.kind === "number" ? sides(atom)?.other : undefined;
+    const found = other === undefined ? undefined : takeFrom(queues, other);
     if (found === undefined) return [];
     paired.add(atom).add(found);
     return [{ before: atom, after: found }];
@@ -80,6 +89,12 @@ const pairUnits = (comparison: Comparison): Comparison => {
     reformed: [...comparison.reformed, ...reformed],
   };
 };
+
+/**
+ * A number one side wrote with a unit the language package read (30 ＧＢ) and the other wrote so the unit was not read
+ * (30GB) is one number in another form. Two different units (5 件, 5 人) stay a dropped and an added fact.
+ */
+const pairUnits = (comparison: Comparison): Comparison => [byRangeUnit, byValue].reduce(pairNumbers, comparison);
 
 const byLine = (left: Atom, right: Atom): number => left.line - right.line;
 

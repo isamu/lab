@@ -49,12 +49,24 @@ const NUMBER = /[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?/
 
 const valueOf = (written: string): string => String(Number(written.normalize("NFKC").replace(/,/gu, "")));
 
-/** Numbers no other reader took: written with no unit the language package knows, or with none at all. */
-export const bareNumbers = (input: TextInput, taken: SpanIndex): Atom[] =>
+/** What joins the two ends of a range written in figures: 2〜3分, 2-3 minutes, 2 – 3 minutes. */
+const RANGE_MARK = /[ \t]?[〜～~\-‐－–—][ \t]?/uy;
+
+/** The unit of the number a range mark right after end leads to, or undefined when no range opens there. */
+const rangeUnitAt = (text: string, end: number, units: ReadonlyMap<number, string>): string | undefined => {
+  RANGE_MARK.lastIndex = end;
+  const mark = RANGE_MARK.exec(text);
+  return mark === null ? undefined : units.get(end + mark[0].length);
+};
+
+/** Numbers no other reader took: written with no unit the language package knows, or with none at all. units: unitsByStart. */
+export const bareNumbers = (input: TextInput, taken: SpanIndex, units: ReadonlyMap<number, string>): Atom[] =>
   [...input.text.matchAll(NUMBER)].flatMap((match): Atom[] => {
     if (coversOffset(taken, match.index)) return [];
     const value = valueOf(match[0]);
-    return [{ kind: "number", key: `${value} `, text: match[0], line: input.lineOf(match.index), unitless: true, value }];
+    const rangeUnit = rangeUnitAt(input.text, match.index + match[0].length, units);
+    const atom: Atom = { kind: "number", key: `${value} `, text: match[0], line: input.lineOf(match.index), unitless: true, value };
+    return [rangeUnit === undefined ? atom : { ...atom, rangeUnit }];
   });
 
 /** A paragraph break: a quotation does not run over one, and reading paragraph by paragraph keeps each read short. */

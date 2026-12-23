@@ -24,6 +24,15 @@ const attr = (node: StructureNode, name: string): string => String(node.attrs[na
 /** The unit as one spelling: ＧＢ and GB, ％ and % are one unit. */
 const unitKey = (unit: string): string => unit.normalize("NFKC");
 
+/** Where each quantity starts, and its unit. */
+export const unitsByStart = (tree: StructureNode | undefined): ReadonlyMap<number, string> =>
+  new Map(
+    (tree === undefined ? [] : preOrder(tree)).flatMap((node): [number, string][] => {
+      const unit = node.kind === "quantity" ? unitKey(attr(node, "unit")) : "";
+      return unit === "" ? [] : [[node.span.start, unit]];
+    }),
+  );
+
 const quantityAtom = (node: StructureNode, text: string, line: number): Atom => {
   const value = attr(node, "value");
   return { kind: "number", key: `${value} ${unitKey(attr(node, "unit"))}`, text, line, value };

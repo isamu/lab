@@ -155,6 +155,23 @@ describe("a rewrite that loses or invents a fact fails", () => {
     assert.deepEqual(changes(compare(ja, "容量は30GBです。", "容量は３０ＧＢです。")).dropped, []);
   });
 
+  it("the opening number of a range takes the unit of its other end, so it never pairs with another unit", () => {
+    const ranged = "2〜3分温めます。";
+    const other = "山食を2斤買います。3分温めます。";
+    const spelledOut = "2分〜3分温めます。";
+    assert.deepEqual(changes(compare(ja, ranged, other)), { dropped: ["number:2"], added: ["number:2斤"], reformed: [] });
+    assert.deepEqual(changes(compare(ja, other, ranged)), { dropped: ["number:2斤"], added: ["number:2"], reformed: [] });
+    assert.deepEqual(changes(compare(ja, ranged, spelledOut)), { dropped: [], added: [], reformed: ["number:2→2分"] });
+    assert.deepEqual(changes(compare(ja, spelledOut, ranged)), { dropped: [], added: [], reformed: ["number:2分→2"] });
+    assert.deepEqual(changes(compare(ja, ranged, "2～3分温めます。")), { dropped: [], added: [], reformed: [] });
+  });
+
+  it("a range's opening number is paired by unit beside a number whose unit was not read", () => {
+    const outcome = compare(ja, "容量は2GBです。2〜3分待ちます。", "容量は2ＧＢです。2分〜3分待ちます。");
+    assert.deepEqual([changes(outcome).dropped, changes(outcome).added], [[], []]);
+    assert.ok(changes(outcome).reformed.includes("number:2→2分"));
+  });
+
   it("counts a fact as often as it is stated: a fact said twice and then once has lost one", () => {
     assert.deepEqual(changes(compare(ja, "料金は1,200円です。改定後も1,200円です。", "料金は1,200円です。")).dropped, ["number:1,200円"]);
   });

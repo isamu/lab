@@ -10,7 +10,7 @@ import { factKey, seenTextOf, wholeSpanOf } from "./fact-key.ts";
 import { smallLetterWords } from "./opened-words.ts";
 import { spanIndex } from "./spans.ts";
 import { atomsOf, bareNumbers, footnotes, numericDates, quotations, teamNames, type TextInput } from "./text-atoms.ts";
-import { treeFacts, type TreeFacts } from "./tree-atoms.ts";
+import { treeFacts, unitsByStart, type TreeFacts } from "./tree-atoms.ts";
 
 export type ExtractInput = {
   readonly doc: ProseDocument;
@@ -48,7 +48,7 @@ const proseFacts = (input: ExtractInput, readers: Readers, tree: TreeFacts, time
     ...atomsOf(dates, "date", text),
     ...atomsOf(marks, "footnote", text),
     ...atomsOf(names, "name", text),
-    ...bareNumbers(text, spanIndex([...taken, ...facts.listMarkers])),
+    ...bareNumbers(text, spanIndex([...taken, ...facts.listMarkers]), unitsByStart(input.doc.structure)),
     ...quotations(text, facts.unseen),
     // "April" in a date and "Section" in a reference are read with them, not again as names.
     ...properNouns({ doc: input.doc, taken: spanIndex([...taken, ...names, ...facts.blanked]), lineOf, unseen: facts.unseen }),

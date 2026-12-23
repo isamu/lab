@@ -16,6 +16,8 @@ export type Atom = {
   readonly line: number;
   /** A number written with no unit the reader knows. It may stand for the same number written with a unit. */
   readonly unitless?: boolean;
+  /** For a unitless number that opens a range: the unit its other end carries (the 分 of 2〜3分), which counts both. */
+  readonly rangeUnit?: string;
   /** For a number: its value alone, without the unit. */
   readonly value?: string;
   /** For a one-word name: it stands first in a sentence or after a label, where any word takes a capital. */

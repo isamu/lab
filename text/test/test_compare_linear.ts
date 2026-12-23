@@ -135,7 +135,7 @@ describe("compare on long documents", () => {
     assert.equal(clockTimes(text).length, LONG);
     assert.equal(quotations(input, []).length, LONG);
     assert.equal(teamNames(text, ["Acme", "Acme Cloud"]).length, LONG);
-    assert.equal(bareNumbers(input, []).length, LONG * 3);
+    assert.equal(bareNumbers(input, [], new Map()).length, LONG * 3);
   });
 
   it(`keys ${String(LONG)} quotations among as many vanishing line breaks`, { timeout: LONG_TIMEOUT_MS }, () => {
