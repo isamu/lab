@@ -8,13 +8,17 @@ import { depthIncludes, type RewriteDepth } from "../rewrite-depth.ts";
  */
 export type FixMode = "none" | "light" | "bold" | "full" | "register";
 
-/** Why the mode was chosen, so the plan can say it. chosen: the depth was given; depth-limit: chaff would go deeper than the depth given. */
-export type ModeReason = "nothing-found" | "all-deeper" | "composite" | "structure" | "genre" | "signals" | "spots" | "chosen" | "depth-limit";
+/**
+ * Why the mode was chosen, so the plan can say it. chosen: the depth was given; depth-limit: chaff would go deeper than the depth given;
+ * signs-need-reading: with --all-ai-signs, no rule reported a finding, which leaves the signs only a reader can see.
+ */
+export type ModeReason =
+  "nothing-found" | "signs-need-reading" | "all-deeper" | "composite" | "structure" | "genre" | "signals" | "spots" | "chosen" | "depth-limit";
 
 export type ModeChoice = {
   readonly mode: FixMode;
   readonly reason: ModeReason;
-  /** How deep the rewrite goes. None when there is nothing to fix. */
+  /** How deep the rewrite goes. None when chaff recommends no rewrite itself. */
   readonly depth: RewriteDepth | undefined;
 };
 
@@ -30,6 +34,11 @@ export type ModeInput = {
   readonly chosen?: RewriteDepth | undefined;
   /** How many fired rules the chosen depth sets apart; they are not in firedRules. */
   readonly setApart?: number;
+  /**
+   * With --all-ai-signs. isRewrite: the document is a rewrite set against its original (--before). onlySpotsLeft: no
+   * AI-likeness rule fires, and no rule that does asks for more than a light rewrite.
+   */
+  readonly allSigns?: { readonly isRewrite: boolean; readonly onlySpotsLeft: boolean };
 };
 
 export const COMPOSITE_RULE = "ai-generated-composite";
@@ -62,12 +71,21 @@ const lightOrBold = (input: ModeInput): ModeChoice => {
   return signals >= MIN_SIGNALS_FOR_BOLD ? choice("bold", "signals") : choice("light", "spots");
 };
 
+/** Why there is nothing to rewrite. With --all-ai-signs that is not "done": the signs a reader sees are still to be read for. */
+const nothingToRewrite = (input: ModeInput): ModeChoice => {
+  if ((input.setApart ?? 0) > 0) return choice("none", "all-deeper");
+  return choice("none", input.allSigns === undefined ? "nothing-found" : "signs-need-reading");
+};
+
+/** A rewrite with only spots left has its new structure already: they are mended where they stand. */
+const isDownToSpots = ({ allSigns }: ModeInput): boolean => allSigns !== undefined && allSigns.isRewrite && allSigns.onlySpotsLeft;
+
 /** What chaff recommends from its findings alone. */
 const recommended = (input: ModeInput): ModeChoice => {
   if (input.firedRules.has(COMPOSITE_RULE)) return choice("full", "composite");
   if (hasStructureToFix(input)) return choice("full", "structure");
-  if (input.firedRules.size === 0) return choice("none", (input.setApart ?? 0) > 0 ? "all-deeper" : "nothing-found");
-  if (isFreeFormGenre(input.genre)) return choice("full", "genre");
+  if (input.firedRules.size === 0) return nothingToRewrite(input);
+  if (isFreeFormGenre(input.genre) && !isDownToSpots(input)) return choice("full", "genre");
   return lightOrBold(input);
 };
 

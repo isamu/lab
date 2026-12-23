@@ -57,9 +57,11 @@ const depthLines = (plan: FixPlan, text: FixPlanText): string[] => {
   return [text.depthLine(depth, depthMeaning(depth, uiLanguageOf(plan.language)), setBy), ""];
 };
 
+const modeNameOf = ({ mode }: FixPlan, text: FixPlanText): string => (mode.reason === "signs-need-reading" ? text.readForSigns : text.modeName[mode.mode]);
+
 const modeLines = (plan: FixPlan, text: FixPlanText): string[] => [
   "",
-  `## ${text.modeHeading}: ${text.modeName[plan.mode.mode]}`,
+  `## ${text.modeHeading}: ${modeNameOf(plan, text)}`,
   "",
   text.modeReason[plan.mode.reason],
   "",
@@ -208,7 +210,7 @@ export const renderFixPlanJson = (plan: FixPlan): string => {
     {
       ...plan,
       constraints: constraintsOf(plan, text),
-      mode: { ...plan.mode, name: text.modeName[plan.mode.mode], why: text.modeReason[plan.mode.reason] },
+      mode: { ...plan.mode, name: modeNameOf(plan, text), why: text.modeReason[plan.mode.reason] },
       ...(plan.allSigns ? { stop: text.stopLines } : {}),
     },
     null,
