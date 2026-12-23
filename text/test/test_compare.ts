@@ -155,23 +155,6 @@ describe("a rewrite that loses or invents a fact fails", () => {
     assert.deepEqual(changes(compare(ja, "容量は30GBです。", "容量は３０ＧＢです。")).dropped, []);
   });
 
-  it("the opening number of a range takes the unit of its other end, so it never pairs with another unit", () => {
-    const ranged = "2〜3分温めます。";
-    const other = "山食を2斤買います。3分温めます。";
-    const spelledOut = "2分〜3分温めます。";
-    assert.deepEqual(changes(compare(ja, ranged, other)), { dropped: ["number:2"], added: ["number:2斤"], reformed: [] });
-    assert.deepEqual(changes(compare(ja, other, ranged)), { dropped: ["number:2斤"], added: ["number:2"], reformed: [] });
-    assert.deepEqual(changes(compare(ja, ranged, spelledOut)), { dropped: [], added: [], reformed: ["number:2→2分"] });
-    assert.deepEqual(changes(compare(ja, spelledOut, ranged)), { dropped: [], added: [], reformed: ["number:2分→2"] });
-    assert.deepEqual(changes(compare(ja, ranged, "2～3分温めます。")), { dropped: [], added: [], reformed: [] });
-  });
-
-  it("a range's opening number is paired by unit beside a number whose unit was not read", () => {
-    const outcome = compare(ja, "容量は2GBです。2〜3分待ちます。", "容量は2ＧＢです。2分〜3分待ちます。");
-    assert.deepEqual([changes(outcome).dropped, changes(outcome).added], [[], []]);
-    assert.ok(changes(outcome).reformed.includes("number:2→2分"));
-  });
-
   it("counts a fact as often as it is stated: a fact said twice and then once has lost one", () => {
     assert.deepEqual(changes(compare(ja, "料金は1,200円です。改定後も1,200円です。", "料金は1,200円です。")).dropped, ["number:1,200円"]);
   });
@@ -179,6 +162,44 @@ describe("a rewrite that loses or invents a fact fails", () => {
   it("a removed heading fails; a reworded one does not", () => {
     assert.deepEqual(changes(compare(en, "# A\n\ntext\n\n## B\n\nmore\n", "# A\n\ntext more\n")).dropped, ["heading:B"]);
     assert.deepEqual(changes(compare(en, "# A\n\n## B\n", "# A\n\n## Bee\n")).dropped, []);
+  });
+});
+
+describe("the number that opens a range counts what its end counts", () => {
+  const lost: readonly (readonly [LanguageAdapter, string, string, string, string])[] = [
+    [ja, "2〜3分温めます。", "山食を2斤買います。3分温めます。", "number:2", "number:2斤"],
+    [ja, "2〜3分。4斤。", "3分。2〜4斤。", "number:2", "number:2"],
+    [ja, "2　〜　3分。", "2斤。3分。", "number:2", "number:2斤"],
+    [ja, "2〜3万円。", "2円〜3万円。", "number:2", "number:2円"],
+    [en, "Wait 2-3 minutes and 4 hours.", "Wait 3 minutes and 2-4 hours.", "number:2", "number:2"],
+    [en, "Wait 2 to 3 minutes.", "Wait 2 hours and 3 minutes.", "number:2", "number:2"],
+  ];
+  lost.forEach(([adapter, before, after, dropped, added]) => {
+    it(`${before} → ${after} loses it, both ways`, () => {
+      assert.deepEqual(changes(compare(adapter, before, after)), { dropped: [dropped], added: [added], reformed: [] });
+      assert.deepEqual(changes(compare(adapter, after, before)), { dropped: [added], added: [dropped], reformed: [] });
+    });
+  });
+
+  const kept: readonly (readonly [LanguageAdapter, string, string])[] = [
+    [ja, "2〜3分温めます。", "2分〜3分温めます。"],
+    [ja, "2〜3万円。", "2万円〜3万円。"],
+    [ja, "800〜1万円。", "800円〜1万円。"],
+    [ja, "1.5〜2万人。", "1.5万人〜2万人。"],
+    [ja, "2〜3分。2〜4斤。", "2〜4斤。2分〜3分。"],
+    [en, "Wait 2-3 minutes and 2-4 hours.", "Wait 2 minutes-3 minutes and 2-4 hours."],
+    [en, "Wait 2-3 minutes.", "Wait 2 to 3 minutes."],
+  ];
+  kept.forEach(([adapter, before, after]) => {
+    it(`${before} → ${after} keeps it, both ways`, () => {
+      assert.equal(compare(adapter, before, after).ok, true);
+      assert.equal(compare(adapter, after, before).ok, true);
+    });
+  });
+
+  it("a year-month and a phone number are not ranges", () => {
+    const keys = factsOf(ja, "a.md", "2026-04 と 03-1234 を見ます。").atoms.map((atom) => atom.key);
+    assert.deepEqual(keys, ["2026 ", "4 ", "3 ", "1234 "]);
   });
 });
 
