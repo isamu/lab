@@ -3,12 +3,14 @@
 //   QPV is Lerwick’s Quay Port Village system     the letters, a copula (is, is the), then a name whose initials spell them
 //   the harbour log (or HARLOG)                   a description, then the letters as its other name in brackets
 //   “QPV” = Quay Port Village                     the quoted letters, an equals sign, then a name whose initials spell them
+//   2*QSS bytes (where QSS is the size …)         a lead after a bracket or a comma, the letters, a copula, then any words
 //
-// The words (is, or) come from the language's lexicons acronym-copula and definition-alternative. Pure.
+// The words (is, or, where) come from the language's lexicons acronym-copula, definition-alternative and
+// symbol-definition-lead. Pure.
 import { escapeRegExp } from "../orthography.ts";
 import { abbreviates, namesAcronym, type ExpandedAt } from "./acronym-expansion.ts";
 
-export type StatementWords = { readonly copulas: readonly string[]; readonly alternatives: readonly string[] };
+export type StatementWords = { readonly copulas: readonly string[]; readonly alternatives: readonly string[]; readonly leads?: readonly string[] };
 
 /** How far after the letters the name is read. */
 const REACH = 80;
@@ -36,12 +38,27 @@ const otherNameAt = (opened: RegExp | undefined, body: string, acronym: string, 
   return abbreviates(body.slice(0, at - bracket[0].length), acronym);
 };
 
-/** Whether the letters at at are defined by one of the three forms. Built once from the lexicons, called for each acronym. */
+/** A clause that says what the letters stand for (2*QSS bytes (where QSS is the size …)): the lead after a bracket or a comma. */
+const ledAt = (lead: RegExp | undefined, copula: RegExp | undefined, body: string, acronym: string, at: number): boolean =>
+  lead !== undefined &&
+  copula !== undefined &&
+  lead.test(body.slice(Math.max(0, at - REACH), at)) &&
+  copula.test(body.slice(at + acronym.length, at + acronym.length + REACH));
+
+/** Whether the letters at at are defined by one of the four forms. Built once from the lexicons, called for each acronym. */
 export const statedAt = (words: StatementWords): ExpandedAt => {
   const copula = words.copulas.length === 0 ? undefined : new RegExp(String.raw`^\s+(?:${oneOf(words.copulas)})\s+${OWNER}${NAME}`, "u");
   const opened = words.alternatives.length === 0 ? undefined : new RegExp(String.raw`[(（]\s*(?:${oneOf(words.alternatives)})\s+$`, "iu");
+  const leads = words.leads ?? [];
+  const lead = leads.length === 0 ? undefined : new RegExp(String.raw`[(（,，]\s*(?:${oneOf(leads)})\s+$`, "iu");
+  const said = words.copulas.length === 0 ? undefined : new RegExp(String.raw`^\s+(?:${oneOf(words.copulas)})\s+\S`, "u");
   return (body, acronym, at) => {
     const after = body.slice(at + acronym.length, at + acronym.length + REACH);
-    return (copula !== undefined && namedBy(copula, after, acronym)) || namedBy(QUOTED_EQUALS, after, acronym) || otherNameAt(opened, body, acronym, at);
+    return (
+      (copula !== undefined && namedBy(copula, after, acronym)) ||
+      namedBy(QUOTED_EQUALS, after, acronym) ||
+      otherNameAt(opened, body, acronym, at) ||
+      ledAt(lead, said, body, acronym, at)
+    );
   };
 };
