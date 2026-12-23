@@ -8,7 +8,7 @@ const decimalOf = (digits: string): Decimal => {
 };
 
 const spelled = ({ whole, fraction }: Decimal): string => {
-  const significant = whole.replace(/^0+(?=\d)/u, "");
+  const significant = whole.replace(/^0+(?=\d)/u, "") || "0";
   const kept = fraction.slice(0, Array.from(fraction).findLastIndex((digit) => digit !== "0") + 1);
   return kept === "" ? significant : `${significant}.${kept}`;
 };

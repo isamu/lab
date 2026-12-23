@@ -25,3 +25,7 @@ entries:
     weight: 1000000000000
   - pattern: tn
     weight: 1000000000000
+  - pattern: mln
+    weight: 1000000
+  - pattern: bln
+    weight: 1000000000

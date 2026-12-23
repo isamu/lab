@@ -3,7 +3,7 @@ import type { Span } from "../plugin.ts";
 import type { Atom } from "./atom.ts";
 import { coversOffset, overlapsAny, spanIndex, type SpanIndex } from "./spans.ts";
 import { factKey } from "./fact-key.ts";
-import { NUMBER } from "./number-pattern.ts";
+import { digitOffset, NUMBER } from "./number-pattern.ts";
 import type { NumberReader } from "./number-reading.ts";
 import { misopenedQuotes } from "./misopened-quotes.ts";
 
@@ -52,7 +52,7 @@ export const footnotes = (text: string): Found[] =>
  */
 export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberReader["bare"]): Atom[] =>
   [...input.text.matchAll(NUMBER)].flatMap((match): Atom[] => {
-    if (coversOffset(taken, match.index)) return [];
+    if (coversOffset(taken, match.index + digitOffset(match[0]))) return [];
     const { value, unit, bareValue, end, opensRange } = read(match.index, match[0]);
     const atom = {
       kind: "number",

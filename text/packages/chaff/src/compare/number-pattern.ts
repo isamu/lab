@@ -2,8 +2,12 @@ export const GAP = "[ \\t\\u3000]?";
 export const LATIN_LETTER = /[A-Za-z]/u;
 const REGEXP_SPECIAL = /[.*+?^${}()|[\]\\]/gu;
 
-/** 1,200 or 12.5 or ３: the digits, a thousands separator only between groups of three, and a decimal part. */
-export const NUMBER = /[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?/gu;
+/** 1,200, 12.5 or ３: a thousands separator only between groups of three, and a decimal part. */
+const WHOLE_FIRST = /[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?/u;
+/** .5, but not the 5 of v.5, 2.3.5 or (a).5. */
+const DOT_FIRST = /(?<![\p{L}\p{N}.)])\.\d+/u;
+/** The digits of a number. */
+export const NUMBER = new RegExp(`${DOT_FIRST.source}|${WHOLE_FIRST.source}`, "gu");
 
 /** One of the words or marks, the longest first. A Latin word is a whole word. */
 export const wordsPattern = (words: readonly string[]): string =>
@@ -20,3 +24,6 @@ export const matchAt = (pattern: RegExp, text: string, at: number): RegExpExecAr
   pattern.lastIndex = at;
   return pattern.exec(text);
 };
+
+/** Where the first digit of a number stands: another reader takes .5 from its 5. */
+export const digitOffset = (written: string): number => (written.startsWith(".") ? 1 : 0);

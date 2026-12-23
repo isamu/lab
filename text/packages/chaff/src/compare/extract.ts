@@ -48,6 +48,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
     structure: input.structure,
     quantities: tree.quantities,
     isTaken: (start) => coversOffset(taken, start),
+    wordEnds: new Map(input.doc.sentences.flatMap((sentence) => (sentence.tokens ?? []).map((token) => [token.span.start, token.span.end] as const))),
     words: {
       joiners: wordsOf(input.doc, ["range-connector", "quantity-range-word", "quantity-joining-word"]),
       magnitudes: wordsOf(input.doc, ["amount-multiplier"]),

@@ -153,6 +153,7 @@ describe("compare on long documents", () => {
       structure: undefined,
       quantities: new Map(ends.map((span) => [span.start, { value: 3, unit: "分" }])),
       isTaken: () => false,
+      wordEnds: new Map(),
       words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [] },
     });
     const starts = bareNumbers({ text, source: text, lineOf: () => 1 }, ends, reader.bare);
@@ -171,6 +172,7 @@ describe("compare on long documents", () => {
       structure: undefined,
       quantities: new Map(),
       isTaken: () => false,
+      wordEnds: new Map(),
       words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [] },
     });
     const digits = bareNumbers({ text, source: text, lineOf: () => 1 }, [], reader.bare);

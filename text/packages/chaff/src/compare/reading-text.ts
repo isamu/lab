@@ -12,8 +12,8 @@ const FIXED_SPACE = /[\u00A0\u2007\u2009\u202F]/gu;
 const isQuoted = (line: string): boolean => /^[ \t]*>/u.test(line);
 /** Two spaces before a line break make it a break the reader sees. */
 const HARD_BREAK = "  ";
-/** What a line that goes on with the last one opens with: a word, a number or a wave dash, never the mark of a list item, a table or a heading. */
-const GOES_ON = [/^[\p{L}~〜～]/u, /^[*_]{1,3}[\p{L}\p{N}]/u, /^[0-9０-９]+(?![0-9０-９]|[.)][ \t])/u];
+/** What a line that goes on with the last one opens with: a word, a number, an amount or a dash of a range, never the mark of a list item, a table or a heading. */
+const GOES_ON = [/^[\p{L}~〜～–—]/u, /^\p{Sc} ?[0-9０-９]/u, /^[*_]{1,3}[\p{L}\p{N}]/u, /^[0-9０-９]+(?![0-9０-９]|[.)][ \t])/u];
 const LINE_OPENING = 40;
 /** The indent of a wrapped line, once it is joined to the last one. */
 const INDENT = "\uFFFB";
