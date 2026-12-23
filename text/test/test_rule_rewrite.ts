@@ -53,8 +53,16 @@ const LISTS_ITS_CONTEXT: ReadonlySet<string> = new Set([
   "derived-figure-mismatch",
 ]);
 
-/** Word lists a rule reads around a finding (便利な's な, the words that pair two items in a run of three, the members of the writer's own side, the headings that close a text) or passes over (the very first), not phrases it flags. */
-const UNFLAGGED_LISTS: ReadonlySet<string> = new Set(["very-copula", "very-exception", "negation-word", "inline-triad", "own-side-member", "bookend-heading"]);
+/** Word lists a rule reads around a finding (便利な's な, the words that pair two items in a run of three, the members of the writer's own side, the headings that close a text, the words that limit a quantity) or passes over (the very first), not phrases it flags. */
+const UNFLAGGED_LISTS: ReadonlySet<string> = new Set([
+  "very-copula",
+  "very-exception",
+  "negation-word",
+  "inline-triad",
+  "own-side-member",
+  "bookend-heading",
+  "doubled-bound",
+]);
 
 const MIN_PAIRS = 2;
 const MAX_PAIRS = 3;

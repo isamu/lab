@@ -1,0 +1,31 @@
+# Words that set a limit before a quantity (within, at least) and words that set the same limit after it (or fewer, or
+# more). redundant-expression reports a quantity with both ("within 90 days or fewer"). A tail counts only with a lead of
+# its own direction: "at least 3 or fewer" is a contradiction, not a repeat. "or sooner" is left out: it often opens a
+# condition of its own ("within 30 days, or sooner if asked"). "under 5 or less" is left out: under 5 leaves 5 itself out.
+# one: a determiner that counts one unit (another month). opens-quantity: after a tail, the start of a second quantity
+# ("or more than ten", "or more of the shares").
+id: doubled-bound
+language: en
+entries:
+  - { pattern: within, group: at-most }
+  - { pattern: up to, group: at-most }
+  - { pattern: at most, group: at-most }
+  - { pattern: no more than, group: at-most }
+  - { pattern: not more than, group: at-most }
+  - { pattern: a maximum of, group: at-most }
+  - { pattern: or fewer, group: at-most-tail }
+  - { pattern: or less, group: at-most-tail }
+  - { pattern: at least, group: at-least }
+  - { pattern: no fewer than, group: at-least }
+  - { pattern: no less than, group: at-least }
+  - { pattern: not less than, group: at-least }
+  - { pattern: a minimum of, group: at-least }
+  - { pattern: or more, group: at-least-tail }
+  - { pattern: or greater, group: at-least-tail }
+  - { pattern: or longer, group: at-least-tail }
+  - { pattern: or older, group: at-least-tail }
+  - { pattern: a, group: one }
+  - { pattern: an, group: one }
+  - { pattern: another, group: one }
+  - { pattern: than, group: opens-quantity }
+  - { pattern: of, group: opens-quantity }
