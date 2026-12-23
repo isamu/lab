@@ -5,6 +5,7 @@ import { isIn } from "../lexicon-genres.ts";
 import { overLimit, ownTokens } from "./sentence-load.ts";
 
 const CLOSER_LEXICON = "topic-clause-close";
+const PREMISE_GROUP = "premise";
 const ARTICLE_LEXICON = "statute-article-opener";
 const ADVERB_LEXICON = "topic-adverb";
 const PHRASE_PARTICLE_LEXICON = "topic-phrase-particle";
@@ -25,6 +26,7 @@ export const topicPredicateDistance: Detector = (doc, options) => {
   const patterns = (lexicon: string): string[] => (doc.lexicons[lexicon] ?? []).map((entry) => entry.pattern);
   const words: TopicClauseWords = {
     closers: patterns(CLOSER_LEXICON),
+    premises: (doc.lexicons[CLOSER_LEXICON] ?? []).filter((entry) => entry.group === PREMISE_GROUP).map((entry) => entry.pattern),
     adverbs: patterns(ADVERB_LEXICON),
     phraseParticles: patterns(PHRASE_PARTICLE_LEXICON),
     requests: patterns(REQUEST_LEXICON),
