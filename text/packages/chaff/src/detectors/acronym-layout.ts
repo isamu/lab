@@ -1,9 +1,29 @@
 // Acronyms a document explains by its layout, which no sentence holds: a row of a list of abbreviations set in columns
-// ("HC      Harbour Clerk") and an indented entry that opens with a name and its letters ("Harbour Clerk (HC): …"). Pure.
+// ("HC      Harbour Clerk"), an indented entry that opens with a name and its letters ("Harbour Clerk (HC): …"), and an entry
+// that opens with the letters and explains them under a hanging indent ("HC:  1 bit" over a deeper "Harbour clerk."). Pure.
 import { abbreviates, namesAcronym } from "./acronym-expansion.ts";
 
 const ROW = /^[ \t]*(?<acronym>[A-Z][A-Z&-]*[A-Z])(?:[ \t]{2,}|\t)(?<name>\p{L}[^\n]{2,80})$/u;
 const ENTRY = /^[ \t]*(?<name>\p{Lu}[\p{L} '’-]{2,80}) \((?<acronym>[A-Z][A-Z&-]*[A-Z])\):/u;
+
+/** The letters and a colon or a dash at the head of a line (QRW:  1 bit, QX-WAIT-2 -  waits for …). */
+const HANGING_HEAD = /^(?<indent>[ \t]*)(?<acronym>[A-Z][A-Z&]*(?:-[A-Z]+)*[A-Z](?:-\d+)?)(?::|[ \t]+[-–—])(?:[ \t]|$)/u;
+
+const indentOf = (line: string): number => (/^[ \t]*/u.exec(line)?.[0] ?? "").length;
+
+// A loop that stops at the first line with words: slicing the rest of a long document for every head would be quadratic.
+const nextWordLine = (lines: readonly string[], from: number): string | undefined => {
+  for (let index = from; index < lines.length; index += 1) if ((lines[index] ?? "").trim() !== "") return lines[index];
+  return undefined;
+};
+
+/** The letters at the head of the line, when the next line with words stands deeper: the entry's explanation hangs below them. */
+const hangingAcronym = (lines: readonly string[], index: number): string[] => {
+  const head = HANGING_HEAD.exec(lines[index] ?? "")?.groups;
+  if (head === undefined) return [];
+  const next = nextWordLine(lines, index + 1);
+  return next !== undefined && indentOf(next) > (head["indent"] ?? "").length ? [head["acronym"] ?? ""] : [];
+};
 
 const rowAcronym = (line: string): string[] => {
   const row = ROW.exec(line)?.groups;
@@ -13,4 +33,7 @@ const rowAcronym = (line: string): string[] => {
 };
 
 /** Every acronym the document explains by its layout. */
-export const layoutAcronyms = (source: string): ReadonlySet<string> => new Set(source.split(/\r?\n/u).flatMap(rowAcronym));
+export const layoutAcronyms = (source: string): ReadonlySet<string> => {
+  const lines = source.split(/\r?\n/u);
+  return new Set(lines.flatMap((line, index) => [...rowAcronym(line), ...hangingAcronym(lines, index)]));
+};
