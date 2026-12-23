@@ -9,6 +9,7 @@ import { auxiliaryFormAt, auxiliaryListsOf, type AuxiliaryLists } from "./agreem
 import { quantityListsOf, quantityOfAt, type QuantityLists } from "./agreement-quantity.ts";
 import { pluralSubjectVerbAt, subjectListsOf, type SubjectLists } from "./agreement-subject.ts";
 import { laterThanListsOf, type LaterThanLists } from "./agreement-later-than.ts";
+import { asideListsOf, type AsideLists } from "./agreement-aside.ts";
 import { articlePhrasesOf, type ArticlePhrase } from "./agreement-article.ts";
 import { joinedBySpace, slipOf, type Slip, type SlipFinder } from "./agreement-slip-shape.ts";
 import { phraseSlipFinders } from "./agreement-slip-phrase.ts";
@@ -53,6 +54,8 @@ export type AgreementLists = {
   readonly laterThan?: LaterThanLists;
   /** the を落とした決まった句と、the のある形（in absence of → in the absence of）。 */
   readonly article?: readonly ArticlePhrase[];
+  /** 例を開く語と、その後ろの動詞（Some projects, such as Helm have begun）。 */
+  readonly aside?: AsideLists;
 };
 
 const UPPER_START = /^\p{Lu}/u;
@@ -335,6 +338,7 @@ const rewritesOf = (lexicon: Lexicon | undefined): ReadonlyMap<string, string> =
 
 const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists => {
   const [singular, count, invariant] = [lexicons["singular-determiner"] ?? [], setOf(lexicons["count-adjective"]), setOf(lexicons["invariant-noun"])];
+  const finite = setOf(lexicons["finite-auxiliary"]);
   const partitive = partitiveListsOf(lexicons["partitive-subject"]);
   return {
     singular,
@@ -342,7 +346,7 @@ const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists =>
     invariant,
     count,
     possessive: setOf(lexicons["dependent-possessive"]),
-    finite: setOf(lexicons["finite-auxiliary"]),
+    finite,
     misnumbered: lexicons["misnumbered-phrase"] ?? [],
     afterArticle: setOf(lexicons["determiner-after-article"]),
     prepositions: setOf(lexicons["object-preposition"]),
@@ -352,6 +356,7 @@ const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists =>
     auxiliary: auxiliaryListsOf(lexicons["auxiliary-verb-form"], lexicons["auxiliary-context"]),
     quantity: quantityListsOf(lexicons["quantity-of"]),
     article: articlePhrasesOf(lexicons["article-phrase"]),
+    aside: asideListsOf(lexicons["open-aside"], finite),
     laterThan: laterThanListsOf(lexicons["later-than-of"]),
     subject: subjectListsOf(lexicons["plural-subject"], { openers: partitive.openers, singular: setOf(singular), count, invariant }),
   };
