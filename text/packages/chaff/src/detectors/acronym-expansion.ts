@@ -1,4 +1,5 @@
 import { escapeRegExp } from "../orthography.ts";
+import { isNestedSquareAt } from "./acronym-nested-square.ts";
 
 /**
  * 展開は略語の**すぐ隣**にあるときだけ認める。
@@ -279,6 +280,7 @@ const isBracketedAt = (body: string, acronym: string, at: number): boolean => {
   if (OPENS.test(after) || (OPENED.test(before) && CLOSES.test(after))) return true;
   if (SQUARE_OPENED.test(before) && SQUARE_CLOSES.test(after) && spellsOut(body.slice(0, at), acronym)) return true;
   return (
+    isNestedSquareAt(body, acronym, at) ||
     isSeparatedAt(body, acronym, at) ||
     isNamedBeforeAt(body, acronym, at) ||
     isJointBracketedAt(body, acronym, at) ||

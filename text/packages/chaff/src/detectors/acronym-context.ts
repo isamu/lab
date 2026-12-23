@@ -6,7 +6,7 @@ import { loneNumeralSpans, nameNumeralSpans } from "./name-numeral.ts";
 import { placeholderSpans } from "./placeholder.ts";
 import { numeralWordSpans } from "./numeral-word.ts";
 import { seriesLabelSpans } from "./series-label.ts";
-import { nameSpansOf, oneOf, postalAddressSpans } from "./acronym-name.ts";
+import { dottedLegalFormSpans, nameSpansOf, oneOf, postalAddressSpans } from "./acronym-name.ts";
 import { placedStateSpans } from "./state-code-place.ts";
 import { grammarSpans } from "./abnf-grammar.ts";
 import { outlineLabelSpans } from "./outline-label.ts";
@@ -319,6 +319,7 @@ export const sourceNotAcronymSpans = (source: string, wordsOf: (id: string) => s
   ...addressDepartmentSpans(source),
   ...pairedCompoundSpans(source, wordsOf("enumeration-joiner")),
   ...bondGroupSpans(source, wordsOf("chemical-group-noun")),
+  ...dottedLegalFormSpans(source, wordsOf("legal-form")),
 ];
 
 /**
