@@ -760,7 +760,7 @@ study-full.md の構成: 見出し 3、節の平均 187 字、箇条書き 0%、
 $ npx chaffjs compare study.md study-full.md --allow-dropped heading --allow-added heading
 study.md → study-full.md
 
-✗ 落ちた事実 11 件（study.md にあって study-full.md に無い）
+i 落ちた事実 11 件（study.md にあって study-full.md に無い）
   見出し: 直面した課題  (study.md:19)（--allow-dropped で許可）
   見出し: 参加者が減った  (study.md:21)（--allow-dropped で許可）
   見出し: 話す人が偏った  (study.md:25)（--allow-dropped で許可）
@@ -779,7 +779,7 @@ i 書き方だけ変わった事実 3 件
   見出し: 勉強会の概要 → その週に詰まったことを、短く話す  (11 行目 → 9 行目)
 
 照合した事実 30 件 → 19 件: 数 11→11、日付 1→1、時刻 2→2、URL 0→0、コード 0→0、固有名詞 2→2、引用 0→0、見出し 14→3、条項の参照 0→0、脚注 0→0
-落ちた事実も足された事実もありません
+許可した種類のほかに、落ちた事実も足された事実もありません
 ```
 
 落ちた事実は見出しだけで、わざと作り直した構成なので `--allow-dropped heading` と `--allow-added heading` で外しています。数、日付、時刻、固有名詞はすべて残っています。

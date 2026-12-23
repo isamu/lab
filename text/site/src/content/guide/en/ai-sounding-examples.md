@@ -641,7 +641,7 @@ How the shape changed (demo.md → demo-full.md)
 $ npx chaffjs compare demo.md demo-full.md --allow-dropped heading --allow-added heading
 demo.md → demo-full.md
 
-✗ 4 facts dropped (in demo.md, not in demo-full.md)
+i 4 facts dropped (in demo.md, not in demo-full.md)
   heading: The Challenges  (demo.md:17) (allowed by --allow-dropped)
   heading: The Solution  (demo.md:23) (allowed by --allow-dropped)
   heading: The Results  (demo.md:27) (allowed by --allow-dropped)
@@ -653,7 +653,7 @@ i 3 facts written another way
   heading: The Format → Bring what you are stuck on  (line 9 → line 9)
 
 Facts checked: 17 → 13: numbers 5→5, dates 1→1, times 2→2, URLs 0→0, code 0→0, names 2→2, quotations 0→0, headings 7→3, references 0→0, footnotes 0→0
-No fact dropped or added
+No fact dropped or added, other than of the allowed kinds
 ```
 
 Every number, the date, both times and both names are still there.
