@@ -2,16 +2,17 @@
 
 Newest first.
 
-## 1.7.0 — 2026-12-23
+## 1.7.0 — 2026-12-24
 
 Two new rules and many fixes from reading real documents in isamu/chaff-corpus. particle-slip reports a Japanese
 particle that no word takes, and self-name-mismatch reports a rule document that calls itself by another word than its
 title's. A rule file can now keep its level with `keep_severity` when placement is re-measured. Fixes cover misses that
 a machine can decide, and fewer false positives for English acronyms, English agreement, name variants and the distance
-between a Japanese topic and its predicate. @chaffjs/lang-en moves to 0.57.0 and @chaffjs/lang-ja to 0.60.0.
+between a Japanese topic and its predicate. `chaff compare` no longer hides a lost number behind an unrelated one, and
+takes fewer words for names. @chaffjs/lang-en moves to 0.58.0 and @chaffjs/lang-ja to 0.60.0.
 
 📦 [`chaffjs@1.7.0`](https://www.npmjs.com/package/chaffjs/v/1.7.0) ·
-[`@chaffjs/lang-en@0.57.0`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.57.0) ·
+[`@chaffjs/lang-en@0.58.0`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.58.0) ·
 [`@chaffjs/lang-ja@0.60.0`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.60.0)
 
 ### New rules
@@ -21,6 +22,15 @@ between a Japanese topic and its predicate. @chaffjs/lang-en moves to 0.57.0 and
   predicate and こと (「重要であるにことに」, #3358).
 - self-name-mismatch reports a rule document that calls itself by another word than its title's (本規則 in a 賃金規程,
   #3348).
+
+### Comparing and rewriting
+
+- compare reads the number that opens a range with the unit of its end, so a lost 「2〜3分」 no longer passes because
+  「2斤」 stands elsewhere (#3424). The `key` of such a number in `--json` gains its unit.
+- compare does not take a word that only opens a sentence for a name when the other document writes it in lower case
+  (#3419), and its marks and last line agree with the exit status when changes are allowed (#3421).
+- fix-plan --all-ai-signs no longer calls a text done because no rule fired: it says to read it and decide (#3420).
+- 営業日 is one unit: 3営業日 and 三営業日 are the same quantity (#3422).
 
 ### Rule placement
 
@@ -36,7 +46,19 @@ between a Japanese topic and its predicate. @chaffjs/lang-en moves to 0.57.0 and
   - an irregular past form after have, did or to (had went, #3339);
   - a third-person verb after an inverted modal and its subject (Should GitHub amends, #3379);
   - of after a number word before a bare noun (a few million of jobs, #3380);
-  - a singular verb after a plural subject (Graduation criteria is, #3386).
+  - a singular verb after a plural subject (Graduation criteria is, #3386);
+  - a set phrase without its the (in absence of a patch, #3397), and of after a deadline (no later than 30 days of the
+    start date, #3398);
+  - a comma between the subject and its modal (Each party, may end, #3400), right after and before the last name (Python
+    and, Django, #3401), or left out after an example that follows the subject (#3418);
+  - both before three things (#3402), two sentences joined by commas around however (#3403), and a run-in list item with
+    no semicolon before it (#3404);
+  - a mismatch past a number compound (a two-day trips, #3414), and in table cells (#3415).
+- particle-slip reports a missing と in とする (「問題されていない」, #3394) and a missing の between a particle and a noun
+  (「前項まで定めによらず」, #3395).
+- latin-abbreviation-form reads a.k.a., a.m., U.S. and the like, and table cells (#3413).
+- phone-number-variant reports one number grouped two ways (#3417).
+- redundant-expression reports a quantity limited twice (within 30 days or less, 最低2名以上, #3412).
 - dangling-reference reads the 号 a regulation lists under its 項 (#3345).
 - known-misspelling reports ない followed by ず (ならないず, #3352).
 - number-style-consistency reads every number of a series a name word opens (#3330), and compares a numbered term with
@@ -69,13 +91,21 @@ between a Japanese topic and its predicate. @chaffjs/lang-en moves to 0.57.0 and
     series letters between a publisher and a report number (#3373), two acronyms joined by a hyphen where the paragraph
     writes them as a pair (#3374), a chemical group after a bond (#3375), a department code above an address's postcode
     line (#3376), "X" shall have the meaning … as a definition (#3377), and a defined name in a bracket that goes on with
-    and, with its plural (#3378).
+    and, with its plural (#3378);
+  - an entry explained under a hanging indent (#3405), a short name whose letters take a small word of the full name
+    (#3406), a legal form after one written with dots (#3407), square brackets nested in round ones as an expansion
+    (#3408), and letters a where clause defines (#3409);
+  - capitals after a capitalised word and a dot (Harbour.QPV, #3410), a table row that writes out the parts of a
+    variable's name (#3411), and the capitals of a name spelled in mixed case more often (#3416).
+- agreement-slip leaves a verb after "some of those" (Some of those had nothing to report) and "a thumbs up" alone
+  (#3423).
 - topic-predicate-distance stops counting at 〜ますが before a の phrase as a new topic (#3328), a passive 〜され before
   a subject set off by a comma (#3332), 〜は名詞で、 before a subject the final predicate follows at once (#3333), an
   adverb spelt over two words (事実上は, #3362), a value led by a prefix in a row of topics (計1億円, #3363), a question put
   to someone, words reported with とか, 〜という中で and a reading table (#3365), 〜が before a topic made of a quoted clause
   or a noun a question narrows (#3367), a noun with で before a request and 〜というもので before a new topic (#3368), and
-  a continuing form before a new topic or subject (#3371).
+  a continuing form before a new topic or subject (#3371), 〜であることにかんがみれば before a new topic and a final subject
+  (#3396), and 〜ますが before a passive said of a noun with も (#3399).
 - name-variant leaves a title or maker in a list of works (#3342), reads Ranch as a place word and place names in
   headings (#3344), and leaves a name in a list of names with years (#3389).
 - orthographic-variant leaves cited and statute titles to their authors, and tells からみて and compound verbs apart
