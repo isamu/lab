@@ -7,10 +7,11 @@ import { scopedSentencesOf } from "../scoped-sentences.ts";
  * wo-ga-dekiru: 「英語を会話ができる」。「を」で受けた語を受ける動詞が無い（英語の会話ができる / 英語を会話できる の混ざった跡）。
  * tsuite-heading: 見出しの「料金ついて」。「について」の「に」が抜けた。
  * ni-koto: 「重要であるにことに」。述語の終わりと「こと」のあいだに、余計な「に」がある。
+ * to-suru: 「問題されていない」。「とする」でしか「する」に付かない名詞の後ろで、「と」が抜けた。
  * missing-no: 「前項まで定めによらず」。「の」が抜けたので、解析器が名詞の「定め」を動詞に読んだ。
  */
 export type ParticleSlip = {
-  readonly variant: "wo-ga-dekiru" | "tsuite-heading" | "ni-koto" | "missing-no";
+  readonly variant: "wo-ga-dekiru" | "tsuite-heading" | "ni-koto" | "to-suru" | "missing-no";
   readonly first: Token;
   readonly last: Token;
 };
@@ -100,6 +101,21 @@ const niKotoAt = (tokens: readonly Token[], at: number): ParticleSlip | undefine
   return { variant: "ni-koto", first, last: koto };
 };
 
+/**
+ * 「と」か「に」を挟まないと「する」に付かない名詞。解析器はこれらを「する」の付く名詞と読まない。
+ * 「基本」「原則」は「基本しない」のように副詞として「する」の前に立つので入れない。
+ */
+const TO_SURU_NOUNS: ReadonlySet<string> = new Set(["問題", "対象", "前提", "目的", "目標", "中心"]);
+const SURU_LEMMA = "する";
+
+/** 「問題される」。見せる語は、すぐ後ろに付いた助動詞まで（問題され）。 */
+const toSuruAt = (tokens: readonly Token[], at: number): ParticleSlip | undefined => {
+  const [noun, suru, after] = [tokens[at], tokens[at + 1], tokens[at + 2]];
+  if (noun?.pos !== "NOUN" || !TO_SURU_NOUNS.has(noun.surface) || suru?.pos !== "VERB" || suru.lemma !== SURU_LEMMA || !touches(noun, suru)) return undefined;
+  const last = after?.pos === "AUX" && touches(suru, after) ? after : suru;
+  return { variant: "to-suru", first: noun, last };
+};
+
 /** 「〜に基づく」「〜に従う」。前に来るのは名詞だけなので、動詞の連用形が来ていれば名詞の読みが外れている。 */
 const BASED_ON: ReadonlySet<string> = new Set(["基づく", "従う"]);
 /** 「〜による」は「寄る」とも書けて、動詞の連用形を受ける（迎えに寄った）。打ち消しの形（定めによらず）だけ見る。 */
@@ -129,7 +145,7 @@ const missingNoAt = (tokens: readonly Token[], at: number): ParticleSlip | undef
 };
 
 export const particleSlipsIn = (tokens: readonly Token[]): ParticleSlip[] =>
-  tokens.flatMap((_, at) => woGaDekiruAt(tokens, at) ?? niKotoAt(tokens, at) ?? missingNoAt(tokens, at) ?? []);
+  tokens.flatMap((_, at) => woGaDekiruAt(tokens, at) ?? niKotoAt(tokens, at) ?? toSuruAt(tokens, at) ?? missingNoAt(tokens, at) ?? []);
 
 const spanOf = (slip: ParticleSlip): Span => ({ start: slip.first.span.start, end: slip.last.span.end });
 
