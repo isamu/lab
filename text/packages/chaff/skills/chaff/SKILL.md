@@ -164,8 +164,6 @@ heading above it; if it is not a section of its own, drop the bold and write it 
   (`exclude: [vendor/**, CHANGELOG.md]`, matched like `by_path`), and a walk also leaves out what the `.gitignore`
   files from the repository root (the nearest folder with `.git`) down ignore, plus `.git/info/exclude`. A file named on the command line is still checked; the summary says
   how many files were left out and why.
-
-  Markdown when a folder is checked (`include: ["*.yaml"]`).
 - `options: { no-mixed-desumasu: { body: desumasu, list: dearu, heading: dearu } }` (Japanese only) is for a team
   that has chosen its register: in a region written there, a sentence in the other register is reported even with no
   mix. Leave it out to keep the default, which takes no side and only flags the minority of a mix.
@@ -274,7 +272,8 @@ run the plan with `--all-ai-signs` and loop until it says stop:
    of facts to keep.
 2. Rewrite in the mode the plan recommends (Full for a blog post or an essay, or when `ai-generated-composite` fires).
    Fix every spot of every rule in `rules`, by its direction: the AI-likeness ones and the others, so the rewrite
-   leaves nothing worse.
+   leaves nothing worse. When the plan finds no sign by machine (`mode.reason` is `signs-need-reading`), it is not done:
+   go to 3 with the original, and rewrite if one of the questions fits.
 3. Check the tells only a reader can see. `npx chaffjs test <rewritten> --checks ai-tells --dry-run` lists the
    questions and the passages each would be asked about: invented specifics, an abstract opening, a denial of what
    nobody said, a moral at the end, a benefits list that mirrors the problems, a claim restated, inflated significance,
@@ -282,7 +281,9 @@ run the plan with `--all-ai-signs` and loop until it says stop:
    with an API key and the person's yes (the passages leave the machine). Otherwise read the passages yourself against
    each question. A specific that looks invented (in the original or in your draft) is a question for the writer:
    keep it marked, 「［105cm］くらい」 / "[on a five-hour flight]", and ask them to confirm or cut it; never replace it
-   with another invented one. Reread your own draft for wording that changes a claim; `compare` sees facts, not claims.
+   with another invented one. Then read your draft beside the original, sentence by sentence, for a claim you changed or
+   added: an event, a cause, a ranking ("the most likely problem"), a strength ("most of"), advice. `compare` sees facts,
+   not claims, so it passes these.
 4. Run the plan's checks: `npx chaffjs fix-plan <rewritten> --all-ai-signs --before <file> --json` and
    `npx chaffjs compare <file> <rewritten>` (`--distinct --allow-dropped heading --allow-added heading` after a Full
    rewrite).

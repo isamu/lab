@@ -8,8 +8,11 @@ import { depthIncludes, type RewriteDepth } from "../rewrite-depth.ts";
  */
 export type FixMode = "none" | "light" | "bold" | "full" | "register";
 
-/** Why the mode was chosen, so the plan can say it. chosen: the depth was given; depth-limit: chaff would go deeper than the depth given. */
-export type ModeReason = "nothing-found" | "all-deeper" | "composite" | "structure" | "genre" | "signals" | "spots" | "chosen" | "depth-limit";
+/**
+ * Why the mode was chosen, so the plan can say it. chosen: the depth was given; depth-limit: chaff would go deeper than the depth given;
+ * signs-need-reading: every AI-likeness rule ran and nothing fired, which leaves the signs only a reader can see. */
+export type ModeReason =
+  "nothing-found" | "signs-need-reading" | "all-deeper" | "composite" | "structure" | "genre" | "signals" | "spots" | "chosen" | "depth-limit";
 
 export type ModeChoice = {
   readonly mode: FixMode;
@@ -30,6 +33,8 @@ export type ModeInput = {
   readonly chosen?: RewriteDepth | undefined;
   /** How many fired rules the chosen depth sets apart; they are not in firedRules. */
   readonly setApart?: number;
+  /** With --all-ai-signs. signsLeft: an AI-likeness rule still fires. isRewrite: the document is a rewrite set against its original (--before). */
+  readonly allSigns?: { readonly signsLeft: boolean; readonly isRewrite: boolean };
 };
 
 export const COMPOSITE_RULE = "ai-generated-composite";
@@ -62,12 +67,21 @@ const lightOrBold = (input: ModeInput): ModeChoice => {
   return signals >= MIN_SIGNALS_FOR_BOLD ? choice("bold", "signals") : choice("light", "spots");
 };
 
+/** Why there is nothing to rewrite. With --all-ai-signs that is not "done": the signs a reader sees are still to be read for. */
+const nothingToRewrite = (input: ModeInput): ModeChoice => {
+  if ((input.setApart ?? 0) > 0) return choice("none", "all-deeper");
+  return choice("none", input.allSigns === undefined ? "nothing-found" : "signs-need-reading");
+};
+
+/** A rewrite with no AI-likeness finding left has its new structure already: what still fires is mended where it stands. */
+const isRewrittenClean = ({ allSigns }: ModeInput): boolean => allSigns !== undefined && allSigns.isRewrite && !allSigns.signsLeft;
+
 /** What chaff recommends from its findings alone. */
 const recommended = (input: ModeInput): ModeChoice => {
   if (input.firedRules.has(COMPOSITE_RULE)) return choice("full", "composite");
   if (hasStructureToFix(input)) return choice("full", "structure");
-  if (input.firedRules.size === 0) return choice("none", (input.setApart ?? 0) > 0 ? "all-deeper" : "nothing-found");
-  if (isFreeFormGenre(input.genre)) return choice("full", "genre");
+  if (input.firedRules.size === 0) return nothingToRewrite(input);
+  if (isFreeFormGenre(input.genre) && !isRewrittenClean(input)) return choice("full", "genre");
   return lightOrBold(input);
 };
 

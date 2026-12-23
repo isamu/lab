@@ -261,7 +261,9 @@ export const buildFixPlan = (input: PlanInput): FixPlan => {
   const setApart = new Set(planned.deeper.map((rule) => rule.rule));
   const firedRules = new Set(input.findings.map((finding) => finding.rule).filter((rule) => !setApart.has(rule)));
   const chosen = input.chosenDepth?.depth;
-  const mode = recommendMode({ genre: input.genre, firedRules, signalRules, structure, chosen, setApart: setApart.size });
+  const aiRules = aiRulesFired(input);
+  const allSigns = input.allSigns === undefined ? {} : { allSigns: { signsLeft: aiRules.length > 0, isRewrite: input.since !== undefined } };
+  const mode = recommendMode({ genre: input.genre, firedRules, signalRules, structure, chosen, setApart: setApart.size, ...allSigns });
   return {
     path: input.path,
     rewrittenPath: rewrittenPathOf(input.path),
@@ -271,7 +273,7 @@ export const buildFixPlan = (input: PlanInput): FixPlan => {
     experimental: input.experimental,
     allSigns: input.allSigns !== undefined,
     aiScore: input.allSigns?.aiScore ?? null,
-    aiRules: aiRulesFired(input),
+    aiRules,
     since: input.since ?? null,
     mode,
     chosenDepth: input.chosenDepth,

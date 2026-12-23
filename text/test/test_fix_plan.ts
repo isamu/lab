@@ -26,6 +26,28 @@ describe("fix-plan — the recommended mode", () => {
     assert.equal(modeOf("docs/manual", []), "none/nothing-found");
   });
 
+  describe("with --all-ai-signs", () => {
+    const allSigns = (genre: string, fired: readonly string[], signsLeft: boolean, isRewrite: boolean): string => {
+      const choice = recommendMode({ genre, firedRules: new Set(fired), signalRules: SIGNALS, allSigns: { signsLeft, isRewrite } });
+      return `${choice.mode}/${choice.reason}`;
+    };
+
+    it("nothing found leaves the signs only a reader sees, before and after the rewrite", () => {
+      assert.equal(allSigns("blog/essay", [], false, false), "none/signs-need-reading");
+      assert.equal(allSigns("business/report", [], false, true), "none/signs-need-reading");
+    });
+
+    it("a rewrite with only another rule's finding left is mended there, not rewritten in full again", () => {
+      assert.equal(allSigns("blog/essay", ["oxford-comma-consistency"], false, true), "light/spots");
+      assert.equal(allSigns("blog/essay", ["oxford-comma-consistency"], false, false), "full/genre", "the original is still rewritten from its structure");
+    });
+
+    it("a rewrite that still shows a sign goes on as before", () => {
+      assert.equal(allSigns("blog/essay", ["ai-tell"], true, true), "full/genre");
+      assert.equal(allSigns("blog/essay", ["ai-generated-composite"], true, true), "full/composite");
+    });
+  });
+
   it("ai-generated-composite means a full rewrite, whatever the genre", () => {
     assert.equal(modeOf("docs/manual", ["ai-generated-composite", "ai-tell"]), "full/composite");
     assert.equal(modeOf("blog/tech", ["ai-generated-composite"]), "full/composite");

@@ -15,6 +15,8 @@ export type FixPlanText = {
   readonly constraints: readonly string[];
   readonly modeHeading: string;
   readonly modeName: Readonly<Record<FixMode, string>>;
+  /** In place of "Nothing to fix" when only the signs a reader sees are left. */
+  readonly readForSigns: string;
   readonly modeReason: Readonly<Record<ModeReason, string>>;
   readonly modeWays: readonly string[];
   /** The depth the plan goes to, with what it means, and where it was chosen when it was. */
@@ -87,10 +89,13 @@ export const FIX_PLAN_TEXT: Texts<FixPlanText> = {
       full: "全面書き直し（Full）",
       register: "文体を変える（Register）",
     },
+    readForSigns: "読んで決める",
     modeReason: {
       chosen: "書き直しの深さが決めてあるので、その深さで直します。",
       "depth-limit": "chaff だけなら構成から書き直すことを勧めますが、決めてある深さが light なので、構成は残します。",
       "nothing-found": "chaff は何も見つけませんでした。",
+      "signs-need-reading":
+        "機械で数えられる AI らしさは見つかりませんでした。人が書いたように読める、という意味ではありません。下の確かめの最後のコマンド（chaff test --checks ai-tells --dry-run）が名を挙げる問いで文書を読み、当てはまるものがあれば、ブログやエッセイは全面書き直し、ほかの文書は節ごとに直します。どれも当てはまらなければ、直すところはありません。",
       "all-deeper": "指摘はどれも、決めた深さより深く直すルールのものです。この深さで直すところはありません（下の「決めた深さより深いルール」）。",
       composite: "ai-generated-composite が出ています。文の言い回しを直しても、生成文の骨組みが残ります。",
       structure: "構成の項目のいくつもが、人の記事の 9 割を超えています（下の「構成の目標」）。文を直しても、見出しの立て方と節の形が残ります。",
@@ -169,10 +174,13 @@ export const FIX_PLAN_TEXT: Texts<FixPlanText> = {
     ],
     modeHeading: "Recommended way",
     modeName: { none: "Nothing to fix", light: "Light", bold: "Bold", full: "Full rewrite", register: "Register change" },
+    readForSigns: "Read it and decide",
     modeReason: {
       chosen: "A rewrite depth is set, so the plan goes to that depth.",
       "depth-limit": "On its findings alone chaff would rewrite from the structure up, but the depth set is light, so the structure stays.",
       "nothing-found": "chaff found nothing.",
+      "signs-need-reading":
+        "chaff found no sign of generated text that a machine can count. That does not mean the text reads as human. Read it against the questions the last check below names (chaff test --checks ai-tells --dry-run). If one fits, rewrite a blog post or an essay from the structure up, and any other document section by section. If none fits, there is nothing to fix.",
       "all-deeper":
         'Every finding comes from a rule that rewrites deeper than the depth set. There is nothing to fix at this depth (see "Rules deeper than the depth set" below).',
       composite: "ai-generated-composite fires. Fixing the wording would leave the skeleton of generated text.",

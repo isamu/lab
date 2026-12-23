@@ -124,6 +124,14 @@ describe("fix-plan --all-ai-signs on a document", () => {
     assert.deepEqual(removed.aiRules, []);
   });
 
+  it("does not call a document with no sign found by machine done: it sends the writer to the questions a reader answers", async () => {
+    const cleaner = REPORT.replace("In conclusion, the quarter went well and the team is ready for the next one.\n", "");
+    const all = await runCli({ "report.md": cleaner }, ["fix-plan", "report.md", "--all-ai-signs", "--genre", "business/report"], "en_US.UTF-8");
+    assert.match(all.out, /Recommended way: Read it and decide/u);
+    const plain = await runCli({ "report.md": cleaner }, ["fix-plan", "report.md", "--genre", "business/report"], "en_US.UTF-8");
+    assert.match(plain.out, /Recommended way: Nothing to fix/u);
+  });
+
   it("says a missing original instead of planning without it", async () => {
     const run = await runCli({ "report.md": REPORT }, ["fix-plan", "report.md", "--before", "gone.md"], "en_US.UTF-8");
     assert.equal(run.code, 1);
