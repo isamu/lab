@@ -81,3 +81,25 @@ describe("particle-slip: 述語と「こと」のあいだの余計な「に」"
     ].forEach((sentence) => assert.ok(!reported(sentence), sentence));
   });
 });
+
+describe("particle-slip: 「とする」の「と」が抜けた「問題する」", () => {
+  it("「と」を取る名詞のすぐ後ろの「する」", () => {
+    assert.deepEqual(findingsOf("この点は問題されていない。\n"), ["「問題され」で、「する」の前の「と」（または「に」）が抜けています"]);
+    ["子供を対象する講座を開きます。", "合意を前提する。", "利益を目的する団体です。", "売上を目標する。", "若手を中心する体制です。"].forEach((sentence) =>
+      assert.ok(reported(sentence), sentence),
+    );
+  });
+
+  it("正しい形と、「する」を取れる名詞は言わない", () => {
+    [
+      "この点は問題とされていない。",
+      "この点を問題にする。",
+      "この点を問題視する。",
+      "子供を対象とする講座です。",
+      "自炊は基本しない。",
+      "残業は原則しない。",
+      "業績が安定している。",
+      "東京に所在する会社です。",
+    ].forEach((sentence) => assert.ok(!reported(sentence), sentence));
+  });
+});
