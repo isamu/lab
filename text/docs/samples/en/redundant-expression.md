@@ -38,9 +38,9 @@ office-move.md   business/email · English   genre from --genre
   ·  Redundant pair
 
      "each and every" says the same thing twice
-     Two words that say the same thing ("end result", "each and every", "revert back") make the reader look for a meaning in the second word that is not there, and read as unedited. Dropping the repeat changes nothing. The pairs are listed in each language's lexicon, each with the form to use instead. Idioms that are sometimes needed ("whether or not", "period of time") are not counted.
+     Two words that say the same thing ("end result", "each and every", "revert back") make the reader look for a meaning in the second word that is not there, and read as unedited. Dropping the repeat changes nothing. A limit written on both sides of a quantity ("within 90 days or fewer", "at least a year or more") is the same repeat. The pairs are listed in each language's lexicon, each with the form to use instead. Idioms that are sometimes needed ("whether or not", "period of time") are not counted.
 
-     → Drop the repeat ("end result" → "result", "revert back" → "revert").
+     → Drop the repeat ("end result" → "result", "revert back" → "revert", "within 90 days or fewer" → "within 90 days").
 
      Relax this rule:  npx chaffjs relax redundant-expression
 
@@ -52,9 +52,9 @@ office-move.md   business/email · English   genre from --genre
   ·  Redundant pair
 
      "revert back" says the same thing twice
-     Two words that say the same thing ("end result", "each and every", "revert back") make the reader look for a meaning in the second word that is not there, and read as unedited. Dropping the repeat changes nothing. The pairs are listed in each language's lexicon, each with the form to use instead. Idioms that are sometimes needed ("whether or not", "period of time") are not counted.
+     Two words that say the same thing ("end result", "each and every", "revert back") make the reader look for a meaning in the second word that is not there, and read as unedited. Dropping the repeat changes nothing. A limit written on both sides of a quantity ("within 90 days or fewer", "at least a year or more") is the same repeat. The pairs are listed in each language's lexicon, each with the form to use instead. Idioms that are sometimes needed ("whether or not", "period of time") are not counted.
 
-     → Drop the repeat ("end result" → "result", "revert back" → "revert").
+     → Drop the repeat ("end result" → "result", "revert back" → "revert", "within 90 days or fewer" → "within 90 days").
 
      Relax this rule:  npx chaffjs relax redundant-expression
 
@@ -109,9 +109,9 @@ $ npx chaffjs explain redundant-expression --genre business/email
 
   Redundant pair   (redundant-expression)
 
-  Two words that say the same thing ("end result", "each and every", "revert back") make the reader look for a meaning in the second word that is not there, and read as unedited. Dropping the repeat changes nothing. The pairs are listed in each language's lexicon, each with the form to use instead. Idioms that are sometimes needed ("whether or not", "period of time") are not counted.
+  Two words that say the same thing ("end result", "each and every", "revert back") make the reader look for a meaning in the second word that is not there, and read as unedited. Dropping the repeat changes nothing. A limit written on both sides of a quantity ("within 90 days or fewer", "at least a year or more") is the same repeat. The pairs are listed in each language's lexicon, each with the form to use instead. Idioms that are sometimes needed ("whether or not", "period of time") are not counted.
 
-  How to fix: Drop the repeat ("end result" → "result", "revert back" → "revert").
+  How to fix: Drop the repeat ("end result" → "result", "revert back" → "revert", "within 90 days or fewer" → "within 90 days").
 
   Rewrite depth: light (words and sentences; the structure and the voice stay). With a shallower chaff fix-plan --depth, the plan names this rule without fixing it.
 
