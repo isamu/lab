@@ -36,6 +36,7 @@ describe("agreement-slip — a run-in list item with no separator before it", ()
       "The buyer shall (a) pay the fee; (b) keep the goods dry (c) insure them.",
       "The buyer shall (a) pay the fee; (b) act under clause (e) below; (c) insure them; and (d) report any loss.",
       "The buyer shall (a) pay the fee; (b) keep the goods dry, (c) insure them; and (d) report any loss.",
+      "The buyer shall (a) pay the fee; (b) keep the goods dry; (c) insure them and (d) report any loss.",
     ];
     valid.forEach((text) => assert.deepEqual(findingsOf(text), [], text));
   });

@@ -31,11 +31,12 @@ const markersIn = (tokens: readonly Token[]): Marker[] =>
 
 type Boundary = "semicolon" | "word" | "other";
 
+/** and / or だけの区切り（c and (d)）は、最後の項目をそう書く書き方もあるので数えない。 */
 const boundaryBefore = (tokens: readonly Token[], open: number): Boundary => {
   const before = tokens[open - 1];
-  const semicolonAt = JOINERS.has(before?.surface.toLowerCase() ?? "") ? open - 2 : open - 1;
-  if (tokens[semicolonAt]?.surface === ";") return "semicolon";
-  return WORD.test(before?.surface ?? "") ? "word" : "other";
+  const joined = JOINERS.has(before?.surface.toLowerCase() ?? "");
+  if (tokens[joined ? open - 2 : open - 1]?.surface === ";") return "semicolon";
+  return !joined && WORD.test(before?.surface ?? "") ? "word" : "other";
 };
 
 /** 項目が (i) から順に並び、二つ目からの区切りが一つを除いてセミコロンなら、その一つの「(」の位置。無ければ undefined。 */
