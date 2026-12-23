@@ -1,12 +1,11 @@
 # Nouns whose singular and plural are spelled alike, or that name one thing while ending in -s. The tagger may read
 # either number into them, so agreement-slip does not count them: "a series", "a means", "these staff", "this data".
 # A field named with -ics is one thing as a theory ("a conversational ethics", "a politics of care") and several as
-# principles ("these ethics"). "thumbs" is singular in the set phrase "a thumbs up".
+# principles ("these ethics").
 id: invariant-noun
 language: en
 entries:
   - pattern: news
-  - pattern: thumbs
   - pattern: series
   - pattern: species
   - pattern: means

@@ -26,6 +26,8 @@ export type AgreementLists = {
   readonly plural: Lexicon;
   /** 単数と複数が同じ綴りの名詞（series / data）。 */
   readonly invariant: ReadonlySet<string>;
+  /** 複数の形で始まり、一つを数える決まった句（thumbs up）。 */
+  readonly singularPhrase?: Lexicon;
   /** 単数の限定詞で複数を数える形容詞（a few days）。 */
   readonly count: ReadonlySet<string>;
   /** 名詞の前にしか立たない所有の語（your / their）。 */
@@ -149,10 +151,6 @@ const followsPreposition = (tokens: readonly Token[], at: number, prepositions: 
   return before !== undefined && (prepositions?.has(lower(before)) ?? false);
 };
 
-/** 前置詞の目的語の頭に立ち、主語になれない限定詞か。some of の後ろは、限定詞だけで主語になれる（some of those had nothing）。 */
-const isBound = (tokens: readonly Token[], at: number, determiner: Determiner, lists: AgreementLists): boolean =>
-  standsAlone(determiner) && followsPreposition(tokens, at, lists.prepositions) && !followsShare(tokens, at, lists.partitive);
-
 const mayBeNoun = (token: Token): boolean => token.features?.["AlsoNoun"] === "Yes" || isGuessed(token);
 
 /**
@@ -189,20 +187,41 @@ const isSpacedPhrase = (source: string, tokens: readonly Token[], at: number, op
 const endsAfterNoun = (tokens: readonly Token[], opened: number, nounAt: number, finite: ReadonlySet<string>): boolean =>
   endsNounPhrase(tokens[nounAt + 1], finite) || (numberCompoundAt(tokens, opened) && beforeCounted(tokens, nounAt + 1));
 
+const differsInNumber = (noun: Token | undefined, determiner: Determiner, lists: AgreementLists): noun is Token =>
+  isCommonNoun(noun) && hasOneNumber(noun, lists.invariant) && isPlural(noun) !== determiner.plural;
+
+type NounPhrase = { readonly at: number; readonly modifiers: readonly Token[]; readonly nounAt: number };
+
+/**
+ * some of those の後ろの動詞の形（had nothing / made real money）は、those を主語にした述語とも読める。名詞の後ろに助動詞が
+ * 続けば（some of these flagged post are）、動詞はそちらなので、名詞の前の語は修飾語。
+ */
+const predicatesShare = (tokens: readonly Token[], phrase: NounPhrase, determiner: Determiner, lists: AgreementLists): boolean => {
+  const opening = phrase.modifiers.find((token) => token.pos !== "ADV");
+  const shared = standsAlone(determiner) && lists.partitive !== undefined && followsShare(tokens, phrase.at, lists.partitive);
+  const next = tokens[phrase.nounAt + 1];
+  return shared && opening?.pos === "VERB" && !(next !== undefined && (next.pos === "AUX" || lists.finite.has(lower(next))));
+};
+
+/** 形は合っていなくても、限定詞と名詞の書き違いではない所。 */
+const isRuledOut = (tokens: readonly Token[], phrase: NounPhrase, determiner: Determiner, lists: AgreementLists): boolean =>
+  phraseAt(tokens, phrase.nounAt, lists.singularPhrase ?? []) > 0 || predicatesShare(tokens, phrase, determiner, lists);
+
 const numberSlipAt = (source: string, tokens: readonly Token[], at: number, lists: AgreementLists): Slip | undefined => {
   const determiner = determinerAt(tokens, at, lists);
   if (determiner === undefined || isNamePart(tokens, at) || isLetterName(tokens, at, determiner)) return undefined;
-  const bound = isBound(tokens, at, determiner, lists);
+  const bound = standsAlone(determiner) && followsPreposition(tokens, at, lists.prepositions);
   const opened = at + determiner.length;
   const modifiersAt = opened + compoundLengthAt(tokens, opened);
   const modifiers = modifiersAfter(tokens, modifiersAt, lists.count, bound);
   if (modifiers === undefined || !readsAsDeterminer(determiner, modifiers, bound)) return undefined;
   const nounAt = modifiersAt + modifiers.length;
   const noun = tokens[nounAt];
-  if (!isCommonNoun(noun) || !hasOneNumber(noun, lists.invariant) || isPlural(noun) === determiner.plural) return undefined;
+  if (!differsInNumber(noun, determiner, lists)) return undefined;
   // A file name or a path (a quotes.json, a docs/ folder) is spelled as it must be, not counted.
   if (isPartOfAddress(source, noun.span.start, noun.span.end)) return undefined;
   if (mayBeVerb(determiner, modifiers, noun, tokens[nounAt + 1], lists.finite, bound)) return undefined;
+  if (isRuledOut(tokens, { at, modifiers, nounAt }, determiner, lists)) return undefined;
   if (!endsAfterNoun(tokens, opened, nounAt, lists.finite) || !isSpacedPhrase(source, tokens, at, opened, nounAt)) return undefined;
   return isPartOfLongerWord(source, determiner.head, noun) ? undefined : slipOf("number", source, determiner.head, noun);
 };
@@ -348,6 +367,7 @@ const listsOf = (lexicons: Readonly<Record<string, Lexicon>>): AgreementLists =>
     singular,
     plural: lexicons["plural-determiner"] ?? [],
     invariant,
+    singularPhrase: lexicons["singular-phrase"] ?? [],
     count,
     possessive: setOf(lexicons["dependent-possessive"]),
     finite,

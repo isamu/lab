@@ -3,7 +3,8 @@
 # subject (after any other word, as in "Results of one of the tests show", the head is elsewhere). group subjunctive:
 # an opener after which a plain verb may be a subjunctive ("requires that one of the parties be present"), so only
 # "are" and "were" are counted there. group share: a phrase that takes some out of several, so that a "these" after it
-# may stand alone as the subject of the verb that follows ("some of those had nothing to report").
+# may stand alone as the subject of the verb that follows ("some of those had nothing to report"). group counted: the
+# same after a number ("10 of these made sense").
 id: partitive-subject
 language: en
 entries:
@@ -21,10 +22,9 @@ entries:
   - { pattern: either of, group: share }
   - { pattern: neither of, group: share }
   - { pattern: half of, group: share }
-  - { pattern: one of, group: share }
-  - { pattern: two of, group: share }
-  - { pattern: three of, group: share }
   - { pattern: each of, group: share }
+  - { pattern: rest of, group: share }
+  - { pattern: of, group: counted }
   - { pattern: if, group: opener }
   - { pattern: when, group: opener }
   - { pattern: whenever, group: opener }

@@ -280,19 +280,30 @@ describe("agreement-slip — 英語", () => {
     assert.deepEqual(findingsOf("Of these, flagged post counts rose."), []);
   });
 
-  it("some of の後ろの these は主語になれるので、続く過去形を修飾語と読まない", () => {
-    ["Some of those had nothing to report.", "None of these made sense.", "Two of those had progress to show.", "Few of these showed improvement."].forEach(
-      (text) => assert.deepEqual(findingsOf(text), [], text),
-    );
+  it("some of の後ろの these は主語になれるので、続く動詞の形を修飾語と読まない", () => {
+    [
+      "Some of those had nothing to report.",
+      "None of these made sense.",
+      "Few of these really showed improvement.",
+      "Some of those made real money.",
+      "Four of those had nothing to report.",
+      "10 of these made sense.",
+      "The rest of these made sense.",
+    ].forEach((text) => assert.deepEqual(findingsOf(text), [], text));
   });
 
-  it("some of の後ろでも、形容詞を挟んだ単数の名詞は数える", () => {
-    assert.deepEqual(findingsOf("Some of these new version of the tool are slow."), ["1:9 these new version"]);
+  it("some of の後ろでも、動詞が名詞の後ろにあるか、形容詞だけを挟んだ名詞は数える", () => {
+    const words = (text: string): string[] => findingsOf(text).map((found) => found.replace(/^\d+:\d+ /u, ""));
+    assert.deepEqual(words("Some of these flagged post are missing."), ["these flagged post"]);
+    assert.deepEqual(words("Some of these revised plan are missing."), ["these revised plan"]);
+    assert.deepEqual(words("We reviewed some of these new report."), ["these new report"]);
+    assert.deepEqual(words("Some of these new version of the tool are slow."), ["these new version"]);
   });
 
-  it("a thumbs up の thumbs は単数でも使う", () => {
+  it("a thumbs up の thumbs だけを一つと数え、ほかの thumbs は複数のまま", () => {
     assert.deepEqual(findingsOf("One got a thumbs up and nothing else."), []);
     assert.deepEqual(findingsOf("He gave the plan a big thumbs down."), []);
+    assert.deepEqual(findingsOf("He broke a thumbs."), ["1:10 a thumbs"]);
   });
 
   it("invalid: 限定詞と名詞の数の食い違い", () => {
