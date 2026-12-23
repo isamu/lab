@@ -3,6 +3,7 @@ import type { Span } from "../plugin.ts";
 import type { Atom } from "./atom.ts";
 import { coversOffset, overlapsAny, spanIndex, type SpanIndex } from "./spans.ts";
 import { factKey } from "./fact-key.ts";
+import { NUMBER } from "./number-pattern.ts";
 import type { NumberReader } from "./number-reading.ts";
 import { misopenedQuotes } from "./misopened-quotes.ts";
 
@@ -45,9 +46,6 @@ const FOOTNOTE = /\[\^[^\]\s]+\]:?/gu;
 export const footnotes = (text: string): Found[] =>
   [...text.matchAll(FOOTNOTE)].map((match) => ({ start: match.index, end: match.index + match[0].length, key: match[0] }));
 
-/** 1,200 or 12.5 or ３: the digits, a thousands separator only between groups of three, and a decimal part. */
-const NUMBER = /[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?/gu;
-
 /**
  * Numbers no other reader took: written with no unit the language package knows, or with none at all. The number that
  * opens a range (2〜3分) has the unit of its end, so it is a quantity like any other.
@@ -55,8 +53,15 @@ const NUMBER = /[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?/
 export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberReader["bare"]): Atom[] =>
   [...input.text.matchAll(NUMBER)].flatMap((match): Atom[] => {
     if (coversOffset(taken, match.index)) return [];
-    const { value, written, unit, opensRange } = read(match.index, match[0]);
-    const atom = { kind: "number", text: written, line: input.lineOf(match.index), key: `${value} ${unit ?? ""}`, value } as const;
+    const { value, unit, bareValue, end, opensRange } = read(match.index, match[0]);
+    const atom = {
+      kind: "number",
+      text: input.source.slice(match.index, end),
+      line: input.lineOf(match.index),
+      key: `${value} ${unit ?? ""}`,
+      value,
+      bareValue,
+    } as const;
     if (unit === undefined) return [{ ...atom, unitless: true }];
     return [opensRange === true ? { ...atom, opensRange } : atom];
   });

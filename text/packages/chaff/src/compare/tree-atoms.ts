@@ -14,7 +14,7 @@ export type TreeFacts = {
 };
 
 type NodeFacts = {
-  readonly atoms: readonly ((numbers: NumberReader) => Atom)[];
+  readonly atoms: readonly ((numbers: NumberReader) => readonly Atom[])[];
   readonly taken: readonly Span[];
   readonly quantity?: readonly [number, Quantity];
 };
@@ -39,13 +39,17 @@ const attr = (node: StructureNode, name: string): string => String(node.attrs[na
 /** The unit as one spelling: ＧＢ and GB, ％ and % are one unit. */
 export const unitKey = (unit: string): string => unit.normalize("NFKC");
 
+type Place = { readonly source: string; readonly line: number };
+
 const quantityOf = (node: StructureNode): Quantity => ({ value: Number(node.attrs["value"]), unit: unitKey(attr(node, "unit")) });
 
 /** $3 million is shown with the word of magnitude, which the structure reader leaves outside the number. */
-const quantityAtom = (node: StructureNode, text: string, line: number, numbers: NumberReader): Atom => {
-  const quantity = quantityOf(node);
-  const { value, written } = numbers.quantity(node.span.start, quantity);
-  return { kind: "number", key: `${value} ${quantity.unit}`, text: written.length > text.length ? written : text, line, value };
+const quantityAtoms = (node: StructureNode, span: Span, place: Place, numbers: NumberReader): readonly Atom[] => {
+  const reading = numbers.quantity(node.span, quantityOf(node));
+  if (reading === undefined) return [];
+  const { value, unit, bareValue, end } = reading;
+  const text = place.source.slice(span.start, Math.max(span.end, end));
+  return [{ kind: "number", key: `${value} ${unit ?? ""}`, text, line: place.line, value, bareValue }];
 };
 
 /** The same section in another wording: Section 4.2 and § 4.2 point at one place; Article 4.2 does not. */
@@ -55,9 +59,9 @@ const referenceKey = (node: StructureNode): string => {
   return [numbering, attr(node, "target"), document === "" ? "" : `@${document}`].filter((part) => part !== "").join(" ");
 };
 
-const leafAtom = (node: StructureNode, kind: AtomKind, text: string, line: number, numbers: NumberReader): Atom => {
-  if (kind === "number") return quantityAtom(node, text, line, numbers);
-  return { kind, key: kind === "date" ? attr(node, "value") : referenceKey(node), text, line };
+const leafAtoms = (node: StructureNode, kind: AtomKind, span: Span, place: Place, numbers: NumberReader): readonly Atom[] => {
+  if (kind === "number") return quantityAtoms(node, span, place, numbers);
+  return [{ kind, key: kind === "date" ? attr(node, "value") : referenceKey(node), text: place.source.slice(span.start, span.end), line: place.line }];
 };
 
 const LEAF_KINDS: Readonly<Partial<Record<string, AtomKind>>> = { quantity: "number", date: "date", reference: "reference" };
@@ -73,7 +77,7 @@ const labelSpan = (node: StructureNode, source: string): Span[] => {
 const numberedFacts = (node: StructureNode, input: TreeInput): NodeFacts => {
   const heading = attr(node, "heading");
   const text = [attr(node, "label"), heading].filter((part) => part !== "").join(" ");
-  return { atoms: [() => ({ kind: "heading", key: `${node.kind} ${node.address}`, text, line: node.line })], taken: labelSpan(node, input.source) };
+  return { atoms: [() => [{ kind: "heading", key: `${node.kind} ${node.address}`, text, line: node.line }]], taken: labelSpan(node, input.source) };
 };
 
 const nodeFacts = (node: StructureNode, input: TreeInput): NodeFacts => {
@@ -82,8 +86,8 @@ const nodeFacts = (node: StructureNode, input: TreeInput): NodeFacts => {
   if (kind === undefined || coversOffset(input.blanked, node.span.start)) return NOTHING;
   if (kind === "number" && overlapsAny(input.times, node.span)) return NOTHING;
   const span = withUnitAfter(node, input.source);
-  const text = input.source.slice(span.start, span.end);
-  const facts = { atoms: [(numbers: NumberReader) => leafAtom(node, kind, text, input.lineOf(span.start), numbers)], taken: [span] };
+  const place = { source: input.source, line: input.lineOf(span.start) };
+  const facts = { atoms: [(numbers: NumberReader) => leafAtoms(node, kind, span, place, numbers)], taken: [span] };
   return kind === "number" ? { ...facts, quantity: [node.span.start, quantityOf(node)] } : facts;
 };
 
@@ -97,7 +101,7 @@ const withUnitAfter = (node: StructureNode, source: string): Span => {
 export const treeFacts = (input: TreeInput): TreeFacts => {
   const facts = preOrder(input.tree).map((node) => nodeFacts(node, input));
   return {
-    atoms: (numbers) => facts.flatMap((fact) => fact.atoms.map((atom) => atom(numbers))),
+    atoms: (numbers) => facts.flatMap((fact) => fact.atoms.flatMap((atom) => atom(numbers))),
     taken: facts.flatMap((fact) => fact.taken),
     quantities: new Map(facts.flatMap((fact) => (fact.quantity === undefined ? [] : [fact.quantity]))),
   };

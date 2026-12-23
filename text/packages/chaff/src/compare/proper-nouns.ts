@@ -14,10 +14,10 @@ type Run = Span & { readonly words: number };
 const joins = (run: Run | undefined, token: Token, text: string): run is Run =>
   run !== undefined && token.span.start - run.end <= MAX_GAP && text.slice(run.end, token.span.start).trim() === "";
 
-/** Adjacent proper nouns, each run one name. */
-const runsOf = (tokens: readonly Token[], text: string): Run[] =>
+/** Adjacent proper nouns, each run one name. apart: words that are no part of one. */
+const runsOf = (tokens: readonly Token[], text: string, apart: SpanIndex): Run[] =>
   tokens.reduce<Run[]>((runs, token) => {
-    if (token.pos !== PROPER_NOUN) return runs;
+    if (token.pos !== PROPER_NOUN || overlapsAny(apart, token.span)) return runs;
     const last = runs.at(-1);
     if (joins(last, token, text)) runs[runs.length - 1] = { start: last.start, end: token.span.end, words: last.words + 1 };
     else runs.push({ start: token.span.start, end: token.span.end, words: 1 });
@@ -41,6 +41,8 @@ export type NounInput = {
   readonly doc: ProseDocument;
   /** Facts other readers took and what is not prose: a proper noun inside one is read as that, not again here. */
   readonly taken: SpanIndex;
+  /** The M of $2M: part of a number, so not of the name after it ($2M Acme stock). */
+  readonly scaleWords: SpanIndex;
   readonly lineOf: (offset: number) => number;
   /** What a reader never sees (FactText.unseen): a line break inside a name does not make another name. */
   readonly unseen: readonly Span[];
@@ -57,7 +59,7 @@ export const properNouns = (input: NounInput): Atom[] => {
   const { source } = input.doc;
   const neverNames = neverNameStarts(input.doc);
   const openings = openingNameStarts(input.doc);
-  return nameSpans(input.doc).flatMap((run): Atom[] => {
+  return nameSpans(input.doc, input.scaleWords).flatMap((run): Atom[] => {
     const isOneWord = run.words === 1;
     if (overlapsAny(input.taken, run) || (isOneWord && neverNames.has(run.start))) return [];
     const atom: Atom = { kind: "name", key: factKey(source, run, input.unseen), text: source.slice(run.start, run.end), line: input.lineOf(run.start) };
@@ -66,9 +68,9 @@ export const properNouns = (input: NounInput): Atom[] => {
 };
 
 /** Where the tagger's proper nouns are written, each run of them one name, without the common words that began a sentence. */
-export const nameSpans = (doc: ProseDocument): Run[] => {
+export const nameSpans = (doc: ProseDocument, apart: SpanIndex = []): Run[] => {
   const lowerCase = lowerCaseWords(doc.source);
   return doc.sentences.flatMap((sentence) =>
-    runsOf(sentence.tokens ?? [], doc.source).filter((run) => !isCommonWord(run, doc.source.slice(run.start, run.end), lowerCase)),
+    runsOf(sentence.tokens ?? [], doc.source, apart).filter((run) => !isCommonWord(run, doc.source.slice(run.start, run.end), lowerCase)),
   );
 };

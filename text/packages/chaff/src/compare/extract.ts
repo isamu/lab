@@ -73,7 +73,13 @@ const proseFacts = (input: ExtractInput, readers: Readers, tree: TreeFacts, time
     ...bareNumbers(text, spanIndex([...taken, ...facts.listMarkers]), numbers.bare),
     ...quotations(text, facts.unseen),
     // "April" in a date and "Section" in a reference are read with them, not again as names.
-    ...properNouns({ doc: input.doc, taken: spanIndex([...taken, ...names, ...facts.blanked, ...numbers.scaleWords()]), lineOf, unseen: facts.unseen }),
+    ...properNouns({
+      doc: input.doc,
+      taken: spanIndex([...taken, ...names, ...facts.blanked]),
+      scaleWords: spanIndex(numbers.scaleWords),
+      lineOf,
+      unseen: facts.unseen,
+    }),
   ];
 };
 

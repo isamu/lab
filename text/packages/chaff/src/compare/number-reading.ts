@@ -1,19 +1,30 @@
 import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
+import { exactly, isAtMost, powerBetween } from "./exact-number.ts";
+import { GAP, LATIN_LETTER, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
+import { scaleReader, type Scale, type ScaleReader } from "./number-scale.ts";
 import type { ReadingText } from "./reading-text.ts";
 
 /** A quantity as the language package read it: its value and unit. */
 export type Quantity = { readonly value: number; readonly unit: string };
 
-/** The number as compare keys it. written is its digits and its word of magnitude (3 million). */
-export type NumberReading = { readonly value: string; readonly written: string; readonly unit?: string; readonly opensRange?: boolean };
+/** The number as compare keys it. */
+export type NumberReading = {
+  readonly value: string;
+  readonly unit?: string | undefined;
+  /** The value without what stands around it: the 2 of $2 million. */
+  readonly bareValue: string;
+  /** Where the digits and their magnitude end in the source. */
+  readonly end: number;
+  readonly opensRange?: boolean;
+};
 
 export type NumberReader = {
-  /** A quantity the structure reader found, with the magnitude it left outside (3 of $3 million). start is an offset of the source. */
-  readonly quantity: (start: number, read: Quantity) => NumberReading;
+  /** A quantity the structure reader found, or undefined for one that is part of another number (the 万円 of **2**万円). start is an offset of the source. */
+  readonly quantity: (span: Span, read: Quantity) => NumberReading | undefined;
   /** A number it did not take. */
   readonly bare: (start: number, written: string) => NumberReading;
   /** Where the words and letters of magnitude stand in the source: the M of $2M is part of a number, not a name. */
-  readonly scaleWords: () => readonly Span[];
+  readonly scaleWords: readonly Span[];
 };
 
 export type NumberWords = {
@@ -36,176 +47,176 @@ export type NumberInput = {
   readonly words: NumberWords;
 };
 
-type Scale = { readonly weight: number; readonly length: number };
-/** A number in the reading text: its digits, where they end, and its magnitude. */
-type Figure = { readonly start: number; readonly end: number; readonly digits: string; readonly scale: Scale | undefined };
+/** A number in the reading text, as far as what stands around it has been read. */
+type Figure = {
+  readonly start: number;
+  readonly end: number;
+  readonly digits: string;
+  readonly scale: Scale | undefined;
+  readonly unit: string | undefined;
+  /** The unit stands before the digits ($3), so nothing after them is one. */
+  readonly isUnitBefore: boolean;
+  readonly bareValue: string;
+  /** The value the structure reader gives, where it is not the digits times a power of ten. */
+  readonly ownValue?: string;
+  readonly opensRange?: boolean;
+};
 
 const MARKS = ["〜", "～", "~", "-", "‐", "－", "–", "—"];
-const GAP = "[ \\t\\u3000]?";
-const LATIN_LETTER = /[A-Za-z]/u;
-const REGEXP_SPECIAL = /[.*+?^${}()|[\]\\]/gu;
-const FIGURE = /[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?/uy;
-const ANY_FIGURE = new RegExp(FIGURE.source, "gu");
-/** 百万, the longest run of number characters a language's own reader is asked for after the digits. */
-const LONGEST_PLACE = 2;
-/** 1.1 million is 1100000, not 1100000.0000000002. */
-const SIGNIFICANT_DIGITS = 15;
-
-/** The digits as one number: １，２００ and 1,200 are 1200. */
-export const numberOf = (written: string): number => Number(written.normalize("NFKC").replace(/,/gu, ""));
-
-const times = (value: number, weight: number): number => (weight === 1 ? value : Number((value * weight).toPrecision(SIGNIFICANT_DIGITS)));
-
-const alternatives = (words: readonly string[]): string =>
-  words
-    .toSorted((left, right) => right.length - left.length)
-    .map((word) => {
-      const pattern = word.replace(REGEXP_SPECIAL, "\\$&");
-      return LATIN_LETTER.test(word) ? `(?<![A-Za-z])${pattern}(?![A-Za-z])` : pattern;
-    })
-    .join("|");
-
-const matchAt = (pattern: RegExp, text: string, at: number): RegExpExecArray | null => {
-  pattern.lastIndex = at;
-  return pattern.exec(text);
-};
-
-type Scales = (text: string, end: number, digits: string) => Scale | undefined;
-
-const weightOf = (entries: Lexicon, word: string): number => entries.find((entry) => entry.pattern.toLowerCase() === word.toLowerCase())?.weight ?? 1;
-
-/** The magnitude right after the digits: a word of the lexicon (3 million, a 3-million deal), or what the language's own number reader reads (2百万). */
-const scalesOf = (magnitudes: Lexicon, structure: StructurePatterns | undefined): Scales => {
-  const word = magnitudes.length === 0 ? undefined : new RegExp(`[ \\t\\u3000-]?(${alternatives(magnitudes.map((entry) => entry.pattern))})`, "iuy");
-  const placed = (text: string, end: number, digits: string): Scale | undefined => {
-    const gap = matchAt(new RegExp(GAP, "uy"), text, end)?.[0].length ?? 0;
-    const lengths = Array.from({ length: LONGEST_PLACE }, (_, index) => LONGEST_PLACE - index);
-    return lengths.flatMap((length): Scale[] => {
-      const place = text.slice(end + gap, end + gap + length);
-      const value = /^\p{Lo}+$/u.test(place) ? structure?.number?.(`${digits}${place}`) : undefined;
-      const plain = numberOf(digits);
-      return value === undefined || plain === 0 || value <= plain ? [] : [{ weight: Math.round(value / plain), length: gap + place.length }];
-    })[0];
-  };
-  return (text, end, digits) => {
-    const own = placed(text, end, digits);
-    const found = own === undefined && word !== undefined ? matchAt(word, text, end) : null;
-    return found === null ? own : { weight: weightOf(magnitudes, found[1] ?? ""), length: found[0].length };
-  };
-};
-
-/** The letter of $2M: only where the unit stands before the number, since the m of 5m is a unit itself. */
-const letterScale = (letters: Lexicon, text: string, end: number, unit: string): Scale | undefined => {
-  if (text.startsWith(unit, end)) return undefined;
-  const run = /[A-Za-z]{1,3}(?![A-Za-z0-9])/uy;
-  const letter = letters.find((entry) => entry.pattern === matchAt(run, text, end)?.[0]);
-  return letter?.weight === undefined ? undefined : { weight: letter.weight, length: letter.pattern.length };
-};
-
-/**
- * 2〜3万円 writes 万 once for both ends, 800〜1万円 for its end only: the start shares it unless that would put it past
- * the end.
- */
-const shared = (start: number, weight: number, end: number): number => (times(start, weight) <= end ? times(start, weight) : start);
-
+const DIGIT = /[0-9０-９]/u;
+const LINE_OR_DIGIT = /[\n0-9０-９]/u;
+/** How far before a number a currency, and after it a unit, is looked for. */
+const REACH_BEFORE = 4;
+const REACH_AFTER = 24;
 /** The space after a number and the first character of its unit. */
 const UNIT_OPENING = 2;
+/** $3 to $2 million falls from 3 million; $800–1 million starts at 800: ten times the end's digits is the limit. */
+const SAME_SCALE_POWER = 1;
 
-/** Whether the marks of bold or a line break stood between the number at an offset and its unit. */
-const isRespelled = (input: NumberInput, start: number): boolean => {
-  const { text, sourceOf } = input.reading;
-  const seen = text.slice(start, start + (matchAt(FIGURE, text, start)?.[0].length ?? 1) + UNIT_OPENING);
-  return input.source.slice(sourceOf(start), sourceOf(start) + seen.length) !== seen;
-};
-
-/**
- * The quantities the structure reader could not see: the unit of **3** minutes is found only once the marks of bold are
- * gone. Where nothing was in the way, it saw the number and took it for none (the 3 that numbers a paragraph).
- */
-const reread = (input: NumberInput): ReadonlyMap<number, Quantity> => {
-  const { text, sourceOf } = input.reading;
-  const isHidden = (start: number): boolean => !input.isTaken(sourceOf(start)) && isRespelled(input, start);
-  return new Map(
-    [...text.matchAll(/[^\n]+/gu)].flatMap((line): [number, Quantity][] => {
-      if (![...line[0].matchAll(ANY_FIGURE)].some((figure) => isHidden(line.index + figure.index))) return [];
-      return (input.structure?.quantities(line[0]) ?? []).flatMap((found): [number, Quantity][] => {
-        const unit = String(found.attrs["unit"] ?? "").normalize("NFKC");
-        const start = line.index + found.start;
-        return unit === "" || !isHidden(start) ? [] : [[sourceOf(start), { value: Number(found.attrs["value"]), unit }]];
-      });
-    }),
-  );
-};
-
-type FigureReader = (start: number, unit?: string) => Figure | undefined;
-
-const figureReader = (input: NumberInput): FigureReader => {
-  const { text } = input.reading;
-  const scales = scalesOf(input.words.magnitudes, input.structure);
-  return (start, unit) => {
-    const digits = matchAt(FIGURE, text, start)?.[0];
-    if (digits === undefined) return undefined;
-    const end = start + digits.length;
-    const letter = unit === undefined ? undefined : letterScale(input.words.letters, text, end, unit);
-    return { start, end, digits, scale: letter ?? scales(text, end, digits) };
-  };
-};
-
-const valueOf = (figure: Figure): number => times(numberOf(figure.digits), figure.scale?.weight ?? 1);
 const endOf = (figure: Figure): number => figure.end + (figure.scale?.length ?? 0);
+const valueOf = (figure: Figure): string => figure.ownValue ?? exactly(figure.digits, figure.scale?.power);
 
-type Closing = Figure & { readonly quantity: Quantity | undefined };
-type ClosingReader = (opening: Figure, unit: string | undefined) => Closing | undefined;
-
-/** Reads the other end of the range a number opens. A digit glued to a letter is part of a name (A2 — 3 minutes). */
-const closingReader = (input: NumberInput, quantities: ReadonlyMap<number, Quantity>, figureAt: FigureReader): ClosingReader => {
+/** Whether the source has the same characters in the same places from one place of the reading text to another. */
+const isIntact = (input: NumberInput, from: number, to: number): boolean => {
   const { text, sourceOf } = input.reading;
-  const joiner = new RegExp(`${GAP}(?:${alternatives([...MARKS, ...input.words.joiners.map((entry) => entry.pattern)])})${GAP}`, "iuy");
-  return (opening, unit) => {
-    if (unit === undefined && LATIN_LETTER.test(text.charAt(opening.start - 1))) return undefined;
-    const joined = matchAt(joiner, text, endOf(opening))?.[0];
-    if (joined === undefined) return undefined;
-    const next = endOf(opening) + joined.length;
-    // $2–$3 million writes the unit before both ends.
-    const start = next + (unit !== undefined && text.startsWith(unit, next) ? unit.length : 0);
-    const quantity = quantities.get(sourceOf(start));
-    const closing = figureAt(start, quantity?.unit ?? unit);
-    return closing === undefined ? undefined : { ...closing, quantity };
-  };
+  const [start, seen] = [sourceOf(from), text.slice(from, to)];
+  return input.source.slice(start, start + seen.length) === seen;
 };
 
-const readingOf = (figure: Figure, written: string, unit: string | undefined, closing: Closing | undefined): NumberReading => {
-  const own = valueOf(figure);
-  const value = String(figure.scale === undefined && closing?.scale !== undefined ? shared(own, closing.scale.weight, valueOf(closing)) : own);
-  if (unit !== undefined) return { value, written, unit };
-  return closing?.quantity === undefined ? { value, written } : { value, written, unit: closing.quantity.unit, opensRange: true };
+const unitStandsBefore = (text: string, start: number, unit: string): boolean =>
+  text
+    .slice(Math.max(0, start - unit.length - 1), start)
+    .trimEnd()
+    .endsWith(unit);
+
+type Digits = Pick<Figure, "start" | "end" | "digits" | "scale">;
+
+/** The unit the structure reader finds for the digits with only what stands before and after them on their line, no magnitude between. */
+const unitBeside = (input: NumberInput, { start, end, digits, scale }: Digits): string => {
+  const { text } = input.reading;
+  const scaleEnd = end + (scale?.length ?? 0);
+  const before =
+    text
+      .slice(Math.max(0, start - REACH_BEFORE), start)
+      .split(LINE_OR_DIGIT)
+      .at(-1) ?? "";
+  const after = text.slice(scaleEnd, scaleEnd + REACH_AFTER).split("\n", 1)[0] ?? "";
+  const found = input.structure?.quantities(`${before}${exactly(digits)}${after}`).find((quantity) => quantity.start === before.length);
+  return String(found?.attrs["unit"] ?? "").normalize("NFKC");
 };
 
-/** Reads what a number counts, and how many: its unit, its magnitude, and what the other end of a range says of both. */
+/** The unit of a number the structure reader could not see whole: marks of bold, a line break or a word of magnitude stand between the two. */
+const hiddenUnit = (input: NumberInput, figure: Digits): string | undefined => {
+  const isHiddenAfter = figure.scale !== undefined || !isIntact(input, figure.start, figure.end + UNIT_OPENING);
+  if (!isHiddenAfter && isIntact(input, Math.max(0, figure.start - REACH_BEFORE), figure.start)) return undefined;
+  const unit = unitBeside(input, figure);
+  // Marks before a number hide a currency there, not the word after it: 「**第一**\\n２の次に」 counts nothing.
+  return unit !== "" && (isHiddenAfter || unitStandsBefore(input.reading.text, figure.start, unit)) ? unit : undefined;
+};
+
+/** A number the structure reader read whole (2万円), or all but its word of magnitude (the $3 of $3 million). */
+const readFigure = (text: string, scales: ScaleReader, digits: Digits, quantity: Quantity): Figure => {
+  const isUnitBefore = unitStandsBefore(text, digits.start, quantity.unit);
+  const beside = scales.at(text, digits.end, digits.digits, isUnitBefore ? quantity.unit : undefined);
+  const power = powerBetween(quantity.value, Number(exactly(digits.digits)));
+  const own = { ...digits, unit: quantity.unit, isUnitBefore };
+  if (power === undefined) return { ...own, bareValue: String(quantity.value), ownValue: String(quantity.value) };
+  const scale = power === 0 ? beside : { power, length: beside?.power === power ? beside.length : 0 };
+  return { ...own, scale, bareValue: exactly(digits.digits, power) };
+};
+
+/** A number with its unit and magnitude, before the other end of a range is asked. */
+const figureOf = (input: NumberInput, scales: ScaleReader, start: number, written: string): Figure => {
+  const { text, sourceOf } = input.reading;
+  const digits = { start, end: start + written.length, digits: written, scale: undefined };
+  const quantity = input.quantities.get(sourceOf(start));
+  if (quantity !== undefined) return readFigure(text, scales, digits, quantity);
+  const scale = scales.at(text, digits.end, written, undefined);
+  const unit = hiddenUnit(input, { ...digits, scale });
+  const isUnitBefore = unit !== undefined && unitStandsBefore(text, start, unit);
+  const letter = scale === undefined && isUnitBefore ? scales.at(text, digits.end, written, unit) : undefined;
+  return { ...digits, scale: scale ?? letter, unit, isUnitBefore, bareValue: exactly(written) };
+};
+
+type Joined = { readonly start: number; readonly isTight: boolean };
+
+/** Where the other end of the range a number opens would start. A digit glued to a letter is part of a name (A2 — 3 minutes). */
+const joinedAfter = (text: string, joiner: RegExp, opening: Figure): Joined | undefined => {
+  if (opening.unit === undefined && LATIN_LETTER.test(text.charAt(opening.start - 1))) return undefined;
+  const joined = matchAt(joiner, text, endOf(opening))?.[0];
+  if (joined === undefined) return undefined;
+  const next = endOf(opening) + joined.length;
+  const isTight = MARKS.includes(joined);
+  if (!opening.isUnitBefore || opening.unit === undefined || !text.startsWith(opening.unit, next)) return { start: next, isTight };
+  // $2–$3 million writes the unit before both ends.
+  const afterUnit = next + opening.unit.length;
+  return { start: afterUnit + (/[ \t\u3000]/u.test(text.charAt(afterUnit)) ? 1 : 0), isTight };
+};
+
+/** The end of $2–3 million is in dollars too. "$5 to 3 people" is not a range of dollars. */
+const closingOf = (text: string, scales: ScaleReader, opening: Figure, closing: Figure, isTight: boolean): Figure => {
+  if (!opening.isUnitBefore || closing.unit !== undefined) return closing;
+  const scale = closing.scale ?? scales.at(text, closing.end, closing.digits, opening.unit);
+  return scale === undefined && !isTight ? closing : { ...closing, scale, unit: opening.unit, isUnitBefore: true };
+};
+
+/** 2〜3万円 writes 万 once for both ends, 800〜1万円 for its end only. */
+const sharesScale = (opening: Figure, closing: Figure): boolean =>
+  opening.scale === undefined &&
+  closing.scale !== undefined &&
+  (isAtMost(exactly(opening.digits, closing.scale.power), valueOf(closing)) || isAtMost(exactly(opening.digits), exactly(closing.digits, SAME_SCALE_POWER)));
+
+const openingOf = (opening: Figure, closing: Figure): Figure => {
+  const scale = sharesScale(opening, closing) && closing.scale !== undefined ? { power: closing.scale.power, length: 0 } : opening.scale;
+  if (opening.unit !== undefined || closing.unit === undefined) return { ...opening, scale };
+  return { ...opening, scale, unit: closing.unit, opensRange: true };
+};
+
+/** Every number of the text, by where it starts. The ends of a range are read together: each may write what the other leaves out. */
+const figuresOf = (input: NumberInput, scales: ScaleReader): ReadonlyMap<number, Figure> => {
+  const { text, sourceOf } = input.reading;
+  const joiner = new RegExp(`${GAP}(?:${wordsPattern([...MARKS, ...input.words.joiners.map((entry) => entry.pattern)])})${GAP}`, "iuy");
+  const isCounted = (start: number): boolean => input.quantities.has(sourceOf(start)) || !input.isTaken(sourceOf(start));
+  // 49*728*4: marks of bold between digits would join three numbers into one.
+  const found = [...text.matchAll(NUMBER)].filter((match) => isCounted(match.index) && isIntact(input, match.index, match.index + match[0].length));
+  const figures = new Map(found.map((match) => [match.index, figureOf(input, scales, match.index, match[0])]));
+  [...figures.keys()].forEach((start) => {
+    const opening = figures.get(start);
+    const joined = opening === undefined ? undefined : joinedAfter(text, joiner, opening);
+    const end = joined === undefined ? undefined : figures.get(joined.start);
+    if (opening === undefined || joined === undefined || end === undefined) return;
+    const closing = closingOf(text, scales, opening, end, joined.isTight);
+    figures.set(joined.start, closing).set(start, openingOf(opening, closing));
+  });
+  return figures;
+};
+
+/** Reads what each number counts, and how many: its unit, its magnitude, and what the other end of a range says of both. */
 export const numberReader = (input: NumberInput): NumberReader => {
   const { text, at, sourceOf } = input.reading;
-  const quantities = new Map([...reread(input), ...input.quantities]);
-  const figureAt = figureReader(input);
-  const closingOf = closingReader(input, quantities, figureAt);
-  const read = (figure: Figure, unit: string | undefined): NumberReading =>
-    readingOf(figure, text.slice(figure.start, endOf(figure)), unit, closingOf(figure, unit));
-
+  const figures = figuresOf(input, scaleReader(input.words.magnitudes, input.words.letters, input.structure));
+  const endInSource = (offset: number): number => sourceOf(offset - 1) + 1;
+  const readingOf = (figure: Figure): NumberReading => ({
+    value: valueOf(figure),
+    unit: figure.unit,
+    bareValue: figure.bareValue,
+    end: endInSource(endOf(figure)),
+    ...(figure.opensRange === true ? { opensRange: true } : {}),
+  });
   return {
-    scaleWords: () =>
-      [...text.matchAll(ANY_FIGURE)].flatMap((match) => {
-        const figure = figureAt(match.index, quantities.get(sourceOf(match.index))?.unit);
-        return figure?.scale === undefined ? [] : [{ start: sourceOf(figure.end), end: sourceOf(figure.end + figure.scale.length - 1) + 1 }];
-      }),
-    quantity: (start, found) => {
-      const figure = figureAt(at(start), found.unit);
-      const asRead = { value: String(found.value), written: "", unit: found.unit };
-      if (figure === undefined) return asRead;
-      return numberOf(figure.digits) === found.value ? read(figure, found.unit) : { ...asRead, written: text.slice(figure.start, figure.end) };
+    scaleWords: [...figures.values()].flatMap((figure) =>
+      figure.scale === undefined || figure.scale.length === 0 ? [] : [{ start: sourceOf(figure.end), end: endInSource(endOf(figure)) }],
+    ),
+    quantity: (span, found) => {
+      const start = at(span.start);
+      const figure = figures.get(start);
+      if (figure !== undefined) return readingOf(figure);
+      const isRest = start > 0 && DIGIT.test(text.charAt(start - 1)) && !DIGIT.test(text.charAt(start));
+      return isRest ? undefined : { value: String(found.value), unit: found.unit, bareValue: String(found.value), end: span.end };
     },
     bare: (start, written) => {
-      const figure = figureAt(at(start), quantities.get(start)?.unit);
-      // 49*728*4: marks of bold between digits would join three numbers into one.
-      return figure?.digits === written ? read(figure, quantities.get(start)?.unit) : { value: String(numberOf(written)), written };
+      const figure = figures.get(at(start));
+      return figure?.digits === written ? readingOf(figure) : { value: exactly(written), bareValue: exactly(written), end: start + written.length };
     },
   };
 };

@@ -186,7 +186,7 @@ describe("the number that opens a range counts what its end counts", () => {
     [en, "Wait 2\nto 3 minutes.", "Wait 2 hours and 3 minutes.", "number:2", "number:2"],
     [en, "Wait 2 or 3 minutes.", "Wait 2 hours and 3 minutes.", "number:2", "number:2"],
     [en, "Pay 2-3 million dollars.", "Pay 2 dollars to 3 million dollars.", "number:2", "number:2"],
-    [en, "Pay $2-3 million.", "Pay $2 and then 3 million.", "number:2", "number:2"],
+    [en, "Pay $2-3 million.", "Pay $2 and then $3 million.", "number:2", "number:2"],
   ];
   lost.forEach(([adapter, before, after, dropped, added]) => {
     it(`${before} → ${after} loses it, both ways`, () => {

@@ -137,7 +137,7 @@ describe("compare on long documents", () => {
     assert.equal(clockTimes(text).length, LONG);
     assert.equal(quotations(input, []).length, LONG);
     assert.equal(teamNames(text, ["Acme", "Acme Cloud"]).length, LONG);
-    assert.equal(bareNumbers(input, [], (_start, written) => ({ value: written, written })).length, LONG * 3);
+    assert.equal(bareNumbers(input, [], (_start, written) => ({ value: written, bareValue: written, end: 0 })).length, LONG * 3);
   });
 
   it(`reads the start of ${String(LONG)} ranges`, { timeout: LONG_TIMEOUT_MS }, () => {
@@ -157,6 +157,24 @@ describe("compare on long documents", () => {
     });
     const starts = bareNumbers({ text, source: text, lineOf: () => 1 }, ends, reader.bare);
     assert.equal(starts.filter((atom) => atom.key === "2 分").length, LONG);
+  });
+
+  it(`leaves ${String(LONG)} digits apart that only marks of a link join`, { timeout: LONG_TIMEOUT_MS }, () => {
+    const text = "[1](a)".repeat(LONG);
+    const unseen = Array.from({ length: LONG }, (_, index) => [
+      { start: index * 6, end: index * 6 + 1 },
+      { start: index * 6 + 2, end: index * 6 + 6 },
+    ]).flat();
+    const reader = numberReader({
+      source: text,
+      reading: readingText({ text, blanked: [], unseen, wraps: true }),
+      structure: undefined,
+      quantities: new Map(),
+      isTaken: () => false,
+      words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [] },
+    });
+    const digits = bareNumbers({ text, source: text, lineOf: () => 1 }, [], reader.bare);
+    assert.equal(digits.filter((atom) => atom.key === "1 ").length, LONG);
   });
 
   it(`keys ${String(LONG)} quotations among as many vanishing line breaks`, { timeout: LONG_TIMEOUT_MS }, () => {

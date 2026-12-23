@@ -6,7 +6,10 @@ import { spanIndex, type SpanIndex } from "./spans.ts";
 /** Stands for one character of code or of an image, so nothing is read across it. */
 const OPAQUE = "\uFFFC";
 
-const LINE_BREAK = /\n[ \t]*/gu;
+const LINE_BREAK = /\n[ \t]*(?:>[ \t]?)*/gu;
+/** Spaces that keep a number and its unit on one line. */
+const FIXED_SPACE = /[\u00A0\u2007\u2009\u202F]/gu;
+const isQuoted = (line: string): boolean => /^[ \t]*>/u.test(line);
 /** Two spaces before a line break make it a break the reader sees. */
 const HARD_BREAK = "  ";
 /** What a line that goes on with the last one opens with: a word, a number or a wave dash, never the mark of a list item, a table or a heading. */
@@ -51,7 +54,8 @@ const unwrapped = (text: string): string =>
   text.replace(LINE_BREAK, (found, at: number) => {
     const next = at + found.length;
     const isBroken = at === 0 || text[at - 1] === "\n" || text.slice(at - HARD_BREAK.length, at) === HARD_BREAK;
-    const goesOn = !isBroken && GOES_ON.some((opening) => opening.test(text.slice(next, next + LINE_OPENING)));
+    const isNewQuote = found.includes(">") && !isQuoted(text.slice(text.lastIndexOf("\n", at - 1) + 1, at));
+    const goesOn = !isBroken && !isNewQuote && GOES_ON.some((opening) => opening.test(text.slice(next, next + LINE_OPENING)));
     return goesOn ? ` ${INDENT.repeat(found.length - 1)}` : found;
   });
 
@@ -66,7 +70,7 @@ const removedBefore = (cuts: SpanIndex): readonly number[] => {
 };
 
 export const readingText = (input: ReadingInput): ReadingText => {
-  const solid = filled(input.text, input.blanked);
+  const solid = filled(input.text, input.blanked).replace(FIXED_SPACE, " ");
   const lined = input.wraps ? unwrapped(solid) : solid;
   const spaces = [...lined.matchAll(EXTRA_SPACE)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
   const cuts = spanIndex([...input.unseen, ...spaces]);
