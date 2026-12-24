@@ -5,7 +5,7 @@ import { exactly, powerBetween } from "./exact-number.ts";
 import { digitOffset, GAP, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
 import { numberRunAt, type NumberRun, type RunInput } from "./number-run.ts";
 import { closingOf, endOf, frameJoiner, joinedAfter, MARKS, openingOf, valueOf, type CurrencyOf, type Figure, type Joined } from "./range-ends.ts";
-import { beforeBreak, isApproximate, isOverBreak } from "./approximate-pair.ts";
+import { beforeBreak, isApproximate, isCutOff, isOverBreak } from "./approximate-pair.ts";
 import { endsInOrdinal } from "./number-label.ts";
 import { sharedJoiner } from "./shared-pair.ts";
 import { isOfNext, unsureUnitReader } from "./unsure-unit.ts";
@@ -27,6 +27,7 @@ export type NumberReading = {
   readonly start: number;
   readonly end: number;
   readonly isPutTogether?: boolean;
+  readonly isUnitOverBreak?: boolean;
   /** The word that stands where a unit would, when none was read. */
   readonly nextWord?: string;
   /** What that word counts, where a word list knows it. */
@@ -354,6 +355,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
       ...(counted === undefined ? {} : { counted: counted.name }),
       ...(isUnsureUnit(figure.unitAt ?? endOf(figure)) ? { isUnsureUnit: true } : {}),
       ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
+      ...(isCutOff(input, figure) ? { isUnitOverBreak: true } : {}),
       ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
       currency: figure.currency,
     };

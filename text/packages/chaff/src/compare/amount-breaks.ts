@@ -11,9 +11,12 @@ const MARKUP = /<[^<>]*>|\]\([^()]*\)|&#?\w+;|[*_~`[\]\\]/gu;
 const LETTER = /^\p{Lo}$/u;
 const DIGIT = /[0-9０-９]/u;
 const REACH = 24;
+const REACH_PADDING = 64;
 /** Room for the address of a link inside a pair of numbers. */
 const REACH_PAIR = 256;
 const MYRIAD = 10_000;
+/** 2万 5000<br>円: whether the digits behind the space go on the 2万 is not sure. */
+const DIGITS_APART = /(\p{Lo}) [0-9０-９,，]+$/u;
 /** What stands before the next number is no unit of the one before: the minutes of minutes: 30, the USD of USD 30, 人数 5. */
 const LABEL = /^\p{L}[^\n:：<|0-9０-９]*[:：]/u;
 const BEFORE_NUMBER = new RegExp(`^(?:\\p{L}+|\\p{Sc})${LABEL_GAP}*[0-9０-９]`, "u");
@@ -26,21 +29,33 @@ const IDEOGRAPH = /^\p{Script=Han}/u;
 const WORD_ON = /^[\p{Script=Han}\p{Script=Katakana}]/u;
 /** The end of the cell or the sentence. In 2<br>人が足りない and 2<br>円・ドル相場 the 2 may be a rank, and the rest the reason. */
 const PHRASE_END = /^\s*(?:$|[。.!?！？)）」』】|<]|[,;]\s)/u;
-const PADDING = /[ \t\u3000]/u;
+/** One white space, as Markdown may spell it. */
+const SPACE = "(?:[ \\t\\u3000\\u00A0\\u2000-\\u200A\\u202F]|&(?:nbsp|thinsp|#160|#xA0);)";
+/** White space around a tag, over the end of its line but over no empty line. */
+const PADDING = `${SPACE}{0,8}(?:\\r?\\n[ \\t]{0,8}(?:>[ \\t]?){0,4}${SPACE}{0,8})?`;
+const PADDING_AFTER = new RegExp(`^${PADDING}`, "iu");
+const PADDING_BEFORE = new RegExp(`${PADDING}$`, "iu");
+const PADDED_BREAKS = new RegExp(`${PADDING}<br[^<>]*>${PADDING}`, "giu");
 
-/** A tag with the white space around it on its line. */
+/** A tag with the white space around it. */
 const padded = (source: string, tag: Span): Span => {
-  const before = source.slice(Math.max(0, tag.start - REACH), tag.start);
-  const after = source.slice(tag.end, tag.end + REACH);
-  const width = (characters: readonly string[]): number => {
-    const first = characters.findIndex((character) => !PADDING.test(character));
-    return first === -1 ? characters.length : first;
-  };
-  return { start: tag.start - width(before.split("").toReversed()), end: tag.end + width(after.split("")) };
+  const before = PADDING_BEFORE.exec(source.slice(Math.max(0, tag.start - REACH_PADDING), tag.start))?.[0] ?? "";
+  const after = PADDING_AFTER.exec(source.slice(tag.end, tag.end + REACH_PADDING))?.[0] ?? "";
+  return { start: tag.start - before.length, end: tag.end + after.length };
 };
 
-/** The tags inside one amount, and what each hides with the white space around it: all but one character, read as a space. */
-export type AmountBreak = { readonly tag: Span; readonly unseen: Span };
+/** The line break before a tag is read as a space, and the rest of its line as its indent. */
+const hiddenAround = (source: string, tag: Span, { start, end }: Span): readonly Span[] => {
+  const lineEnd = source.slice(start, tag.start).indexOf("\n");
+  const kept = lineEnd === -1 ? tag.start : start + lineEnd;
+  return [
+    { start, end: kept },
+    { start: kept + 1, end },
+  ].filter((span) => span.start < span.end);
+};
+
+/** A tag inside one amount, and what is hidden with the white space around it: all but one character, read as a space. */
+export type AmountBreak = { readonly tag: Span; readonly unseen: readonly Span[] };
 
 export type BreakInput = {
   readonly root: MarkdownNode | undefined;
@@ -137,13 +152,14 @@ export const amountBreaks = ({
   const isInside = (tag: Span): boolean => {
     if (!BREAK_TAG.test(source.slice(tag.start, tag.end))) return false;
     // The tag before this one may stand in the same amount: 2<br>million<br>euros.
+    const { start, end } = padded(source, tag);
     const before = source
-      .slice(Math.max(0, tag.start - REACH), tag.start)
-      .replace(BREAKS, " ")
-      .replace(GAPS, " ")
-      .trimEnd();
-    const after = source.slice(tag.end, tag.end + REACH).trimStart();
-    if (startsNumber(after) || isOpenPair(source.slice(Math.max(0, tag.start - REACH_PAIR), tag.start), after)) return false;
+      .slice(Math.max(0, start - REACH), start)
+      .replace(PADDED_BREAKS, " ")
+      .replace(GAPS, " ");
+    if (isMagnitude(DIGITS_APART.exec(before)?.[1] ?? "")) return false;
+    const after = source.slice(end, end + REACH);
+    if (startsNumber(after) || isOpenPair(source.slice(Math.max(0, start - REACH_PAIR), start), after)) return false;
     if (magnitudeLength(after) > 0) return startsMagnitude(after) && (DIGIT.test(before.slice(-1)) || isAmount(before));
     return (DIGIT.test(before.slice(-1)) || isAmount(before)) && startsUnit(after, isAmount(before));
   };
@@ -151,6 +167,6 @@ export const amountBreaks = ({
     .filter(isInside)
     .map((tag) => {
       const { start, end } = padded(source, tag);
-      return { tag, unseen: { start: start + 1, end } };
+      return { tag, unseen: hiddenAround(source, tag, { start, end }) };
     });
 };

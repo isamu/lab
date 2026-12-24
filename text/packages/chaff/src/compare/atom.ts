@@ -19,6 +19,8 @@ export type Atom = {
   readonly unitless?: boolean;
   /** For a number whose value or unit comes from more than one place (2万5千人, 2bn dollars, the 2 of 2〜3分). */
   readonly isPutTogether?: boolean;
+  /** For a number: a line break tag parts it from its unit, as in a narrow cell (2万5千<br>円). */
+  readonly isUnitOverBreak?: boolean;
   /** For a number whose unit was not read: the word that stands where a unit would, an abbreviation as the unit it is short for. */
   readonly nextWord?: string;
   /** For a number: the currency it counts, or the one named after it where its unit was not read (USD for "US dollars"). */

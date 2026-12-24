@@ -15,20 +15,18 @@ const DIGITS_BELOW_MAN = 4;
 export const groupsOf = (currencies: Lexicon): ReadonlyMap<string, string | undefined> =>
   new Map(currencies.map((entry) => [entry.pattern.normalize("NFKC"), entry.group]));
 
-/** 2万 and 5000円 over a line that wraps or a `<br>`, or before what is counted, are one number. 「2万 5月」 and 「2万 2024年」 are two. */
-export const goesOnReader = ({ words, reading, source, quantities, isTaken, countedUnitAt }: NumberInput): RunInput["goesOn"] => {
-  const names = [...words.currencies.filter((entry) => entry.position === "after"), ...words.currencyWords].map((entry) => entry.pattern);
+/** 2万 and 5000円 over a wrapped line, or before what is counted, are one number. 「2万 5月」 and 「2万 2024年」 are two. */
+export const goesOnReader = ({ words, reading, source, quantities, isTaken }: NumberInput): RunInput["goesOn"] => {
+  const names = words.currencies.filter((entry) => entry.position === "after").map((entry) => entry.pattern);
   const currency = names.length === 0 ? undefined : new RegExp(`${GAP}(?:${wordsPattern(names)})`, "uy");
   const isMoney = (at: number): boolean => currency !== undefined && matchAt(currency, reading.text, at) !== null;
   return (gapAt, end) => {
     const digitsAt = reading.sourceOf(gapAt + 1);
     if (isTaken(digitsAt) && !quantities.has(digitsAt)) return false;
-    const isWrapped = /[\r\n<]/u.test(source.charAt(reading.sourceOf(gapAt)));
-    const length = reading.text.slice(gapAt + 1, end).replace(/[,，]/gu, "").length;
+    const isWrapped = /[\r\n]/u.test(source.charAt(reading.sourceOf(gapAt)));
+    const length = end - gapAt - 1;
     if (isMoney(end)) return isWrapped || length >= LEAST_DIGITS_APART;
-    return isWrapped
-      ? length >= LEAST_DIGITS_APART
-      : length === DIGITS_BELOW_MAN && (quantities.has(digitsAt) || countedUnitAt(reading.text, end) !== undefined);
+    return isWrapped ? length >= LEAST_DIGITS_APART : length === DIGITS_BELOW_MAN && quantities.has(digitsAt);
   };
 };
 

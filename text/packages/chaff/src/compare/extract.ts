@@ -99,7 +99,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       ...facts,
       blanked: facts.opaque.filter((span) => breakEnds.get(span.start) !== span.end),
       // A break inside an amount is seen as one space.
-      unseen: [...facts.unseen, ...facts.linkMarks, ...breaks.map(({ unseen }) => unseen)],
+      unseen: [...facts.unseen, ...facts.linkMarks, ...breaks.flatMap(({ unseen }) => unseen)],
       paragraphs,
     });
   };

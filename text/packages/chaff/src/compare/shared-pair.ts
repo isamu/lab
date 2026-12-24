@@ -6,9 +6,9 @@ import { leadOf, sharedFigures } from "./shared-lead.ts";
 /** Whether two figures made one pair, and were set anew. before: the figure that ends where the opening starts. */
 type JoinShared = (figures: Map<number, Figure>, opening: Figure, before: Figure | undefined) => boolean;
 
-/** Whether something says what a figure counts: 3分, 3ドル, 3GB. */
+/** Whether a magnitude or what it counts says that a figure is an amount: 3千, 3分, 3ドル, 3GB. The 3 of 12、3 may be the next in a list. */
 const isCounted = (input: NumberInput, figure: Figure): boolean =>
-  (figure.unit ?? figure.currency ?? input.countedUnitAt(input.reading.text, endOf(figure))?.name) !== undefined;
+  figure.scale !== undefined || (figure.unit ?? figure.currency ?? input.countedUnitAt(input.reading.text, endOf(figure))?.name) !== undefined;
 
 /** 1万2、3千円: the end of a pair shares what stands before the last digit of its opening. */
 export const sharedJoiner = (input: NumberInput, approximate: RegExp | undefined): JoinShared => {

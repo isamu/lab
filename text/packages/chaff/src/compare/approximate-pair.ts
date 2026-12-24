@@ -7,13 +7,17 @@ import { endOf, type Figure } from "./range-ends.ts";
 const REACH_TAG = 24;
 
 const TAG = /<br/iu;
-const TAG_BEHIND = /^\s*<br/iu;
+const TAG_BEHIND = /^(?:[\s>]|&#?\w+;)*<br/iu;
 
 /** 6万<br>人: what the figure counts, or its magnitude, was read over a line break tag. */
 export const isOverBreak = ({ source, reading }: NumberInput, figure: Figure): boolean => {
   const end = reading.sourceOf(endOf(figure));
   return TAG.test(source.slice(reading.sourceOf(figure.start), end)) || TAG_BEHIND.test(source.slice(end, end + REACH_TAG));
 };
+
+/** Whether a tag parts a figure from its own unit, not from that of the other end of a range. */
+export const isCutOff = (input: NumberInput, figure: Figure): boolean =>
+  figure.unit !== undefined && figure.isUnitBefore !== true && figure.unitAt === undefined && isOverBreak(input, figure);
 
 /** The part of such a figure that stands before the tag: the 6万 of 6万<br>人, the 6 of 6<br>万人. */
 export const beforeBreak = ({ source, reading }: NumberInput, figure: Figure): Figure => {
