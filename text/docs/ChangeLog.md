@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 1.7.1 — 2026-12-24
+
+`chaff compare` no longer passes a number whose magnitude or unit changed. "$2 million" rewritten as "$2 billion" was
+reported with nothing dropped, because the magnitude was not part of the number. No rule changed. @chaffjs/lang-en
+moves to 0.59.0 and @chaffjs/lang-ja to 0.61.0.
+
+📦 [`chaffjs@1.7.1`](https://www.npmjs.com/package/chaffjs/v/1.7.1) ·
+[`@chaffjs/lang-en@0.59.0`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.59.0) ·
+[`@chaffjs/lang-ja@0.61.0`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.61.0)
+
+### Comparing
+
+- A number is read with its magnitude and its unit in many more spellings (#3427): with letters ($2M, $2bn), in bold, over
+  a line break, with a full-width digit or a no-break space, and at both ends of a range ($2–3 million, 「2〜3万円」).
+- The same amount written another way is no longer reported as dropped: $2 million and $2,000,000, 「2〜3万円」 and
+  「2万〜3万円」.
+- A rewrite that passed before can now exit 1, where a magnitude or a unit really changed.
+- In `compare --json` and `facts --json`, the `key` of such a number is the whole amount, and its `text` includes the
+  magnitude.
+- Not covered yet: "between 2 and 3 minutes", 「2、3分」, 「二〜三分」, 「2万5千円」 and 「2百名」.
+
 ## 1.7.0 — 2026-12-24
 
 Two new rules and many fixes from reading real documents in isamu/chaff-corpus. particle-slip reports a Japanese
