@@ -1,0 +1,16 @@
+# 単位の短い言い方。pattern は単位、group はその短い語。改行タグの後ろに単位がある数（表のセルの「5<br>キロ」）を 5kg に直しても同じ量と
+# 分かる。5日と5日間は文の中では日付と期間に分かれるので、同じ単位とは言わない。時間（ms）や電力（kW）は、ふつう短く言わないので載せない。
+id: unit-short-word
+language: ja
+entries:
+  - { pattern: km, group: キロ }
+  - { pattern: kg, group: キロ }
+  - { pattern: mm, group: ミリ }
+  - { pattern: mg, group: ミリ }
+  - { pattern: mL, group: ミリ }
+  - { pattern: MB, group: メガ }
+  - { pattern: GB, group: ギガ }
+  - { pattern: TB, group: テラ }
+  - { pattern: 年間, group: 年 }
+  - { pattern: 週間, group: 週 }
+  - { pattern: 日間, group: 日 }

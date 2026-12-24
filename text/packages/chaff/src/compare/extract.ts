@@ -59,6 +59,7 @@ const unitWords = (doc: ProseDocument): UnitWords => {
     abbreviations: unitsOf(["unit-abbreviation"]),
     currencies: wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
     prefixes: wordsOf(doc, ["unit-prefix"]),
+    shortWords: wordsOf(doc, ["unit-short-word"]),
     compounds: wordsOf(doc, ["unit-compound"]),
   };
 };

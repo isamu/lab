@@ -565,6 +565,13 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "予算は2万5千<br>円。", "予算は2万5千<br>人。"],
     [ja, "|契約期間|\n|---|\n|2<br>ヶ月|", "契約期間は2年間です。"],
     [ja, "|契約期間|\n|---|\n|2<br>ヶ月|", "契約期間は3か月です。"],
+    [ja, "|交換の目安|\n|---|\n|2万5千<br>キロ|", "|交換の目安|\n|---|\n|2万5千時間|"],
+    [ja, "|交換の目安|\n|---|\n|2万5千<br>時間|", "|交換の目安|\n|---|\n|2万5千キロ|"],
+    [ja, "|予算|\n|---|\n|2万5千<br>円|", "|予算|\n|---|\n|2万5千キロ|"],
+    [ja, "|出力|\n|---|\n|2万5千<br>キロ|", "|出力|\n|---|\n|2万5千キロワット|"],
+    [ja, "|工数|\n|---|\n|2万<br>人|", "|工数|\n|---|\n|2万人月|"],
+    [ja, "|数|\n|---|\n|2万<br>回|", "|数|\n|---|\n|2万回線|"],
+    [ja, "|期間|\n|---|\n|2千<br>年|", "|期間|\n|---|\n|2千年度|"],
     [en, "|Duration|\n|---|\n|5<br>minutes|", "We offer a 5 day trial."],
     [ja, "|停電（世帯）|\n|---|\n|1万2、3千|", "|停電（世帯）|\n|---|\n|2万2、3千|"],
     [en, "Sales grew from $2 to $3<br>million.", "Sales grew from $2 to $3<br>billion."],
@@ -848,6 +855,7 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "|契約期間|\n|---|\n|2<br>ヵ年|", "契約期間は2年です。"],
     [ja, "|会場|\n|---|\n|5<br>箇所|", "会場は5か所です。"],
     [ja, "|重さ|\n|---|\n|5<br>キロ|", "重さは5kgです。"],
+    [ja, "|距離|\n|---|\n|5<br>km|", "距離は5キロです。"],
     [en, "|Share|\n|---|\n|5<br>percent|", "It takes a 5 per cent share."],
     [en, "|SALES|\n|---|\n|2 TO 3<br>MILLION|", "|SALES|\n|---|\n|2 to 3<br>million|"],
     [en, "|SALES|\n|---|\n|BETWEEN 2 AND 3<br>MILLION|", "|SALES|\n|---|\n|Between 2 and 3<br>million|"],
@@ -958,6 +966,12 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     assert.equal(isStated(`${fee}\n|2万5千<br>円|`, fees), true);
     assert.equal(isStated(fee, `${fees}\n|25,000|`), true);
     assert.equal(isStated(`${fee}\n|2万5千<br>円|`, "|料金|\n|---|\n|2万5千<br>人|"), false);
+    const [terms, term] = ["|期間|\n|---|\n|5<br>年|\n|5<br>年|", "期間は5年間です。"];
+    assert.equal(isStated(terms, term), true);
+    assert.equal(isStated(term, terms), true);
+    assert.equal(isStated(terms, "期間は5か月です。"), false);
+    assert.equal(isStated("|目安|\n|---|\n|2万5千<br>時間|", "|目安|\n|---|\n|2万5千キロ|"), false);
+    assert.equal(isStated("|目安|\n|---|\n|2万5千<br>キロ|", "|目安|\n|---|\n|2万5千時間|"), false);
   });
 
   it("takes a repeated abbreviation for the duration the other document states", () => {
@@ -972,6 +986,9 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     const rows = "|Time|\n|---|\n|5<br>minutes|\n|5<br>minutes|";
     assert.equal(isStated(rows, "|Time (minutes)|\n|---|\n|5|"), true);
     assert.equal(isStated(rows, "|Time (minutes)|\n|---|\n|6|"), false);
+    assert.equal(isStated(rows, "Take a 5 minute break."), true);
+    assert.equal(isStated("Take a 5 minute break.", rows), true);
+    assert.equal(isStated(rows, "Take a 5 day break."), false);
   });
 
   it("reports the fact that changed, and pairs the others by what they count", () => {

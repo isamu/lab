@@ -7,12 +7,7 @@ export type Pairing = { readonly own: (atom: Atom) => string | undefined; readon
 
 const keyOf = (parts: readonly unknown[]): string => parts.map(String).join("\u0000");
 const isCutOff = (atom: Atom): boolean => atom.isUnitOverBreak === true;
-/** km and kg, not か月. */
-const SYMBOL = /^\p{Script=Latin}/u;
-const IDEOGRAPHS = /^\p{Script=Han}+$/u;
-/** 年 and 年間 are one unit here: what stands behind a tag is seldom written out as in a sentence. */
-const stemOf = (unit: string): string => (IDEOGRAPHS.test(unit) ? (Array.from(unit)[0] ?? unit) : unit);
-const unitKey = (atom: Atom, cutOff: boolean): string => keyOf([atom.value, stemOf(atom.counted ?? ""), cutOff]);
+const unitKey = (atom: Atom, cutOff: boolean): string => keyOf([atom.value, atom.counted, cutOff]);
 
 /** 5<br>minutes in a cell, and a 5 minute break. */
 const byOneUnit: Pairing = {
@@ -23,36 +18,28 @@ const byOneUnit: Pairing = {
   },
 };
 
-const saysNone = (atom: Atom): boolean => atom.kind === "number" && atom.counted === undefined && atom.currency === undefined;
-
-/** One side is over a tag, and one of the two may count anything. */
-const crossed = (isOne: (atom: Atom) => boolean, isOther: (atom: Atom) => boolean): Pairing => {
-  const sideOf = (atom: Atom): boolean | undefined => {
-    if (isOne(atom)) return true;
-    return isOther(atom) ? false : undefined;
-  };
-  const keyFor = (atom: Atom, side: boolean): string => keyOf([atom.value, side]);
-  return {
-    own: (atom) => {
-      const side = sideOf(atom);
-      return side === undefined ? undefined : keyFor(atom, side);
-    },
-    others: (atom) => {
-      const side = sideOf(atom);
-      return side === undefined ? [] : [keyFor(atom, !side)];
-    },
-  };
-};
+const isBare = (atom: Atom): boolean => atom.unitless === true && atom.counted === undefined && atom.currency === undefined;
 
 /** 2万5千<br>円 in a cell, and 2万5千 or 25,000 under a heading that says 円. */
-const byHeading = crossed(isCutOff, saysNone);
-/** 5<br>キロ, which may be km or kg, and 5kg. */
-const byUnsaid = crossed(
-  (atom) => isCutOff(atom) && saysNone(atom),
-  (atom) => atom.isMeasured === true && atom.currency === undefined && SYMBOL.test(atom.counted ?? ""),
-);
+const byHeading: Pairing = {
+  own: (atom) => (isCutOff(atom) || isBare(atom) ? keyOf([atom.value, isCutOff(atom)]) : undefined),
+  others: (atom) => (isCutOff(atom) || isBare(atom) ? [keyOf([atom.value, !isCutOff(atom)])] : []),
+};
 
-export const BREAK_PAIRINGS: readonly Pairing[] = [byOneUnit, byHeading, byUnsaid];
+const shortKey = (atom: Atom, isShort: boolean, cutOff: boolean): string => keyOf([atom.value, atom.shortWord, isShort, cutOff]);
+const isShort = (atom: Atom): boolean => atom.counted === undefined || atom.counted === atom.shortWord;
+
+/** 5<br>キロ and 5kg, 5<br>年 and 5年間. */
+const byShortWord: Pairing = {
+  own: (atom) => (atom.shortWord === undefined ? undefined : shortKey(atom, isShort(atom), isCutOff(atom))),
+  others: (atom) => {
+    if (atom.shortWord === undefined) return [];
+    return (isCutOff(atom) ? [true, false] : [true]).map((cutOff) => shortKey(atom, !isShort(atom), cutOff));
+  },
+};
+
+export const BREAK_PAIRINGS: readonly Pairing[] = [byOneUnit, byHeading, byShortWord];
 
 /** Whether two numbers of one value count the same, one of them over a tag. */
-export const isOneOverBreak = (one: Atom, other: Atom): boolean => byOneUnit.others(one).some((key) => key === byOneUnit.own(other));
+export const isOneOverBreak = (one: Atom, other: Atom): boolean =>
+  [byOneUnit, byShortWord].some(({ own, others }) => own(other) !== undefined && others(one).some((key) => key === own(other)));

@@ -17,6 +17,8 @@ export type UnitWords = {
   readonly currencies: Lexicon;
   /** キロ alone, which may be km or kg. */
   readonly prefixes: Lexicon;
+  /** Units with a shorter word for them (km, 年間); group is that word (キロ, 年). */
+  readonly shortWords: Lexicon;
   /** 人数 and 世帯数 start like a unit and are none. */
   readonly compounds: Lexicon;
 };
@@ -67,6 +69,8 @@ export const withCountedUnit = (words: UnitWords): ((atom: Atom) => Atom) => {
   const durations = words.abbreviations.flatMap(({ group }) => unitAt(group ?? "")?.name ?? []);
   const measures = new Set([...words.names.map((entry) => spelled(entry.group ?? entry.pattern)), ...durations, ...currencies.values()]);
   const prefixes = new Set(words.prefixes.map((entry) => entry.pattern));
+  const shortWords = new Map(words.shortWords.map((entry) => [spelled(entry.pattern), entry.group] as const));
+  const shortNames = new Set(shortWords.values());
   const unitOf = (unit: string): string | undefined => {
     if (prefixes.has(unit)) return undefined;
     const found = unitAt(unit);
@@ -77,7 +81,8 @@ export const withCountedUnit = (words: UnitWords): ((atom: Atom) => Atom) => {
     const unit = atom.unitless === true ? "" : atom.key.slice((atom.value ?? "").length + 1);
     // 5世 of a 世帯 that wraps: the word list knows the whole word.
     const counted = atom.currency ?? unitOf(unit) ?? atom.counted ?? (unit === "" || prefixes.has(unit) ? undefined : spelled(unit));
-    if (counted === undefined) return atom;
-    return { ...atom, counted, ...(measures.has(counted) ? { isMeasured: true } : {}) };
+    if (counted === undefined) return prefixes.has(unit) ? { ...atom, shortWord: unit } : atom;
+    const shortWord = shortWords.get(counted) ?? (shortNames.has(counted) ? counted : undefined);
+    return { ...atom, counted, ...(shortWord === undefined ? {} : { shortWord }), ...(measures.has(counted) ? { isMeasured: true } : {}) };
   };
 };
