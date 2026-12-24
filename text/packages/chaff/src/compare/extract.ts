@@ -47,7 +47,7 @@ const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.fla
 /** The word right after a number, which may be its unit. */
 const UNIT_WORD = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
 
-const CAPITALS = /^\p{Lu}{2,}$/u;
+const CAPITALS = /\p{Lu}/u;
 
 const unitWords = (doc: ProseDocument): UnitWords => {
   // min may be the least amount (5 min, 10 max), so it says no unit.
@@ -69,6 +69,7 @@ const amountBreaksIn = (input: ExtractInput, unitLength: (text: string) => numbe
     source: input.doc.source,
     structure: input.structure,
     magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
+    magnitudeWords: wordsOf(input.doc, ["magnitude-word"]),
     approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
     currencyWords: afterDigits(input.doc),
     unitLength,

@@ -257,6 +257,7 @@ describe("compare on long documents", () => {
       approximateMarks: [],
       magnitudes: [{ pattern: "million", weight: 1_000_000 }],
       currencyWords: [],
+      magnitudeWords: [],
       unitLength: () => 0,
     });
     assert.equal(found.length, LONG);

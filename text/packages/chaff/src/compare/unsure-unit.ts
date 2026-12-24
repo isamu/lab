@@ -14,8 +14,8 @@ const LINE_END = /^[ \t]*\r?\n(?:[ \t]*\r?\n|(?!\s*\p{L}))/u;
 const endsPhrase = (rest: string): boolean => PHRASE_END.test(rest) || LINE_END.test(rest);
 /** 1 second and 0.5 second are times; the 5 second of a vote is a rank. */
 const ONE_OR_LESS = /(?:^|[^\d.,])(?:1(?:\.0+)?|0?\.\d+)[\s-]*$/u;
-/** 5 children's teams counts teams. */
-const POSSESSIVE = /^['’]/u;
+/** 5 children's teams and 5 members-only seats count teams and seats. */
+const MODIFIER = /^(?:['’]|[-‐‑]\p{L})/u;
 /** min 2, min. 2 and 人数 = 5: a word right before a number may be its label (max 5 min 2). */
 const OF_NEXT = new RegExp(`^\\s?\\p{L}+${LABEL_GAP}+\\p{Sc}?[0-9０-９]`, "u");
 
@@ -32,7 +32,7 @@ export const unsureUnitReader = ({ reading: { text }, words, isRespelledUnit }: 
     (otherWords.has(word.toLowerCase()) || isRespelledUnit(word)) && !endsPhrase(text.slice(end, end + REACH_WORD));
   const isNoUnit = (written: string, at: number, end: number): boolean => {
     const word = written.normalize("NFKC");
-    return POSSESSIVE.test(text.slice(end, end + 1)) || isOrdinal(word, at) || saysWhich(word, end);
+    return MODIFIER.test(text.slice(end, end + 2)) || isOrdinal(word, at) || saysWhich(word, end);
   };
   return (at) => {
     const next = matchAt(NEXT_LETTERS, text, at);
