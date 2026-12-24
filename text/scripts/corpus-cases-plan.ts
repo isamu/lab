@@ -1,8 +1,9 @@
 // Which lab issues the open chaff-corpus cases need: one issue per document that still has a `false-positive` or
-// `missed` entry lint can act on in isamu/chaff-corpus's expected/<id>.yaml, and one summary issue for the entries of
-// `chaff test` judge rules (`test:*`). An entry marked `needs: reading` is in neither. Pure; corpus-cases.ts reads the
-// files and the issues. An entry chaff on lab's main already settles (corpus-cases-settled.ts) is left out too: nothing
-// is left to do in lab, and the corpus records it when it follows the next release.
+// `missed` entry lint can act on in isamu/chaff-corpus's expected/<id>.yaml. The entries of `chaff test` judge rules
+// (`test:*`), which lint cannot resolve, are listed for the workflow's summary (judgeListOf) and open no issue. An entry
+// marked `needs: reading` is in neither. Pure; corpus-cases.ts reads the files and the issues. An entry chaff on lab's
+// main already settles (corpus-cases-settled.ts) is left out too: nothing is left to do in lab, and the corpus records it
+// when it follows the next release.
 import { offInGenreComment, offInGenreNote } from "./corpus-cases-off.ts";
 import { splitSettled, type SettledEntry } from "./corpus-cases-settled.ts";
 
@@ -27,7 +28,7 @@ export type CorpusCase = {
   readonly id: string;
   /** The open entries lint can act on. */
   readonly entries: readonly OpenEntry[];
-  /** The open entries of `chaff test` judge rules, which lint cannot resolve: listed in the judge cases issue. */
+  /** The open entries of `chaff test` judge rules, which lint cannot resolve: listed in the workflow's summary. */
   readonly judgeEntries: readonly OpenEntry[];
   /** How many open entries say `needs: reading`: judged, but no rule can decide them without reading. */
   readonly readingEntries: number;
@@ -69,11 +70,8 @@ const NEEDS_READING = "reading";
 const SHA256_PATTERN = /^[0-9a-f]{64}$/u;
 const HASHED_TEXT = "(text not shown: the document may not be redistributed)";
 const JUDGE_RULE_PREFIX = "test:";
-/** The marker id of the one issue that lists the judge entries of every document. */
+/** The marker id of the issue that listed the judge entries of every document before the workflow's summary did. */
 export const JUDGE_CASES_ID = "judge-cases";
-export const JUDGE_CASES_TITLE = "chaff-corpus: judge cases (chaff test)";
-/** GitHub refuses an issue body longer than this many characters. */
-export const ISSUE_BODY_LIMIT = 65_536;
 
 /** The hidden line that ties an issue to its document, so a rerun finds it again whatever its title became. */
 export const markerOf = (id: string): string => `<!-- corpus-case: ${id} -->`;
@@ -138,7 +136,7 @@ const entryOrder = (left: OpenEntry, right: OpenEntry): number =>
 export const openCaseOf = (raw: unknown, id: string, documentPath: string | undefined): CorpusCase | CaseProblem => {
   if (!isRecord(raw)) return { id, problem: "the file is not a mapping" };
   if (raw["id"] !== id) return { id, problem: `its id is not "${id}" (the file name)` };
-  if (id === JUDGE_CASES_ID) return { id, problem: `the id "${id}" is the judge cases issue's marker` };
+  if (id === JUDGE_CASES_ID) return { id, problem: `the id "${id}" is the marker of the old judge cases issue` };
   const findings = "findings" in raw ? raw["findings"] : [];
   if (!Array.isArray(findings)) return { id, problem: "findings is not a list" };
   const problems = findings.flatMap((entry: unknown, index) => entryProblem(entry, index) ?? []);
@@ -224,61 +222,28 @@ const judgeItemsByRule = (cases: readonly CorpusCase[]): [string, JudgeItem[]][]
 
 const countOf = (count: number, one: string, many: string): string => `${String(count)} ${count === 1 ? one : many}`;
 
-const documentCounts = (items: readonly JudgeItem[]): [CorpusCase, number][] => [
-  ...items.reduce((counts, { corpusCase }) => counts.set(corpusCase, (counts.get(corpusCase) ?? 0) + 1), new Map<CorpusCase, number>()).entries(),
-];
-
-const expectedLink = (corpusCase: CorpusCase): string => `[${corpusCase.expectedPath}](${BLOB_BASE}${corpusCase.expectedPath})`;
-
-const ruleHeading = (rule: string): string[] => [`### \`${rule}\``, ""];
+const ruleHeading = (rule: string): string[] => [`### ${codeSpan(inert(rule))}`, ""];
 
 /** Each judge entry under its rule. */
 const judgeEntrySections = (byRule: readonly [string, JudgeItem[]][]): string[] =>
   byRule.flatMap(([rule, items]) => [
     ...ruleHeading(rule),
-    ...items.map(({ corpusCase, entry }) => `- \`${corpusCase.id}\` **${entry.verdict}**, ${entryDetail(corpusCase, entry)}`),
+    ...items.map(({ corpusCase, entry }) => `- ${codeSpan(corpusCase.id)} **${entry.verdict}**, ${entryDetail(corpusCase, entry)}`),
     "",
   ]);
 
-/** Under each rule, the documents and how many entries each has. */
-const judgeDocumentSections = (byRule: readonly [string, JudgeItem[]][]): string[] =>
-  byRule.flatMap(([rule, items]) => [
-    ...ruleHeading(rule),
-    ...documentCounts(items).map(([corpusCase, count]) => `- \`${corpusCase.id}\`: ${countOf(count, "entry", "entries")} in ${expectedLink(corpusCase)}`),
+/** The open judge entries in Markdown, for the workflow's summary. */
+export const judgeListOf = (cases: readonly (CorpusCase | CaseProblem)[]): string => {
+  const byRule = judgeItemsByRule(cases.filter((item): item is CorpusCase => !isProblem(item)));
+  const unread = cases.filter(isProblem).length;
+  return [
+    "## Judge cases (chaff test)",
     "",
-  ]);
-
-/** Only how many entries and documents each rule has. */
-const judgeRuleSection = (byRule: readonly [string, JudgeItem[]][]): string[] => [
-  ...byRule.map(
-    ([rule, items]) => `- \`${rule}\`: ${countOf(items.length, "entry", "entries")} in ${countOf(documentCounts(items).length, "document", "documents")}`,
-  ),
-  "",
-];
-
-const JUDGE_SHORTENED = ["", "The whole list is longer than an issue body can hold, so it is shortened; the entries are in each document's expected file."];
-
-const judgeBodyWith = (sections: readonly string[], shortened: boolean): string =>
-  [
-    markerOf(JUDGE_CASES_ID),
-    `Open entries of \`chaff test\` judge rules (\`${JUDGE_RULE_PREFIX}*\`) in ${CORPUS_REPOSITORY}. Lint cannot resolve them, so they ` +
-      "are listed here instead of in each document's issue.",
-    ...(shortened ? JUDGE_SHORTENED : []),
+    `Open entries of \`chaff test\` judge rules (\`${JUDGE_RULE_PREFIX}*\`) in ${CORPUS_REPOSITORY}. Lint cannot resolve them, so they open no issue.`,
     "",
-    ...sections,
-    "This issue is kept by the chaff corpus cases workflow from the corpus's main: it is updated when the entries change " +
-      "and closed when none is left, so an edit to this body is overwritten. An expected file that cannot be read is not " +
-      "listed; the workflow's log names it.",
-    "",
+    ...(unread === 0 ? [] : [`${countOf(unread, "expected file", "expected files")} could not be read, so the list may lack entries.`, ""]),
+    ...(byRule.length === 0 ? ["None found.", ""] : judgeEntrySections(byRule)),
   ].join("\n");
-
-/** The judge cases issue's body: every entry if it fits, else the documents per rule, else the counts per rule. */
-export const judgeBodyOf = (cases: readonly CorpusCase[]): string => {
-  const byRule = judgeItemsByRule(cases);
-  const full = judgeBodyWith(judgeEntrySections(byRule), false);
-  if (full.length <= ISSUE_BODY_LIMIT) return full;
-  const documents = judgeBodyWith(judgeDocumentSections(byRule), true);
-  return documents.length <= ISSUE_BODY_LIMIT ? documents : judgeBodyWith(judgeRuleSection(byRule), true);
 };
 
 const resolvedComment = (corpusCase: CorpusCase): string => {
@@ -286,7 +251,9 @@ const resolvedComment = (corpusCase: CorpusCase): string => {
   if (settledOnMainOf(corpusCase) > 0) return settledComment(corpusCase);
   if (corpusCase.offInGenre !== undefined) return offInGenreComment(corpusCase.id, corpusCase.offInGenre.genre);
   const left = [
-    ...(corpusCase.judgeEntries.length > 0 ? [`its \`chaff test\` judge cases, which lint cannot resolve, are tracked in "${JUDGE_CASES_TITLE}"`] : []),
+    ...(corpusCase.judgeEntries.length > 0
+      ? [`its \`chaff test\` judge cases, which lint cannot resolve, are listed in the summary of the chaff corpus cases workflow`]
+      : []),
     ...(corpusCase.readingEntries > 0 ? ["its `needs: reading` entries stay in the corpus as judged"] : []),
   ];
   const where = `${CORPUS_REPOSITORY}'s expected/${id}.yaml`;
@@ -337,22 +304,12 @@ const actionFor = ({ id, title, body }: IssueText, issue: ExistingIssue | undefi
   return { kind: "update", id, number: issue.number, title, body, reopen };
 };
 
-const JUDGE_RESOLVED_COMMENT = `No \`chaff test\` judge entry (\`${JUDGE_RULE_PREFIX}*\`) is left open in ${CORPUS_REPOSITORY}, so this issue is closed.`;
+const JUDGE_LISTED_COMMENT =
+  `The open \`chaff test\` judge entries (\`${JUDGE_RULE_PREFIX}*\`) are no work for lint, so they are listed in the summary of the ` +
+  `chaff corpus cases workflow and stay in ${CORPUS_REPOSITORY}'s expected/. This issue is closed.`;
 
-type JudgePlan = { readonly actions: readonly IssueAction[]; readonly unchanged: boolean };
-
-/** With no judge entry left, the issue is closed only when every expected file was read: one that was not may hold one. */
-const judgePlanOf = (readable: readonly CorpusCase[], issues: readonly ExistingIssue[], anyProblem: boolean): JudgePlan => {
-  if (readable.some((corpusCase) => corpusCase.judgeEntries.length > 0)) {
-    const action = actionFor({ id: JUDGE_CASES_ID, title: JUDGE_CASES_TITLE, body: judgeBodyOf(readable) }, issues[0]);
-    return { actions: [...(action === undefined ? [] : [action]), ...duplicateCloses(JUDGE_CASES_ID, issues)], unchanged: action === undefined };
-  }
-  if (anyProblem) return { actions: [], unchanged: false };
-  const closes = issues
-    .filter((issue) => issue.state === "OPEN")
-    .map((issue): IssueAction => ({ kind: "close", id: JUDGE_CASES_ID, number: issue.number, comment: JUDGE_RESOLVED_COMMENT }));
-  return { actions: closes, unchanged: false };
-};
+const judgeCloses = (issues: readonly ExistingIssue[]): IssueAction[] =>
+  issues.filter((issue) => issue.state === "OPEN").map((issue) => ({ kind: "close", id: JUDGE_CASES_ID, number: issue.number, comment: JUDGE_LISTED_COMMENT }));
 
 const caseText = (corpusCase: CorpusCase): IssueText => ({ id: corpusCase.id, title: titleOf(corpusCase), body: bodyOf(corpusCase) });
 
@@ -370,8 +327,8 @@ const closeComment = (id: string, readable: ReadonlyMap<string, CorpusCase>): st
 };
 
 /**
- * What to do so that the open issues are exactly the documents with open entries lint can act on, plus the judge cases
- * issue while any judge entry is open. `cases` holds every expected file the corpus has (a problem for one that cannot
+ * What to do so that the open issues are exactly the documents with open entries lint can act on.
+ * `cases` holds every expected file the corpus has (a problem for one that cannot
  * be read); a document whose file is a problem keeps its issue as it is. `settled` holds the entries chaff on lab's main
  * settles, which are left out of the issues.
  */
@@ -393,12 +350,11 @@ export const planIssues = (
     .flatMap(([id, issues]) => issues.filter((issue) => issue.state === "OPEN").map((issue) => ({ id, issue })))
     .map(({ id, issue }): IssueAction => ({ kind: "close", id, number: issue.number, comment: closeComment(id, readableById) }));
   const duplicates = touchable.filter(([id]) => openIds.has(id)).flatMap(([id, issues]) => duplicateCloses(id, issues));
-  const judge = judgePlanOf(readable, byId.get(JUDGE_CASES_ID) ?? [], problemIds.size > 0);
   return {
-    actions: [...opened.flatMap((item) => item.action ?? []), ...duplicates, ...closed, ...judge.actions].toSorted(
+    actions: [...opened.flatMap((item) => item.action ?? []), ...duplicates, ...closed, ...judgeCloses(byId.get(JUDGE_CASES_ID) ?? [])].toSorted(
       (left, right) => left.id.localeCompare(right.id, "en") || actionNumber(left) - actionNumber(right),
     ),
-    unchanged: [...opened.filter((item) => item.action === undefined).map((item) => item.id), ...(judge.unchanged ? [JUDGE_CASES_ID] : [])],
+    unchanged: opened.filter((item) => item.action === undefined).map((item) => item.id),
     problems: cases.filter(isProblem),
     settledOnMain: readable.flatMap((corpusCase) => (settledOnMainOf(corpusCase) > 0 ? [{ id: corpusCase.id, entries: settledOnMainOf(corpusCase) }] : [])),
   };
