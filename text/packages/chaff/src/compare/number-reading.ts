@@ -283,9 +283,11 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
   };
   const joinShared = sharedJoiner(input, approximate);
   const byEnd = new Map([...figures.values()].map((figure) => [endOf(figure), figure]));
+  /** 1万 and 2、3千円 may stand on two lines of the source. */
+  const figureBefore = (start: number): Figure | undefined => byEnd.get(start) ?? (text.charAt(start - 1) === " " ? byEnd.get(start - 1) : undefined);
   [...figures.keys()].forEach((start) => {
     const single = figures.get(start);
-    if (single !== undefined && joinShared(figures, single, byEnd.get(start))) return;
+    if (single !== undefined && joinShared(figures, single, figureBefore(start))) return;
     const pair = single === undefined ? undefined : (rangeFrom(single) ?? letteredFrom(single) ?? approximateFrom(single));
     if (pair === undefined) return;
     const closing = closingOf({ text, scales, continuations }, pair.opening, pair.end, pair.joined.isTight);

@@ -829,6 +829,11 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "|予算|\n|---|\n|2万 5,000<br>円|", "|予算（円）|\n|---|\n|2万 5,000|"],
     [ja, "|停電|\n|---|\n|1万2、3千世帯|", "|停電（世帯）|\n|---|\n|1万2、3千|"],
     [ja, "対象は1万2、3千世帯です。", "対象世帯は1万2、3千です。"],
+    [ja, "停電は1万2、3千世帯です。", "停電は1万\n2、3千世帯です。"],
+    [ja, "対象世帯は1万2、3千です。", "対象世帯は1万\r\n2、3千です。"],
+    [ja, "対象世帯は1万2、3千です。", "対象世帯は1万 2、3千です。"],
+    [ja, "症例1万2、3千件を分析した。", "症例を1万2、3千件分析した。"],
+    [ja, "月間PV 1万2、3千。", "月間PVは1万2、3千。"],
     [en, "|SALES|\n|---|\n|2 TO 3<br>MILLION|", "|SALES|\n|---|\n|2 to 3<br>million|"],
     [en, "|SALES|\n|---|\n|BETWEEN 2 AND 3<br>MILLION|", "|SALES|\n|---|\n|Between 2 and 3<br>million|"],
     [en, "- Founded in 2025\n- 2<br>million users", "* Founded in 2025\n* 2<br>million users"],
@@ -934,6 +939,10 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     assert.equal(isStated(changed, rated), false);
     assert.equal(isStated("容量は5kW·h。上限も5kW·h。", "容量は5kWh。"), true);
     assert.equal(isStated("|量|\n|---|\n|5mmol|\n|5mmol|", "|量|\n|---|\n|5mmHg|"), false);
+    const [fee, fees] = ["|料金|\n|---|\n|2万5千<br>円|", "|料金（円）|\n|---|\n|25,000|"];
+    assert.equal(isStated(`${fee}\n|2万5千<br>円|`, fees), true);
+    assert.equal(isStated(fee, `${fees}\n|25,000|`), true);
+    assert.equal(isStated(`${fee}\n|2万5千<br>円|`, "|料金|\n|---|\n|2万5千<br>人|"), false);
   });
 
   it("takes a repeated abbreviation for the duration the other document states", () => {
@@ -945,6 +954,9 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     assert.equal(isStated("We surveyed 5 second graders.", repeated), true);
     assert.equal(isStated(repeated, "We surveyed 5 second graders."), true);
     assert.equal(isStated("Take 5 mg daily for 5 days.", "Take 5 mg daily for 5 wk. Stop after 5 wk."), false);
+    const rows = "|Time|\n|---|\n|5<br>minutes|\n|5<br>minutes|";
+    assert.equal(isStated(rows, "|Time (minutes)|\n|---|\n|5|"), true);
+    assert.equal(isStated(rows, "|Time (minutes)|\n|---|\n|6|"), false);
   });
 
   it("reports the fact that changed, and pairs the others by what they count", () => {

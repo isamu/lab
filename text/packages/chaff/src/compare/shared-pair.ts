@@ -1,4 +1,3 @@
-import { isItemName } from "./number-label.ts";
 import type { NumberInput } from "./number-reading.ts";
 import { endOf, joinedAfter, type Figure } from "./range-ends.ts";
 import { leadOf, sharedFigures } from "./shared-lead.ts";
@@ -20,7 +19,6 @@ export const sharedJoiner = (input: NumberInput, approximate: RegExp | undefined
     const joined = lead === undefined ? undefined : joinedAfter(text, approximate, opening);
     const closing = joined === undefined ? undefined : figures.get(joined.start);
     if (lead === undefined || closing === undefined || !isCounted(input, closing)) return false;
-    if (isItemName(input, lead.head.start)) return false;
     const pair = sharedFigures(text, lead, { opening, closing }, number);
     if (pair === undefined) return false;
     figures.delete(opening.start);

@@ -32,7 +32,3 @@ export const isLabelled = (input: NumberInput, start: number): boolean => {
     numberNames.some((entry) => unmarked.endsWith(entry.pattern))
   );
 };
-
-/** 第十二、三人 is item 12, though 第二、三章 is chapters 2 and 3. */
-export const isItemName = (input: NumberInput, start: number): boolean =>
-  isLabelled(input, start) || endsInOrdinal(input.reading.text.slice(Math.max(0, start - REACH_BEFORE), start).trimEnd(), input.words.ordinalPrefixes);
