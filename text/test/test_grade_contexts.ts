@@ -80,6 +80,18 @@ describe("support from contexts", () => {
     assert.deepEqual(unsupportedOf(timeout), ["number 5"]);
   });
 
+  it("credits the figure compare keeps of two that look alike, one of them parted from its unit by a tag", async () => {
+    const trial = await grade("|Setup|Trial|\n|---|---|\n|5<br>days|5 days|", { contexts: ["We offer a 5 day trial."] });
+    const warranty = await grade("|設置|保証|\n|---|---|\n|5<br>年|**5**年|", { contexts: ["保証は5年間。"] });
+    assert.deepEqual(
+      [trial, warranty].map((result) => [contextsOf(result).supported.length, contextsOf(result).unsupported.length]),
+      [
+        [1, 1],
+        [1, 1],
+      ],
+    );
+  });
+
   it("reports a figure no passage states, and a quotation not in any passage word for word", async () => {
     const result = await grade('The Team plan costs $15 per user per month. The page says "support answers within one hour". It moved on March 3, 2026.', {
       contexts: [PLANS, SUPPORT],

@@ -1,4 +1,3 @@
-import { isSure } from "../compare/unit-exchange.ts";
 import type { Atom, AtomKind, Extraction, UnreadReason } from "../compare/atom.ts";
 import { outcomeOf } from "../compare/outcome.ts";
 import type { GradeFact, SupportedFact } from "./result.ts";
@@ -26,8 +25,8 @@ export type Passage = { readonly extraction: Extraction; readonly text: string }
 /** Text as a quotation key spells it: width and runs of white space are how it is written, not what it says. */
 const spelled = (text: string): string => text.normalize("NFKC").replace(/\s+/gu, " ");
 
-const factId = (atom: Atom): string =>
-  [atom.kind, atom.key, String(atom.line), atom.text, atom.counted ?? "", String(isSure(atom)), atom.longerUnit ?? "", atom.nextWord ?? ""].join("\u0000");
+/** All that was read of a fact: compare may keep one of two that look alike. allowed: what compare adds to a change. */
+const factId = (atom: Atom & { readonly allowed?: boolean }): string => JSON.stringify({ ...atom, allowed: undefined });
 
 /** The facts of the answer this passage states: a quotation word for word, any other fact as compare --distinct keeps it. */
 const statedIn = (answer: Extraction, passage: Passage): ReadonlySet<string> => {
