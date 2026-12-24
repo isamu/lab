@@ -26,8 +26,6 @@ const IDEOGRAPH = /^\p{Script=Han}/u;
 const WORD_ON = /^[\p{Script=Han}\p{Script=Katakana}]/u;
 /** The end of the cell or the sentence. In 2<br>人が足りない and 2<br>円・ドル相場 the 2 may be a rank, and the rest the reason. */
 const PHRASE_END = /^\s*(?:$|[。.!?！？)）」』】|<]|[,;]\s)/u;
-/** 2–3<br>weeks is no rank. */
-const RANGE = /[0-9０-９]\s?[-‐‑–〜～~]\s?[0-9０-９]+$/u;
 const PADDING = /[ \t\u3000]/u;
 
 /** A tag with the white space around it on its line. */
@@ -50,7 +48,7 @@ export type BreakInput = {
   readonly structure: StructurePatterns | undefined;
   /** 万 and million. */
   readonly magnitudes: Lexicon;
-  /** 万人 for everyone: a word by itself, and with a number before it an amount. */
+  /** 万人 for everyone: a word by itself, so 2<br>万人 may be a rank and its reason. */
   readonly magnitudeWords: Lexicon;
   /** 、 of 2、3万. */
   readonly approximateMarks: Lexicon;
@@ -82,7 +80,7 @@ const magnitudeStart = ({ structure, magnitudeWords, unitLength, currencyLength,
   const ownLength = lengthOf(magnitudeWords, "uy");
   return (text) => {
     const length = magnitudeLength(text);
-    if (length === 0 || CAPITALS.test(text) || (ownLength(text) > 0 && !PHRASE_END.test(text.slice(ownLength(text))))) return false;
+    if (length === 0 || CAPITALS.test(text) || ownLength(text) > 0) return false;
     const rest = text.slice(length);
     // 万年筆: the 年 the structure reader takes for a unit goes on into another word.
     const unitEnd = structure?.quantities(`1${rest}`)[0];
@@ -131,7 +129,7 @@ export const amountBreaks = ({
     const first = text.slice(0, 1);
     return DIGIT.test(first) || (LETTER.test(first) && (structure?.number?.(first) ?? MYRIAD) < MYRIAD);
   };
-  const isAmount = (before: string): boolean => (isMagnitude(before.slice(-1)) && DIGIT.test(before)) || RANGE.test(before) || scaled?.test(before) === true;
+  const isAmount = (before: string): boolean => (isMagnitude(before.slice(-1)) && DIGIT.test(before)) || scaled?.test(before) === true;
   const isInside = (tag: Span): boolean => {
     if (!BREAK_TAG.test(source.slice(tag.start, tag.end))) return false;
     // The tag before this one may stand in the same amount: 2<br>million<br>euros.
@@ -142,7 +140,7 @@ export const amountBreaks = ({
       .trimEnd();
     const after = source.slice(tag.end, tag.end + REACH).trimStart();
     if (startsNumber(after) || isOpenPair(source.slice(Math.max(0, tag.start - REACH_PAIR), tag.start), after)) return false;
-    if (startsMagnitude(after)) return DIGIT.test(before.slice(-1)) || isAmount(before);
+    if (magnitudeLength(after) > 0) return startsMagnitude(after) && (DIGIT.test(before.slice(-1)) || isAmount(before));
     return (DIGIT.test(before.slice(-1)) || isAmount(before)) && startsUnit(after, isAmount(before));
   };
   return spansOfType(root, "html")

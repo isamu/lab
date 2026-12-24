@@ -36,6 +36,7 @@ const byWriting: Pairing = {
 };
 
 /**
+ * A number with a unit, and the same number with that word behind it, unread: 2万<br>人以上 and 2万人.
  * The unit of a number put together, of several magnitudes (2万5千人) or at the opening of a range, was looked for and found.
  * Only a number with that unit written after it is another form of it: 2 to 3 min, not 2 to 3 shares.
  */
@@ -43,7 +44,7 @@ const byUnitWord: Pairing = {
   own: (atom) => (atom.kind === "number" ? wordKey(atom, isUnitless(atom), !isWhole(atom)) : undefined),
   others: (atom) => {
     if (atom.kind !== "number") return [];
-    return (isWhole(atom) ? [true] : [true, false]).map((together) => wordKey(atom, !isUnitless(atom), together));
+    return [true, false].map((together) => wordKey(atom, !isUnitless(atom), together));
   },
 };
 

@@ -12,6 +12,7 @@ import { isOfNext, unsureUnitReader } from "./unsure-unit.ts";
 import { spelledOpenings } from "./spelled-readings.ts";
 import { scaleReader, type OpensWord, type ScaleReader, type ScaleWords } from "./number-scale.ts";
 import type { ReadingText } from "./reading-text.ts";
+import { unitBehindBreak } from "./unit-behind-break.ts";
 import { coversOffset, spanIndex } from "./spans.ts";
 
 /** A quantity as the language package read it: its value and unit. */
@@ -327,8 +328,10 @@ export const numberReader = (input: NumberInput): NumberReader => {
   const scales = spanIndex(scaleWords);
   const endInSource = (offset: number): number => sourceOf(offset - 1) + 1;
   const abbreviated = abbreviationReader(input.words.unitAbbreviations);
-  const unitWordAt = (offset: number): string => {
-    const word = matchAt(NEXT_LETTERS, text, offset)?.[1] ?? "";
+  const unitWordOf = (figure: Figure): string => {
+    const offset = figure.unitAt ?? endOf(figure);
+    const word = matchAt(NEXT_LETTERS, text, offset)?.[1];
+    if (word === undefined) return unitBehindBreak(input, offset, figure.start);
     return abbreviated(word) ?? word;
   };
   const isUnsureUnit = unsureUnitReader(input);
@@ -343,7 +346,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
       ...(counted === undefined ? {} : { counted: counted.name }),
       ...(isUnsureUnit(figure.unitAt ?? endOf(figure)) ? { isUnsureUnit: true } : {}),
       ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
-      ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
+      ...(figure.unit === undefined ? { nextWord: unitWordOf(figure) } : {}),
       currency: figure.currency,
     };
   };

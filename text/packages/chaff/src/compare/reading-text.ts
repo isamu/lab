@@ -4,7 +4,7 @@ import { seenTextOf } from "./fact-key.ts";
 import { coversOffset, spanIndex, type SpanIndex } from "./spans.ts";
 
 /** Stands for one character of code or of an image, so nothing is read across it. */
-const OPAQUE = "\uFFFC";
+export const OPAQUE = "\uFFFC";
 
 const LINE_BREAK = /\n[ \t]*(?:>[ \t]?)*/gu;
 /** Spaces that keep a number and its unit on one line. */
