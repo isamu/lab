@@ -38,12 +38,20 @@ const stemOf = (atom: Atom): string | undefined => (isSure(atom) ? STEM.exec(ato
 const isStem = (atom: Atom): boolean => stemOf(atom) !== undefined && stemOf(atom) === atom.counted;
 const mayBeOne = ({ before, after }: Pair): boolean => stemOf(before) === stemOf(after) && (isStem(before) || isStem(after));
 const isClash = (pair: Pair): boolean => isSure(pair.before) && isSure(pair.after) && !isOneUnit(pair) && !mayBeOne(pair);
-const stemKey = (atom: Atom, whole: boolean): string | undefined => {
-  const stem = stemOf(atom);
-  return stem === undefined || isStem(atom) !== whole ? undefined : [valueOf(atom), stem].join("\u0000");
-};
-
 type KeyOf = (atom: Atom) => string | undefined;
+const sureValue: KeyOf = (atom) => (atom.kind === "number" && isSure(atom) ? valueOf(atom) : undefined);
+const stemKey =
+  (whole: boolean): KeyOf =>
+  (atom) => {
+    const stem = stemOf(atom);
+    return stem === undefined || isStem(atom) !== whole ? undefined : [valueOf(atom), stem].join("\u0000");
+  };
+/** The keys of the 5 kW of one document and the 5 kWh of the other, in both directions. */
+export const STEM_KEYS: readonly (readonly [KeyOf, KeyOf])[] = [
+  [stemKey(false), stemKey(true)],
+  [stemKey(true), stemKey(false)],
+];
+
 type Found = { readonly pairs: readonly Pair[]; readonly before: readonly Atom[]; readonly after: readonly Atom[] };
 
 /** Pairs the atoms of one key, and says which are left. */
@@ -60,27 +68,32 @@ const pairBy = (before: readonly Atom[], after: readonly Atom[], keyOf: KeyOf, k
 };
 
 /** 5 boxes and 5 kg, now 5 kg: where 5 boxes took the 5 kg, the 5 kg left over takes its place, and 5 boxes is what was dropped. */
-const withLeftOver = ({ pairs, dropped, added }: Matching): Matching => {
-  const [waitingBefore, waitingAfter] = [waitingBy(dropped, factOf), waitingBy(added, factOf)];
+const withLeftOver = ({ pairs, dropped, added }: Matching, [keyOf, keyOfAfter]: readonly [KeyOf, KeyOf]): Matching => {
+  const [waitingBefore, waitingAfter] = [waitingBy(dropped, keyOf), waitingBy(added, keyOfAfter)];
   const gone = new Set<Atom>();
   const freed: { readonly before: Atom[]; readonly after: Atom[] } = { before: [], after: [] };
   const exchanged = pairs.map((pair): Pair => {
-    if (isOneUnit(pair)) return pair;
-    const before = take(waitingBefore, factOf(pair.after));
+    if (isOneUnit(pair) || (keyOf !== factOf && mayBeOne(pair))) return pair;
+    const before = take(waitingBefore, keyOfAfter(pair.after));
     if (before !== undefined) {
       gone.add(before);
       freed.before.push(pair.before);
       return { before, after: pair.after };
     }
-    const after = take(waitingAfter, factOf(pair.before));
+    const after = take(waitingAfter, keyOf(pair.before));
     if (after === undefined) return pair;
     gone.add(after);
     freed.after.push(pair.after);
     return { before: pair.before, after };
   });
   const isLeft = (atom: Atom): boolean => !gone.has(atom);
-  const rest = pairBy([...dropped.filter(isLeft), ...freed.before], [...added.filter(isLeft), ...freed.after], factOf);
-  return { pairs: [...exchanged, ...rest.pairs], dropped: rest.before, added: rest.after };
+  const rest = pairBy([...dropped.filter(isLeft), ...freed.before], [...added.filter(isLeft), ...freed.after], keyOf, keyOfAfter);
+  // A bare 5 that was freed goes with any 5 still left.
+  const bareAfter = new Set(freed.after.filter((atom) => !isSure(atom)));
+  const bareBefore = new Set(freed.before.filter((atom) => !isSure(atom)));
+  const toAfter = pairBy(rest.before, rest.after, sureValue, (atom) => (bareAfter.has(atom) ? valueOf(atom) : undefined));
+  const toBefore = pairBy(toAfter.before, toAfter.after, (atom) => (bareBefore.has(atom) ? valueOf(atom) : undefined), sureValue);
+  return { pairs: [...exchanged, ...rest.pairs, ...toAfter.pairs, ...toBefore.pairs], dropped: toBefore.before, added: toBefore.after };
 };
 
 /**
@@ -94,13 +107,14 @@ const pairAnew = (pairs: readonly Pair[]): Matching => {
     unitOf,
   );
   const only = (atoms: readonly Atom[], sure: boolean): readonly Atom[] => atoms.filter((atom) => isSure(atom) === sure);
-  const known = pairBy(only(alike.before, true), only(alike.after, false), valueOf);
-  const unknown = pairBy(only(alike.before, false), [...only(alike.after, true), ...known.after], valueOf);
-  const [stem, longer] = [(atom: Atom) => stemKey(atom, true), (atom: Atom) => stemKey(atom, false)];
-  const shortened = pairBy([...known.before, ...unknown.before], unknown.after, longer, stem);
-  const lengthened = pairBy(shortened.before, shortened.after, stem, longer);
-  const pairsFound = [alike, known, unknown, shortened, lengthened].flatMap((found) => found.pairs);
-  return { pairs: pairsFound, dropped: lengthened.before, added: lengthened.after };
+  // 5 kWh goes with 5 kW·h before it goes with a bare 5, which the 5 km beside it may need.
+  const stems = STEM_KEYS.reduce((found, keys): Found => {
+    const next = pairBy(found.before, found.after, ...keys);
+    return { ...next, pairs: [...found.pairs, ...next.pairs] };
+  }, alike);
+  const known = pairBy(only(stems.before, true), only(stems.after, false), valueOf);
+  const unknown = pairBy(only(stems.before, false), [...only(stems.after, true), ...known.after], valueOf);
+  return { pairs: [...stems.pairs, ...known.pairs, ...unknown.pairs], dropped: [...known.before, ...unknown.before], added: unknown.after };
 };
 
 /** The matching with partners exchanged wherever a pair says two known, different units. The other pairs stay as they are. */
@@ -108,9 +122,12 @@ export const exchangeUnits = ({ pairs, dropped, added }: Matching): Matching => 
   const clashing = new Set(pairs.filter(isClash).map(({ before }) => valueOf(before)));
   const isAnew = (pair: Pair): boolean => pair.before.kind === "number" && !isOneUnit(pair) && clashing.has(valueOf(pair.before));
   const anew = pairAnew(pairs.filter(isAnew));
-  return withLeftOver({
+  const start: Matching = {
     pairs: [...pairs.filter((pair) => !isAnew(pair)), ...anew.pairs],
     dropped: [...dropped, ...anew.dropped],
     added: [...added, ...anew.added],
-  });
+  };
+  // Twice for the same unit: an exchange may leave over the very 5 kW that a bare 5 had taken the place of.
+  const alike = [factOf, factOf] as const;
+  return [alike, alike, ...STEM_KEYS].reduce(withLeftOver, start);
 };

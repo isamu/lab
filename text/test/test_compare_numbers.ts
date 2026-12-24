@@ -559,7 +559,8 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "Dose: 5 mg x 2 tablets.", "Dose: 5 kg x 2 tablets."],
     [en, "The link runs at 100 Mbps.", "The link runs at 100 Gbps."],
     [ja, "濃度は5ppmです。", "濃度は5ppbです。"],
-    [ja, "電力は5kWです。", "電力は5MWhと5mgです。"],
+    [ja, "|速度|\n|---|\n|100Mbps|", "|速度|\n|---|\n|100Gbps|"],
+    [ja, "|量|\n|---|\n|5kWh|", "|量|\n|---|\n|5mAh|"],
     [ja, "重さは5kg・材質は鉄です。", "重さは5mg・材質は鉄です。"],
     [ja, "- 発送時期\n\n  一、二日で発送します。", "- 発送時期\n\n  二日で発送します。"],
     [ja, "|予算|\n|---|\n|2、**3<br>万円**|", "|予算（円）|\n|---|\n|2〜30,000|"],
@@ -708,6 +709,9 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "電池容量は5000mAh。", "電池容量は5000mA·h。"],
     [ja, "電力量は5kWhです。", "電力量は5 kW · hです。"],
     [en, "Energy: 5 kWh.", "Energy: 5 kW × h (kWh)."],
+    [en, "|Energy|Distance|\n|---|---|\n|5 kWh|5 km|", "|Distance (km)|Energy|\n|---|---|\n|5|5 kilowatt hours|"],
+    [ja, "濃度は5mM。試料は5mL。", "試料（mL）は5、濃度は5mmol/L。"],
+    [ja, "濃度は5mM。試料は5mL。", "濃度は5mmol/L。試料（mL）は5。"],
     [ja, "蓄電容量は5kWhです。", "蓄電容量は5キロワットアワー（kWh）です。"],
     [ja, "食塩水の濃度は5mMです。", "食塩水の濃度は5mmol/Lです。"],
     [ja, "濃度は10μMです。", "濃度は10µmol/Lです。"],
@@ -834,6 +838,9 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     assert.equal(isStated("容量は25000MBです。上限も25000MBです。", "容量は25000です。"), true);
     assert.equal(isStated("料金は¥500です。返金も¥500です。", "料金は500円です。"), true);
     assert.equal(isStated("料金は¥500です。返金も¥500です。", "料金は500ドルです。"), false);
+    assert.equal(isStated("容量は5kWh。上限も5kWh。", "容量は5kW·h。"), true);
+    assert.equal(isStated("容量は5kW·h。上限も5kW·h。", "容量は5kWh。"), true);
+    assert.equal(isStated("|量|\n|---|\n|5mmol|\n|5mmol|", "|量|\n|---|\n|5mmHg|"), false);
   });
 
   it("takes a repeated abbreviation for the duration the other document states", () => {
@@ -856,6 +863,12 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
       return [dropped.map((atom) => atom.text), added.map((atom) => atom.text), reformed.map(({ before, after }) => `${before.text} ${after.text}`)];
     };
     assert.deepEqual(reportOf(en, "We need 5 mg and 5 kg.", "We need 5 kg."), [["5 mg"], [], []]);
+    const [distance, energy] = ["Distance: 5 km.", "Energy: 5 kilowatt hours (kWh)."];
+    [`${distance} ${energy}`, `${energy} ${distance}`].forEach((report) => {
+      const [dropped, added] = reportOf(en, "Energy: 5 kWh.", report);
+      assert.deepEqual([dropped, added], [[], ["5 km"]]);
+      assert.deepEqual(reportOf(en, report, "Energy: 5 kWh.").slice(0, 2), [["5 km"], []]);
+    });
     assert.deepEqual(reportOf(en, "We need 5 boxes and 5 kg.", "We need 5 kg."), [["5"], [], []]);
     assert.deepEqual(reportOf(en, "We need 5 kg.", "We need 5 mg and 5 kg."), [[], ["5 mg"], []]);
     assert.deepEqual(reportOf(ja, "容量は5GBと5MBです。", "容量は5MBです。"), [["5GB"], [], []]);

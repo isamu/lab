@@ -1,6 +1,6 @@
 import type { Atom } from "./atom.ts";
 import { identity } from "./match.ts";
-import { isSure } from "./unit-exchange.ts";
+import { isSure, STEM_KEYS } from "./unit-exchange.ts";
 import { measureKey } from "./unit-pairs.ts";
 
 /**
@@ -26,9 +26,11 @@ export const unstatedChanges = (changes: readonly Atom[], other: readonly Atom[]
     stated.set(key, (stated.get(key) ?? new Set()).add(sureUnit(atom)));
   });
   const measures = new Set(other.map(measureKey));
+  const stems = STEM_KEYS.map(([keyOf, keyOfOther]) => ({ keyOf, stated: new Set(other.map(keyOfOther)) }));
+  const isStemStated = (atom: Atom): boolean => stems.some(({ keyOf, stated: keys }) => keyOf(atom) !== undefined && keys.has(keyOf(atom)));
   const isStated = (atom: Atom): boolean => {
     const measure = measureKey(atom);
-    if (measure !== undefined && measures.has(measure)) return true;
+    if ((measure !== undefined && measures.has(measure)) || isStemStated(atom)) return true;
     const units = stated.get(statedIdentity(atom));
     return units !== undefined && (atom.unitless !== true || sureUnit(atom) === undefined || units.has(sureUnit(atom)) || units.has(undefined));
   };

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Atom } from "../packages/chaff/src/compare/atom.ts";
-import { compareAtoms } from "../packages/chaff/src/compare/match.ts";
+import { compareAtoms, type Comparison } from "../packages/chaff/src/compare/match.ts";
 
 const KINDS: readonly (readonly [string, string | undefined])[] = [
   ["", undefined],
@@ -64,12 +64,30 @@ const hasWrongCount = (before: readonly Atom[], after: readonly Atom[]): boolean
   return dropped.length - added.length !== before.length - after.length;
 };
 type Check = (before: readonly Atom[], after: readonly Atom[]) => boolean;
-const failing = (isBad: Check, lengths: readonly [number, number]): readonly string[] => {
-  const all = documents(lengths[1]);
-  return documents(lengths[0]).flatMap((before) => all.filter((after) => isBad(before, after)).map((after) => `${wordsOf(before)} -> ${wordsOf(after)}`));
+const failing = (isBad: Check, lengths: readonly [number, number], made = documents): readonly string[] => {
+  const all = made(lengths[1]);
+  return made(lengths[0]).flatMap((before) => all.filter((after) => isBad(before, after)).map((after) => `${wordsOf(before)} -> ${wordsOf(after)}`));
 };
 
 const LENGTHS = Array.from({ length: LONGEST }, (_, index) => index + 1);
+
+/** kw may be all that was read of kwh, so the two are one unit here. */
+const STEM_KINDS: readonly (string | undefined)[] = [undefined, "kw", "kwh", "kg", "gb"];
+const stemDocuments = (length: number): readonly (readonly Atom[])[] =>
+  length === 0
+    ? [[]]
+    : stemDocuments(length - 1).flatMap((atoms) =>
+        STEM_KINDS.map((counted) => [...atoms, { ...atomOf(0, length), nextWord: counted ?? "", ...(counted === undefined ? {} : { counted }) }]),
+      );
+const asStem = (atom: Atom): Atom => (atom.counted === "kwh" ? { ...atom, counted: "kw" } : atom);
+const sizeOf = ({ dropped, added }: Comparison): string => `${dropped.length} ${added.length}`;
+/** Whether kwh is reported otherwise than kw would be: more or fewer changes, or one unit both dropped and added. */
+const isStemWrong: Check = (before, after) => {
+  const found = compareAtoms(before, after);
+  const units = new Set(found.added.map((atom) => asStem(atom).counted));
+  const isBoth = found.dropped.some((atom) => atom.counted !== undefined && units.has(asStem(atom).counted));
+  return isBoth || sizeOf(found) !== sizeOf(compareAtoms(before.map(asStem), after.map(asStem)));
+};
 
 describe("one number several times, with units and without", () => {
   LENGTHS.forEach((length) => {
@@ -80,5 +98,8 @@ describe("one number several times, with units and without", () => {
       assert.deepEqual(failing(isConfused, lengths), []);
       assert.deepEqual(failing(hasWrongCount, lengths), []);
     });
+  });
+  LENGTHS.flatMap((before) => LENGTHS.map((after) => [before, after] as const)).forEach((lengths) => {
+    it(`takes kW and kWh for one unit in ${lengths[0]} and ${lengths[1]} of them`, () => assert.deepEqual(failing(isStemWrong, lengths, stemDocuments), []));
   });
 });
