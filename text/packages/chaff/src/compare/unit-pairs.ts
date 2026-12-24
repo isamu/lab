@@ -16,8 +16,10 @@ const wordKey = (atom: Atom, unitless: boolean, together: boolean): string => ke
 /** The key an atom waits under, and the keys under which its other form may wait. */
 export type Pairing = { readonly own: (atom: Atom) => string | undefined; readonly others: (atom: Atom) => readonly string[] };
 
-/** known: the passes over numbers that say the same unit. open: those where one side or both say none. */
-type Passes = { readonly known: readonly Pairing[]; readonly open: readonly Pairing[] };
+/**
+ * known: the passes over numbers that say the same unit. The others leave a unit open. oneOpen: one of them says its unit. open: neither does.
+ */
+type Passes = Readonly<Record<"known" | "oneOpen" | "open", readonly Pairing[]>>;
 
 /** Pairs by a key, but never two numbers known to count different things. */
 const onlyAlike = ({ own, others }: Pairing): Passes => {
@@ -39,11 +41,11 @@ const onlyAlike = ({ own, others }: Pairing): Passes => {
         },
       },
     ],
-    open: [
-      { own: ownOpen, others: othersOpen },
-      { own: ownOpen, others },
-      { own, others: othersOpen },
+    oneOpen: [
+      { own: ownOpen, others: (atom) => (isOpen(atom) ? [] : others(atom)) },
+      { own: (atom) => (isOpen(atom) ? undefined : own(atom)), others: othersOpen },
     ],
+    open: [{ own: ownOpen, others: othersOpen }],
   };
 };
 
@@ -96,13 +98,15 @@ const byUnitWord: Passes = onlyAlike({
 
 /** 5 min and 5 minutes: min may be the least amount, so it says no unit, but the two go together before 5 min takes the 5 of 5 mg. */
 const sameWordKey = (atom: Atom): string | undefined => (atom.kind !== "number" || unitWord(atom) === "" ? undefined : keyOf([atom.value, unitWord(atom)]));
-const bySameWord: Pairing = {
+const bySameWord: Passes = onlyAlike({
   own: sameWordKey,
   others: (atom) => {
     const key = sameWordKey(atom);
     return key === undefined ? [] : [key];
   },
-};
+});
+
+const BY_KEY: readonly Passes[] = [byUnread, byWriting, byUnitWord];
 
 /** Every pass that has the unit from both sides goes before one that leaves it open, or 5 of "Dose (mg): 5" would take 5 min. */
 export const PAIRINGS: readonly Pairing[] = [
@@ -111,8 +115,9 @@ export const PAIRINGS: readonly Pairing[] = [
   ...byWriting.known,
   ...byUnitWord.known,
   byMeasure,
-  bySameWord,
-  ...byUnread.open,
-  ...byWriting.open,
-  ...byUnitWord.open,
+  ...bySameWord.known,
+  ...bySameWord.open,
+  ...bySameWord.oneOpen,
+  ...BY_KEY.flatMap(({ oneOpen }) => oneOpen),
+  ...BY_KEY.flatMap(({ open }) => open),
 ];

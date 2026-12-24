@@ -14,9 +14,10 @@ const MYRIAD = 10_000;
 const LABEL = /^\p{L}[^\n:：<|0-9０-９]*[:：]/u;
 const BEFORE_NUMBER = new RegExp(`^(?:\\p{L}+|\\p{Sc})${LABEL_GAP}*[0-9０-９]`, "u");
 const isOfNext = (text: string): boolean => LABEL.test(text) || BEFORE_NUMBER.test(text.replace(BREAKS, " "));
-/** 万博 and Million Dollar Baby: a name behind the tag. 万世帯 and million tickets go on the number. */
+/** 万博, 万が一 and Million Dollar Baby: a word behind the tag. 万世帯 and million tickets go on the number. */
 const CAPITALS = /^\p{Lu}\p{L}*\s+\p{Lu}/u;
-const WORD_WITHOUT_GAP = /^[\p{Script=Han}\p{Script=Katakana}]/u;
+const LETTER_NEXT = /^\p{L}/u;
+const IDEOGRAPH = /^\p{Script=Han}/u;
 const PADDING = /[ \t\u3000]/u;
 
 /** A tag with the white space around it on its line. */
@@ -67,7 +68,10 @@ export const amountBreaks = ({ root, source, structure, magnitudes, currencyWord
     const length = magnitudeLength(text);
     if (length === 0 || CAPITALS.test(text)) return false;
     const rest = text.slice(length);
-    return !WORD_WITHOUT_GAP.test(rest) || isMagnitude(rest.slice(0, 1)) || startsCurrency(rest) || startsUnit(rest);
+    // 万年筆: the 年 the structure reader takes for a unit goes on into another word.
+    const unitEnd = structure?.quantities(`1${rest}`)[0];
+    const isWholeUnit = unitEnd?.start === 0 && !IDEOGRAPH.test(rest.slice(unitEnd.end - 1));
+    return !LETTER_NEXT.test(rest) || startsCurrency(rest) || isUnit(rest) || isWholeUnit;
   };
   const continues = (text: string): boolean => startsMagnitude(text) || (!isOfNext(text) && (startsCurrency(text) || startsUnit(text)));
   // 千円 is an amount by itself; 万円 is not.

@@ -90,6 +90,29 @@ const pairBy = (comparison: Comparison, { own, others }: Pairing): Comparison =>
 
 const pairUnits = (comparison: Comparison): Comparison => PAIRINGS.reduce(pairBy, comparison);
 
+const isBare = (atom: Atom): boolean => atom.unitless === true && atom.counted === undefined && (atom.nextWord ?? "") === "";
+
+/**
+ * 「容量は5GB、定員は5」 and 「容量（GB）は5、定員は5人」: the two bare 5 were paired, which leaves 5GB and 5人. Each of those goes
+ * as well with a bare one, so for each pair of bare numbers one such pair is no change.
+ */
+const freedByBare = (comparison: Comparison, before: readonly Atom[], after: readonly Atom[]): Comparison => {
+  const bareBefore = groupBy(before.filter(isBare), (atom) => atom.key);
+  const bareAfter = groupBy(after.filter(isBare), (atom) => atom.key);
+  const isKnown = (atom: Atom): boolean => atom.kind === "number" && atom.counted !== undefined && atom.isPutTogether !== true;
+  const valueKey = (atom: Atom): string => `${atom.value ?? ""} `;
+  const [dropped, added] = [comparison.dropped, comparison.added].map((atoms) => groupBy(atoms.filter(isKnown), valueKey));
+  const freed = new Set(
+    [...(dropped ?? new Map<string, Atom[]>())].flatMap(([key, atoms]) => {
+      const others = added?.get(key) ?? [];
+      const count = Math.min(atoms.length, others.length, bareBefore.get(key)?.length ?? 0, bareAfter.get(key)?.length ?? 0);
+      return [...atoms.slice(0, count), ...others.slice(0, count)];
+    }),
+  );
+  const isLeft = (atom: Atom): boolean => !freed.has(atom);
+  return { ...comparison, dropped: comparison.dropped.filter(isLeft), added: comparison.added.filter(isLeft) };
+};
+
 const byLine = (left: Atom, right: Atom): number => left.line - right.line;
 
 /**
@@ -101,11 +124,12 @@ export const compareAtoms = (before: readonly Atom[], after: readonly Atom[]): C
   const afterGroups = groupBy(after, countedIdentity);
   const keys = [...new Set([...beforeGroups.keys(), ...afterGroups.keys()])];
   const groups = keys.map((key) => matchGroup(beforeGroups.get(key) ?? [], afterGroups.get(key) ?? []));
-  const paired = pairUnits({
+  const matched = pairUnits({
     dropped: groups.flatMap((group) => group.dropped),
     added: groups.flatMap((group) => group.added),
     reformed: groups.flatMap((group) => group.reformed),
   });
+  const paired = freedByBare(matched, before, after);
   return {
     dropped: paired.dropped.toSorted(byLine),
     added: paired.added.toSorted(byLine),
