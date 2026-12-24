@@ -72,6 +72,7 @@ const amountBreaksIn = (input: ExtractInput, unitLength: (text: string) => numbe
     magnitudeWords: wordsOf(input.doc, ["magnitude-word"]),
     approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
     currencyWords: afterDigits(input.doc),
+    unitSuffixes: wordsOf(input.doc, ["count-hedge", "approximate-marker", "range-suffix"]).filter((entry) => entry.position !== "before"),
     unitLength,
   });
 

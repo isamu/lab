@@ -24,6 +24,9 @@ const LETTER_NEXT = /^\p{L}/u;
 const IDEOGRAPH = /^\p{Script=Han}/u;
 /** 円安 and 人件費 are other words than 円 and 人. */
 const WORD_ON = /^[\p{Script=Han}\p{Script=Katakana}]/u;
+/** How near a number before this one may be the other end of a range: 2 to 3<br>days, between 2 and 3<br>days. */
+const REACH_RANGE = 16;
+const DIGIT_OR_MARK = /[0-9０-９.,．，]/u;
 /** The end of the cell or the sentence. In 2<br>人が足りない and 2<br>円・ドル相場 the 2 may be a rank, and the rest the reason. */
 const PHRASE_END = /^\s*(?:$|[。.!?！？)）」』】|<]|[,;]\s)/u;
 const PADDING = /[ \t\u3000]/u;
@@ -54,6 +57,8 @@ export type BreakInput = {
   readonly approximateMarks: Lexicon;
   /** The currencies an amount goes on with behind its digits: 円, dollars. */
   readonly currencyWords: Lexicon;
+  /** 以上 and 程度, which go on after a unit. */
+  readonly unitSuffixes: Lexicon;
   /** How long the unit is that a word list knows at the start of a text (GB, 世帯), or 0. */
   readonly unitLength: (text: string) => number;
 };
@@ -89,6 +94,20 @@ const magnitudeStart = ({ structure, magnitudeWords, unitLength, currencyLength,
   };
 };
 
+/** Whether another number stands right before the last one. The units of a range over a break are left as they are written. */
+const hasNumberNear = (isMagnitude: (character: string) => boolean, scaled: RegExp | undefined, written: string): boolean => {
+  // 2<br>万5千<br>円 is one number.
+  const text = written
+    .split(BREAKS)
+    .map((part) => part.trim())
+    .join("");
+  const line = (text.split(/[\n|。]/u).at(-1) ?? "").replace(MARKUP, " ").trimEnd();
+  const word = scaled?.exec(line) ?? null;
+  const characters = (word === null ? line : line.slice(0, word.index + 1)).split("");
+  const last = characters.findLastIndex((character) => !DIGIT_OR_MARK.test(character) && !isMagnitude(character));
+  return characters.slice(Math.max(0, last + 1 - REACH_RANGE), last + 1).some((character) => DIGIT.test(character) || isMagnitude(character));
+};
+
 /**
  * The `<br>` tags inside one amount, which narrow table cells are full of: 2万5千<br>円, 2<br>million, 25,000<br>人. Digits
  * behind digits are two numbers. 2万<br>5千円 may be two entries of a
@@ -102,9 +121,11 @@ export const amountBreaks = ({
   magnitudeWords,
   approximateMarks,
   currencyWords,
+  unitSuffixes,
   unitLength,
 }: BreakInput): readonly AmountBreak[] => {
   if (root === undefined) return [];
+  const suffixLength = lengthOf(unitSuffixes, "uy");
   const [magnitudeLength, currencyLength] = [lengthOf(magnitudes, "iuy"), lengthOf(currencyWords, "uy")];
   const scaled = magnitudes.length === 0 ? undefined : new RegExp(`[0-9０-９]${GAP}(?:${wordsPattern(magnitudes.map((entry) => entry.pattern))})$`, "iu");
   // 2、3<br>万円 and 2、3万<br>円: it is not sure that the 2 is 2万 too, so no such pair is read as an amount.
@@ -122,7 +143,7 @@ export const amountBreaks = ({
   const startsUnit = (text: string, isAmount: boolean): boolean => {
     const length = wholeUnitLength(text);
     const rest = text.slice(length);
-    return length > 0 && !isOfNext(text) && (isAmount ? !WORD_ON.test(rest) : PHRASE_END.test(rest));
+    return length > 0 && !isOfNext(text) && (isAmount ? !WORD_ON.test(rest) || suffixLength(rest) > 0 : PHRASE_END.test(rest));
   };
   // 千円 is an amount by itself; 万円 is not.
   const startsNumber = (text: string): boolean => {
@@ -139,6 +160,7 @@ export const amountBreaks = ({
       .replace(GAPS, " ")
       .trimEnd();
     const after = source.slice(tag.end, tag.end + REACH).trimStart();
+    if (hasNumberNear(isMagnitude, scaled, source.slice(Math.max(0, tag.start - REACH_PAIR), tag.start))) return false;
     if (startsNumber(after) || isOpenPair(source.slice(Math.max(0, tag.start - REACH_PAIR), tag.start), after)) return false;
     if (magnitudeLength(after) > 0) return startsMagnitude(after) && (DIGIT.test(before.slice(-1)) || isAmount(before));
     return (DIGIT.test(before.slice(-1)) || isAmount(before)) && startsUnit(after, isAmount(before));

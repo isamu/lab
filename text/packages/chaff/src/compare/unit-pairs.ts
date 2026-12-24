@@ -36,7 +36,6 @@ const byWriting: Pairing = {
 };
 
 /**
- * A number with a unit, and the same number with that word behind it, unread: 2万<br>人以上 and 2万人.
  * The unit of a number put together, of several magnitudes (2万5千人) or at the opening of a range, was looked for and found.
  * Only a number with that unit written after it is another form of it: 2 to 3 min, not 2 to 3 shares.
  */
@@ -44,7 +43,7 @@ const byUnitWord: Pairing = {
   own: (atom) => (atom.kind === "number" ? wordKey(atom, isUnitless(atom), !isWhole(atom)) : undefined),
   others: (atom) => {
     if (atom.kind !== "number") return [];
-    return [true, false].map((together) => wordKey(atom, !isUnitless(atom), together));
+    return (isWhole(atom) ? [true] : [true, false]).map((together) => wordKey(atom, !isUnitless(atom), together));
   },
 };
 
@@ -60,12 +59,4 @@ const pairedBy = (keyFor: (atom: Atom) => string | undefined): Pairing => ({
 export const measureKey = (atom: Atom): string | undefined =>
   atom.isMeasured === true && atom.isUnsureUnit !== true ? keyOf([atom.value, atom.counted]) : undefined;
 
-const canOmitUnit = (atom: Atom): boolean =>
-  atom.kind === "number" && !isWhole(atom) && atom.isUnsureUnit !== true && (!isUnitless(atom) || (atom.nextWord ?? "") === "");
-/** 2–5 minutes under "Duration", and 2–5 under "Duration (minutes)": the opening of a range with its unit, and with no word where one would stand. */
-const byOmittedUnit: Pairing = {
-  own: (atom) => (canOmitUnit(atom) ? writtenKey(atom, isUnitless(atom)) : undefined),
-  others: (atom) => (canOmitUnit(atom) ? [writtenKey(atom, !isUnitless(atom))] : []),
-};
-
-export const PAIRINGS: readonly Pairing[] = [byCurrency, pairedBy(measureKey), byWriting, byUnitWord, byOmittedUnit];
+export const PAIRINGS: readonly Pairing[] = [byCurrency, pairedBy(measureKey), byWriting, byUnitWord];
