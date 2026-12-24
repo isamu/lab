@@ -1,0 +1,8 @@
+# 桁の語にハイフンで続いても、桁を数えたままにする英語の語（2 million-plus）。chaff compare が使う。
+# 「2 million-dollar homes」の dollar のように、別の物を言う語は載せない。小文字にして照らす。
+id: magnitude-suffix
+language: ja
+entries:
+  - pattern: plus
+  - pattern: odd
+  - pattern: strong

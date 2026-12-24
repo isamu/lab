@@ -1,0 +1,231 @@
+import { before, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { adapter as ja } from "../packages/lang-ja/src/index.ts";
+import { adapter as en } from "../packages/lang-en/src/index.ts";
+import { buildDocument } from "../packages/chaff/src/document.ts";
+import { readMarkdown } from "../packages/chaff/src/markdown-read.ts";
+import { extractFacts } from "../packages/chaff/src/compare/extract.ts";
+import { outcomeOf } from "../packages/chaff/src/compare/outcome.ts";
+import { exactly, isAtMost, powerBetween } from "../packages/chaff/src/compare/exact-number.ts";
+import type { Extraction } from "../packages/chaff/src/compare/atom.ts";
+import type { LanguageAdapter } from "../packages/chaff/src/plugin.ts";
+
+// chaff compare: how many, and of what. Every text here is written for the test.
+
+const factsOf = (adapter: LanguageAdapter, source: string): Extraction => {
+  const doc = buildDocument("a.md", source, adapter, { jargon: [], requiredSections: [], names: [] });
+  return extractFacts({ doc, root: readMarkdown(doc.source).root, structure: adapter.structure, names: [] });
+};
+
+const isSame = (adapter: LanguageAdapter, one: string, other: string): boolean =>
+  outcomeOf({ path: "a.md", extraction: factsOf(adapter, one) }, { path: "b.md", extraction: factsOf(adapter, other) }).ok;
+
+const numbersOf = (adapter: LanguageAdapter, source: string): string[] =>
+  factsOf(adapter, source).atoms.flatMap((atom) => (atom.kind === "number" ? [`${atom.key}|${atom.text}`] : []));
+
+type Pair = readonly [LanguageAdapter, string, string];
+
+before(async () => {
+  await ja.prepare?.({ pos: true });
+  await en.prepare?.({ pos: true });
+});
+
+describe("a number whose size or unit changed is reported", () => {
+  const changed: readonly Pair[] = [
+    [en, "We expect US$2–US$3 million.", "We expect US$2–US$3,000,000."],
+    [en, "Sales ranged from $2 to 3 million in June.", "Sales ranged from $2 to 3,000,000 in June."],
+    [en, "We raised $2 m last year.", "We raised $2 last year."],
+    [en, "We have 2 million-strong teams.", "We have 2 strong teams."],
+    [en, "M | V\n--- | ---\nPrice | $2\nMillion shares | 4", "| M | V |\n| --- | --- |\n| Price | $2,000,000 |\n| Million shares | 4 |"],
+    [en, "We sold 2 million\u2011dollar homes.", "We sold 2,000,000 homes."],
+    [en, "We expect $2 – 3m in sales.", "We expect $2 – 3b in sales."],
+    [en, "We spent $2 mln on equipment.", "We spent $2 bln on equipment."],
+    [en, "We shipped 2 million-plus units.", "We shipped 2 units."],
+    [en, "We raised $2MM.", "We raised $2tn."],
+    [en, "We raised $2K.", "We raised $2."],
+    [ja, "2乃至3名。", "2斤。3名。"],
+    [ja, "売上は$2 thousand。", "売上は$2。"],
+    [en, "We paid $2 to 3 million people.", "We paid $2,000,000 to 3 million people."],
+    [en, "We raised $2 to\n$3 million.", "We raised $2 to $3,000,000."],
+    [en, "We raised $2–\n$3 million.", "We raised $2 to $3,000,000."],
+    [en, "Debt: $12,345,678,901,234.", "Debt: $12,345,678,901,235."],
+    [en, "Debt: $12345678901234567.", "Debt: $12345678901234568."],
+    [ja, "売上は**2**万円。", "売上は2万ユニット。"],
+    [en, "We have 2 Million Active Users.", "We have 2 Billion Active Users."],
+    [en, "The limit is .5 million.", "The limit is 5,000,000."],
+    [en, "The rate is .5 percent.", "The rate is 5 percent."],
+    [ja, "会場は第2千葉ビル。", "会場は第2千代田ビル。"],
+    [en, "We sold 2 million-dollar homes.", "We sold 2,000,000 homes."],
+    [en, "We sold $20 M size shirts.", "We sold $20 million worth of shirts."],
+    [en, "Wait 3 business\ndays.", "Wait 3 calendar\ndays."],
+    [en, "Wait 3 business **days**.", "Wait 3 hours."],
+    [ja, "売上は２．５ 万円。", "売上は２．５ 億円。"],
+    [en, "Wait ３ minutes.", "Wait ３ hours."],
+    [en, "We paid $２m.", "We paid $２b."],
+    [en, "We paid $２.", "We paid £２."],
+    [en, "We raised $2 mln.", "We raised $2 bln."],
+    [ja, "売上は$2 trillion。", "売上は$2。"],
+    [en, "We paid $2\tm.", "We paid $2\tb."],
+    [en, "The trip takes 3 million minutes.", "The trip takes 3,000,000 hours."],
+    [en, "Wait 2 million minutes.", "Wait 2 million hours."],
+    [en, "We raised $2 million.", "We gained 2000000 users."],
+    [ja, "来場者は2万を超えた。", "売上は2万円を超えた。"],
+    [ja, "予算は2万ドル。", "予算は2万  円。"],
+    [en, "We spent $2-3 million.", "We spent $2,000,000 to £3,000,000."],
+    [en, "We paid $2m–3m.", "We paid $2m–3b."],
+    [en, "We paid $2–3m.", "We paid $2,000,000–$3."],
+    [en, "We raised USD 2–USD 3 million.", "We raised USD 2 to USD 3000000."],
+    [en, "Sales fell from $3 to $2 million.", "Sales fell from $3 to $2,000,000."],
+    [en, "Shares: 1.234567890123456 million.", "Shares: 1.234567890123457 million."],
+    [en, "Order 9007199254740992.", "Order 9007199254740993."],
+    [en, "The price is $**3 million**.", "The price is £**3 million**."],
+    [en, "Pay 3 million **dollars**.", "Pay 3 million **euros**."],
+    [en, "We need 3 million dollars.", "We need 3 million  euros."],
+    [ja, "予算は2百万**円**。", "予算は2百万**ドル**。"],
+    [ja, "約2億  円。", "約2億  ドル。"],
+    [en, "We bought $2M Acme stock.", "We bought $2M Tesla stock."],
+    [en, "Pay $2\u00A0million.", "Pay $2\u00A0billion."],
+    [ja, "会場2 千葉駅。", "会場2 千代田区。"],
+    [en, "> Wait 3\n> minutes.", "> Wait 3\n> hours."],
+  ];
+  changed.forEach(([adapter, first, second]) => {
+    it(`${first} | ${second}`, () => {
+      const [there, back] = [isSame(adapter, first, second), isSame(adapter, second, first)];
+      assert.deepEqual([there, back], [false, false]);
+    });
+  });
+});
+
+describe("a number written in another way is the same number", () => {
+  const same: readonly Pair[] = [
+    [en, "We expect US$2–US$3 million.", "We expect US$2 million–US$3 million."],
+    [en, "We expect US$2–US$3 million.", "We expect US$2–3 million."],
+    [ja, "予算は￥2〜￥3万。", "予算は¥2〜¥3万。"],
+    [en, "We expect $2 to 3 million in sales.", "We expect $2–3 million in sales."],
+    [en, "Sales ranged from $2 to 3 million in June.", "Sales ranged from $2 to $3 million in June."],
+    [en, "The rent is $2–3k per month.", "The rent is $2 to 3k per month."],
+    [en, "We raised $2M in funding.", "We raised $2 M in funding."],
+    [en, "We raised $2 M in funding.", "We raised $2 M."],
+    [en, "We raised $2 million.", "We raised $2&nbsp; million."],
+    [en, "We paid $2 million.", "We paid $2&nbsp;\n   million."],
+    [en, "We paid $2 million.", "We paid $2&#160;million."],
+    [ja, "売上は2億円。", "売上は2&#160;億円。"],
+    [ja, "項目 | 数値\n--- | ---\n単価 | 2\n万円換算 | 4", "| 項目 | 数値 |\n| --- | --- |\n| 単価 | 2 |\n| 万円換算 | 4 |"],
+    [en, "We sold 2 million\u2011dollar homes.", "We sold 2 homes worth a million dollars each."],
+    [en, "We sold $20 T\u2011shirts.", "We sold T\u2011shirts for $20."],
+    [en, "We raised $2–3 million last year.", "We raised $2 – 3 million last year."],
+    [en, "We expect $2–3 million in sales.", "We expect $2–\n3 million in sales."],
+    [en, "We expect $2 to $3 million.", "We expect $2 to\n$**3** million."],
+    [en, "We raised $2bn last year.", "We raised $2 bn last year."],
+    [en, "We raised $2 mln last year.", "We raised $2 million last year."],
+    [en, "The firm has 2 million-plus subscribers.", "The firm has 2 million+ subscribers."],
+    [en, "We raised $2 million.", "We raised $2&nbsp;million."],
+    [en, "We paid $2 to 3 million people.", "We paid 3 million people $2."],
+    [en, "We raised $2 to\n$3 million.", "We raised $2 to $3 million."],
+    [en, "We have 2 Million Active Users.", "We have 2 million Active Users."],
+    [en, "The limit is .5 million.", "The limit is 500,000."],
+    [en, "The rate is .5 percent.", "The rate is 0.5 percent."],
+    [en, "We bought 2 million-dollar houses.", "We bought 2 houses worth a million dollars each."],
+    [en, "We sold $20 M size shirts.", "We sold size M shirts for $20."],
+    [en, "Wait 3 business\ndays.", "Wait 3 business days."],
+    [ja, "予算は**2百**万円。", "予算は2百万円。"],
+    [ja, "予算は2百**万円**。", "予算は2百万円。"],
+    [ja, "予算は2**千**万円。", "予算は2千万円。"],
+    [ja, "売上は２．５ 万円。", "売上は2.5万円。"],
+    [en, "Wait ３ minutes.", "Wait 3 minutes."],
+    [en, "We raised $2 mln.", "We raised $2 million."],
+    [en, "We raised $2m.", "We raised $2\tm."],
+    [en, "Spend $3-5m.", "Spend $3m to $5m."],
+    [en, "We raised USD 2–USD 3 million.", "We raised USD 2 million to USD 3 million."],
+    [en, "Sales fell from $3 to $2 million.", "Sales fell from $3 million to $2 million."],
+    [ja, "利用者は3から2万人に減少。", "利用者は3万人から2万人に減少。"],
+    [en, "Pay $2\u00A0million.", "Pay $2 million."],
+    [ja, "会場2 千葉駅。", "千葉駅は会場2。"],
+    [ja, "予算は**2**万円。", "予算は2万円。"],
+    [ja, "予算は**2**億円。", "予算は2億円。"],
+    [ja, "予算は**2**万〜**3**万円。", "予算は2万〜3万円。"],
+    [ja, "約2.5百万を超えた。", "約２．５百万を超えた。"],
+    [ja, "予算は1.1億円。", "予算は1.1**億**円。"],
+    [ja, "約２，４００百万円。", "約2400百万円。"],
+    [en, "Raised $2m.", "Raised $2 m."],
+    [en, "Pay 30GB.", "Pay 30 GB."],
+    [en, "We sold $20 T-shirts.", "The T-shirts we sold cost $20."],
+    [ja, "予算は22億9214万円。", "予算は**22億**9214万円。"],
+  ];
+  same.forEach(([adapter, first, second]) => {
+    it(`${first} | ${second}`, () => {
+      const [there, back] = [isSame(adapter, first, second), isSame(adapter, second, first)];
+      assert.deepEqual([there, back], [true, true]);
+    });
+  });
+});
+
+describe("exact decimals", () => {
+  it("multiplies without rounding, and spells one value one way", () => {
+    assert.equal(exactly("1.234567890123456", 6), "1234567.890123456");
+    assert.equal(exactly("9007199254740993"), "9007199254740993");
+    assert.equal(exactly("1.1", 6), "1100000");
+    assert.equal(exactly("１，２００．５０"), "1200.5");
+    assert.equal(exactly("007"), "7");
+    assert.equal(exactly("0.05"), "0.05");
+  });
+
+  it("reads a power of ten between two numbers, and no other", () => {
+    assert.deepEqual([powerBetween(20_000, 2), powerBetween(110_000_000, 1.1), powerBetween(0, 0)], [4, 8, 0]);
+    assert.deepEqual([powerBetween(1.5, 1), powerBetween(0.5, 5), powerBetween(5, 0)], [undefined, undefined, undefined]);
+  });
+
+  it("compares decimals of different lengths", () => {
+    assert.equal(isAtMost("2.5", "3"), true);
+    assert.equal(isAtMost("3", "2.5"), false);
+    assert.equal(isAtMost("1000", "1000"), true);
+  });
+});
+
+describe("what the report shows", () => {
+  it("one number for one amount, with its word of magnitude", () => {
+    assert.deepEqual(numbersOf(en, "We raised $2M."), ["2000000 $|2M"]);
+    assert.deepEqual(numbersOf(ja, "予算は2万円。"), ["20000 円|2万円"]);
+    assert.equal(numbersOf(ja, "予算は**2**万円。").length, 1);
+  });
+
+  it("a wrapped amount as the source writes it, so grade finds it in its sentence", () => {
+    assert.deepEqual(numbersOf(en, "We spent $3\nmillion."), ["3000000 $|3\nmillion"]);
+  });
+
+  it("a decimal that opens with its point", () => {
+    assert.deepEqual(numbersOf(en, "Use .5 percent."), ["0.5 percent|.5"]);
+    assert.deepEqual(numbersOf(en, "Use .5%."), ["0.5 %|.5%"]);
+  });
+
+  it("the name beside a letter of magnitude", () => {
+    const names = factsOf(en, "We bought $2M Acme stock.").atoms.flatMap((atom) => (atom.kind === "name" ? [atom.text] : []));
+    assert.deepEqual(names, ["Acme"]);
+  });
+});
+
+/** Every way to take one part from each list, in order. */
+const combined = (...parts: readonly (readonly string[])[]): string[][] =>
+  parts.reduce<string[][]>((rows, choices) => rows.flatMap((row) => choices.map((choice) => [...row, choice])), [[]]);
+
+describe("every spelling of one range is one pair of amounts", () => {
+  const keysOf = (adapter: LanguageAdapter, source: string): ReadonlySet<string> =>
+    new Set(factsOf(adapter, source).atoms.flatMap((atom) => (atom.kind === "number" ? [atom.key] : [])));
+
+  ["$", "US$", "£"].forEach((currency) => {
+    it(`in English, with ${currency}: joiner, second currency, magnitude and what follows`, () => {
+      const unit = currency.slice(-1);
+      combined([`${currency}2`], ["–", " – ", " to ", " to\n"], ["3", `${currency}3`], [" million", "m", " mn"], [".", " in sales."]).forEach((parts) => {
+        const source = `We expect ${parts.join("")}`;
+        assert.deepEqual(keysOf(en, source), new Set([`2000000 ${unit}`, `3000000 ${unit}`]), source);
+      });
+    });
+  });
+
+  it("in Japanese: joiner, magnitude, marks of bold and width", () => {
+    combined(["2", "2万", "**2**", "２", "2万円"], ["〜", "から", " 〜 ", "〜\n"], ["3万円", "**3**万円", "３万円"]).forEach((parts) => {
+      const source = `見込みは${parts.join("")}です。`;
+      assert.deepEqual(keysOf(ja, source), new Set(["20000 円", "30000 円"]), source);
+    });
+  });
+});

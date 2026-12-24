@@ -20,6 +20,8 @@ export type Atom = {
   readonly opensRange?: boolean;
   /** For a number: its value alone, without the unit. */
   readonly value?: string;
+  /** For a number: the value of what the first reader took, without the magnitude it left out: the 2 of $2 million. */
+  readonly bareValue?: string;
   /** For a one-word name: it stands first in a sentence or after a label, where any word takes a capital. */
   readonly opens?: boolean;
 };

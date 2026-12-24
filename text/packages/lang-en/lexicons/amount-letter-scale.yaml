@@ -1,0 +1,31 @@
+# Letters of scale written right after an amount whose currency stands before it ($2M, USD 3bn), for chaff compare.
+# weight is the number the letter multiplies by. Matched as written.
+id: amount-letter-scale
+language: en
+entries:
+  - pattern: k
+    weight: 1000
+  - pattern: K
+    weight: 1000
+  - pattern: m
+    weight: 1000000
+  - pattern: M
+    weight: 1000000
+  - pattern: mn
+    weight: 1000000
+  - pattern: MM
+    weight: 1000000
+  - pattern: b
+    weight: 1000000000
+  - pattern: B
+    weight: 1000000000
+  - pattern: bn
+    weight: 1000000000
+  - pattern: T
+    weight: 1000000000000
+  - pattern: tn
+    weight: 1000000000000
+  - pattern: mln
+    weight: 1000000
+  - pattern: bln
+    weight: 1000000000

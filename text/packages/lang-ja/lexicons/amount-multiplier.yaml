@@ -15,3 +15,7 @@ entries:
     weight: 1000000
   - pattern: billion
     weight: 1000000000
+  - pattern: trillion
+    weight: 1000000000000
+  - pattern: thousand
+    weight: 1000
