@@ -2,7 +2,8 @@ import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
 import { abbreviationReader } from "./counted-unit.ts";
 import { currencyReader, goesOnReader, nextFigureOf } from "./number-currency.ts";
 import { exactly, powerBetween } from "./exact-number.ts";
-import { digitOffset, GAP, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
+import { digitOffset, GAP, LABEL_GAP, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
+import { itemNumbers } from "./item-numbers.ts";
 import { numberRunAt, type NumberRun, type RunInput } from "./number-run.ts";
 import { closingOf, endOf, frameJoiner, joinedAfter, MARKS, openingOf, valueOf, type CurrencyOf, type Figure, type Joined } from "./range-ends.ts";
 import { endsInOrdinal, isLabelled } from "./number-label.ts";
@@ -95,8 +96,8 @@ const DIGIT = /[0-9０-９]/u;
 const MYRIAD = 10_000;
 /** The digits of an ordinal, and nothing else, before its 千. */
 const LAST_DIGITS = new RegExp(`${GAP}[0-9０-９]+${GAP}$`, "u");
-/** min 2 and 人数 = 5: a word right before a number may be its label (max 5 min 2). */
-const OF_NEXT = /^\s?\p{L}+[\s=＝:：]+\p{Sc}?[0-9０-９]/u;
+/** min 2, min. 2 and 人数 = 5: a word right before a number may be its label (max 5 min 2). */
+const OF_NEXT = new RegExp(`^\\s?\\p{L}+${LABEL_GAP}+\\p{Sc}?[0-9０-９]`, "u");
 /** A unit no paragraph number has after it: minutes, $. 「２ 次に」 is a full-width number and a word. */
 const PLAIN_UNIT = /^(?:[A-Za-z]|\p{Sc})/u;
 /** Whether the source has the same characters in the same places from one place of the reading text to another. */
@@ -275,13 +276,15 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
     return pair?.end.currency === undefined ? undefined : pair;
   };
   const approximateFrom = (opening: Figure): Pair | undefined => {
-    const joined = approximate === undefined ? undefined : joinedAfter(text, approximate, opening);
+    const isItem = items.has(input.reading.sourceOf(opening.start));
+    const joined = approximate === undefined || isItem ? undefined : joinedAfter(text, approximate, opening);
     const found = joined === undefined ? undefined : figures.get(joined.start);
     if (joined === undefined || found === undefined) return undefined;
     // 2，3分: a structure reader may take the mark for part of the digits, and then reads no unit.
     const end = found.unit === undefined ? { ...found, unit: askedAgain(input, found, endOf(found))?.unit } : found;
     return isApproximate(input, opening, end) ? { opening, joined, end } : undefined;
   };
+  const items = itemNumbers(input.source, approximateMarks);
   const joinShared = sharedJoiner(input, approximate);
   const byEnd = new Map([...figures.values()].map((figure) => [endOf(figure), figure]));
   [...figures.keys()].forEach((start) => {

@@ -1,7 +1,7 @@
 import { spansOfType } from "../markdown-read.ts";
 import type { MarkdownNode } from "../markdown-node.ts";
 import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
-import { GAP, matchAt, wordsPattern } from "./number-pattern.ts";
+import { GAP, LABEL_GAP, matchAt, wordsPattern } from "./number-pattern.ts";
 
 const BREAK_TAG = /^<br\s*\/?>$/iu;
 const BREAKS = /<br[^<>]*>/giu;
@@ -12,7 +12,7 @@ const REACH = 24;
 const MYRIAD = 10_000;
 /** What stands before the next number is no unit of the one before: the minutes of minutes: 30, the USD of USD 30, 人数 5. */
 const LABEL = /^\p{L}[^\n:：<|0-9０-９]*[:：]/u;
-const BEFORE_NUMBER = /^(?:\p{L}+|\p{Sc})[ \t\u3000*_[=＝–—-]*\p{Sc}?[0-9０-９]/u;
+const BEFORE_NUMBER = new RegExp(`^(?:\\p{L}+|\\p{Sc})${LABEL_GAP}*[0-9０-９]`, "u");
 const isOfNext = (text: string): boolean => LABEL.test(text) || BEFORE_NUMBER.test(text.replace(BREAKS, " "));
 /** 万博 and Million Dollar Baby: a name behind the tag. 万世帯 and million tickets go on the number. */
 const CAPITALS = /^\p{Lu}\p{L}*\s+\p{Lu}/u;
