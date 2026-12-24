@@ -27,7 +27,8 @@ export const unstatedChanges = (changes: readonly Atom[], other: readonly Atom[]
   });
   const measures = new Set(other.map(measureKey));
   const isStated = (atom: Atom): boolean => {
-    if (atom.isMeasured === true && measures.has(measureKey(atom))) return true;
+    const measure = measureKey(atom);
+    if (measure !== undefined && measures.has(measure)) return true;
     const units = stated.get(statedIdentity(atom));
     return units !== undefined && (atom.unitless !== true || sureUnit(atom) === undefined || units.has(sureUnit(atom)) || units.has(undefined));
   };

@@ -1,4 +1,3 @@
-import { LOOK_TAG } from "./fact-text.ts";
 import { groupsOf } from "./number-currency.ts";
 import { isLabelled } from "./number-label.ts";
 import { wordsPattern } from "./number-pattern.ts";
@@ -8,13 +7,13 @@ import { isCalendarUnit } from "./shared-lead.ts";
 import { spelledOpening } from "./spelled-opening.ts";
 
 const INDENT = 16;
-const REACH_LINE = 64;
 
-/** 十二、 at the start of a line of the source, behind marks of Markdown or not, may be item 十二, also where that line goes on a paragraph. */
-const opensLine = (input: NumberInput, start: number): boolean => {
-  const at = input.reading.sourceOf(start);
-  const before = `${at <= REACH_LINE ? "\n" : ""}${input.source.slice(Math.max(0, at - REACH_LINE), at)}`.replace(LOOK_TAG, "");
-  return /\n(?:[ \t\u3000>*_~+#-]|\d+[.)]|\[[ x]\])*$/u.test(before);
+/** What stands between the number and the text before it: a line that is wrapped, or the end of an entry in a table cell. */
+type Gap = "none" | "wrap" | "break";
+const gapBefore = ({ reading: { text, sourceOf }, source }: NumberInput, start: number): Gap => {
+  const between = source.slice(sourceOf(start - 1), sourceOf(start));
+  if (!/^\p{L}$/u.test(text.charAt(start - 1)) || /<br/iu.test(between)) return "break";
+  return between.includes("\n") ? "wrap" : "none";
 };
 
 /** The numbers in words that open a line with a mark behind them (一、 二、): the items of a list. */
@@ -38,6 +37,11 @@ export const spelledOpenings = (input: NumberInput): SpelledPair[] => {
   const groups = groupsOf(currencies);
   const isItem = (start: number, itemValue: number): boolean =>
     /(?:^|[\n|])[ \t]*$/u.test(text.slice(Math.max(0, start - INDENT), start)) && (itemValue === 1 || items.has(itemValue - 1));
+  /** 参加者は十二、三人: the sentence goes on into the number. In any other place 十二、 may be item 十二. */
+  const goesOn = (start: number, value: number): boolean => {
+    const gap = gapBefore(input, start);
+    return gap === "none" || (gap === "wrap" && !items.has(value - 1));
+  };
   const startsWord = (start: number): boolean => input.wordEnds.has(sourceOf(start)) && !input.isTaken(sourceOf(start));
   const isUntagged = (start: number): boolean => !input.isTagged(sourceOf(start)) && !input.isTaken(sourceOf(start));
   return [...input.quantities].flatMap(([start, { value, unit }]): SpelledPair[] => {
@@ -51,7 +55,7 @@ export const spelledOpenings = (input: NumberInput): SpelledPair[] => {
       isUntagged,
       isLabelled: (at) => isLabelled(input, at),
       isItem,
-      opensLine: (at) => opensLine(input, at),
+      goesOn,
       hasPositionUnit: isCalendarUnit(input.words.positionUnits, unit),
     });
     if (found === undefined) return [];
