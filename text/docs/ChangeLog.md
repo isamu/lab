@@ -2,6 +2,30 @@
 
 Newest first.
 
+## 1.7.2 — 2026-12-24
+
+`chaff compare` reads the number spellings that 1.7.1 left out: 「2万5千円」 is one amount, and "between 2 and 3 minutes",
+「2、3分」 and 「二〜三分」 are ranges. No rule changed. @chaffjs/lang-en moves to 0.60.0 and @chaffjs/lang-ja to 0.62.0.
+
+📦 [`chaffjs@1.7.2`](https://www.npmjs.com/package/chaffjs/v/1.7.2) ·
+[`@chaffjs/lang-en@0.60.0`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.60.0) ·
+[`@chaffjs/lang-ja@0.62.0`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.62.0)
+
+### Comparing
+
+- An amount of several magnitudes is one number (#3429): 「2万5千円」, 「3億1143万余円」 and 「2百名」, also over a wrapped
+  line, and equal to 「25,000円」 and the like.
+- Both ends of more ranges have their unit and magnitude: "between 2 and 3 million dollars", "2bn to 3bn dollars",
+  「2、3分」, 「二〜三分」, 「二十〜三十万円」 and 「2〜3万5000円」.
+- "2bn dollars", "2bn in euros" and "2bn (US dollars)" are read with their magnitude and currency.
+- An amount changed to the same amount in another currency is reported, also where the currency is not read as a unit:
+  "2 billion pesos" and "2 billion rupees".
+- A rewrite that passed before can now exit 1, where a magnitude, a unit or a currency really changed.
+- `chaff facts`, and `expect` in `chaff grade`, read numbers the same way: 「1万2000円」 is one fact, where it was two. An
+  `expect` entry that relied on the two needs a change.
+- Not covered yet: 「1万2、3千円」, 「十二、三人」, and an amount with a line break tag inside it. Where neither of two
+  units is read (「2万5千世帯」, 「25000GB」), the change of unit is not reported.
+
 ## 1.7.1 — 2026-12-24
 
 `chaff compare` no longer passes a number whose magnitude or unit changed. "$2 million" rewritten as "$2 billion" was
