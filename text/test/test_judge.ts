@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { ask, credentialHint, describeFailure, hasCredentials, isAuthFailure, type Ask } from "../packages/chaff/src/judge.ts";
+import { configOf } from "../packages/chaff/src/config/load.ts";
 import { defaultModel } from "../packages/chaff/src/backends/default-model.ts";
 import type { AnthropicClient } from "../packages/chaff/src/backends/anthropic.ts";
 import type { OpenAIClient } from "../packages/chaff/src/backends/openai.ts";
@@ -237,17 +238,25 @@ describe("API が返した失敗の分類", () => {
   });
 });
 
+const textOf = (path: string): string => readFileSync(join(import.meta.dirname, "..", path), "utf8");
+
 /** The row of a table that names a backend and its default model. */
-const backendRow = (path: string, backend: string): string => {
-  const lines = readFileSync(join(import.meta.dirname, "..", path), "utf8").split("\n");
-  return lines.find((line) => line.startsWith(`| \`${backend}\``)) ?? "";
-};
+const backendRow = (path: string, backend: string): string =>
+  textOf(path)
+    .split("\n")
+    .find((line) => line.startsWith(`| \`${backend}\``)) ?? "";
 
 describe("the default model", () => {
+  it("is taken where chaff.yaml names a backend and no model", () => {
+    assert.equal(configOf({ ai_backend: "openai" }, "chaff.yaml").aiModel, defaultModel("openai"));
+    assert.equal(configOf({}, "chaff.yaml").aiModel, defaultModel("anthropic"));
+  });
+
   ["site/src/content/guide/ja/commands.md", "site/src/content/guide/en/commands.md", "chaff-spec.md"].forEach((path) => {
     it(`is the one ${path} names`, () => {
       assert.ok(backendRow(path, "anthropic").includes(`\`${defaultModel("anthropic")}\``));
       assert.ok(backendRow(path, "openai").includes(`\`${defaultModel("openai")}\``));
+      assert.ok(textOf(path).includes(`\nai_model: ${defaultModel("openai")}\n`));
     });
   });
 });
