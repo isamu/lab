@@ -3,11 +3,10 @@ import { abbreviationReader } from "./counted-unit.ts";
 import { currencyReader, goesOnReader, nextFigureOf } from "./number-currency.ts";
 import { exactly, powerBetween } from "./exact-number.ts";
 import { digitOffset, GAP, LABEL_GAP, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
-import { itemNumbers } from "./item-numbers.ts";
 import { numberRunAt, type NumberRun, type RunInput } from "./number-run.ts";
 import { closingOf, endOf, frameJoiner, joinedAfter, MARKS, openingOf, valueOf, type CurrencyOf, type Figure, type Joined } from "./range-ends.ts";
 import { endsInOrdinal, isLabelled } from "./number-label.ts";
-import { isCounted, sharedJoiner } from "./shared-pair.ts";
+import { sharedJoiner } from "./shared-pair.ts";
 import { spelledOpenings } from "./spelled-readings.ts";
 import { scaleReader, type OpensWord, type ScaleReader, type ScaleWords } from "./number-scale.ts";
 import type { ReadingText } from "./reading-text.ts";
@@ -215,7 +214,8 @@ const isApproximate = (input: NumberInput, opening: Figure, closing: Figure): bo
     [first, second].every((digits) => digits.length === 1) &&
     Number(second) === Number(first) + 1 &&
     [opening.unit, opening.scale].every((part) => part === undefined) &&
-    isCounted(input, closing) &&
+    // 震度5、6万世帯: a unit only a word list knows is too little to say that two numbers are one pair.
+    (closing.unit ?? closing.currency) !== undefined &&
     input.structure?.number?.(input.reading.text.charAt(opening.start - 1)) === undefined &&
     !isLabelled(input, opening.start)
   );
@@ -276,15 +276,13 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
     return pair?.end.currency === undefined ? undefined : pair;
   };
   const approximateFrom = (opening: Figure): Pair | undefined => {
-    const isItem = items.has(input.reading.sourceOf(opening.start));
-    const joined = approximate === undefined || isItem ? undefined : joinedAfter(text, approximate, opening);
+    const joined = approximate === undefined ? undefined : joinedAfter(text, approximate, opening);
     const found = joined === undefined ? undefined : figures.get(joined.start);
     if (joined === undefined || found === undefined) return undefined;
     // 2，3分: a structure reader may take the mark for part of the digits, and then reads no unit.
     const end = found.unit === undefined ? { ...found, unit: askedAgain(input, found, endOf(found))?.unit } : found;
     return isApproximate(input, opening, end) ? { opening, joined, end } : undefined;
   };
-  const items = itemNumbers(input.source, approximateMarks);
   const joinShared = sharedJoiner(input, approximate);
   const byEnd = new Map([...figures.values()].map((figure) => [endOf(figure), figure]));
   [...figures.keys()].forEach((start) => {

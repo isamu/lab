@@ -47,14 +47,26 @@ const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.fla
 /** The word right after a number, which may be its unit. */
 const UNIT_WORD = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
 
-const unitWords = (doc: ProseDocument): UnitWords => ({
-  units: wordsOf(doc, ["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]),
-  names: wordsOf(doc, ["unit-name"]),
-  abbreviations: wordsOf(doc, ["unit-abbreviation"]),
-  currencies: wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
-  prefixes: wordsOf(doc, ["unit-prefix"]),
-  compounds: wordsOf(doc, ["unit-compound"]),
-});
+/** Beside max, min is the least amount, not a minute: 5 min, 10 max. */
+const limitWords = (doc: ProseDocument): ReadonlySet<string> =>
+  new Set(
+    wordsOf(doc, ["unit-or-limit"]).flatMap(({ pattern, group = "" }) =>
+      new RegExp(`(?<![A-Za-z])${group}(?![A-Za-z])`, "iu").test(doc.source) ? [pattern] : [],
+    ),
+  );
+
+const unitWords = (doc: ProseDocument): UnitWords => {
+  const limits = limitWords(doc);
+  const unitsOf = (ids: readonly string[]): Lexicon => wordsOf(doc, ids).filter((entry) => !limits.has(entry.pattern));
+  return {
+    units: unitsOf(["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]),
+    names: wordsOf(doc, ["unit-name"]),
+    abbreviations: unitsOf(["unit-abbreviation"]),
+    currencies: wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
+    prefixes: wordsOf(doc, ["unit-prefix"]),
+    compounds: wordsOf(doc, ["unit-compound"]),
+  };
+};
 
 const amountBreaksIn = (input: ExtractInput, isUnit: (text: string) => boolean): readonly AmountBreak[] =>
   amountBreaks({

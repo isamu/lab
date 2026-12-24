@@ -7,7 +7,7 @@ import { leadOf, sharedFigures } from "./shared-lead.ts";
 type JoinShared = (figures: Map<number, Figure>, opening: Figure, before: Figure | undefined) => boolean;
 
 /** Whether something says what a figure counts: 3分, 3ドル, 3GB. */
-export const isCounted = (input: NumberInput, figure: Figure): boolean =>
+const isCounted = (input: NumberInput, figure: Figure): boolean =>
   (figure.unit ?? figure.currency ?? input.countedUnitAt(input.reading.text, endOf(figure))?.name) !== undefined;
 
 /** 1万2、3千円: the end of a pair shares what stands before the last digit of its opening. */

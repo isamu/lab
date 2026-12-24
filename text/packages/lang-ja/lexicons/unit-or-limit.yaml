@@ -1,0 +1,6 @@
+# 上限・下限の語でもある単位。もう一方の語（group）も書いてある文書では、chaff compare は min を分と読まない（5 min、10 max）。
+id: unit-or-limit
+language: ja
+entries:
+  - { pattern: min, group: max }
+  - { pattern: min, group: maximum }
