@@ -321,18 +321,21 @@ export const numberReader = (input: NumberInput): NumberReader => {
   const longerUnitAt = longerUnitReader(input);
   const readingOf = (figure: Figure): NumberReading => {
     const counted = unitBehind(input, figure);
+    const unitStart = figure.unitAt ?? endOf(figure);
+    const longer = longerUnitAt([unitStart], figure.unit);
+    const longerEnd = unitStart === endOf(figure) ? longer?.end : undefined;
     return {
       value: valueOf(figure),
       unit: figure.unit,
-      longerUnit: longerUnitAt([endOf(figure)], figure.unit),
+      longerUnit: longer?.name,
       bareValue: figure.bareValue,
       start: sourceOf(figure.start),
-      end: endInSource(counted?.end ?? figure.shownEnd ?? endOf(figure)),
+      end: endInSource(longerEnd ?? counted?.end ?? figure.shownEnd ?? endOf(figure)),
       ...(counted === undefined ? {} : { counted: counted.name }),
-      ...(isUnsureUnit(figure.unitAt ?? endOf(figure)) ? { isUnsureUnit: true } : {}),
+      ...(isUnsureUnit(unitStart) ? { isUnsureUnit: true } : {}),
       ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
       ...(isCutOff(input, figure, counted !== undefined) ? { isUnitOverBreak: true } : {}),
-      ...(figure.unit === undefined ? { nextWord: nextWordAt(figure.unitAt ?? endOf(figure)) } : {}),
+      ...(figure.unit === undefined ? { nextWord: nextWordAt(unitStart) } : {}),
       currency: figure.currency,
     };
   };
@@ -344,7 +347,8 @@ export const numberReader = (input: NumberInput): NumberReader => {
       const figure = figures.get(start) ?? (text.charAt(start - 1) === "." ? figures.get(start - 1) : undefined);
       if (figure !== undefined) return readingOf(figure);
       if (coversOffset(scales, span.start)) return undefined;
-      return { ...asFound(span, found), longerUnit: longerUnitAt([at(span.end) - found.unit.length, at(span.end)], found.unit) };
+      const longer = longerUnitAt([at(span.end) - found.unit.length, at(span.end)], found.unit);
+      return { ...asFound(span, found), ...(longer === undefined ? {} : { longerUnit: longer.name, end: endInSource(longer.end) }) };
     },
     bare: (start, written) => {
       const figure = figures.get(at(start));

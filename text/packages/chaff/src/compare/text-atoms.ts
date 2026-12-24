@@ -77,7 +77,7 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberRead
 export const spelledNumbers = (input: TextInput, taken: SpanIndex, spelled: NumberReader["spelled"]): Atom[] =>
   spelled
     .filter((reading) => !overlapsAny(taken, reading))
-    .map(({ value, unit, bareValue, start, end, currency }) => ({
+    .map(({ value, unit, bareValue, start, end, currency, longerUnit }) => ({
       kind: "number",
       key: `${value} ${unit ?? ""}`,
       text: input.source.slice(start, end),
@@ -86,6 +86,7 @@ export const spelledNumbers = (input: TextInput, taken: SpanIndex, spelled: Numb
       bareValue,
       isPutTogether: true,
       ...(currency === undefined ? {} : { currency }),
+      ...(longerUnit === undefined ? {} : { longerUnit }),
     }));
 
 /** A paragraph break: a quotation does not run over one, and reading paragraph by paragraph keeps each read short. */

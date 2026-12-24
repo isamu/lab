@@ -1,5 +1,6 @@
 # 人と時間などを掛けた単位（延べ2万人泊）。構造の読み手は「人」までを単位と読むので、chaff compare が、表のセルの「2万<br>人」と照らすときに
-# 後ろまで見る。group は同じ単位の別の書き方が指すもの。group の無い語は、人の後ろで別の語が始まる（5人泊まる）。
+# 後ろまで見る。group は同じ単位の別の書き方が指すもの。group の無い語は、人の後ろで別の語が始まる
+# （5人泊まる、5人日本代表）。
 id: compound-counter
 language: ja
 entries:
@@ -24,3 +25,27 @@ entries:
   - pattern: 人泊まろ
   - pattern: 人泊め
   - pattern: 人泊り
+  - pattern: 人日本
+  - pattern: 人日曜
+  - pattern: 人日常
+  - pattern: 人日系
+  - pattern: 人月曜
+  - pattern: 人月末
+  - pattern: 人月初
+  - pattern: 人月給
+  - pattern: 人月額
+  - pattern: 人月収
+  - pattern: 人年齢
+  - pattern: 人年収
+  - pattern: 人年末
+  - pattern: 人年始
+  - pattern: 人年長
+  - pattern: 人年少
+  - pattern: 人年上
+  - pattern: 人年下
+  - pattern: 人年俸
+  - pattern: 人年金
+  - pattern: 人年間
+  - pattern: 人時代
+  - pattern: 人時点
+  - pattern: 人時給

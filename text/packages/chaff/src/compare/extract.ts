@@ -57,6 +57,7 @@ const unitWords = (doc: ProseDocument): UnitWords => {
     limits: [...wordsOf(doc, ["unit-or-limit"]), ...wordsOf(doc, ["unit-abbreviation"]).filter((entry) => limits.has(entry.pattern))],
     units: unitsOf(["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]),
     names: wordsOf(doc, ["unit-name"]),
+    durations: wordsOf(doc, ["duration-unit"]),
     abbreviations: unitsOf(["unit-abbreviation"]),
     currencies: wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
     prefixes: wordsOf(doc, ["unit-prefix"]),
@@ -74,13 +75,9 @@ const amountBreaksIn = (input: ExtractInput, unitLength: (text: string) => numbe
     magnitudeWords: wordsOf(input.doc, ["magnitude-word"]),
     approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
     currencyWords: afterDigits(input.doc),
-    unitSuffixes: unitSuffixes(input.doc),
+    unitSuffixes: wordsOf(input.doc, ["count-hedge", "approximate-marker", "range-suffix"]).filter((entry) => entry.position !== "before"),
     unitLength,
   });
-
-/** The 以上 and 程度 behind a unit. */
-const unitSuffixes = (doc: ProseDocument): Lexicon =>
-  wordsOf(doc, ["count-hedge", "approximate-marker", "range-suffix"]).filter((entry) => entry.position !== "before");
 
 /** 円 and dollars; the $ stands before its number. */
 const afterDigits = (doc: ProseDocument): Lexicon => [
@@ -130,7 +127,6 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       unitsOrWords: wordsOf(input.doc, ["unit-or-word"]),
       rangeFrames: wordsOf(input.doc, ["quantity-range-frame"]),
       compoundCounters: wordsOf(input.doc, ["compound-counter"]),
-      unitSuffixes: unitSuffixes(input.doc),
       ordinalPrefixes: wordsOf(input.doc, ["ordinal-prefix"]),
       approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
       numberLabels: wordsOf(input.doc, ["numbered-label"]),

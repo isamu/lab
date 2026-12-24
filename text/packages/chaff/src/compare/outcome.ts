@@ -75,19 +75,24 @@ export const outcomeOf = (own: Compared, other: Compared, allowed: Allowed = NOT
   const before = { ...own, extraction: { ...own.extraction, atoms } };
   const after = { ...other, extraction: { ...other.extraction, atoms: otherAtoms } };
   const comparison = compareAtoms(atoms, otherAtoms);
+  const read = new Map([
+    ...atoms.map((atom, index) => [atom, own.extraction.atoms[index] ?? atom] as const),
+    ...otherAtoms.map((atom, index) => [atom, other.extraction.atoms[index] ?? atom] as const),
+  ]);
+  const asRead = (atom: Atom): Atom => read.get(atom) ?? atom;
   const respelling = pairRespelled(
     changesOf(comparison.dropped, before.extraction, after.extraction, counting),
     changesOf(comparison.added, after.extraction, before.extraction, counting),
     before.extraction.nameText,
   );
-  const dropped = marked(respelling.dropped, allowed.dropped);
-  const added = marked(respelling.added, allowed.added);
+  const dropped = marked(respelling.dropped.map(asRead), allowed.dropped);
+  const added = marked(respelling.added.map(asRead), allowed.added);
   return {
     before: sideOf(before.path, before.extraction),
     after: sideOf(after.path, after.extraction),
     dropped,
     added,
-    reformed: comparison.reformed,
+    reformed: comparison.reformed.map((pair) => ({ before: asRead(pair.before), after: asRead(pair.after) })),
     respelled: respelling.respelled,
     ok: [...dropped, ...added].every((change) => change.allowed),
   };

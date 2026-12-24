@@ -1,3 +1,4 @@
+import { longerUnitReader } from "./longer-unit.ts";
 import { groupsOf } from "./number-currency.ts";
 import { isLabelled } from "./number-label.ts";
 import { wordsPattern } from "./number-pattern.ts";
@@ -25,6 +26,7 @@ export const spelledOpenings = (input: NumberInput): NumberReading[] => {
   const isItem = (start: number, itemValue: number): boolean =>
     (start === 0 || text.charAt(start - 1) === "\n") && (itemValue === 1 || items.has(itemValue - 1));
   const startsWord = (start: number): boolean => input.wordEnds.has(sourceOf(start)) && !input.isTaken(sourceOf(start));
+  const longerUnitAt = longerUnitReader(input);
   return [...input.quantities].flatMap(([start, { value, unit }]): NumberReading[] => {
     const found = spelledOpening({
       text,
@@ -39,6 +41,7 @@ export const spelledOpenings = (input: NumberInput): NumberReading[] => {
     if (found === undefined) return [];
     const own = String(found.value);
     const [from, end] = [sourceOf(found.start), sourceOf(found.end - 1) + 1];
-    return [{ value: own, bareValue: own, unit, isPutTogether: true, currency: groups.get(unit), start: from, end }];
+    const longerUnit = longerUnitAt([text.indexOf(unit, at(start))], unit)?.name;
+    return [{ value: own, bareValue: own, unit, longerUnit, isPutTogether: true, currency: groups.get(unit), start: from, end }];
   });
 };

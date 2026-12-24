@@ -11,6 +11,8 @@ export type CountedUnit = { readonly name: string; readonly length: number };
 export type UnitWords = {
   /** min, minutes or the least amount. */
   readonly limits: Lexicon;
+  /** Units of time, beside those with an abbreviation. */
+  readonly durations: Lexicon;
   /** Symbols and counters (GB, 世帯). */
   readonly units: Lexicon;
   /** The full names of the symbols (kilometers); group is the symbol. */
@@ -79,8 +81,9 @@ export const countedUnitReader = ({ units, names, abbreviations, compounds }: Un
 export const withCountedUnit = (words: UnitWords): ((atom: Atom) => Atom) => {
   const unitAt = countedUnitReader(words);
   const currencies = groupsOf(words.currencies);
-  const durations = words.abbreviations.flatMap(({ group }) => unitAt(group ?? "")?.name ?? []);
-  const measures = new Set([...words.names.map((entry) => spelled(entry.group ?? entry.pattern)), ...durations, ...currencies.values()]);
+  const abbreviated = words.abbreviations.flatMap(({ group }) => unitAt(group ?? "")?.name ?? []);
+  const durations = new Set([...abbreviated, ...words.durations.map(({ pattern }) => unitAt(pattern)?.name ?? pattern)]);
+  const measures = new Set([...words.names.map((entry) => spelled(entry.group ?? entry.pattern)), ...abbreviated, ...currencies.values()]);
   const prefixes = new Set(words.prefixes.map((entry) => entry.pattern));
   const shortWords = new Map(words.shortWords.map((entry) => [spelled(entry.pattern), entry.group] as const));
   const compounds = new Set(words.compounds.map((entry) => entry.pattern));
@@ -105,6 +108,7 @@ export const withCountedUnit = (words: UnitWords): ((atom: Atom) => Atom) => {
     const counted = atom.currency ?? unitOf(unit) ?? atom.counted ?? (unit === "" || prefixes.has(unit) ? undefined : spelled(unit));
     if (counted === undefined) return uncounted(atom, unit);
     const shortWord = shortWords.get(counted) ?? (shortNames.has(counted) ? counted : undefined);
-    return { ...atom, counted, ...(shortWord === undefined ? {} : { shortWord }), ...(measures.has(counted) ? { isMeasured: true } : {}) };
+    const known = { ...(measures.has(counted) ? { isMeasured: true } : {}), ...(durations.has(counted) ? { isDuration: true } : {}) };
+    return { ...atom, counted, ...known, ...(shortWord === undefined ? {} : { shortWord }) };
   };
 };

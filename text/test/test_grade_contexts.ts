@@ -72,6 +72,14 @@ describe("support from contexts", () => {
     assert.deepEqual(unsupportedOf(result), ["number 5"]);
   });
 
+  it("does not credit a figure whose unit is told only beside a line break tag", async () => {
+    const nights = await grade("宿泊実績は2万人泊。", { contexts: ["宿泊実績は2万<br>人。"] });
+    assert.deepEqual(unsupportedOf(nights), ["number 2万人泊"]);
+    const timeout = await grade("|Setup|Timeout|\n|---|---|\n|5 hours|5 min|", { contexts: ["|Setup|Timeout|\n|---|---|\n|5<br>hr|5 days|"] });
+    assert.equal(contextsOf(timeout).supported.length, 1);
+    assert.deepEqual(unsupportedOf(timeout), ["number 5"]);
+  });
+
   it("reports a figure no passage states, and a quotation not in any passage word for word", async () => {
     const result = await grade('The Team plan costs $15 per user per month. The page says "support answers within one hour". It moved on March 3, 2026.', {
       contexts: [PLANS, SUPPORT],

@@ -6,6 +6,8 @@ import type { Atom } from "./atom.ts";
 const keyOf = (value: string | undefined, name: string | undefined): string => `${value ?? ""}\u0000${name ?? ""}`;
 const isShort = (atom: Atom): boolean => atom.shortWord !== undefined && atom.counted === undefined;
 
+const withUnit = (atom: Atom, counted: string | undefined): Atom => (counted === undefined ? atom : { ...atom, counted, isMeasured: true });
+
 /** What キロ says beside a kg or km of the same value; itself where there is none, and nothing where there are both. */
 const namesOfShort = (atoms: readonly Atom[]): ((atom: Atom) => string | undefined) => {
   const names = new Map<string, Set<string>>();
@@ -18,6 +20,14 @@ const namesOfShort = (atoms: readonly Atom[]): ((atom: Atom) => string | undefin
     const found = [...(names.get(keyOf(value, shortWord)) ?? [])];
     return found.length > 1 ? undefined : (found[0] ?? shortWord);
   };
+};
+
+/** Whether min is minutes in one document: not where the other counts something new that is no time (5 min, now 5 kg min). */
+const minutesReader = (own: readonly Atom[], other: readonly Atom[]): ((atom: Atom) => boolean) => {
+  const stated = new Set(own.map((atom) => keyOf(atom.value, atom.counted)));
+  const isNew = (atom: Atom): boolean => atom.counted !== undefined && atom.isDuration !== true && !stated.has(keyOf(atom.value, atom.counted));
+  const counts = new Set(other.filter(isNew).map((atom) => atom.value));
+  return (atom) => !counts.has(atom.value);
 };
 
 /**
@@ -34,8 +44,12 @@ export const withUnitsInFull = (before: readonly Atom[], after: readonly Atom[])
     const { longerUnit, value } = atom;
     if (atom.kind !== "number" || !values.has(value)) return atom;
     if (longerUnit !== undefined && facts.has(keyOf(value, atom.counted))) return { ...atom, key: `${value ?? ""} ${longerUnit}`, counted: longerUnit };
-    const counted = isShort(atom) ? nameOfShort(atom) : atom.mayCount;
-    return counted === undefined ? atom : { ...atom, counted, isMeasured: true };
+    return withUnit(atom, isShort(atom) ? nameOfShort(atom) : undefined);
   };
-  return [before.map(inFull), after.map(inFull)];
+  const [first, second] = [before.map(inFull), after.map(inFull)];
+  const inMinutes =
+    (isMinutes: (atom: Atom) => boolean) =>
+    (atom: Atom): Atom =>
+      values.has(atom.value) && isMinutes(atom) ? withUnit(atom, atom.mayCount) : atom;
+  return [first.map(inMinutes(minutesReader(first, second))), second.map(inMinutes(minutesReader(second, first)))];
 };
