@@ -2,7 +2,12 @@ import type { StructurePatterns } from "../plugin.ts";
 import { matchAt } from "./number-pattern.ts";
 
 /** Digits and words of magnitude that make one number: 2万5千, 3億1143万, 1億2000 万. It ends in the text at end. */
-export type NumberRun = { readonly value: number; readonly end: number };
+export type NumberRun = {
+  readonly value: number;
+  readonly end: number;
+  /** What its first part counts with: the 10,000 of 3万5千. */
+  readonly leadWeight: number;
+};
 
 export type RunInput = {
   readonly text: string;
@@ -43,7 +48,7 @@ export const numberRunAt = (input: RunInput, start: number): NumberRun | undefin
   if (number === undefined) return undefined;
   const isEnd = (at: number): boolean => matchAt(DECIMAL, text, at) === null;
   const isListed = (at: number): boolean => nextFigure !== undefined && matchAt(nextFigure, text, at) !== null;
-  const readFrom = (at: number, before: string, parts: number): NumberRun | undefined => {
+  const readFrom = (at: number, before: string, parts: number): Omit<NumberRun, "leadWeight"> | undefined => {
     const part = parts < MOST_PARTS ? partAt(text, at) : undefined;
     if (part === undefined) return undefined;
     const next = part.lettersAt + part.letters.length;
@@ -61,5 +66,8 @@ export const numberRunAt = (input: RunInput, start: number): NumberRun | undefin
     const value = number(`${before}${part.digits}${ending.letters}`);
     return value === undefined || !Number.isSafeInteger(value) || !isEnd(end) ? undefined : { value, end };
   };
-  return readFrom(start, "", 0);
+  const run = readFrom(start, "", 0);
+  const lead = run === undefined ? undefined : partAt(text, start);
+  if (run === undefined || lead === undefined) return undefined;
+  return { ...run, leadWeight: (number(`${lead.digits}${lead.letters}`) ?? 0) / (number(lead.digits) ?? 1) };
 };

@@ -63,6 +63,8 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       continuations: wordsOf(input.doc, ["amount-continuation"]),
       currencies: wordsOf(input.doc, ["currency-notation"]),
       currencyWords: wordsOf(input.doc, ["currency-word"]),
+      currencyLeads: wordsOf(input.doc, ["currency-lead"]),
+      unitAbbreviations: wordsOf(input.doc, ["unit-abbreviation"]),
       rangeFrames: wordsOf(input.doc, ["quantity-range-frame"]),
       approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
       numberLabels: wordsOf(input.doc, ["numbered-label"]),

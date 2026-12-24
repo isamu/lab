@@ -60,7 +60,7 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberRead
       kind: "number",
       text: input.source.slice(match.index, end),
       line: input.lineOf(match.index),
-      key: `${value} ${unit ?? ""}`,
+      key: `${value} ${unit ?? currency ?? ""}`,
       value,
       bareValue,
       ...(currency === undefined ? {} : { currency }),

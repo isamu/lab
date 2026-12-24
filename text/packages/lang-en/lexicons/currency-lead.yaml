@@ -1,0 +1,5 @@
+# Words that may stand between an amount and the name of its currency: "2bn in euros". chaff compare reads the currency behind them.
+id: currency-lead
+language: en
+entries:
+  - pattern: in

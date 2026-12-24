@@ -22,9 +22,9 @@ const counted = (text: string, start = 0): Counted => {
 
 describe("numberRunAt", () => {
   it("reads the longest run and says where it ends", () => {
-    assert.deepEqual(counted("2万5千円").run, { value: 25_000, end: 4 });
-    assert.deepEqual(counted("1億2000 万円").run, { value: 120_000_000, end: 8 });
-    assert.deepEqual(counted("2万5,000円").run, { value: 25_000, end: 7 });
+    assert.deepEqual(counted("2万5千円").run, { value: 25_000, end: 4, leadWeight: 10_000 });
+    assert.deepEqual(counted("1億2000 万円").run, { value: 120_000_000, end: 8, leadWeight: 100_000_000 });
+    assert.deepEqual(counted("2万5,000円").run, { value: 25_000, end: 7, leadWeight: 10_000 });
     assert.equal(counted("2万円").run, undefined);
     assert.equal(counted("2万5.5").run, undefined);
   });

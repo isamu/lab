@@ -291,6 +291,7 @@ describe("numbers that only look like one amount or a range", () => {
     [ja, "一、二人以上で行う。", ["2 人"]],
     [ja, "一、準備をする。\n\n二、三名以上で行う。", ["3 名"]],
     [ja, "図二、三分後の様子。", ["3 分"]],
+    [ja, "２　元の契約に戻す。", ["2 "]],
     [ja, "期間は二、三、四日です。", ["4 日"]],
     [ja, "売上は2万 5月は休み。", ["20000 ", "5 月"]],
     [ja, "費用は1万2、3千円です。", ["10000 ", "2 ", "3000 円"]],
@@ -376,6 +377,12 @@ describe("an amount put together, whose unit is changed", () => {
     [en, "It was a 2bn-dollar deal.", "It was a 2m-dollar deal."],
     [en, "It takes between 2 and 3 minutes.", "It takes between 2 and 3 hours."],
     [en, "It takes 2 to 3 minutes.", "It takes 2 to 3 shares."],
+    [en, "Latency is 2 to 3 minutes.", "Latency is 2 to 3 ms."],
+    [en, "We raised 2bn euros.", "We raised 2bn in yen."],
+    [en, "We shipped 2m pounds of grain.", "We paid £2 million."],
+    [ja, "費用は2〜3万5000円です。", "費用は2円〜3万5000円です。"],
+    [ja, "売上は2〜3億5000万円です。", "売上は2円〜3億5000万円です。"],
+    [ja, "費用は二〜三万五千円です。", "費用は二円〜三万五千円です。"],
     [en, "The total was 2 to 3 dollars.", "The total was 2 to 3 people."],
     [ja, "費用は2万5千円です。", "費用は2万\n5千世帯です。"],
     [en, "We paid $2 to 3 million US dollars.", "We paid $2 and then 3 million US dollars."],
@@ -394,6 +401,16 @@ describe("an amount put together, whose unit is changed", () => {
     [en, "It takes between 2 and 3 minutes.", "It takes between 2 and 3 min."],
     [en, "We paid $2 to 3 million dollars.", "We paid $2 to 3 million US dollars."],
     [en, "It takes between 2 and 3 hours.", "It takes 2-3 hrs."],
+    [en, "We raised 2bn euros.", "We raised 2bn in euros."],
+    [en, "We paid 2bn yen.", "We paid 2bn in yen."],
+    [en, "We paid 2bn pounds.", "We paid 2bn in pounds."],
+    [en, "We paid 2bn dollars.", "We paid 2bn (US dollars)."],
+    [en, "We shipped 2m pounds of grain.", "We shipped 2m lbs of grain."],
+    [ja, "費用は2〜3万5000円です。", "費用は2万〜3万5000円です。"],
+    [ja, "売上は2〜3億5000万円です。", "売上は2億〜3億5000万円です。"],
+    [ja, "費用は二〜三万五千円です。", "費用は二万〜三万五千円です。"],
+    [ja, "費用は二十〜三十五万円です。", "費用は二十万〜三十五万円です。"],
+    [ja, "費用は2万5000円です。", "費用は2万 5000 円です。"],
     [ja, "対象は2〜3香港ドルです。", "対象は2、3香港ドルです。"],
     [ja, "件数は2万5千、3万です。", "件数は2万5千と3万です。"],
     [ja, "対象は2万5千人です。", "対象は25,000人です。"],
@@ -401,6 +418,10 @@ describe("an amount put together, whose unit is changed", () => {
   ];
   kept.forEach(([adapter, before, after]) => {
     it(`${before} = ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [true, true]));
+  });
+
+  it("names the currency of an amount in its key and its text", () => {
+    assert.deepEqual(numbersOf(en, "We paid 2bn pesos."), ["2000000000 MXN|2bn pesos"]);
   });
 
   it("reads past one mark of excess only", () => {

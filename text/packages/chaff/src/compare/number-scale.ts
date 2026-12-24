@@ -58,14 +58,23 @@ export type ScaleWords = {
   readonly currencies: Lexicon;
   /** Names of currencies the structure reader does not read (US dollars, 香港ドル). */
   readonly currencyWords: Lexicon;
+  /** The in of 2bn in euros. */
+  readonly currencyLeads: Lexicon;
+};
+
+/** A currency named after an amount: dollars, -dollar, in euros, (US dollars). Its name is the first group. */
+export const currencyAfter = ({ currencies, currencyWords, currencyLeads }: ScaleWords): RegExp | undefined => {
+  const names = [...currencies.filter((entry) => entry.position === "after"), ...currencyWords].map((entry) => entry.pattern);
+  if (names.length === 0) return undefined;
+  const lead = currencyLeads.length === 0 ? "" : `(?:(?:${wordsPattern(currencyLeads.map((entry) => entry.pattern))})[ \\t])?`;
+  return new RegExp(`(?:${HYPHEN}|${GAP})${lead}[(（]?(${wordsPattern(names)})`, "uy");
 };
 
 export const scaleReader = (words: ScaleWords, structure: StructurePatterns | undefined, opensWord: OpensWord): ScaleReader => {
   const { magnitudes, letters } = words;
   const word =
     magnitudes.length === 0 ? undefined : new RegExp(`(?:[ \\t\\u3000]|${HYPHEN})?(${wordsPattern(magnitudes.map((entry) => entry.pattern))})`, "iuy");
-  const currencyNames = [...words.currencies.filter((entry) => entry.position === "after"), ...words.currencyWords].map((entry) => entry.pattern);
-  const currency = currencyNames.length === 0 ? undefined : new RegExp(`(?:${HYPHEN}|${GAP})(?:${wordsPattern(currencyNames)})`, "uy");
+  const currency = currencyAfter(words);
   const isCurrencyAt = (text: string, at: number): boolean => currency !== undefined && matchAt(currency, text, at) !== null;
   const letterAt = (text: string, end: number): Scale | undefined => {
     const found = matchAt(LETTERS, text, end);

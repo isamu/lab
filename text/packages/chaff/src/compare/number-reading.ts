@@ -1,6 +1,7 @@
 import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
+import { currencyReader, goesOnReader, groupsOf, nextFigureOf } from "./number-currency.ts";
 import { exactly, powerBetween } from "./exact-number.ts";
-import { digitOffset, GAP, HYPHEN, LATIN_LETTER, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
+import { digitOffset, GAP, LATIN_LETTER, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
 import { numberRunAt, type NumberRun, type RunInput } from "./number-run.ts";
 import { closingOf, endOf, frameJoiner, joinedAfter, MARKS, openingOf, valueOf, type CurrencyOf, type Figure, type Joined } from "./range-ends.ts";
 import { spelledOpening } from "./spelled-opening.ts";
@@ -49,6 +50,8 @@ export type NumberWords = ScaleWords & {
   readonly numberLabels: Lexicon;
   /** The 余 of 20余名, between a number and its unit. */
   readonly excessMarks: Lexicon;
+  /** min, short for minutes: group is the unit. */
+  readonly unitAbbreviations: Lexicon;
 };
 
 export type NumberInput = {
@@ -64,8 +67,6 @@ export type NumberInput = {
   readonly words: NumberWords;
 };
 
-/** 5000 behind 2万 on the line before goes on the number; 5 may be a month. */
-const LEAST_DIGITS_APART = 3;
 const LINE_OR_DIGIT = /[\n0-9０-９]/u;
 /** How far before a number a currency, and after it a unit, is looked for. */
 const REACH_BEFORE = 4;
@@ -156,7 +157,15 @@ const runFigure = (input: NumberInput, digits: Digits, run: NumberRun): Figure |
   const value = String(run.value);
   const found = askedAgain(input, { ...digits, digits: value }, run.end);
   if (found !== undefined && found.value > run.value) return undefined;
-  const own = { ...digits, unit: found?.unit, bareValue: value, ownValue: value, runEnd: run.end, isPutTogether: true };
+  const own = {
+    ...digits,
+    unit: found?.unit,
+    bareValue: value,
+    ownValue: value,
+    runEnd: run.end,
+    leadPower: powerBetween(run.leadWeight, 1),
+    isPutTogether: true,
+  };
   const isUnitBefore = found !== undefined && unitStandsBefore(input.reading.text, digits.start, found.unit);
   return { ...own, isUnitBefore, ...(found === undefined || isUnitBefore ? {} : { shownEnd: found.end }) };
 };
@@ -204,11 +213,11 @@ type Readers = {
   readonly input: NumberInput;
   readonly scales: ScaleReader;
   readonly opensWord: OpensWord;
-  readonly currencyOf: (figure: Figure) => string | undefined;
+  readonly withCurrency: (figure: Figure) => Figure;
 };
 
 /** Every number of the text, by where it starts, each read alone. */
-const singleFigures = ({ input, scales, opensWord, currencyOf }: Readers): Map<number, Figure> => {
+const singleFigures = ({ input, scales, opensWord, withCurrency }: Readers): Map<number, Figure> => {
   const { text, sourceOf } = input.reading;
   const isCounted = (match: RegExpExecArray): boolean => {
     const digit = sourceOf(match.index + digitOffset(match[0]));
@@ -225,38 +234,11 @@ const singleFigures = ({ input, scales, opensWord, currencyOf }: Readers): Map<n
     const joined = numberRunAt(run, match.index);
     const whole = joined === undefined ? undefined : runFigure(input, digits, joined);
     const figure = whole ?? figureOf(input, scales, match.index, match[0]);
-    figures.set(match.index, { ...figure, currency: currencyOf(figure) });
+    figures.set(match.index, withCurrency(figure));
     read.to = whole?.runEnd ?? read.to;
   });
   return figures;
 };
-
-const groupsOf = (currencies: Lexicon): ReadonlyMap<string, string | undefined> =>
-  new Map(currencies.map((entry) => [entry.pattern.normalize("NFKC"), entry.group]));
-
-/** 2万 and 5000円 over a wrapped line, or before a currency, are one number. 「2万 2024年」 is two. */
-const goesOnReader = ({ words, reading, source }: NumberInput): RunInput["goesOn"] => {
-  const names = words.currencies.filter((entry) => entry.position === "after").map((entry) => entry.pattern);
-  const currency = names.length === 0 ? undefined : new RegExp(wordsPattern(names), "uy");
-  const isMoney = (at: number): boolean => currency !== undefined && matchAt(currency, reading.text, at) !== null;
-  return (gapAt, end) => end - gapAt > LEAST_DIGITS_APART && (isMoney(end) || /[\r\n]/u.test(source.charAt(reading.sourceOf(gapAt))));
-};
-
-/** The currency of a number: that of its unit, or the one named right after a number whose unit was not read. */
-const currencyReader = ({ words, reading }: NumberInput): Readers["currencyOf"] => {
-  const groups = groupsOf([...words.currencies, ...words.currencyWords]);
-  const names = [...words.currencies.filter((entry) => entry.position === "after"), ...words.currencyWords].map((entry) => entry.pattern);
-  const named = names.length === 0 ? undefined : new RegExp(`(?:${HYPHEN}|${GAP})(${wordsPattern(names)})`, "uy");
-  return (figure) => {
-    if (figure.unit !== undefined) return groups.get(figure.unit);
-    const name = named === undefined ? undefined : matchAt(named, reading.text, endOf(figure))?.[1];
-    return name === undefined ? undefined : groups.get(name.normalize("NFKC"));
-  };
-};
-
-/** 1万2、3千円: a figure behind the mark that says about how many. */
-const nextFigureOf = (approximateMarks: Lexicon): RegExp | undefined =>
-  approximateMarks.length === 0 ? undefined : new RegExp(`(?:${wordsPattern(approximateMarks.map((entry) => entry.pattern))})${GAP}[0-9０-９]`, "uy");
 
 type Pair = { readonly opening: Figure; readonly joined: Joined; readonly end: Figure };
 
@@ -343,12 +325,17 @@ export const numberReader = (input: NumberInput): NumberReader => {
   // 2百名: the structure reader took 百名 for a quantity, so 百 is a number although 百名 is one word.
   const isCounted = (start: number): boolean => DIGIT.test(text.charAt(start - 1)) && input.quantities.has(sourceOf(start));
   const opensWord = (start: number, end: number): boolean => !isCounted(start) && (input.wordEnds.get(sourceOf(start)) ?? 0) > sourceOf(end - 1) + 1;
-  const figures = figuresOf({ input, scales: scaleReader(input.words, input.structure, opensWord), opensWord, currencyOf: currencyReader(input) });
+  const figures = figuresOf({ input, scales: scaleReader(input.words, input.structure, opensWord), opensWord, withCurrency: currencyReader(input) });
   const scaleWords = [...figures.values()].flatMap((figure) =>
     endOf(figure) === figure.end ? [] : [{ start: sourceOf(figure.end), end: sourceOf(endOf(figure) - 1) + 1 }],
   );
   const scales = spanIndex(scaleWords);
   const endInSource = (offset: number): number => sourceOf(offset - 1) + 1;
+  const abbreviated = groupsOf(input.words.unitAbbreviations);
+  const unitWordAt = (offset: number): string => {
+    const word = matchAt(NEXT_LETTERS, text, offset)?.[1] ?? "";
+    return abbreviated.get(word) ?? word;
+  };
   const readingOf = (figure: Figure): NumberReading => ({
     value: valueOf(figure),
     unit: figure.unit,
@@ -356,7 +343,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
     start: sourceOf(figure.start),
     end: endInSource(figure.shownEnd ?? endOf(figure)),
     ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
-    ...(figure.unit === undefined ? { nextWord: matchAt(NEXT_LETTERS, text, figure.unitAt ?? endOf(figure))?.[1] ?? "" } : {}),
+    ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
     currency: figure.currency,
   });
   return {

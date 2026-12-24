@@ -19,6 +19,8 @@ export type Figure = {
   readonly ownValue?: string;
   /** Where a number of several magnitudes ends: the end of 2万5千. */
   readonly runEnd?: number;
+  /** The magnitude of its first part, which the opening of a range may leave out: 2〜3万5千円. */
+  readonly leadPower?: number | undefined;
   /** Where its unit ends, for the report. */
   readonly shownEnd?: number;
   readonly currency?: string | undefined;
@@ -80,15 +82,17 @@ export const closingOf = ({ text, scales, continuations }: RangeText, opening: F
 export type CurrencyOf = (figure: Figure) => string | undefined;
 
 /** 2〜3万円 writes 万 once for both ends, 800〜1万円 for its end only. */
-const sharesScale = (opening: Figure, closing: Figure, currencyOf: CurrencyOf): boolean =>
-  opening.scale === undefined &&
-  opening.runEnd === undefined &&
-  closing.scale !== undefined &&
-  (opening.unit === undefined || currencyOf(opening) === currencyOf(closing)) &&
-  (isAtMost(exactly(opening.digits, closing.scale.power), valueOf(closing)) || isAtMost(exactly(opening.digits), exactly(closing.digits, SAME_SCALE_POWER)));
+const sharedPower = (opening: Figure, closing: Figure, currencyOf: CurrencyOf): number | undefined => {
+  const power = closing.scale?.power ?? closing.leadPower;
+  const isAlone = opening.scale === undefined && opening.runEnd === undefined;
+  if (power === undefined || !isAlone || !(opening.unit === undefined || currencyOf(opening) === currencyOf(closing))) return undefined;
+  const isShared = isAtMost(exactly(opening.digits, power), valueOf(closing)) || isAtMost(exactly(opening.digits), exactly(closing.digits, SAME_SCALE_POWER));
+  return isShared ? power : undefined;
+};
 
 export const openingOf = (opening: Figure, closing: Figure, currencyOf: CurrencyOf): Figure => {
-  const scale = sharesScale(opening, closing, currencyOf) && closing.scale !== undefined ? { power: closing.scale.power, length: 0 } : opening.scale;
+  const power = sharedPower(opening, closing, currencyOf);
+  const scale = power === undefined ? opening.scale : { power, length: 0 };
   if (opening.unit !== undefined) return { ...opening, scale };
   return { ...opening, scale, unit: closing.unit, currency: closing.currency, isPutTogether: true, unitAt: endOf(closing) };
 };

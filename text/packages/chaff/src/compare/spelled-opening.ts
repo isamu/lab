@@ -45,14 +45,19 @@ const closingWords = ({ text, closing, number }: SpelledInput): string => {
   return length === undefined ? "" : text.slice(closing.start, closing.start + length);
 };
 
-/** 二〜三万円 and 二十〜三十万円 write 万 once for both: the magnitude is what follows the least that is more than the opening. */
+/**
+ * 二〜三万円, 二十〜三十万円 and 二〜三万五千円 write 万 once for both. The part of the closing number that is more than the
+ * opening is counted with it: 三 in 三万, 三十五 in 三十五万.
+ */
 const sharedPower = (input: SpelledInput, value: number): number => {
   const words = closingWords(input);
-  const powers = Array.from(words.slice(1), (_, index) => {
-    const coefficient = input.number(words.slice(0, index + 1));
-    return coefficient === undefined || value >= coefficient ? undefined : powerBetween(input.closing.value, coefficient);
-  });
-  return powers.find((power) => power !== undefined) ?? 0;
+  const starts = Array.from(words, (_, index) => input.number(words.slice(0, index + 1)));
+  const powers = starts.flatMap((coefficient, index) =>
+    coefficient === undefined || value >= coefficient
+      ? []
+      : starts.slice(index + 1).map((longer) => (longer === undefined ? 0 : (powerBetween(longer, coefficient) ?? 0))),
+  );
+  return Math.max(0, ...powers);
 };
 
 /**

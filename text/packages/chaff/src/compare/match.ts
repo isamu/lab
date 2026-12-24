@@ -12,10 +12,7 @@ export type Comparison = {
   readonly reformed: readonly Reformed[];
 };
 
-/** A currency named where the unit was not read (2 billion pesos) is part of the fact, though not of its key. */
-const unreadCurrency = (atom: Atom): string => (atom.unitless === true && atom.currency !== undefined ? `\u0000${atom.currency}` : "");
-
-export const identity = (atom: Atom): string => `${atom.kind}\u0000${atom.key}${unreadCurrency(atom)}`;
+export const identity = (atom: Atom): string => `${atom.kind}\u0000${atom.key}`;
 
 const groupBy = <T>(items: readonly T[], keyOf: (item: T) => string): Map<string, T[]> => {
   const groups = new Map<string, T[]>();
@@ -61,19 +58,14 @@ const matchGroup = (before: readonly Atom[], after: readonly Atom[]): Comparison
   };
 };
 
-const pairBy = (comparison: Comparison, { own, others, kindOf, fits }: Pairing): Comparison => {
-  const waiting = groupBy(
+const pairBy = (comparison: Comparison, { own, others }: Pairing): Comparison => {
+  const queues = queuesOf(
     comparison.added.filter((atom) => own(atom) !== undefined),
     (atom) => own(atom) ?? "",
   );
-  const queues = new Map([...waiting].map(([key, atoms]) => [key, queuesOf(atoms, kindOf)]));
   const otherOf = (atom: Atom): Atom | undefined => {
-    const found = others(atom).flatMap((key) => {
-      const queue = queues.get(key);
-      const kind = queue === undefined ? undefined : [...queue.groups.keys()].find((name) => peekAt(queue, name) !== undefined && fits(atom, name));
-      return queue === undefined || kind === undefined ? [] : [{ queue, kind }];
-    })[0];
-    return found === undefined ? undefined : takeFrom(found.queue, found.kind);
+    const key = others(atom).find((name) => peekAt(queues, name) !== undefined);
+    return key === undefined ? undefined : takeFrom(queues, key);
   };
   const paired = new Set<Atom>();
   const reformed = comparison.dropped.flatMap((atom): Reformed[] => {
