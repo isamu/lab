@@ -34,9 +34,9 @@ const isOneUnit = ({ before, after }: Pair): boolean => isSure(before) && isSure
 /** kW, mm and Mb: the symbols that longer ones start with. */
 const STEM = /^[a-z\u03bc]{2}/u;
 /** 5 kW·h is 5 kWh, 5 mM is 5 mmol/L and 100 Mbps is 100 Mb/s: the first two letters may be all that was read of a unit. */
-const stemOf = (atom: Atom): string | undefined => (isSure(atom) ? STEM.exec(atom.counted ?? "")?.[0] : undefined);
+export const stemOf = (atom: Atom): string | undefined => (isSure(atom) ? STEM.exec(atom.counted ?? "")?.[0] : undefined);
 const isStem = (atom: Atom): boolean => stemOf(atom) !== undefined && stemOf(atom) === atom.counted;
-const isReadUnit = (atom: Atom): boolean => atom.unitless !== true;
+export const isReadUnit = (atom: Atom): boolean => atom.unitless !== true;
 const mayBeOne = ({ before, after }: Pair): boolean =>
   stemOf(before) === stemOf(after) && (isStem(before) || isStem(after)) && !(isReadUnit(before) && isReadUnit(after));
 const isClash = (pair: Pair): boolean => isSure(pair.before) && isSure(pair.after) && !isOneUnit(pair) && !mayBeOne(pair);

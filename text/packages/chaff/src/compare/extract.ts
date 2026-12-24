@@ -63,7 +63,7 @@ const unitWords = (doc: ProseDocument): UnitWords => {
   };
 };
 
-const amountBreaksIn = (input: ExtractInput, isUnit: (text: string) => boolean): readonly AmountBreak[] =>
+const amountBreaksIn = (input: ExtractInput, unitLength: (text: string) => number): readonly AmountBreak[] =>
   amountBreaks({
     root: input.root,
     source: input.doc.source,
@@ -71,7 +71,7 @@ const amountBreaksIn = (input: ExtractInput, isUnit: (text: string) => boolean):
     magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
     approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
     currencyWords: afterDigits(input.doc),
-    isUnit,
+    unitLength,
   });
 
 /** 円 and dollars; the $ stands before its number. */
@@ -90,7 +90,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
     const found = unitOf(word?.[1] ?? "");
     return word === null || found === undefined ? undefined : { name: found.name, end: at + word[0].length - (word[1] ?? "").length + found.length };
   };
-  const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0) !== undefined);
+  const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0)?.end ?? 0);
   const breakEnds = new Map(breaks.map(({ tag }) => [tag.start, tag.end]));
   return numberReader({
     source: input.doc.source,

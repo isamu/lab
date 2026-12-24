@@ -22,6 +22,10 @@ const isOfNext = (text: string): boolean => LABEL.test(text) || BEFORE_NUMBER.te
 const CAPITALS = /^\p{Lu}\p{L}*\s+\p{Lu}/u;
 const LETTER_NEXT = /^\p{L}/u;
 const IDEOGRAPH = /^\p{Script=Han}/u;
+/** 円安 and 人件費 are other words than 円 and 人. */
+const WORD_ON = /^[\p{Script=Han}\p{Script=Katakana}]/u;
+/** The end of the cell or the phrase. In 2<br>人が足りない the 2 may be a rank, and the rest the reason. */
+const PHRASE_END = /^\s*(?:$|[\p{P}|<])/u;
 const PADDING = /[ \t\u3000]/u;
 
 /** A tag with the white space around it on its line. */
@@ -48,8 +52,18 @@ export type BreakInput = {
   readonly approximateMarks: Lexicon;
   /** The currencies an amount goes on with behind its digits: 円, dollars. */
   readonly currencyWords: Lexicon;
-  /** Whether a word list knows the word at the start of a text as a unit (GB, 世帯). */
-  readonly isUnit: (text: string) => boolean;
+  /** How long the unit is that a word list knows at the start of a text (GB, 世帯), or 0. */
+  readonly unitLength: (text: string) => number;
+};
+
+type UnitLengths = Pick<BreakInput, "structure" | "unitLength"> & { readonly currencyLength: (text: string) => number };
+/** How long the unit or the currency at the start of a text is, or 0. One is a number for any unit, and "1" before digits would make another number. */
+const wholeUnitReader = ({ structure, unitLength, currencyLength }: UnitLengths): ((text: string) => number) => {
+  const readLength = (text: string, one: string): number => {
+    const found = structure?.quantities(`${one}${text}`)[0];
+    return found?.start === 0 ? found.end - one.length : 0;
+  };
+  return (text) => Math.max(currencyLength(text), DIGIT.test(text.slice(0, 1)) ? 0 : Math.max(unitLength(text), readLength(text, "1 "), readLength(text, "1")));
 };
 
 /**
@@ -57,7 +71,7 @@ export type BreakInput = {
  * behind digits are two numbers. 2万<br>5千円 may be two entries of a
  * table, so a number behind the tag stays its own.
  */
-export const amountBreaks = ({ root, source, structure, magnitudes, approximateMarks, currencyWords, isUnit }: BreakInput): readonly AmountBreak[] => {
+export const amountBreaks = ({ root, source, structure, magnitudes, approximateMarks, currencyWords, unitLength }: BreakInput): readonly AmountBreak[] => {
   if (root === undefined) return [];
   const lengthOf = (words: Lexicon, flags: string): ((text: string) => number) => {
     const pattern = words.length === 0 ? undefined : new RegExp(`(?:${wordsPattern(words.map((entry) => entry.pattern))})`, flags);
@@ -76,9 +90,7 @@ export const amountBreaks = ({ root, source, structure, magnitudes, approximateM
     return found !== null && (found[1] !== "" || magnitudeLength(after) > 0);
   };
   const isMagnitude = (character: string): boolean => LETTER.test(character) && structure?.number?.(character) !== undefined;
-  // One is a number for any unit, and "1" before it would make another number of digits.
-  const startsUnit = (text: string): boolean =>
-    !DIGIT.test(text.slice(0, 1)) && (isUnit(text) || structure?.quantities(`1 ${text}`)[0]?.start === 0 || structure?.quantities(`1${text}`)[0]?.start === 0);
+  const wholeUnitLength = wholeUnitReader({ structure, unitLength, currencyLength });
   const startsMagnitude = (text: string): boolean => {
     const length = magnitudeLength(text);
     if (length === 0 || CAPITALS.test(text)) return false;
@@ -86,14 +98,19 @@ export const amountBreaks = ({ root, source, structure, magnitudes, approximateM
     // 万年筆: the 年 the structure reader takes for a unit goes on into another word.
     const unitEnd = structure?.quantities(`1${rest}`)[0];
     const isWholeUnit = unitEnd?.start === 0 && !IDEOGRAPH.test(rest.slice(unitEnd.end - 1));
-    return !LETTER_NEXT.test(rest) || startsCurrency(rest) || isUnit(rest) || isWholeUnit;
+    return !LETTER_NEXT.test(rest) || startsCurrency(rest) || unitLength(rest) > 0 || isWholeUnit;
   };
-  const continues = (text: string): boolean => startsMagnitude(text) || (!isOfNext(text) && (startsCurrency(text) || startsUnit(text)));
+  const startsUnit = (text: string, isAmount: boolean): boolean => {
+    const length = wholeUnitLength(text);
+    const rest = text.slice(length);
+    return length > 0 && !isOfNext(text) && (isAmount ? !WORD_ON.test(rest) : PHRASE_END.test(rest));
+  };
   // 千円 is an amount by itself; 万円 is not.
   const startsNumber = (text: string): boolean => {
     const first = text.slice(0, 1);
     return DIGIT.test(first) || (LETTER.test(first) && (structure?.number?.(first) ?? MYRIAD) < MYRIAD);
   };
+  const isAmount = (before: string): boolean => (isMagnitude(before.slice(-1)) && DIGIT.test(before)) || scaled?.test(before) === true;
   const isInside = (tag: Span): boolean => {
     if (!BREAK_TAG.test(source.slice(tag.start, tag.end))) return false;
     // The tag before this one may stand in the same amount: 2<br>million<br>euros.
@@ -104,9 +121,8 @@ export const amountBreaks = ({ root, source, structure, magnitudes, approximateM
       .trimEnd();
     const after = source.slice(tag.end, tag.end + REACH).trimStart();
     if (startsNumber(after) || isOpenPair(source.slice(Math.max(0, tag.start - REACH_PAIR), tag.start), after)) return false;
-    if (DIGIT.test(before.slice(-1))) return continues(after);
-    const isAmount = isMagnitude(before.slice(-1)) && DIGIT.test(before);
-    return (isAmount || scaled?.test(before) === true) && continues(after);
+    if (startsMagnitude(after)) return DIGIT.test(before.slice(-1)) || isAmount(before);
+    return (DIGIT.test(before.slice(-1)) || isAmount(before)) && startsUnit(after, isAmount(before));
   };
   return spansOfType(root, "html")
     .filter(isInside)

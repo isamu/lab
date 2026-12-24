@@ -357,7 +357,7 @@ describe("the same amount or range in the spellings a rewrite may choose", () =>
     [ja, ["12000 円", "13000 円"], ["費用は1万2、3千円です。", "費用は１万２、３千円です。", "費用は1万2千円〜1万3千円です。"]],
     [ja, ["25000 円"], ["費用は2万5千 <br> 円です。", "費用は2万5千<br>円です。", "| 費用 |\n| --- |\n| 25,000<br />円 |"]],
     [en, ["2000000 dollars"], ["We paid 2<br>million dollars.", "We paid 2 million<br>dollars."]],
-    [ja, ["25000 人"], ["対象は2万5千<br>人です。", "対象は25,000<br>人です。"]],
+    [ja, ["25000 人"], ["対象は2万5千<br>人です。", "対象は25,000<br>人"]],
     [ja, ["2 ", "3 "], ["容量は2、3GBです。", "容量は2〜3GBです。"]],
     [ja, ["25000 "], ["対象は2万5千世帯です。", "対象は2万 5000世帯です。", "対象は25,000世帯です。"]],
     [ja, ["120000000 円"], ["費用は1億2000万円です。", "費用は1億2000 万円です。", "費用は1億2 千万円です。", "費用は1億\n2000万円です。"]],
@@ -556,6 +556,8 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "参加者は、十二、三人です。", "参加者は、十四、五人です。"],
     [en, "The dose is 5 mg/day.", "The dose is 5 kg/day."],
     [en, "Take 5 mg a day.", "Take 5 kg a day."],
+    [en, "We registered 5 children.", "We registered 5 teams."],
+    [ja, "|数|\n|---|\n|25,000<br>人|", "|数|\n|---|\n|25,000<br>円|"],
     [ja, "消費電力は5キロワットです。", "消費電力は5キロワット時です。"],
     [en, "Delay: 5 hours. Timeout: 5 min.", "Delay: 5 days. Timeout: 5 hr."],
     [ja, "充電は5時間。稼働は5min。", "充電は5hr。稼働は5日。"],
@@ -733,6 +735,14 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "午前：十一、二人\n午後：十二、三人", "|時間帯|参加人数|\n|---|---|\n|午前|十一、二人|\n|午後|十二、三人|"],
     [ja, "五、手袋を着用すること。\n十二、三人一組で作業すること。", "五、手袋を着用すること。\n十二、作業は三人一組で行うこと。"],
     [en, "We used 5 kWh.", "We used 5 kilowatt-hours (kWh)."],
+    [en, "We registered 5 children's teams.", "We registered 5 teams of children."],
+    [en, "We registered 5 students’ families.", "We registered 5 families of students."],
+    [ja, "|順位・要因|\n|---|\n|2<br>円安の影響|", "|順位・要因|\n|---|\n|2位<br>円安の影響|"],
+    [ja, "|順位・要因|\n|---|\n|2<br>人手不足|", "|順位・要因|\n|---|\n|2位<br>人手不足|"],
+    [ja, "|順位・要因|\n|---|\n|2<br>人件費の上昇|", "|順位・要因|\n|---|\n|2位<br>人件費の上昇|"],
+    [ja, "|順位・要因|\n|---|\n|2<br>人が足りない|", "|順位・要因|\n|---|\n|2位<br>人が足りない|"],
+    [ja, "対象は25,000<br>人以上です。", "対象は25,000人以上です。"],
+    [en, "|Rank|\n|---|\n|2<br>Seats are scarce|", "|Rank|\n|---|\n|No. 2: Seats are scarce|"],
     [en, "The battery stores 5 kWh.", "The battery stores 5 kilowatt hours (kWh)."],
     [ja, "試験範囲は第二、三章です。", "試験範囲は第二〜三章です。"],
     [ja, "第2、3週に実施。", "第2〜3週に実施。"],
@@ -845,6 +855,9 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     assert.equal(isStated("容量は5kWh。上限も5kWh。", "容量は5kW·h。"), true);
     assert.equal(isStated("容量は5kWh。上限も5kWh。", "容量は5キロワットアワー。"), true);
     assert.equal(isStated("電力は5キロワットです。", "電力は5キロワット時です。"), false);
+    const [rated, changed] = ["定格は5kWです。最大は5キロワットです。", "定格は5kWです。最大は5キロワット時です。"];
+    assert.equal(isStated(rated, changed), false);
+    assert.equal(isStated(changed, rated), false);
     assert.equal(isStated("容量は5kW·h。上限も5kW·h。", "容量は5kWh。"), true);
     assert.equal(isStated("|量|\n|---|\n|5mmol|\n|5mmol|", "|量|\n|---|\n|5mmHg|"), false);
   });
