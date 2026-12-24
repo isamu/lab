@@ -1,0 +1,19 @@
+# 金額の後ろに書く通貨の名前で、currency-notation に無いもの。chaff compare は、片方の通貨だけ単位として読めたときに、
+# 別の通貨の同じ額（2万5千円、2万5千香港ドル）を同じ金額にしない。group は通貨。
+id: currency-word
+language: ja
+entries:
+  - { pattern: 香港ドル, group: HKD }
+  - { pattern: 台湾ドル, group: TWD }
+  - { pattern: 豪ドル, group: AUD }
+  - { pattern: カナダドル, group: CAD }
+  - { pattern: シンガポールドル, group: SGD }
+  - { pattern: スイスフラン, group: CHF }
+  - { pattern: フラン, group: CHF }
+  - { pattern: ウォン, group: KRW }
+  - { pattern: 人民元, group: CNY }
+  - { pattern: 元, group: CNY }
+  - { pattern: ルピー, group: INR }
+  - { pattern: インドルピー, group: INR }
+  - { pattern: ペソ, group: MXN }
+  - { pattern: バーツ, group: THB }

@@ -8,6 +8,8 @@ export type Scale = { readonly power: number; readonly length: number };
 export type ScaleReader = {
   /** 3 million, a 3-million deal, 2百万. beforeUnit: the unit that stands before the digits, if one does ($). */
   readonly at: (text: string, end: number, digits: string, beforeUnit: string | undefined) => Scale | undefined;
+  /** The bn of 2bn, whatever stands beside it: a magnitude only if a currency turns up at the other end of the range. */
+  readonly letterAt: (text: string, end: number) => Scale | undefined;
 };
 
 /** 百万: the longest run of number characters a language's own reader is asked for after the digits. */
@@ -54,13 +56,15 @@ export type ScaleWords = {
   readonly continuations: Lexicon;
   /** The dollars of 2bn dollars, the $ of $2bn. position is the side of the number it stands on, group the currency. */
   readonly currencies: Lexicon;
+  /** Names of currencies the structure reader does not read (US dollars, 香港ドル). */
+  readonly currencyWords: Lexicon;
 };
 
 export const scaleReader = (words: ScaleWords, structure: StructurePatterns | undefined, opensWord: OpensWord): ScaleReader => {
   const { magnitudes, letters } = words;
   const word =
     magnitudes.length === 0 ? undefined : new RegExp(`(?:[ \\t\\u3000]|${HYPHEN})?(${wordsPattern(magnitudes.map((entry) => entry.pattern))})`, "iuy");
-  const currencyNames = words.currencies.filter((entry) => entry.position === "after").map((entry) => entry.pattern);
+  const currencyNames = [...words.currencies.filter((entry) => entry.position === "after"), ...words.currencyWords].map((entry) => entry.pattern);
   const currency = currencyNames.length === 0 ? undefined : new RegExp(`${GAP}(?:${wordsPattern(currencyNames)})`, "uy");
   const isCurrencyAt = (text: string, at: number): boolean => currency !== undefined && matchAt(currency, text, at) !== null;
   const letterAt = (text: string, end: number): Scale | undefined => {
@@ -82,6 +86,7 @@ export const scaleReader = (words: ScaleWords, structure: StructurePatterns | un
     return isMoney ? letter : undefined;
   };
   return {
+    letterAt,
     at: (text, end, digits, beforeUnit) => {
       const own = placedScale(structure, opensWord, text, end, digits) ?? lettersAt(text, end, beforeUnit);
       const found = own === undefined && word !== undefined ? matchAt(word, text, end) : null;

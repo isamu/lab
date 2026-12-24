@@ -1,37 +1,59 @@
 import type { StructurePatterns } from "../plugin.ts";
 import { matchAt } from "./number-pattern.ts";
 
-/** Digits and words of magnitude written on without a gap: 2万5千, 3億1143万. It ends in the text at end. */
+/** Digits and words of magnitude that make one number: 2万5千, 3億1143万, 1億2000 万. It ends in the text at end. */
 export type NumberRun = { readonly value: number; readonly end: number };
 
-const DIGITS = "[0-9０-９][0-9０-９,，]*";
-/** A run this long is no amount; the limit keeps each number's reading short. */
-const MOST_PARTS = 8;
-const RUN = new RegExp(`${DIGITS}(?:\\p{Lo}{1,2}${DIGITS}){1,${String(MOST_PARTS)}}\\p{Lo}{0,2}`, "uy");
-const LAST_LETTER = /\p{Lo}$/u;
-/** 1万2、3千円 is twelve or thirteen thousand: the 2 is not the end of a number. */
-const NEXT_FIGURE = /[、，][0-9０-９]/uy;
+export type RunInput = {
+  readonly text: string;
+  readonly structure: StructurePatterns | undefined;
+  /** Whether what would be a word of magnitude starts a longer word (千葉). */
+  readonly opensWord: (start: number, end: number) => boolean;
+  /** The 、 of 2、3分. 1万2、3千円 is twelve or thirteen thousand, so its 2 ends no number. */
+  readonly nextFigure: RegExp | undefined;
+};
 
-/** The longest run that starts at a number and that the language reads as one. opensWord: whether what ends it starts a longer word (千葉). */
-export const numberRunAt = (
-  text: string,
-  start: number,
-  structure: StructurePatterns | undefined,
-  opensWord: (start: number, end: number) => boolean,
-): NumberRun | undefined => {
-  const written = matchAt(RUN, text, start)?.[0];
-  if (written === undefined || structure?.number === undefined) return undefined;
-  const lengths = Array.from(written, (_, index) => written.length - index);
-  const end = lengths
-    .map((length) => start + length)
-    .find(
-      (at) =>
-        !/[,，]$/u.test(text.slice(start, at)) && /\p{Lo}[^\p{Lo}]/u.test(text.slice(start, at)) && structure.number?.(text.slice(start, at)) !== undefined,
-    );
-  if (end === undefined || matchAt(NEXT_FIGURE, text, end) !== null) return undefined;
-  if (LAST_LETTER.test(text.slice(start, end)) && opensWord(end - 1, end)) return undefined;
-  // 2万5 of 2万5.5: the number goes on.
-  if (/^[.．]?[0-9０-９]/u.test(text.slice(end))) return undefined;
-  const value = structure.number(text.slice(start, end));
-  return value === undefined || !Number.isSafeInteger(value) ? undefined : { value, end };
+/** The digits of one part of a run. A line may wrap before them, and before the letters. */
+const DIGITS = /([ \t\u3000]?)([0-9０-９]{1,3}(?:[,，][0-9０-９]{3})+|[0-9０-９]{1,16})(?![0-9０-９])/uy;
+/** The letters after them, which may be a magnitude, a unit or both. */
+const LETTERS = /([ \t\u3000]?)(\p{Lo}{1,2})/uy;
+/** 兆, 億, 万 and the rest, each with 千, 百, 十 and the rest. */
+const MOST_PARTS = 16;
+const DECIMAL = /[.．][0-9０-９]/uy;
+
+type Read = { readonly digits: string; readonly gap: string; readonly letters: string; readonly lettersAt: number; readonly isApart: boolean };
+
+const partAt = (text: string, at: number): Read | undefined => {
+  const found = matchAt(DIGITS, text, at);
+  if (found === null) return undefined;
+  const [whole, before = "", digits = ""] = found;
+  const [, gap = "", letters = ""] = matchAt(LETTERS, text, at + whole.length) ?? [];
+  return { digits, gap, letters, lettersAt: at + whole.length + gap.length, isApart: before !== "" };
+};
+
+/** The longest run that starts at a number and that the language reads as one, or undefined for a number of one part. */
+export const numberRunAt = (input: RunInput, start: number): NumberRun | undefined => {
+  const { text, structure, opensWord, nextFigure } = input;
+  const number = structure?.number;
+  if (number === undefined) return undefined;
+  const isEnd = (at: number): boolean => matchAt(DECIMAL, text, at) === null && (nextFigure === undefined || matchAt(nextFigure, text, at) === null);
+  const readFrom = (at: number, before: string, parts: number): NumberRun | undefined => {
+    const part = parts < MOST_PARTS ? partAt(text, at) : undefined;
+    if (part === undefined) return undefined;
+    const next = part.lettersAt + part.letters.length;
+    const isLetters = part.letters !== "" && !opensWord(part.lettersAt, next);
+    const longer = isLetters ? readFrom(next, `${before}${part.digits}${part.letters}`, parts + 1) : undefined;
+    if (longer !== undefined || parts === 0) return longer;
+    const endings = [part.letters, part.letters.slice(0, 1), ""].map((letters) => ({ letters, end: part.lettersAt + letters.length }));
+    const ending = endings.find(({ letters, end }) => {
+      // 「2万 5月」: digits behind a space go on the number only with a magnitude of their own.
+      const isPart = letters === "" ? !part.isApart : !opensWord(part.lettersAt, end);
+      return isPart && number(`${before}${part.digits}${letters}`) !== undefined;
+    });
+    if (ending === undefined) return undefined;
+    const end = ending.letters === "" ? part.lettersAt - part.gap.length : ending.end;
+    const value = number(`${before}${part.digits}${ending.letters}`);
+    return value === undefined || !Number.isSafeInteger(value) || !isEnd(end) ? undefined : { value, end };
+  };
+  return readFrom(start, "", 0);
 };

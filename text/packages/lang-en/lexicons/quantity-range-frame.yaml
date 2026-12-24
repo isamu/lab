@@ -4,3 +4,4 @@ id: quantity-range-frame
 language: en
 entries:
   - pattern: between … and
+  - pattern: between … &

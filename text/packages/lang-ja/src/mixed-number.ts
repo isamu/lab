@@ -23,7 +23,7 @@ const MIXED = new RegExp(`^(?=\\d+[^\\d])${GROUPS}$`, "u");
  * 「２ 十年間」のように番号と数量が並ぶ文でも読めてしまうので、数の範囲が決まっている所からだけ呼ぶ。
  */
 export const parseMixedNumber = (text: string): number | undefined => {
-  const parts = MIXED.exec(toHalfWidth(text).replace(/,/gu, ""))?.slice(1);
+  const parts = MIXED.exec(toHalfWidth(text).replace(/[,，]/gu, ""))?.slice(1);
   if (parts === undefined) return undefined;
   const weights = MYRIADS.flatMap(([, myriad]) => PLACES.map(([, place]) => myriad * place));
   return weights.reduce((total, weight, index) => total + Number(parts[index] ?? 0) * weight, 0);

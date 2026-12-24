@@ -14,6 +14,10 @@ export type SpelledInput = {
   readonly approximateMarks: string;
   /** Whether a word starts here, so that the 一 of 唯一 is none. */
   readonly startsWord: (at: number) => boolean;
+  /** Whether the number that starts here has a label before it (図二) or is one of a list (二、三、四日). */
+  readonly isLabelled: (at: number) => boolean;
+  /** Whether the number that starts here numbers an item. */
+  readonly isItem: (at: number, value: number) => boolean;
 };
 
 /** 二十五〜: the longest number in words looked for before a mark. */
@@ -28,23 +32,37 @@ const markBefore = ({ text, closing, rangeMarks, approximateMarks }: SpelledInpu
   const before = text.slice(from, closing.start);
   const range = new RegExp(`${GAP}(?:${rangeMarks})${GAP}$`, "u").exec(before);
   if (range !== null) return { start: from + range.index, isRange: true };
-  const approximate = approximateMarks === "" ? null : new RegExp(`(?:${approximateMarks})$`, "u").exec(before);
+  const approximate = approximateMarks === "" ? null : new RegExp(`(?:${approximateMarks})${GAP}$`, "u").exec(before);
   return approximate === null ? undefined : { start: from + approximate.index, isRange: false };
 };
 
-/** 二〜三万円 writes 万 once for both. */
-const sharedPower = (input: SpelledInput, value: number): number => {
-  const leading = input.number(input.text.charAt(input.closing.start));
-  const isShared = leading !== undefined && value < leading;
-  return isShared ? (powerBetween(input.closing.value, leading) ?? 0) : 0;
+/** The number in words that starts at the closing quantity, as far as the language reads it. */
+const closingWords = ({ text, closing, number }: SpelledInput): string => {
+  const lengths = Array.from({ length: REACH }, (_, index) => REACH - index);
+  const length = lengths.find(
+    (size) => /^\p{Lo}+$/u.test(text.slice(closing.start, closing.start + size)) && number(text.slice(closing.start, closing.start + size)) === closing.value,
+  );
+  return length === undefined ? "" : text.slice(closing.start, closing.start + length);
 };
 
-/** 二、三分 names two numbers in a row. At the start of a line 「一、」 numbers an item. */
+/** 二〜三万円 and 二十〜三十万円 write 万 once for both: the magnitude is what follows the least that is more than the opening. */
+const sharedPower = (input: SpelledInput, value: number): number => {
+  const words = closingWords(input);
+  const powers = Array.from(words.slice(1), (_, index) => {
+    const coefficient = input.number(words.slice(0, index + 1));
+    return coefficient === undefined || value >= coefficient ? undefined : powerBetween(input.closing.value, coefficient);
+  });
+  return powers.find((power) => power !== undefined) ?? 0;
+};
+
+/**
+ * 二、三分 names two numbers in a row. The 二 of 十二、三人 is the end of twelve, of 図二、 a label, of 「二、」 behind an
+ * item 「一、」 an item, and 二、三、四日 is a list.
+ */
 const isApproximate = (input: SpelledInput, start: number, value: number): boolean => {
   const before = input.text.charAt(start - 1);
-  const isOpen = before !== "" && before !== "\n";
-  // The 二 of 十二、三人 is the end of twelve.
-  return isOpen && input.number(before) === undefined && input.number(input.text.charAt(input.closing.start)) === value + 1;
+  const isOpen = input.number(before) === undefined && !input.isLabelled(start) && !input.isItem(start, value);
+  return isOpen && input.number(input.text.charAt(input.closing.start)) === value + 1;
 };
 
 export const spelledOpening = (input: SpelledInput): SpelledOpening | undefined => {

@@ -55,7 +55,7 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberRead
     if (coversOffset(taken, match.index + digitOffset(match[0]))) return [];
     const reading = read(match.index, match[0]);
     if (reading === undefined) return [];
-    const { value, unit, bareValue, end, opensRange } = reading;
+    const { value, unit, bareValue, end, opensRange, currency } = reading;
     const atom = {
       kind: "number",
       text: input.source.slice(match.index, end),
@@ -63,6 +63,7 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberRead
       key: `${value} ${unit ?? ""}`,
       value,
       bareValue,
+      ...(currency === undefined ? {} : { currency }),
     } as const;
     if (unit === undefined) return [{ ...atom, unitless: true }];
     return [opensRange === true ? { ...atom, opensRange } : atom];
@@ -72,7 +73,7 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberRead
 export const spelledNumbers = (input: TextInput, taken: SpanIndex, spelled: NumberReader["spelled"]): Atom[] =>
   spelled
     .filter((reading) => !overlapsAny(taken, reading))
-    .map(({ value, unit, bareValue, start, end }) => ({
+    .map(({ value, unit, bareValue, start, end, currency }) => ({
       kind: "number",
       key: `${value} ${unit ?? ""}`,
       text: input.source.slice(start, end),
@@ -80,6 +81,7 @@ export const spelledNumbers = (input: TextInput, taken: SpanIndex, spelled: Numb
       value,
       bareValue,
       opensRange: true,
+      ...(currency === undefined ? {} : { currency }),
     }));
 
 /** A paragraph break: a quotation does not run over one, and reading paragraph by paragraph keeps each read short. */

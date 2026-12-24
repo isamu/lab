@@ -18,6 +18,8 @@ export type Atom = {
   readonly unitless?: boolean;
   /** For a number with the unit of the range it opens (the 2 of 2〜3分): its unit was read, so no bare number is another form of it. */
   readonly opensRange?: boolean;
+  /** For a number: the currency it counts, or the one named after it where its unit was not read (USD for "US dollars"). */
+  readonly currency?: string;
   /** For a number: its value alone, without the unit. */
   readonly value?: string;
   /** For a number: the value of what the first reader took, without the magnitude it left out: the 2 of $2 million. */
