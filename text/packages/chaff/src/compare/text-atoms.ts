@@ -55,7 +55,7 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberRead
     if (coversOffset(taken, match.index + digitOffset(match[0]))) return [];
     const reading = read(match.index, match[0]);
     if (reading === undefined) return [];
-    const { value, unit, bareValue, end, isPutTogether, nextWord, currency } = reading;
+    const { value, unit, bareValue, end, isPutTogether, nextWord, currency, counted } = reading;
     const atom = {
       kind: "number",
       text: input.source.slice(match.index, end),
@@ -64,6 +64,7 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberRead
       value,
       bareValue,
       ...(currency === undefined ? {} : { currency }),
+      ...(counted === undefined ? {} : { counted }),
     } as const;
     const together = isPutTogether === true ? { isPutTogether } : {};
     return [{ ...atom, ...together, ...(unit === undefined ? { unitless: true, nextWord: nextWord ?? "" } : {}) }];

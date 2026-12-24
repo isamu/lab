@@ -1,0 +1,8 @@
+# すぐ後ろの数が量ではなく番号だと言う語（受付番号12）。chaff compare が、番号を「12、3人」のような概数の始まりと読まないために使う。
+id: number-name
+language: ja
+entries:
+  - { pattern: 番号, position: before }
+  - { pattern: ナンバー, position: before }
+  - { pattern: "No.", position: before }
+  - { pattern: №, position: before }

@@ -15,11 +15,22 @@ export type SharedLead = {
 type NumberOf = (text: string) => number | undefined;
 
 const LAST_DIGIT = 9;
+const MYRIAD = 10_000;
 const plain = (text: string): string => text.normalize("NFKC");
+
+/** 三, 三千 and 3万, not 30 or 3.5: one digit, and the magnitudes behind it. */
+const ONE_COEFFICIENT = /^[\p{Lo}0-9０-９][^0-9０-９.,．，]*$/u;
+
+/** 百二、三十 goes down from 百 to 十. 十二、三十 does not go down from 十, so its 三十 is a number of its own. */
+const goesDown = (lead: string, magnitude: string, number: NumberOf): boolean => {
+  const [last, next] = [number(plain(lead.slice(-1))) ?? 0, number(plain(magnitude.slice(0, 1)))];
+  return next === undefined || last <= LAST_DIGIT || next < last || (next >= MYRIAD && last < MYRIAD);
+};
 
 /** What both numbers are in full, or undefined where the parts make no two numbers in a row. */
 export const sharedValues = ({ lead, last, closing }: SharedLead, number: NumberOf): { readonly opening: number; readonly closing: number } | undefined => {
   const [first, second] = [number(plain(last)), number(plain(closing.slice(0, 1)))];
+  if (!ONE_COEFFICIENT.test(closing) || !goesDown(lead, closing.slice(1), number)) return undefined;
   if (first === undefined || first < 1 || second !== first + 1 || second > LAST_DIGIT) return undefined;
   const [from, to] = [number(plain(`${lead}${last}${closing.slice(1)}`)), number(plain(`${lead}${closing}`))];
   const alone = number(plain(closing));

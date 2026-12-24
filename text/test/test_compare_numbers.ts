@@ -20,6 +20,12 @@ const factsOf = (adapter: LanguageAdapter, source: string): Extraction => {
 const isSame = (adapter: LanguageAdapter, one: string, other: string): boolean =>
   outcomeOf({ path: "a.md", extraction: factsOf(adapter, one) }, { path: "b.md", extraction: factsOf(adapter, other) }).ok;
 
+/** Asks only the numbers: kB is read as a name as well. */
+const hasSameNumbers = (adapter: LanguageAdapter, one: string, other: string): boolean =>
+  outcomeOf({ path: "a.md", extraction: factsOf(adapter, one) }, { path: "b.md", extraction: factsOf(adapter, other) }).dropped.every(
+    (atom) => atom.kind !== "number",
+  );
+
 const numbersOf = (adapter: LanguageAdapter, source: string): string[] =>
   factsOf(adapter, source).atoms.flatMap((atom) => (atom.kind === "number" ? [`${atom.key}|${atom.text}`] : []));
 
@@ -479,5 +485,80 @@ describe("an amount put together, whose unit is changed", () => {
 
   it("reads past one mark of excess only", () => {
     assert.deepEqual(numbersOf(ja, `参加者は2${"余".repeat(12_000)}名です。`), ["2 |2"]);
+  });
+});
+
+describe("two numbers in a row that share no digits, units in words, and breaks between items", () => {
+  const TABLE = "|項目|金額（円）|\n|---|---|\n|大人<br>子供|";
+  const changed: readonly Pair[] = [
+    [ja, "参加人数は12、30人です。", "参加人数は120〜130人です。"],
+    [ja, "料金は12、300円。", "料金は1200円と1300円。"],
+    [ja, "料金は12、3.5万円。", "料金は12.5万円と13.5万円。"],
+    [ja, "毎月12、3日が休みです。", "毎月12日と13日が休みです。"],
+    [ja, `${TABLE}2万<br>5000|`, `${TABLE}25000|`],
+    [ja, "準備が整い次第2千世帯に配布します。", "準備が整い次第2世帯に配布します。"],
+    [ja, "容量は2、3GBです。", "容量は2MBと3GBです。"],
+    [ja, "容量は5GBと5ギガバイトです。", "容量は5MBと5メガバイトです。"],
+    [en, "The limits are 5 kg and 5 hours.", "The limits are 5 mg and 5 minutes."],
+    [en, "The limits are 5 kg and 5 hours.", "The limits are 5 mg and 5 days."],
+    [en, "The trip takes 5 min.", "The trip takes 5 hr."],
+    [en, "It covers 5 guests.", "It covers 5 households."],
+    [en, "The dose is 5 mg.", "The dose is 5 kg."],
+  ];
+  changed.forEach(([adapter, before, after]) => {
+    it(`${before} / ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [false, false]));
+  });
+
+  const kept: readonly Pair[] = [
+    [ja, "参加人数は12、30人です。", "参加人数は12人と30人です。"],
+    [ja, "定員は十二、三十人です。", "定員は三十人です。"],
+    [ja, "受付番号12、3人で参加。", "受付番号12。3人で参加。"],
+    [ja, "11、概要\n12、3人で作業する。", "11、概要\n12. 3人で作業する。"],
+    [ja, "十一、概要\n十二、三人で作業する。", "十一、概要\n十二. 三人で作業する。"],
+    [ja, "新宿区西新宿2-8-12、3階です。", "新宿区西新宿2-8-12の3階です。"],
+    [ja, "休館日は毎月12、3日です。", "休館日は毎月12日と3日です。"],
+    [ja, "会場は12、3階。", "会場は12階と3階。"],
+    [ja, "来場は十二、三万人です。", "来場は12万〜13万人です。"],
+    [ja, "準備が整い次第2千世帯に配布します。", "準備が整い次第2000世帯に配布します。"],
+    [ja, "長さは5kmです。", "長さは5キロです。"],
+    [ja, "遅延は5msです。", "遅延は5ミリ秒です。"],
+    [en, "hours: 2<br>minutes: 30", "2 hours and 30 minutes"],
+    [en, "The distances are 5 km and 5 centimeters.", "The distances are 5 kilometers and 5 cm."],
+    [en, "The doses are 5 mg and 5 micrograms.", "The doses are 5 milligrams and 5 µg."],
+    [en, "It is 5 kb long.", "It is 5 kbp long."],
+  ];
+  kept.forEach(([adapter, before, after]) => {
+    it(`${before} = ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [true, true]));
+  });
+
+  it("takes every unit in words for its symbol, and for no other", () => {
+    const wrong = [ja, en].flatMap((adapter) => {
+      const units = adapter.lexicons["unit-name"] ?? [];
+      const clipped = (adapter.lexicons["unit-prefix"] ?? []).map((entry) => entry.pattern);
+      assert.notEqual(units.length, 0);
+      const say = (unit: string): string => (adapter === ja ? `値は5${unit}です。` : `The value is 5 ${unit}.`);
+      const pairs = (one: string, other: string): boolean => hasSameNumbers(adapter, say(one), say(other));
+      return units.flatMap(({ pattern, group = "" }) => {
+        const other = group === "mg" ? "km" : "mg";
+        // Of ナノメートル the structure reader takes ナノ, which says nothing of what it counts.
+        const isClipped = clipped.some((prefix) => pattern.startsWith(prefix));
+        return pairs(pattern, group) && (isClipped || !pairs(pattern, other)) ? [] : [pattern];
+      });
+    });
+    assert.deepEqual(wrong, []);
+  });
+
+  it("shows a unit it only knows from a word list, where nothing stands between", () => {
+    assert.deepEqual(numbersOf(ja, "容量は25000MBです。"), ["25000 |25000MB"]);
+    assert.deepEqual(numbersOf(ja, "対象は5世帯です。"), ["5 |5世帯"]);
+    assert.deepEqual(numbersOf(en, "The dose is **5** mg."), ["5 |5"]);
+  });
+
+  it("counts a number stated with another unit as not stated", () => {
+    const isStated = (one: string, other: string): boolean =>
+      outcomeOf({ path: "a.md", extraction: factsOf(ja, one) }, { path: "b.md", extraction: factsOf(ja, other) }, undefined, "distinct").ok;
+    assert.equal(isStated("容量は25000MBです。", "容量は25000GBです。"), false);
+    assert.equal(isStated("容量は25000MBです。上限も25000MBです。", "容量は25000MBです。"), true);
+    assert.equal(isStated("容量は25000MBです。上限も25000MBです。", "容量は25000です。"), true);
   });
 });

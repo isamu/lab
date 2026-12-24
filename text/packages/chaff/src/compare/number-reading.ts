@@ -26,6 +26,8 @@ export type NumberReading = {
   readonly isPutTogether?: boolean;
   /** The word that stands where a unit would, when none was read. */
   readonly nextWord?: string;
+  /** What that word counts, where a word list knows it. */
+  readonly counted?: string;
   /** The currency of its unit, or the one named after it where the unit was not read. */
   readonly currency?: string | undefined;
 };
@@ -54,6 +56,8 @@ export type NumberWords = ScaleWords & {
   readonly excessMarks: Lexicon;
   /** 月 and 時: a number before them is a place on the calendar or the clock. */
   readonly calendarUnits: Lexicon;
+  /** 日 and 階 too: 12、3階 is floors 12 and 3 more often than 12 or 13. */
+  readonly positionUnits: Lexicon;
   /** 第: the number behind it is one in a row, not an amount. */
   readonly ordinalPrefixes: Lexicon;
   /** min, short for minutes: group is the unit. */
@@ -71,7 +75,7 @@ export type NumberInput = {
   /** Where the word that starts at an offset of the source ends, as the tagger splits the text. */
   readonly wordEnds: ReadonlyMap<number, number>;
   /** What the word at a place of the reading text counts, where a word list knows it (世帯, GB). */
-  readonly countedUnitAt: (text: string, at: number) => string | undefined;
+  readonly countedUnitAt: (text: string, at: number) => { readonly name: string; readonly end: number } | undefined;
   readonly words: NumberWords;
 };
 
@@ -87,7 +91,7 @@ const NEXT_LETTERS = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
 const DIGIT = /[0-9０-９]/u;
 const MYRIAD = 10_000;
 const ordinalBefore = (prefixes: Lexicon): RegExp | undefined =>
-  prefixes.length === 0 ? undefined : new RegExp(`(?:${wordsPattern(prefixes.map((entry) => entry.pattern))})${GAP}[0-9０-９]+${GAP}$`, "u");
+  prefixes.length === 0 ? undefined : new RegExp(`(?:${wordsPattern(prefixes.map((entry) => entry.pattern))})(?=${GAP}[0-9０-９]+${GAP}$)`, "u");
 /** A unit no paragraph number has after it: minutes, $. 「２ 次に」 is a full-width number and a word. */
 const PLAIN_UNIT = /^(?:[A-Za-z]|\p{Sc})/u;
 /** Whether the source has the same characters in the same places from one place of the reading text to another. */
@@ -286,15 +290,38 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
   return figures;
 };
 
+/**
+ * 第2千葉ビル: a number in a row takes no hundreds or thousands, whatever the tagger makes of the letters. The 第 of 次第 is
+ * no word of its own.
+ */
+const ordinalReader = (input: NumberInput): ((start: number, end: number) => boolean) => {
+  const { text, sourceOf } = input.reading;
+  const ordinal = ordinalBefore(input.words.ordinalPrefixes);
+  return (start, end) => {
+    const from = Math.max(0, start - REACH_AFTER);
+    const prefix = ordinal?.exec(text.slice(from, start)) ?? undefined;
+    const isWord = prefix !== undefined && input.wordEnds.has(sourceOf(from + prefix.index));
+    return isWord && (input.structure?.number?.(text.slice(start, end)) ?? 0) < MYRIAD;
+  };
+};
+
+/** The unit a word list knows behind a figure whose unit was not read. end: where it ends, if written right behind the figure. */
+const unitBehind = (input: NumberInput, figure: Figure): { readonly name: string; readonly end: number | undefined } | undefined => {
+  if (figure.unit !== undefined) return undefined;
+  const end = endOf(figure);
+  const found = input.countedUnitAt(input.reading.text, figure.unitAt ?? end);
+  if (found === undefined) return undefined;
+  const { sourceOf } = input.reading;
+  const isBehind = figure.unitAt === undefined && sourceOf(end) === sourceOf(end - 1) + 1;
+  return { name: found.name, end: isBehind && isIntact(input, end, found.end) ? found.end : undefined };
+};
+
 /** Reads what each number counts, and how many: its unit, its magnitude, and what the other end of a range says of both. */
 export const numberReader = (input: NumberInput): NumberReader => {
   const { text, at, sourceOf } = input.reading;
   // 2百名: the structure reader took 百名 for a quantity, so 百 is a number although 百名 is one word.
   const isCounted = (start: number): boolean => DIGIT.test(text.charAt(start - 1)) && input.quantities.has(sourceOf(start));
-  const ordinal = ordinalBefore(input.words.ordinalPrefixes);
-  // 第2千葉ビル: a number in a row takes no hundreds or thousands, whatever the tagger makes of the letters.
-  const isOrdinal = (start: number, end: number): boolean =>
-    ordinal?.test(text.slice(Math.max(0, start - REACH_AFTER), start)) === true && (input.structure?.number?.(text.slice(start, end)) ?? 0) < MYRIAD;
+  const isOrdinal = ordinalReader(input);
   const opensWord = (start: number, end: number): boolean =>
     isOrdinal(start, end) || (!isCounted(start) && (input.wordEnds.get(sourceOf(start)) ?? 0) > sourceOf(end - 1) + 1);
   const figures = figuresOf({ input, scales: scaleReader(input.words, input.structure, opensWord), opensWord, withCurrency: currencyReader(input) });
@@ -308,16 +335,20 @@ export const numberReader = (input: NumberInput): NumberReader => {
     const word = matchAt(NEXT_LETTERS, text, offset)?.[1] ?? "";
     return abbreviated.get(word) ?? word;
   };
-  const readingOf = (figure: Figure): NumberReading => ({
-    value: valueOf(figure),
-    unit: figure.unit,
-    bareValue: figure.bareValue,
-    start: sourceOf(figure.start),
-    end: endInSource(figure.shownEnd ?? endOf(figure)),
-    ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
-    ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
-    currency: figure.currency,
-  });
+  const readingOf = (figure: Figure): NumberReading => {
+    const counted = unitBehind(input, figure);
+    return {
+      value: valueOf(figure),
+      unit: figure.unit,
+      bareValue: figure.bareValue,
+      start: sourceOf(figure.start),
+      end: endInSource(counted?.end ?? figure.shownEnd ?? endOf(figure)),
+      ...(counted === undefined ? {} : { counted: counted.name }),
+      ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
+      ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
+      currency: figure.currency,
+    };
+  };
   const spelled = spelledOpenings(input);
   const closings = new Map(spelled.flatMap(({ closing }) => (closing === undefined ? [] : [closing])));
   return {

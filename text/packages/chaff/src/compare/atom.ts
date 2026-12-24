@@ -6,7 +6,8 @@ export type AtomKind = (typeof ATOM_KINDS)[number];
 export const isAtomKind = (value: string): value is AtomKind => ATOM_KINDS.some((kind) => kind === value);
 
 /**
- * One fact as a document states it. Two atoms are the same fact when kind and key are equal; `text` is how it was
+ * One fact as a document states it. Two atoms are the same fact when kind and key are equal, and `counted`
+ * too for a number whose unit is not in its key; `text` is how it was
  * written (1,000円 and 1000円 share a key). Position is only for showing where it is: comparing ignores it.
  */
 export type Atom = {

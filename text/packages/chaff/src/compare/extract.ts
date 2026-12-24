@@ -5,7 +5,7 @@ import type { Lexicon, ProseDocument, Span, StructurePatterns } from "../plugin.
 import { amountBreaks } from "./amount-breaks.ts";
 import type { Atom, Extraction, Unread } from "./atom.ts";
 import { clockTimes, type ClockTime } from "./clock-time.ts";
-import { countedUnitReader, withCountedUnit } from "./counted-unit.ts";
+import { countedUnitReader, withCountedUnit, type UnitWords } from "./counted-unit.ts";
 import { factTextOf, type FactText } from "./fact-text.ts";
 import { codeAtoms, headingAtoms, urlAtoms } from "./markup-atoms.ts";
 import { properNouns, readsProperNouns } from "./proper-nouns.ts";
@@ -47,8 +47,13 @@ const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.fla
 /** The word right after a number, which may be its unit. */
 const UNIT_WORD = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
 
-const countedUnits = (doc: ProseDocument): ((word: string) => string | undefined) =>
-  countedUnitReader(wordsOf(doc, ["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]));
+const unitWords = (doc: ProseDocument): UnitWords => ({
+  units: wordsOf(doc, ["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]),
+  names: wordsOf(doc, ["unit-name"]),
+  abbreviations: wordsOf(doc, ["unit-abbreviation"]),
+  currencies: wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
+  prefixes: wordsOf(doc, ["unit-prefix"]),
+});
 
 const amountBreaksIn = (input: ExtractInput, isUnit: (text: string) => boolean): readonly Span[] =>
   amountBreaks({
@@ -68,8 +73,12 @@ const afterDigits = (doc: ProseDocument): Lexicon => [
 
 /** Reads numbers in the prose as a reader sees it. taken: what the structure reader and the clock and date readers found. */
 const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken: SpanIndex): NumberReader => {
-  const nameOf = countedUnits(input.doc);
-  const countedUnitAt = (text: string, at: number): string | undefined => nameOf(matchAt(UNIT_WORD, text, at)?.[1] ?? "");
+  const unitOf = countedUnitReader(unitWords(input.doc));
+  const countedUnitAt = (text: string, at: number): { readonly name: string; readonly end: number } | undefined => {
+    const word = matchAt(UNIT_WORD, text, at);
+    const found = unitOf(word?.[1] ?? "");
+    return word === null || found === undefined ? undefined : { name: found.name, end: at + word[0].length - (word[1] ?? "").length + found.length };
+  };
   const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0) !== undefined);
   const breakEnds = new Map(breaks.map((tag) => [tag.start, tag.end]));
   return numberReader({
@@ -98,9 +107,10 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       unitAbbreviations: wordsOf(input.doc, ["unit-abbreviation"]),
       rangeFrames: wordsOf(input.doc, ["quantity-range-frame"]),
       calendarUnits: wordsOf(input.doc, ["calendar-unit"]),
+      positionUnits: wordsOf(input.doc, ["calendar-unit", "position-unit"]),
       ordinalPrefixes: wordsOf(input.doc, ["ordinal-prefix"]),
       approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
-      numberLabels: wordsOf(input.doc, ["numbered-label"]),
+      numberLabels: wordsOf(input.doc, ["numbered-label", "number-name"]),
       excessMarks: wordsOf(input.doc, ["quantity-excess-mark"]),
     },
   });
@@ -163,7 +173,7 @@ export const extractFacts = (input: ExtractInput): Extraction => {
     ...headingAtoms(input.doc.markup, lineOf),
   ];
   return {
-    atoms: atoms.map(withCountedUnit(countedUnits(input.doc))),
+    atoms: atoms.map(withCountedUnit(unitWords(input.doc))),
     unread: unreadOf(input),
     nameText: factKey(facts.text, { start: 0, end: source.length }, facts.unseen),
     lowerCase: smallLetterWords(facts.text),

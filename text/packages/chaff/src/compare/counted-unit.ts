@@ -1,28 +1,64 @@
 import type { Lexicon } from "../plugin.ts";
 import type { Atom } from "./atom.ts";
+import { groupsOf } from "./number-currency.ts";
 
 // What a number counts, as far as a word list knows the word: 25000GB counts data, 25000世帯 parties.
 
+/** One name for what a word counts, and how much of the word says it: the 世帯 of 世帯です. */
+export type CountedUnit = { readonly name: string; readonly length: number };
+
+export type UnitWords = {
+  /** Symbols and counters (GB, 世帯). */
+  readonly units: Lexicon;
+  /** The full names of the symbols (kilometers); group is the symbol. */
+  readonly names: Lexicon;
+  /** min for minutes, matched as written. */
+  readonly abbreviations: Lexicon;
+  readonly currencies: Lexicon;
+  /** キロ alone, which may be km or kg. */
+  readonly prefixes: Lexicon;
+};
+
 const LATIN = /^[A-Za-z]/u;
+/** 分 and 秒 start too many other words (分野) to be read off the start of one. */
+const SHORTEST_NAME = 2;
 const spelled = (word: string): string => word.normalize("NFKC").toLowerCase();
 
-/** One name for each unit of the lists that a word is, or that a word of a language without spaces starts with (世帯です). */
-export const countedUnitReader = (units: Lexicon): ((word: string) => string | undefined) => {
-  const names = new Map(units.map((entry) => [spelled(entry.pattern), spelled(entry.group ?? entry.pattern)] as const));
-  const starts = [...names.keys()].filter((name) => !LATIN.test(name)).toSorted((left, right) => right.length - left.length);
+/** The unit a word is, or that a word of a language without spaces starts with (世帯です). */
+export const countedUnitReader = ({ units, names, abbreviations }: UnitWords): ((word: string) => CountedUnit | undefined) => {
+  const entries = [...units, ...names].map((entry) => [spelled(entry.pattern), spelled(entry.group ?? entry.pattern)] as const);
+  const known = new Map([...entries, ...abbreviations.flatMap(({ group }) => (group === undefined ? [] : [[group, group] as const]))]);
+  const shortened = groupsOf(abbreviations);
+  const starts = [...units, ...names.filter((entry) => entry.pattern.length >= SHORTEST_NAME)]
+    .map((entry) => spelled(entry.pattern))
+    .filter((name) => !LATIN.test(name))
+    .toSorted((left, right) => right.length - left.length);
   return (word) => {
     const own = spelled(word);
+    const whole = shortened.get(word) ?? known.get(own);
+    if (whole !== undefined) return { name: whole, length: word.length };
     const start = LATIN.test(own) ? undefined : starts.find((name) => own.startsWith(name));
-    return names.get(own) ?? (start === undefined ? undefined : names.get(start));
+    const name = start === undefined ? undefined : known.get(start);
+    return start === undefined || name === undefined ? undefined : { name, length: start.length };
   };
 };
 
-const unitWordOf = (atom: Atom): string => (atom.unitless === true ? (atom.nextWord ?? "") : atom.key.slice((atom.value ?? "").length + 1));
-
-/** The atom of a number with what it counts, where that is known. */
-export const withCountedUnit =
-  (nameOf: (word: string) => string | undefined) =>
-  (atom: Atom): Atom => {
-    const counted = atom.kind === "number" ? (atom.currency ?? nameOf(unitWordOf(atom))) : undefined;
+/**
+ * The atom of a number with what it counts, where that is known. A unit the structure reader took counts itself, so that 5
+ * hours is never the other form of 5 mg.
+ */
+export const withCountedUnit = (words: UnitWords): ((atom: Atom) => Atom) => {
+  const unitAt = countedUnitReader(words);
+  const currencies = groupsOf(words.currencies);
+  const prefixes = new Set(words.prefixes.map((entry) => entry.pattern));
+  const unitOf = (unit: string): string | undefined => {
+    if (unit === "" || prefixes.has(unit)) return undefined;
+    const found = unitAt(unit);
+    return currencies.get(unit) ?? (found?.length === unit.length ? found.name : spelled(unit));
+  };
+  return (atom) => {
+    if (atom.kind !== "number") return atom;
+    const counted = atom.currency ?? (atom.unitless === true ? atom.counted : unitOf(atom.key.slice((atom.value ?? "").length + 1)));
     return counted === undefined ? atom : { ...atom, counted };
   };
+};

@@ -13,8 +13,17 @@ const statedIdentity = (atom: Atom): string => (atom.kind === "heading" ? `${ide
  * kept, however many times either states it. A summary that repeated the body can be cut without its repeats reading
  * as dropped. A name counts as stated when its spelling is in the other document's text (otherNameText), as when
  * names are counted.
+ * A number is no longer stated where the other document gives it only with other units (25000MB, now 25000GB).
  */
 export const unstatedChanges = (changes: readonly Atom[], other: readonly Atom[], otherNameText: string): Atom[] => {
-  const stated = new Set(other.map(statedIdentity));
-  return changes.filter((atom) => !stated.has(statedIdentity(atom)) && !(atom.kind === "name" && otherNameText.includes(atom.key)));
+  const stated = new Map<string, Set<string | undefined>>();
+  other.forEach((atom) => {
+    const key = statedIdentity(atom);
+    stated.set(key, (stated.get(key) ?? new Set()).add(atom.counted));
+  });
+  const isStated = (atom: Atom): boolean => {
+    const units = stated.get(statedIdentity(atom));
+    return units !== undefined && (atom.unitless !== true || atom.counted === undefined || units.has(atom.counted) || units.has(undefined));
+  };
+  return changes.filter((atom) => !isStated(atom) && !(atom.kind === "name" && otherNameText.includes(atom.key)));
 };

@@ -1,0 +1,14 @@
+# 単位の頭だけの語。5キロは km とも kg とも、5ミリ（秒）は mm とも ms とも読めるので、何を数えるかは決まらない。語として照らす。
+id: unit-prefix
+language: ja
+entries:
+  - pattern: キロ
+  - pattern: メガ
+  - pattern: ギガ
+  - pattern: テラ
+  - pattern: ペタ
+  - pattern: デシ
+  - pattern: ミリ
+  - pattern: マイクロ
+  - pattern: ナノ
+  - pattern: ピコ

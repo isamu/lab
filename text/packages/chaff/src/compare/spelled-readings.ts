@@ -4,6 +4,7 @@ import { wordsPattern } from "./number-pattern.ts";
 import type { NumberInput, NumberReading } from "./number-reading.ts";
 import { MARKS } from "./range-ends.ts";
 import { isCalendarUnit } from "./shared-lead.ts";
+import { opensLine } from "./shared-pair.ts";
 import { spelledOpening } from "./spelled-opening.ts";
 
 /** The numbers in words that open a line with a mark behind them (一、 二、): the items of a list. */
@@ -38,7 +39,8 @@ export const spelledOpenings = (input: NumberInput): SpelledPair[] => {
       startsWord,
       isLabelled: (at) => isLabelled(input, at),
       isItem,
-      hasCalendarUnit: isCalendarUnit(input.words.calendarUnits, unit),
+      opensLine: (at) => opensLine(input, at),
+      hasPositionUnit: isCalendarUnit(input.words.positionUnits, unit),
     });
     if (found === undefined) return [];
     const own = String(found.value);

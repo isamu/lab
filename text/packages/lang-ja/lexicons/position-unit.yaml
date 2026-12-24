@@ -1,0 +1,21 @@
+# 量ではなく、並びの中の場所を指す単位（12日、12階）。「12、3日」は12日と3日のことが多いので、12日か13日かとは読まない。
+id: position-unit
+language: ja
+entries:
+  - pattern: "日"
+  - pattern: "階"
+  - pattern: "号室"
+  - pattern: "号"
+  - pattern: "番"
+  - pattern: "番目"
+  - pattern: "番地"
+  - pattern: "丁目"
+  - pattern: "位"
+  - pattern: "回目"
+  - pattern: "日目"
+  - pattern: "条"
+  - pattern: "章"
+  - pattern: "節"
+  - pattern: "項"
+  - pattern: "ページ"
+  - pattern: "頁"
