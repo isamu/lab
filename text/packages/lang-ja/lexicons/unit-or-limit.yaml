@@ -1,0 +1,5 @@
+# 下限の語でもある単位（注文数 5 min）。chaff compare は単位と決めない。
+id: unit-or-limit
+language: ja
+entries:
+  - pattern: min

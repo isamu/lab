@@ -41,5 +41,5 @@ export const isNounAfter = (continuations: Lexicon, text: string, at: number): b
   return word !== undefined && !continuations.some((entry) => entry.pattern === word);
 };
 
-/** What may stand between a label and its number: the ". " of min. 2, " = " and " – ", but nothing that parts two statements. */
-export const LABEL_GAP = String.raw`[^\p{L}\p{N}\n|,，、。;；()（）「」]`;
+/** What may stand between a label and its number: the ". " of min. 2, " = " and " – ", but nothing that parts two statements or multiplies. */
+export const LABEL_GAP = String.raw`[^\p{L}\p{N}\n|,，、。;；()（）「」×✕✖÷/／]`;

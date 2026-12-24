@@ -47,14 +47,19 @@ const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.fla
 /** The word right after a number, which may be its unit. */
 const UNIT_WORD = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
 
-const unitWords = (doc: ProseDocument): UnitWords => ({
-  units: wordsOf(doc, ["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]),
-  names: wordsOf(doc, ["unit-name"]),
-  abbreviations: wordsOf(doc, ["unit-abbreviation"]),
-  currencies: wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
-  prefixes: wordsOf(doc, ["unit-prefix"]),
-  compounds: wordsOf(doc, ["unit-compound"]),
-});
+const unitWords = (doc: ProseDocument): UnitWords => {
+  // min may be the least amount (5 min, 10 max), so it says no unit.
+  const limits = new Set(wordsOf(doc, ["unit-or-limit"]).map((entry) => entry.pattern));
+  const unitsOf = (ids: readonly string[]): Lexicon => wordsOf(doc, ids).filter((entry) => !limits.has(entry.pattern));
+  return {
+    units: unitsOf(["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]),
+    names: wordsOf(doc, ["unit-name"]),
+    abbreviations: unitsOf(["unit-abbreviation"]),
+    currencies: wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
+    prefixes: wordsOf(doc, ["unit-prefix"]),
+    compounds: wordsOf(doc, ["unit-compound"]),
+  };
+};
 
 const amountBreaksIn = (input: ExtractInput, isUnit: (text: string) => boolean): readonly AmountBreak[] =>
   amountBreaks({

@@ -9,10 +9,9 @@ const saysUnit = (atom: Atom): boolean => !isUnitless(atom) || atom.currency !==
 const keyOf = (parts: readonly unknown[]): string => parts.map(String).join("\u0000");
 const currencyKey = (atom: Atom, unitless: boolean): string => keyOf([atom.value, atom.currency, unitless]);
 const writtenKey = (atom: Atom, unit: boolean): string => keyOf([atom.value, atom.bareValue, unit]);
-const wordKey = (atom: Atom, unitless: boolean, together: boolean): string => {
-  const word = isUnitless(atom) ? (atom.nextWord ?? "") : atom.key.slice((atom.value ?? "").length + 1);
-  return keyOf([atom.value, word.normalize("NFKC").toLowerCase(), unitless, together]);
-};
+const unitWord = (atom: Atom): string =>
+  (isUnitless(atom) ? (atom.nextWord ?? "") : atom.key.slice((atom.value ?? "").length + 1)).normalize("NFKC").toLowerCase();
+const wordKey = (atom: Atom, unitless: boolean, together: boolean): string => keyOf([atom.value, unitWord(atom), unitless, together]);
 
 /** The key an atom waits under, and the keys under which its other form may wait. */
 export type Pairing = { readonly own: (atom: Atom) => string | undefined; readonly others: (atom: Atom) => readonly string[] };
@@ -95,6 +94,16 @@ const byUnitWord: Passes = onlyAlike({
   },
 });
 
+/** 5 min and 5 minutes: min may be the least amount, so it says no unit, but the two go together before 5 min takes the 5 of 5 mg. */
+const sameWordKey = (atom: Atom): string | undefined => (atom.kind !== "number" || unitWord(atom) === "" ? undefined : keyOf([atom.value, unitWord(atom)]));
+const bySameWord: Pairing = {
+  own: sameWordKey,
+  others: (atom) => {
+    const key = sameWordKey(atom);
+    return key === undefined ? [] : [key];
+  },
+};
+
 /** Every pass that has the unit from both sides goes before one that leaves it open, or 5 of "Dose (mg): 5" would take 5 min. */
 export const PAIRINGS: readonly Pairing[] = [
   ...byUnread.known,
@@ -102,6 +111,7 @@ export const PAIRINGS: readonly Pairing[] = [
   ...byWriting.known,
   ...byUnitWord.known,
   byMeasure,
+  bySameWord,
   ...byUnread.open,
   ...byWriting.open,
   ...byUnitWord.open,

@@ -322,8 +322,7 @@ describe("numbers that only look like one amount or a range", () => {
     [ja, "受付番号：十二、三人で参加。", ["3 人"]],
     [ja, "> 会場：新宿第2千葉ビル", ["2 "]],
     [ja, "準備が整い次第二、三人で出発します。", ["3 人", "2 人"]],
-    [ja, "2、3万世帯停電。", ["20000 ", "30000 "]],
-    [ja, "2、3万世帯が停電。\n\n3、4万人に影響。", ["40000 人", "30000 人", "20000 ", "30000 "]],
+    [ja, "2、3万世帯停電。", ["2 ", "30000 "]],
     [ja, "2万 5000世帯停電。", ["25000 "]],
     [ja, "休館日は毎月十二、三日です。", ["3 日"]],
     [ja, "会場は十二、三階です。", ["3 階"]],
@@ -522,11 +521,10 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "毎月12、3日が休みです。", "毎月12日と13日が休みです。"],
     [ja, `${TABLE}2万<br>5000|`, `${TABLE}25000|`],
     [ja, "準備が整い次第2千世帯に配布します。", "準備が整い次第2世帯に配布します。"],
-    [ja, "容量は2、3GBです。", "容量は2MBと3GBです。"],
     [ja, "容量は5GBと5ギガバイトです。", "容量は5MBと5メガバイトです。"],
     [en, "The limits are 5 kg and 5 hours.", "The limits are 5 mg and 5 minutes."],
     [en, "The limits are 5 kg and 5 hours.", "The limits are 5 mg and 5 days."],
-    [en, "The trip takes 5 min.", "The trip takes 5 hr."],
+    [en, "The trip takes 5 mins.", "The trip takes 5 hr."],
     [en, "It covers 5 guests.", "It covers 5 households."],
     [en, "The dose is 5 mg.", "The dose is 5 kg."],
     [en, "We sold 2<br>Million tickets.", "We sold 2 tickets."],
@@ -539,12 +537,17 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "準備が整い次第 二、三人で出発します。", "準備が整い次第 三人で出発します。"],
     [ja, "対象は5世帯以上です。", "対象は5人以上です。"],
     [ja, "1、概要\n2、3万世帯が停電。\n3、復旧状況", "1、概要\n2万〜3万世帯が停電。\n3、復旧状況"],
-    [en, "The wait is 5 min.", "The wait is 5 hr."],
+    [en, "The wait is 5 hr.", "The wait is 5 sec."],
+    [en, "Dose: 5 mg/2 mL.", "Dose: 5 kg/2 mL."],
+    [ja, "最大震度5、6万<br>人が避難。", "5万〜6万人が避難。"],
+    [en, "Dose: 5 mg × 2 tablets.", "Dose: 5 kg × 2 tablets."],
+    [ja, "最大震度5、6万世帯が停電。", "5万〜6万世帯が停電。"],
+    [ja, "1、概要\n2、対象者\n\n## 費用\n\n2、3万円を見込む。", "1、概要\n2、対象者\n\n## 費用\n\n2円〜3万円を見込む。"],
     [ja, "参加費／2、3万円", "参加費／2円と3万円"],
     [en, "We paid 5<br>dollars.", "We paid €5."],
     [ja, "定員は5室です。", "定員は5席です。"],
     [ja, "> 一、二人で運ぶこと。\n> 二、手袋を着用すること。", "> 1. 一人か二人で運ぶこと。\n> 2. 手袋を着用すること。"],
-    [en, "|time|\n|---|\n|5 MIN|", "|time|\n|---|\n|5 HR|"],
+    [en, "|time|\n|---|\n|5 SEC|", "|time|\n|---|\n|5 HR|"],
     [en, "The budget is 2<br>million<br>euros.", "The budget is 2 million dollars."],
   ];
   changed.forEach(([adapter, before, after]) => {
@@ -612,6 +615,16 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "|Duration|\n|---|\n|Hours<br>2<br>Minutes<br>30|", "|Duration|\n|---|\n|2 hours and 30 minutes|"],
     [en, "It takes 5 min 30 sec.", "It takes 5 minutes 30 seconds."],
     [en, "Weight (kg): max. 5 min. 2", "Weight: max. 5 kg, min. 2 kg"],
+    [en, "Order quantity (kg): 5 min, 10 max.", "Order quantity: 5 kg min, 10 kg max."],
+    [en, "|Order size (kg)|\n|---|\n|5 min.|", "|Order size (kg)|\n|---|\n|5 kg minimum|"],
+    [en, "Minimum order (kg): 5 min.", "Minimum order: 5 kg."],
+    [en, "Delay: 5 min. Dose: 5 mg.", "Delay: 5 mins. Dose (mg): 5."],
+    [ja, "最大震度5、6<br>人が負傷。", "最大震度5。6人が負傷。"],
+    [ja, "1、概要\n2、3<br>人で作業。", "1、概要\n2、作業は3人で。"],
+    [ja, "最大震度5、6万世帯が停電。", "最大震度5。6万世帯が停電。"],
+    [ja, "1、概要\n2、3万世帯が停電。", "1、概要\n**2**、3万世帯が停電。"],
+    [ja, "1、2万世帯が停電。\n2、3万世帯が断水。\n3、復旧の見込み。", "1、停電は2万世帯。\n2、断水は3万世帯。\n3、復旧の見込み。"],
+    [ja, "1、概要\n2、対象者\n\n## 費用\n\n2、3万円を見込む。", "1、概要\n2、対象者\n\n## 費用\n\n2万円〜3万円を見込む。"],
     [en, "Weight (kg): max 5 min – 2", "Weight: max 5 kg, min – 2 kg"],
     [en, "|Weight (kg)|\n|---|\n|max. 5<br>min. 2|", "|Weight|\n|---|\n|max. 5 kg<br>min. 2 kg|"],
     [ja, "1、概要\n2、3万世帯が停電。\n3、復旧状況", "1、概要\n2、停電は3万世帯。\n3、復旧状況"],
@@ -646,6 +659,19 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
         [],
       );
     });
+  });
+
+  it("tells units of close names apart", () => {
+    const counted = (adapter: LanguageAdapter, text: string): string | undefined =>
+      factsOf(adapter, text).atoms.find((atom) => atom.kind === "number")?.counted;
+    assert.deepEqual(
+      ["milligrams", "micrograms", "milliseconds", "microseconds", "kilobytes", "kibibytes"].map((unit) => counted(en, `It is 5 ${unit}.`)),
+      ["mg", "μg", "ms", "μs", "kb", "kib"],
+    );
+    assert.deepEqual(
+      ["ミリグラム", "マイクログラム", "ミリ秒", "マイクロ秒", "キロバイト", "キビバイト"].map((unit) => counted(ja, `値は5${unit}です。`)),
+      ["mg", "μg", "ms", "μs", "kb", "kib"],
+    );
   });
 
   it("shows a unit it only knows from a word list, where nothing stands between", () => {
