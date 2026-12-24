@@ -376,6 +376,10 @@ describe("an amount put together, whose unit is changed", () => {
     [en, "It was a 2bn-dollar deal.", "It was a 2m-dollar deal."],
     [en, "It takes between 2 and 3 minutes.", "It takes between 2 and 3 hours."],
     [en, "It takes 2 to 3 minutes.", "It takes 2 to 3 shares."],
+    [en, "We issued 2 million dollar-denominated bonds.", "We issued $2,000,000 in bonds."],
+    [en, "We issued 2 million euro-denominated bonds.", "We issued 2,000,000 euros in bonds."],
+    [en, "We issued 2m dollar-denominated bonds.", "We issued 2 million dollars in bonds."],
+    [en, "We paid 2bn (in euros).", "We paid 2bn (in dollars)."],
     [en, "Latency is 2 to 3 minutes.", "Latency is 2 to 3 ms."],
     [en, "We raised 2bn euros.", "We raised 2bn in yen."],
     [en, "We shipped 2m pounds of grain.", "We paid £2 million."],
@@ -401,6 +405,11 @@ describe("an amount put together, whose unit is changed", () => {
     [en, "We paid $2 to 3 million dollars.", "We paid $2 to 3 million US dollars."],
     [en, "It takes between 2 and 3 hours.", "It takes 2-3 hrs."],
     [en, "We raised 2bn euros.", "We raised 2bn in euros."],
+    [en, "We paid 2bn in euros.", "We paid 2bn (in euros)."],
+    [en, "Downtime was between 2 and 3 hours.", "Downtime was between 2 and 3 h."],
+    [ja, "来場者は2万5000人です。", "来場者は2万 5000人です。"],
+    [ja, "来場者は2万5000人です。", "来場者は2万　5000人です。"],
+    [ja, "費用は2万50円です。", "費用は2万\n50円です。"],
     [en, "We paid 2bn yen.", "We paid 2bn in yen."],
     [en, "We paid 2bn pounds.", "We paid 2bn in pounds."],
     [en, "We paid 2bn dollars.", "We paid 2bn (US dollars)."],
@@ -421,6 +430,15 @@ describe("an amount put together, whose unit is changed", () => {
 
   it("names the currency of an amount in its key and its text", () => {
     assert.deepEqual(numbersOf(en, "We paid 2bn pesos."), ["2000000000 MXN|2bn pesos"]);
+    assert.deepEqual(numbersOf(en, "We paid 2bn (US dollars)."), ["2000000000 USD|2bn (US dollars)"]);
+    assert.deepEqual(numbersOf(en, "(We paid 2bn pesos)"), ["2000000000 MXN|2bn pesos"]);
+  });
+
+  it("keeps a year behind a space apart from the number before it", () => {
+    assert.equal(
+      numbersOf(ja, "売上は2万 2024年は好調です。").some((fact) => fact.startsWith("22024")),
+      false,
+    );
   });
 
   it("reads past one mark of excess only", () => {

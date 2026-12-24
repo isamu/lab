@@ -62,12 +62,12 @@ export type ScaleWords = {
   readonly currencyLeads: Lexicon;
 };
 
-/** A currency named after an amount: dollars, -dollar, in euros, (US dollars). Its name is the first group. */
+/** A currency named after an amount: dollars, -dollar, in euros, (US dollars), but not dollar-denominated. Its name is the first group. */
 export const currencyAfter = ({ currencies, currencyWords, currencyLeads }: ScaleWords): RegExp | undefined => {
   const names = [...currencies.filter((entry) => entry.position === "after"), ...currencyWords].map((entry) => entry.pattern);
   if (names.length === 0) return undefined;
   const lead = currencyLeads.length === 0 ? "" : `(?:(?:${wordsPattern(currencyLeads.map((entry) => entry.pattern))})[ \\t])?`;
-  return new RegExp(`(?:${HYPHEN}|${GAP})${lead}[(（]?(${wordsPattern(names)})`, "uy");
+  return new RegExp(`(?:${HYPHEN}|${GAP})[(（]?${lead}[(（]?(${wordsPattern(names)})(?!${HYPHEN}\\p{L})`, "uy");
 };
 
 export const scaleReader = (words: ScaleWords, structure: StructurePatterns | undefined, opensWord: OpensWord): ScaleReader => {

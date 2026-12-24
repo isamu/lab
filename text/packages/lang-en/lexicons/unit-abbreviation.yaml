@@ -21,3 +21,5 @@ entries:
   - { pattern: wks, group: weeks }
   - { pattern: week, group: weeks }
   - { pattern: day, group: days }
+  - { pattern: h, group: hours }
+  - { pattern: d, group: days }
