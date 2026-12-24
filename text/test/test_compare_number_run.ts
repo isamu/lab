@@ -16,7 +16,7 @@ const counted = (text: string, start = 0): Counted => {
     asked.push(written.length);
     return structure.number?.(written);
   };
-  const run = numberRunAt({ text, structure: { ...structure, number }, opensWord: () => false, nextFigure: undefined }, start);
+  const run = numberRunAt({ text, structure: { ...structure, number }, opensWord: () => false, nextFigure: undefined, goesOn: () => false }, start);
   return { run, calls: asked.length, longest: Math.max(0, ...asked) };
 };
 
@@ -29,11 +29,13 @@ describe("numberRunAt", () => {
     assert.equal(counted("2万5.5").run, undefined);
   });
 
-  [`1個${"1".repeat(LONG)}`, `1万${"1".repeat(LONG)}`, "1,2,".repeat(LONG), "1個2".repeat(LONG), "1万 ".repeat(LONG)].forEach((text) => {
-    it(`asks the language a bounded number of times about ${text.slice(0, 8)}…`, () => {
-      const { calls, longest } = counted(text);
-      assert.ok(calls <= MOST_CALLS, String(calls));
-      assert.ok(longest <= MOST_LETTERS, String(longest));
-    });
-  });
+  [`1個${"1".repeat(LONG)}`, `1万${"1".repeat(LONG)}`, "1,2,".repeat(LONG), "1個2".repeat(LONG), "1万 ".repeat(LONG), `1万1${",000".repeat(LONG)}円`].forEach(
+    (text) => {
+      it(`asks the language a bounded number of times about ${text.slice(0, 8)}…`, () => {
+        const { calls, longest } = counted(text);
+        assert.ok(calls <= MOST_CALLS, String(calls));
+        assert.ok(longest <= MOST_LETTERS, String(longest));
+      });
+    },
+  );
 });

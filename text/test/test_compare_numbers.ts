@@ -365,3 +365,45 @@ describe("the same amount or range in the spellings a rewrite may choose", () =>
     assert.deepEqual(numbersOf(en, "We paid 2bn dollars."), ["2000000000 dollars|2bn dollars"]);
   });
 });
+
+describe("an amount put together, whose unit is changed", () => {
+  const changed: readonly (readonly [LanguageAdapter, string, string])[] = [
+    [en, "We paid 2bn pesos.", "We paid 2 billion rupees."],
+    [en, "We paid between 2 and 3 million pesos.", "We paid between 2 million and 3 million rupees."],
+    [en, "Revenue was 2bn dollars.", "Revenue was 2 billion rubles."],
+    [en, "Revenue was 2bn dollars.", "Revenue was 2 billion kronor."],
+    [en, "We issued 2bn dollars.", "We issued 2 billion shares."],
+    [en, "It was a 2bn-dollar deal.", "It was a 2m-dollar deal."],
+    [en, "It takes between 2 and 3 minutes.", "It takes between 2 and 3 hours."],
+    [en, "It takes 2 to 3 minutes.", "It takes 2 to 3 shares."],
+    [en, "The total was 2 to 3 dollars.", "The total was 2 to 3 people."],
+    [ja, "費用は2万5千円です。", "費用は2万\n5千世帯です。"],
+    [en, "We paid $2 to 3 million US dollars.", "We paid $2 and then 3 million US dollars."],
+    [ja, "対象は2万5千人です。", "対象は25000世帯です。"],
+    [ja, "利用者は2万5千人です。", "利用者は25000アカウントです。"],
+    [ja, "費用は2万5千円です。", "費用は2万5千万円です。"],
+  ];
+  changed.forEach(([adapter, before, after]) => {
+    it(`${before} / ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [false, false]));
+  });
+
+  const kept: readonly (readonly [LanguageAdapter, string, string])[] = [
+    [en, "We paid 2bn dollars.", "We paid 2 billion US dollars."],
+    [en, "The deal was worth 2bn dollars.", "It was a 2bn-dollar deal."],
+    [en, "We paid 2bn dollars.", "We paid 2bn in US dollars."],
+    [en, "It takes between 2 and 3 minutes.", "It takes between 2 and 3 min."],
+    [en, "We paid $2 to 3 million dollars.", "We paid $2 to 3 million US dollars."],
+    [en, "It takes between 2 and 3 hours.", "It takes 2-3 hrs."],
+    [ja, "対象は2〜3香港ドルです。", "対象は2、3香港ドルです。"],
+    [ja, "件数は2万5千、3万です。", "件数は2万5千と3万です。"],
+    [ja, "対象は2万5千人です。", "対象は25,000人です。"],
+    [ja, "対象は2万5000人です。", "対象は2万\n5000人です。"],
+  ];
+  kept.forEach(([adapter, before, after]) => {
+    it(`${before} = ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [true, true]));
+  });
+
+  it("reads past one mark of excess only", () => {
+    assert.deepEqual(numbersOf(ja, `参加者は2${"余".repeat(12_000)}名です。`), ["2 |2"]);
+  });
+});

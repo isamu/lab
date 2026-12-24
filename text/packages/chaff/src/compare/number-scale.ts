@@ -3,7 +3,7 @@ import { powerBetween } from "./exact-number.ts";
 import { GAP, HYPHEN, isNounAfter, matchAt, wordsPattern } from "./number-pattern.ts";
 
 /** A magnitude written after digits: the power of ten it multiplies by, and how much of the text it takes. */
-export type Scale = { readonly power: number; readonly length: number };
+export type Scale = { readonly power: number; readonly length: number; /** bn, not billion. */ readonly isLetter?: boolean };
 
 export type ScaleReader = {
   /** 3 million, a 3-million deal, 2百万. beforeUnit: the unit that stands before the digits, if one does ($). */
@@ -65,7 +65,7 @@ export const scaleReader = (words: ScaleWords, structure: StructurePatterns | un
   const word =
     magnitudes.length === 0 ? undefined : new RegExp(`(?:[ \\t\\u3000]|${HYPHEN})?(${wordsPattern(magnitudes.map((entry) => entry.pattern))})`, "iuy");
   const currencyNames = [...words.currencies.filter((entry) => entry.position === "after"), ...words.currencyWords].map((entry) => entry.pattern);
-  const currency = currencyNames.length === 0 ? undefined : new RegExp(`${GAP}(?:${wordsPattern(currencyNames)})`, "uy");
+  const currency = currencyNames.length === 0 ? undefined : new RegExp(`(?:${HYPHEN}|${GAP})(?:${wordsPattern(currencyNames)})`, "uy");
   const isCurrencyAt = (text: string, at: number): boolean => currency !== undefined && matchAt(currency, text, at) !== null;
   const letterAt = (text: string, end: number): Scale | undefined => {
     const found = matchAt(LETTERS, text, end);
@@ -83,7 +83,7 @@ export const scaleReader = (words: ScaleWords, structure: StructurePatterns | un
   const lettersAt = (text: string, end: number, beforeUnit: string | undefined): Scale | undefined => {
     const letter = letterAt(text, end);
     const isMoney = letter !== undefined && (beforeUnit !== undefined || isCurrencyAt(text, end + letter.length));
-    return isMoney ? letter : undefined;
+    return isMoney ? { ...letter, isLetter: true } : undefined;
   };
   return {
     letterAt,

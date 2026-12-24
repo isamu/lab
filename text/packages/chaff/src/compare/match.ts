@@ -1,4 +1,5 @@
 import type { Atom } from "./atom.ts";
+import { PAIRINGS, type Pairing } from "./unit-pairs.ts";
 
 /** The same fact written another way: 1,000円 and 1000円, 2026年4月1日 and 2026/4/1, a reworded heading. */
 export type Reformed = { readonly before: Atom; readonly after: Atom };
@@ -11,7 +12,10 @@ export type Comparison = {
   readonly reformed: readonly Reformed[];
 };
 
-export const identity = (atom: Atom): string => `${atom.kind}\u0000${atom.key}`;
+/** A currency named where the unit was not read (2 billion pesos) is part of the fact, though not of its key. */
+const unreadCurrency = (atom: Atom): string => (atom.unitless === true && atom.currency !== undefined ? `\u0000${atom.currency}` : "");
+
+export const identity = (atom: Atom): string => `${atom.kind}\u0000${atom.key}${unreadCurrency(atom)}`;
 
 const groupBy = <T>(items: readonly T[], keyOf: (item: T) => string): Map<string, T[]> => {
   const groups = new Map<string, T[]>();
@@ -57,40 +61,24 @@ const matchGroup = (before: readonly Atom[], after: readonly Atom[]): Comparison
   };
 };
 
-const unitQueue = (atom: Atom, unitless: boolean, currency: string | undefined): string =>
-  [atom.value, atom.bareValue, unitless ? "bare" : "unit", currency ?? ""].join("\u0000");
-
-/** The opening of a range has the unit of its end, so it lacks one only where that is a currency written so it was not read. */
-const mayLackUnit = (atom: Atom): boolean => atom.kind === "number" && (atom.opensRange !== true || atom.currency !== undefined);
-
-/** Whether one of the two may be the other without its unit. */
-const mayPair = (one: Atom, other: Atom): boolean =>
-  [one, other].every((atom) => atom.opensRange !== true) || (one.currency !== undefined && one.currency === other.currency);
-
-/**
- * A number one side wrote with a unit the language package read (30 ＧＢ) and the other wrote so the unit was not read
- * (30GB) is one number in another form. Both must be written with the same magnitude too: a unitless 2 million says nothing
- * of the 2,000,000 users elsewhere. Two different units (5 件, 5 人) stay a dropped and an added fact, and so do two
- * currencies, although only one of them was read as a unit (dollars, pesos).
- */
-const pairUnits = (comparison: Comparison): Comparison => {
-  const candidates = comparison.added.filter(mayLackUnit);
-  const addedNumbers = queuesOf(candidates, (atom) => unitQueue(atom, atom.unitless === true, atom.currency));
-  const currencies = [undefined, ...new Set(candidates.flatMap((atom) => atom.currency ?? []))];
+const pairBy = (comparison: Comparison, { own, others, kindOf, fits }: Pairing): Comparison => {
+  const waiting = groupBy(
+    comparison.added.filter((atom) => own(atom) !== undefined),
+    (atom) => own(atom) ?? "",
+  );
+  const queues = new Map([...waiting].map(([key, atoms]) => [key, queuesOf(atoms, kindOf)]));
   const otherOf = (atom: Atom): Atom | undefined => {
-    const allowed = atom.currency === undefined ? currencies : [atom.currency, undefined];
-    const queue = allowed
-      .map((currency) => unitQueue(atom, atom.unitless !== true, currency))
-      .find((key) => {
-        const next = peekAt(addedNumbers, key);
-        return next !== undefined && mayPair(atom, next);
-      });
-    return queue === undefined ? undefined : takeFrom(addedNumbers, queue);
+    const found = others(atom).flatMap((key) => {
+      const queue = queues.get(key);
+      const kind = queue === undefined ? undefined : [...queue.groups.keys()].find((name) => peekAt(queue, name) !== undefined && fits(atom, name));
+      return queue === undefined || kind === undefined ? [] : [{ queue, kind }];
+    })[0];
+    return found === undefined ? undefined : takeFrom(found.queue, found.kind);
   };
   const paired = new Set<Atom>();
   const reformed = comparison.dropped.flatMap((atom): Reformed[] => {
     // Two unitless numbers of one value share a key and were already paired; only the other side's kind can match.
-    const found = mayLackUnit(atom) ? otherOf(atom) : undefined;
+    const found = otherOf(atom);
     if (found === undefined) return [];
     paired.add(atom).add(found);
     return [{ before: atom, after: found }];
@@ -101,6 +89,8 @@ const pairUnits = (comparison: Comparison): Comparison => {
     reformed: [...comparison.reformed, ...reformed],
   };
 };
+
+const pairUnits = (comparison: Comparison): Comparison => PAIRINGS.reduce(pairBy, comparison);
 
 const byLine = (left: Atom, right: Atom): number => left.line - right.line;
 

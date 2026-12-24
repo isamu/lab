@@ -22,7 +22,10 @@ export type Figure = {
   /** Where its unit ends, for the report. */
   readonly shownEnd?: number;
   readonly currency?: string | undefined;
-  readonly opensRange?: boolean;
+  /** Its value or its unit comes from more than one place. */
+  readonly isPutTogether?: boolean;
+  /** Where a word that may be its unit would start, for the opening of a range: behind the end. */
+  readonly unitAt?: number;
 };
 
 export const MARKS = ["〜", "～", "~", "-", "‐", "\u2011", "－", "–", "—"];
@@ -70,23 +73,22 @@ export const closingOf = ({ text, scales, continuations }: RangeText, opening: F
   if (!opening.isUnitBefore || closing.unit !== undefined) return closing;
   const scale = closing.scale ?? scales.at(text, closing.end, closing.digits, opening.unit);
   const isOther = !isTight && (scale === undefined || isNounAfter(continuations, text, closing.end + scale.length));
-  return isOther ? closing : { ...closing, scale, unit: opening.unit, isUnitBefore: true };
+  return isOther ? closing : { ...closing, scale, unit: opening.unit, currency: opening.currency, isUnitBefore: true };
 };
 
 /** One name for each currency, so that $ and dollars are the same; any other unit is itself. */
-export type CurrencyOf = (unit: string) => string;
+export type CurrencyOf = (figure: Figure) => string | undefined;
 
 /** 2〜3万円 writes 万 once for both ends, 800〜1万円 for its end only. */
 const sharesScale = (opening: Figure, closing: Figure, currencyOf: CurrencyOf): boolean =>
   opening.scale === undefined &&
   opening.runEnd === undefined &&
   closing.scale !== undefined &&
-  (opening.unit === undefined || (closing.unit !== undefined && currencyOf(opening.unit) === currencyOf(closing.unit))) &&
+  (opening.unit === undefined || currencyOf(opening) === currencyOf(closing)) &&
   (isAtMost(exactly(opening.digits, closing.scale.power), valueOf(closing)) || isAtMost(exactly(opening.digits), exactly(closing.digits, SAME_SCALE_POWER)));
 
 export const openingOf = (opening: Figure, closing: Figure, currencyOf: CurrencyOf): Figure => {
   const scale = sharesScale(opening, closing, currencyOf) && closing.scale !== undefined ? { power: closing.scale.power, length: 0 } : opening.scale;
   if (opening.unit !== undefined) return { ...opening, scale };
-  if (closing.unit === undefined) return { ...opening, scale, currency: closing.currency };
-  return { ...opening, scale, unit: closing.unit, currency: closing.currency, opensRange: true };
+  return { ...opening, scale, unit: closing.unit, currency: closing.currency, isPutTogether: true, unitAt: endOf(closing) };
 };

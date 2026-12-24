@@ -20,3 +20,9 @@ entries:
   - { pattern: yuan, group: CNY }
   - { pattern: renminbi, group: CNY }
   - { pattern: won, group: KRW }
+  - { pattern: in dollars, group: USD }
+  - { pattern: in US dollars, group: USD }
+  - { pattern: rubles, group: RUB }
+  - { pattern: baht, group: THB }
+  - { pattern: rand, group: ZAR }
+  - { pattern: reais, group: BRL }
