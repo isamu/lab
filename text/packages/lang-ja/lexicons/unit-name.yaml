@@ -29,9 +29,7 @@ entries:
   - { pattern: メガヘルツ, group: MHz }
   - { pattern: ギガヘルツ, group: GHz }
   - { pattern: キロワット, group: kW }
-  - { pattern: キロボルト, group: kV }
   - { pattern: ミリボルト, group: mV }
-  - { pattern: ミリアンペア, group: mA }
   - { pattern: ミリモル, group: mmol }
   - { pattern: マイクロモル, group: μmol }
   - { pattern: ナノモル, group: nmol }

@@ -92,9 +92,6 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
   };
   const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0) !== undefined);
   const breakEnds = new Map(breaks.map(({ tag }) => [tag.start, tag.end]));
-  const sentences = input.doc.sentences.filter((sentence) => sentence.tokens !== undefined);
-  const wordEnds = new Map(sentences.flatMap((sentence) => (sentence.tokens ?? []).map((token) => [token.span.start, token.span.end] as const)));
-  const tagged = spanIndex(sentences.map((sentence) => sentence.span));
   return numberReader({
     source: input.doc.source,
     reading: readingText({
@@ -107,8 +104,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
     structure: input.structure,
     quantities: tree.quantities,
     isTaken: (start) => coversOffset(taken, start),
-    wordEnds,
-    isTagged: (start) => coversOffset(tagged, start),
+    wordEnds: new Map(input.doc.sentences.flatMap((sentence) => (sentence.tokens ?? []).map((token) => [token.span.start, token.span.end] as const))),
     countedUnitAt,
     isRespelledUnit: (word) => CAPITALS.test(word) && !spellings.has(word.normalize("NFKC")),
     words: {
@@ -123,7 +119,6 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       unitAbbreviations: wordsOf(input.doc, ["unit-abbreviation"]),
       unitsOrWords: wordsOf(input.doc, ["unit-or-word"]),
       rangeFrames: wordsOf(input.doc, ["quantity-range-frame"]),
-      positionUnits: wordsOf(input.doc, ["calendar-unit", "position-unit"]),
       ordinalPrefixes: wordsOf(input.doc, ["ordinal-prefix"]),
       approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
       numberLabels: wordsOf(input.doc, ["numbered-label"]),

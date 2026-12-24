@@ -61,8 +61,6 @@ export type NumberWords = ScaleWords & {
   readonly numberNames: Lexicon;
   /** The 余 of 20余名, between a number and its unit. */
   readonly excessMarks: Lexicon;
-  /** 月, 日 and 階: 十二、三階 is floors 12 and 3 more often than 12 or 13. */
-  readonly positionUnits: Lexicon;
   /** 第: the number behind it is one in a row, not an amount. */
   readonly ordinalPrefixes: Lexicon;
   /** min, short for minutes: group is the unit. */
@@ -81,8 +79,6 @@ export type NumberInput = {
   readonly isTaken: (start: number) => boolean;
   /** Where the word that starts at an offset of the source ends, as the tagger splits the text. */
   readonly wordEnds: ReadonlyMap<number, number>;
-  /** Whether the tagger split the text at an offset of the source: it does not see tables and quotes. */
-  readonly isTagged: (start: number) => boolean;
   /** What the word at a place of the reading text counts, where a word list knows it (世帯, GB). */
   readonly countedUnitAt: (text: string, at: number) => { readonly name: string; readonly end: number } | undefined;
   /** HR for hr, MS for ms: capitals no word list has for the unit. */
@@ -351,17 +347,13 @@ export const numberReader = (input: NumberInput): NumberReader => {
       currency: figure.currency,
     };
   };
-  const spelled = spelledOpenings(input);
-  const closings = new Map(spelled.flatMap(({ closing }) => (closing === undefined ? [] : [closing])));
   return {
     scaleWords,
-    spelled: spelled.map(({ opening }) => opening),
+    spelled: spelledOpenings(input),
     quantity: (span, found) => {
       const start = at(span.start);
       const figure = figures.get(start) ?? (text.charAt(start - 1) === "." ? figures.get(start - 1) : undefined);
       if (figure !== undefined) return readingOf(figure);
-      const closing = closings.get(span.start);
-      if (closing !== undefined) return { ...closing, end: span.end };
       if (coversOffset(scales, span.start)) return undefined;
       return { value: String(found.value), unit: found.unit, bareValue: String(found.value), start: span.start, end: span.end };
     },

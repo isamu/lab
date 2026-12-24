@@ -1,4 +1,5 @@
 # 単位の頭だけの語。5キロは km とも kg とも、5ミリ（秒）は mm とも ms とも読めるので、何を数えるかは決まらない。語として照らす。
+# キロボルトとミリアンペアも、キロボルトアンペアとミリアンペア時の頭でありうる。
 id: unit-prefix
 language: ja
 entries:
@@ -12,3 +13,5 @@ entries:
   - pattern: マイクロ
   - pattern: ナノ
   - pattern: ピコ
+  - pattern: キロボルト
+  - pattern: ミリアンペア

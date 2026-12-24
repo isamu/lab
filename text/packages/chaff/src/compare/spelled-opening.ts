@@ -1,14 +1,8 @@
 import { powerBetween } from "./exact-number.ts";
 import { GAP } from "./number-pattern.ts";
-import { sharedValues } from "./shared-lead.ts";
 
 /** The 二 of 二〜三分 or 二、三分: where it is and how many it says, in the unit of the number after it. */
-export type SpelledOpening = {
-  readonly start: number;
-  readonly end: number;
-  readonly value: number;
-  /** What the number behind it is in full, in 十二、三人. */ readonly closing?: number;
-};
+export type SpelledOpening = { readonly start: number; readonly end: number; readonly value: number };
 
 export type SpelledInput = {
   readonly text: string;
@@ -20,16 +14,8 @@ export type SpelledInput = {
   readonly approximateMarks: string;
   /** Whether a word starts here, so that the 一 of 唯一 is none. */
   readonly startsWord: (at: number) => boolean;
-  /** Whether no word is known here (tables, quotes). 十二 is a number there too; the 一 of 唯一 may be none. */
-  readonly isUntagged: (at: number) => boolean;
   /** Whether the number that starts here has a label before it (図二) or is one of a list (二、三、四日). */
   readonly isLabelled: (at: number) => boolean;
-  /** The same, or 第 stands before it. */
-  readonly isItemName: (at: number) => boolean;
-  /** Whether the number at a place can open a pair, and is no item of a list. */
-  readonly isPair: (at: number, value: number) => boolean;
-  /** Whether the closing quantity is a place on the calendar, the clock or in a building (三月, 三階). */
-  readonly hasPositionUnit: boolean;
   /** Whether the number that starts here numbers an item. */
   readonly isItem: (at: number, value: number) => boolean;
 };
@@ -75,7 +61,7 @@ const sharedPower = (input: SpelledInput, value: number): number => {
 };
 
 /**
- * 二、三分 names two numbers in a row. The 二 of 図二、 is a label, of 「二、」 behind an
+ * 二、三分 names two numbers in a row. The 二 of 十二、三人 is the end of twelve, of 図二、 a label, of 「二、」 behind an
  * item 「一、」 an item, and 二、三、四日 is a list.
  */
 const isApproximate = (input: SpelledInput, start: number, value: number): boolean => {
@@ -84,26 +70,15 @@ const isApproximate = (input: SpelledInput, start: number, value: number): boole
   return isOpen && input.number(input.text.charAt(input.closing.start)) === value + 1;
 };
 
-/** 十二、三人 is twelve or thirteen: both share the ten. */
-const sharedOpening = (input: SpelledInput, start: number, end: number): SpelledOpening | undefined => {
-  const number = input.number(input.text.slice(start, end)) ?? 0;
-  if (input.isItemName(start) || !input.isPair(start, number) || input.isItem(start, number) || input.hasPositionUnit) return undefined;
-  const parts = { lead: input.text.slice(start, end - 1), last: input.text.slice(end - 1, end), closing: closingWords(input) };
-  const values = sharedValues(parts, input.number);
-  return values === undefined ? undefined : { start, end, value: values.opening, closing: values.closing };
-};
-
 export const spelledOpening = (input: SpelledInput): SpelledOpening | undefined => {
   if (!LETTER.test(input.text.charAt(input.closing.start))) return undefined;
   const mark = markBefore(input);
   if (mark === undefined) return undefined;
-  const starts = Array.from({ length: LONGEST }, (_, index) => mark.start - LONGEST + index).filter((start) => start >= 0);
+  const longest = mark.isRange ? LONGEST : 1;
+  const starts = Array.from({ length: longest }, (_, index) => mark.start - longest + index).filter((start) => start >= 0);
   const start = starts.find((at) => input.number(input.text.slice(at, mark.start)) !== undefined);
   const value = start === undefined ? undefined : input.number(input.text.slice(start, mark.start));
-  if (start === undefined || value === undefined || !LETTER.test(input.text.charAt(start))) return undefined;
-  const isShared = !mark.isRange && mark.start - start > 1;
-  if (!input.startsWord(start) && !(isShared && input.isUntagged(start))) return undefined;
-  if (isShared) return sharedOpening(input, start, mark.start);
+  if (start === undefined || value === undefined || !LETTER.test(input.text.charAt(start)) || !input.startsWord(start)) return undefined;
   if (!mark.isRange && !isApproximate(input, start, value)) return undefined;
   return { start, end: mark.start, value: value * 10 ** sharedPower(input, value) };
 };
