@@ -28,20 +28,10 @@ const countOf = (atoms: readonly Atom[], isIt: (atom: Atom) => boolean): number 
 const surplus = (own: readonly Atom[], other: readonly Atom[]): number =>
   UNITS.reduce((sum, unit) => sum + Math.max(0, countOf(own, (atom) => atom.counted === unit) - countOf(other, (atom) => atom.counted === unit)), 0);
 
-/** Whether every five can go with one that does not count another thing, once those with one word behind them are together. */
-const hasPairing = (before: readonly Atom[], after: readonly Atom[]): boolean => {
-  const spoken = ["boxes", "daily"].reduce(
-    (sum, word) =>
-      sum +
-      Math.min(
-        countOf(before, (atom) => atom.nextWord === word),
-        countOf(after, (atom) => atom.nextWord === word),
-      ),
-    0,
-  );
-  const open = (atoms: readonly Atom[]): number => countOf(atoms, (atom) => atom.counted === undefined) - spoken;
-  return surplus(before, after) <= open(after) && surplus(after, before) <= open(before);
-};
+/** Whether every five can go with one that does not count another thing. */
+const hasPairing = (before: readonly Atom[], after: readonly Atom[]): boolean =>
+  surplus(before, after) <= countOf(after, (atom) => atom.counted === undefined) &&
+  surplus(after, before) <= countOf(before, (atom) => atom.counted === undefined);
 
 const wordsOf = (atoms: readonly Atom[]): string => atoms.map((atom) => atom.nextWord).join(" ");
 const isWrong = (before: readonly Atom[], after: readonly Atom[]): boolean => {

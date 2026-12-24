@@ -1,5 +1,6 @@
 import type { Atom } from "./atom.ts";
 import { PAIRINGS, type Pairing } from "./unit-pairs.ts";
+import { unitClashes } from "./unit-clashes.ts";
 
 /** The same fact written another way: 1,000円 and 1000円, 2026年4月1日 and 2026/4/1, a reworded heading. */
 export type Reformed = { readonly before: Atom; readonly after: Atom };
@@ -13,12 +14,6 @@ export type Comparison = {
 };
 
 export const identity = (atom: Atom): string => `${atom.kind}\u0000${atom.key}`;
-
-/** Two numbers whose units were not read are one fact only where nothing says that they count different things. Those with one word behind them go together first. */
-const countedIdentity = (atom: Atom): string => {
-  const unit = atom.counted ?? `?${atom.nextWord ?? ""}`;
-  return atom.unitless === true ? `${identity(atom)}\u0000${unit}` : identity(atom);
-};
 
 const groupBy = <T>(items: readonly T[], keyOf: (item: T) => string): Map<string, T[]> => {
   const groups = new Map<string, T[]>();
@@ -46,12 +41,17 @@ const takeFrom = <T>(queues: Queues<T>, key: string): T | undefined => {
   return item;
 };
 
+const FIGURE = /^[0-9０-９.,．，]+/u;
+/** How a fact is written. The unit a word list knows is shown behind its number (5.0 mg), and is not part of how the number is. */
+const writtenAs = (atom: Atom): string =>
+  atom.unitless === true && atom.counted !== undefined && atom.value === atom.bareValue ? (FIGURE.exec(atom.text)?.[0] ?? atom.text) : atom.text;
+
 /** Atoms of one fact: written the same way they need no report; written differently they pair as reformed; the rest are surplus. */
 const matchGroup = (before: readonly Atom[], after: readonly Atom[]): Comparison => {
-  const afterByText = queuesOf(after, (atom) => atom.text);
+  const afterByText = queuesOf(after, writtenAs);
   const sameText = new Set<Atom>();
   const unmatchedBefore = before.filter((atom) => {
-    const twin = takeFrom(afterByText, atom.text);
+    const twin = takeFrom(afterByText, writtenAs(atom));
     if (twin !== undefined) sameText.add(twin);
     return twin === undefined;
   });
@@ -75,11 +75,11 @@ const pairBy = (comparison: Comparison, { own, others }: Pairing): Comparison =>
   };
   const paired = new Set<Atom>();
   const reformed = comparison.dropped.flatMap((atom): Reformed[] => {
+    // Two unitless numbers of one value share a key and were already paired; only the other side's kind can match.
     const found = otherOf(atom);
     if (found === undefined) return [];
     paired.add(atom).add(found);
-    const isUnchanged = atom.unitless === true && found.unitless === true && atom.text === found.text;
-    return isUnchanged ? [] : [{ before: atom, after: found }];
+    return [{ before: atom, after: found }];
   });
   return {
     dropped: comparison.dropped.filter((atom) => !paired.has(atom)),
@@ -90,27 +90,19 @@ const pairBy = (comparison: Comparison, { own, others }: Pairing): Comparison =>
 
 const pairUnits = (comparison: Comparison): Comparison => PAIRINGS.reduce(pairBy, comparison);
 
-const isBare = (atom: Atom): boolean => atom.unitless === true && atom.counted === undefined && (atom.nextWord ?? "") === "";
-
-/**
- * 「容量は5GB、定員は5」 and 「容量（GB）は5、定員は5人」: the two bare 5 were paired, which leaves 5GB and 5人. Each of those goes
- * as well with a bare one, so for each pair of bare numbers one such pair is no change.
- */
-const freedByBare = (comparison: Comparison, before: readonly Atom[], after: readonly Atom[]): Comparison => {
-  const bareBefore = groupBy(before.filter(isBare), (atom) => atom.key);
-  const bareAfter = groupBy(after.filter(isBare), (atom) => atom.key);
-  const isKnown = (atom: Atom): boolean => atom.kind === "number" && atom.counted !== undefined && atom.isPutTogether !== true;
-  const valueKey = (atom: Atom): string => `${atom.value ?? ""} `;
-  const [dropped, added] = [comparison.dropped, comparison.added].map((atoms) => groupBy(atoms.filter(isKnown), valueKey));
-  const freed = new Set(
-    [...(dropped ?? new Map<string, Atom[]>())].flatMap(([key, atoms]) => {
-      const others = added?.get(key) ?? [];
-      const count = Math.min(atoms.length, others.length, bareBefore.get(key)?.length ?? 0, bareAfter.get(key)?.length ?? 0);
-      return [...atoms.slice(0, count), ...others.slice(0, count)];
-    }),
+/** The pairs whose units clash are no pairs, whatever paired them. */
+const withoutClashes = (paired: Comparison, before: readonly Atom[], after: readonly Atom[]): Comparison => {
+  const [dropped, added] = [new Set(paired.dropped), new Set(paired.added)];
+  const clashes = unitClashes(
+    before.filter((atom) => !dropped.has(atom)),
+    after.filter((atom) => !added.has(atom)),
   );
-  const isLeft = (atom: Atom): boolean => !freed.has(atom);
-  return { ...comparison, dropped: comparison.dropped.filter(isLeft), added: comparison.added.filter(isLeft) };
+  const clashing = new Set([...clashes.dropped, ...clashes.added]);
+  return {
+    dropped: [...paired.dropped, ...clashes.dropped],
+    added: [...paired.added, ...clashes.added],
+    reformed: paired.reformed.filter((pair) => !clashing.has(pair.before) && !clashing.has(pair.after)),
+  };
 };
 
 const byLine = (left: Atom, right: Atom): number => left.line - right.line;
@@ -120,8 +112,8 @@ const byLine = (left: Atom, right: Atom): number => left.line - right.line;
  * stated does. Pure: the same atoms always give the same comparison.
  */
 export const compareAtoms = (before: readonly Atom[], after: readonly Atom[]): Comparison => {
-  const beforeGroups = groupBy(before, countedIdentity);
-  const afterGroups = groupBy(after, countedIdentity);
+  const beforeGroups = groupBy(before, identity);
+  const afterGroups = groupBy(after, identity);
   const keys = [...new Set([...beforeGroups.keys(), ...afterGroups.keys()])];
   const groups = keys.map((key) => matchGroup(beforeGroups.get(key) ?? [], afterGroups.get(key) ?? []));
   const matched = pairUnits({
@@ -129,7 +121,7 @@ export const compareAtoms = (before: readonly Atom[], after: readonly Atom[]): C
     added: groups.flatMap((group) => group.added),
     reformed: groups.flatMap((group) => group.reformed),
   });
-  const paired = freedByBare(matched, before, after);
+  const paired = withoutClashes(matched, before, after);
   return {
     dropped: paired.dropped.toSorted(byLine),
     added: paired.added.toSorted(byLine),
