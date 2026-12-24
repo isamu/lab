@@ -1,6 +1,7 @@
 import type { Lexicon } from "../plugin.ts";
 import type { Atom } from "./atom.ts";
 import { groupsOf } from "./number-currency.ts";
+import { matchAt } from "./number-pattern.ts";
 
 // What a number counts, as far as a word list knows the word: 25000GB counts data, 25000世帯 parties.
 
@@ -8,6 +9,8 @@ import { groupsOf } from "./number-currency.ts";
 export type CountedUnit = { readonly name: string; readonly length: number };
 
 export type UnitWords = {
+  /** min, minutes or the least amount. */
+  readonly limits: Lexicon;
   /** Symbols and counters (GB, 世帯). */
   readonly units: Lexicon;
   /** The full names of the symbols (kilometers); group is the symbol. */
@@ -33,6 +36,16 @@ export const abbreviationReader = (abbreviations: Lexicon): ((word: string) => s
   const written = groupsOf(abbreviations);
   const inAnyCase = new Map(abbreviations.filter((entry) => entry.pattern.length > 1).map((entry) => [spelled(entry.pattern), entry.group] as const));
   return (word) => written.get(word.normalize("NFKC")) ?? inAnyCase.get(spelled(word));
+};
+
+const NEXT_LETTERS = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
+/** The word at a place of the text, an abbreviation as the unit it is short for. */
+export const nextWordReader = (text: string, abbreviations: Lexicon): ((offset: number) => string) => {
+  const abbreviated = abbreviationReader(abbreviations);
+  return (offset) => {
+    const word = matchAt(NEXT_LETTERS, text, offset)?.[1] ?? "";
+    return abbreviated(word) ?? word;
+  };
 };
 
 /** The unit a word is, or that a word of a language without spaces starts with (世帯です). */
@@ -71,6 +84,7 @@ export const withCountedUnit = (words: UnitWords): ((atom: Atom) => Atom) => {
   const prefixes = new Set(words.prefixes.map((entry) => entry.pattern));
   const shortWords = new Map(words.shortWords.map((entry) => [spelled(entry.pattern), entry.group] as const));
   const compounds = new Set(words.compounds.map((entry) => entry.pattern));
+  const limits = new Map(words.limits.flatMap(({ pattern, group }) => [[pattern, pattern] as const, [group ?? pattern, pattern] as const]));
   const shortNames = new Set(shortWords.values());
   const unitOf = (unit: string): string | undefined => {
     if (prefixes.has(unit)) return undefined;
@@ -78,12 +92,18 @@ export const withCountedUnit = (words: UnitWords): ((atom: Atom) => Atom) => {
     const found = unitAt(unit);
     return currencies.get(unit) ?? (found?.length === unit.length ? found.name : undefined);
   };
+  /** 5キロ, and 5 min, which may be the least amount. */
+  const uncounted = (atom: Atom, unit: string): Atom => {
+    if (prefixes.has(unit)) return { ...atom, shortWord: unit };
+    const mayCount = limits.get(atom.nextWord ?? "");
+    return mayCount === undefined ? atom : { ...atom, mayCount };
+  };
   return (atom) => {
     if (atom.kind !== "number") return atom;
     const unit = atom.unitless === true ? "" : atom.key.slice((atom.value ?? "").length + 1);
     // 5世 of a 世帯 that wraps: the word list knows the whole word.
     const counted = atom.currency ?? unitOf(unit) ?? atom.counted ?? (unit === "" || prefixes.has(unit) ? undefined : spelled(unit));
-    if (counted === undefined) return prefixes.has(unit) ? { ...atom, shortWord: unit } : atom;
+    if (counted === undefined) return uncounted(atom, unit);
     const shortWord = shortWords.get(counted) ?? (shortNames.has(counted) ? counted : undefined);
     return { ...atom, counted, ...(shortWord === undefined ? {} : { shortWord }), ...(measures.has(counted) ? { isMeasured: true } : {}) };
   };

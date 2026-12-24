@@ -1,42 +1,20 @@
 import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
-import { abbreviationReader } from "./counted-unit.ts";
+import { nextWordReader } from "./counted-unit.ts";
 import { currencyReader, goesOnReader, nextFigureOf } from "./number-currency.ts";
 import { exactly, powerBetween } from "./exact-number.ts";
-import { digitOffset, GAP, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
+import { digitOffset, GAP, NUMBER, wordsPattern } from "./number-pattern.ts";
 import { numberRunAt, type NumberRun, type RunInput } from "./number-run.ts";
 import { closingOf, endOf, frameJoiner, joinedAfter, MARKS, openingOf, valueOf, type CurrencyOf, type Figure, type Joined } from "./range-ends.ts";
 import { beforeBreak, isApproximate, isCutOff, isOverBreak } from "./approximate-pair.ts";
+import { longerUnitReader, type LongerUnitWords } from "./longer-unit.ts";
 import { endsInOrdinal } from "./number-label.ts";
 import { figureBefore, sharedJoiner } from "./shared-pair.ts";
 import { isOfNext, unsureUnitReader } from "./unsure-unit.ts";
 import { spelledOpenings } from "./spelled-readings.ts";
 import { scaleReader, type OpensWord, type ScaleReader, type ScaleWords } from "./number-scale.ts";
 import type { ReadingText } from "./reading-text.ts";
+import { asFound, type NumberReading, type Quantity } from "./read-number.ts";
 import { coversOffset, spanIndex } from "./spans.ts";
-
-/** A quantity as the language package read it: its value and unit. */
-export type Quantity = { readonly value: number; readonly unit: string };
-
-/** The number as compare keys it. */
-export type NumberReading = {
-  readonly value: string;
-  readonly unit?: string | undefined;
-  /** The value without what stands around it: the 2 of $2 million. */
-  readonly bareValue: string;
-  /** Where the digits start in the source, and where they and their magnitude end. */
-  readonly start: number;
-  readonly end: number;
-  readonly isPutTogether?: boolean;
-  readonly isUnitOverBreak?: boolean;
-  /** The word that stands where a unit would, when none was read. */
-  readonly nextWord?: string;
-  /** What that word counts, where a word list knows it. */
-  readonly counted?: string;
-  /** The word behind it may be no unit of it. */
-  readonly isUnsureUnit?: boolean;
-  /** The currency of its unit, or the one named after it where the unit was not read. */
-  readonly currency?: string | undefined;
-};
 
 export type NumberReader = {
   /** A quantity the structure reader found, or undefined for one that is part of another number (the 万円 of **2**万円). start is an offset of the source. */
@@ -49,28 +27,27 @@ export type NumberReader = {
   readonly scaleWords: readonly Span[];
 };
 
-export type NumberWords = ScaleWords & {
-  /** Words that join two quantities (2 to 3 minutes), beside the marks. */
-  readonly joiners: Lexicon;
-  /** "between … and": and joins two quantities only behind between. */
-  readonly rangeFrames: Lexicon;
-  /** The 、 of 2、3分: two numbers in a row that say about how many. */
-  readonly approximateMarks: Lexicon;
-  /** 図 or 表: the number after it is a label. */
-  readonly numberLabels: Lexicon;
-  /** 受付番号, with a colon behind it or not. */
-  readonly numberNames: Lexicon;
-  /** The 余 of 20余名, between a number and its unit. */
-  readonly excessMarks: Lexicon;
-  /** 人泊 and 人月, which start like 人. */
-  readonly compoundCounters: Lexicon;
-  /** 第: the number behind it is one in a row, not an amount. */
-  readonly ordinalPrefixes: Lexicon;
-  /** min, short for minutes: group is the unit. */
-  readonly unitAbbreviations: Lexicon;
-  /** second, which may be an ordinal. */
-  readonly unitsOrWords: Lexicon;
-};
+export type NumberWords = ScaleWords &
+  LongerUnitWords & {
+    /** Words that join two quantities (2 to 3 minutes), beside the marks. */
+    readonly joiners: Lexicon;
+    /** "between … and": and joins two quantities only behind between. */
+    readonly rangeFrames: Lexicon;
+    /** The 、 of 2、3分: two numbers in a row that say about how many. */
+    readonly approximateMarks: Lexicon;
+    /** 図 or 表: the number after it is a label. */
+    readonly numberLabels: Lexicon;
+    /** 受付番号, with a colon behind it or not. */
+    readonly numberNames: Lexicon;
+    /** The 余 of 20余名, between a number and its unit. */
+    readonly excessMarks: Lexicon;
+    /** 第: the number behind it is one in a row, not an amount. */
+    readonly ordinalPrefixes: Lexicon;
+    /** min, short for minutes: group is the unit. */
+    readonly unitAbbreviations: Lexicon;
+    /** second, which may be an ordinal. */
+    readonly unitsOrWords: Lexicon;
+  };
 
 export type NumberInput = {
   readonly source: string;
@@ -96,8 +73,7 @@ const REACH_AFTER = 24;
 /** Digits a structure reader may not read as they are written: ２．５, １，０００, .5. */
 const ODD_FIGURE = /(?:^\.)|[．，]/u;
 const FULL_WIDTH = /[０-９]/u;
-/** min in "3 min", GB in 「3GBの」. */
-const NEXT_LETTERS = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
+
 const DIGIT = /[0-9０-９]/u;
 const MYRIAD = 10_000;
 /** The digits of an ordinal, and nothing else, before its 千. */
@@ -340,17 +316,15 @@ export const numberReader = (input: NumberInput): NumberReader => {
   );
   const scales = spanIndex(scaleWords);
   const endInSource = (offset: number): number => sourceOf(offset - 1) + 1;
-  const abbreviated = abbreviationReader(input.words.unitAbbreviations);
-  const unitWordAt = (offset: number): string => {
-    const word = matchAt(NEXT_LETTERS, text, offset)?.[1] ?? "";
-    return abbreviated(word) ?? word;
-  };
+  const nextWordAt = nextWordReader(text, input.words.unitAbbreviations);
   const isUnsureUnit = unsureUnitReader(input);
+  const longerUnitAt = longerUnitReader(input);
   const readingOf = (figure: Figure): NumberReading => {
     const counted = unitBehind(input, figure);
     return {
       value: valueOf(figure),
       unit: figure.unit,
+      longerUnit: longerUnitAt([endOf(figure)], figure.unit),
       bareValue: figure.bareValue,
       start: sourceOf(figure.start),
       end: endInSource(counted?.end ?? figure.shownEnd ?? endOf(figure)),
@@ -358,7 +332,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
       ...(isUnsureUnit(figure.unitAt ?? endOf(figure)) ? { isUnsureUnit: true } : {}),
       ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
       ...(isCutOff(input, figure, counted !== undefined) ? { isUnitOverBreak: true } : {}),
-      ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
+      ...(figure.unit === undefined ? { nextWord: nextWordAt(figure.unitAt ?? endOf(figure)) } : {}),
       currency: figure.currency,
     };
   };
@@ -370,7 +344,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
       const figure = figures.get(start) ?? (text.charAt(start - 1) === "." ? figures.get(start - 1) : undefined);
       if (figure !== undefined) return readingOf(figure);
       if (coversOffset(scales, span.start)) return undefined;
-      return { value: String(found.value), unit: found.unit, bareValue: String(found.value), start: span.start, end: span.end };
+      return { ...asFound(span, found), longerUnit: longerUnitAt([at(span.end) - found.unit.length, at(span.end)], found.unit) };
     },
     bare: (start, written) => {
       const figure = figures.get(at(start));

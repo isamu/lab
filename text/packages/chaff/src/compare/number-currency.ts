@@ -1,5 +1,4 @@
 import type { Lexicon } from "../plugin.ts";
-import { compoundUnitReader } from "./compound-unit.ts";
 import { GAP, matchAt, wordsPattern } from "./number-pattern.ts";
 import type { NumberInput } from "./number-reading.ts";
 import type { RunInput } from "./number-run.ts";
@@ -31,14 +30,11 @@ export const goesOnReader = ({ words, reading, source, quantities, isTaken }: Nu
   };
 };
 
-/** A number with its whole unit and its currency: that of its unit, or the one named right after a number whose unit was not read. */
-export const currencyReader = (input: NumberInput): ((figure: Figure) => Figure) => {
-  const { words, reading } = input;
-  const withWholeUnit = compoundUnitReader(input);
+/** The currency of a number: that of its unit, or the one named right after a number whose unit was not read. */
+export const currencyReader = ({ words, reading }: NumberInput): ((figure: Figure) => Figure) => {
   const groups = groupsOf([...words.currencies, ...words.currencyWords]);
   const named = currencyAfter(words);
-  return (own) => {
-    const figure = withWholeUnit(own);
+  return (figure) => {
     if (figure.unit !== undefined) return { ...figure, currency: groups.get(figure.unit) };
     const [found = "", name] = (named === undefined ? undefined : matchAt(named, reading.text, endOf(figure))) ?? [];
     const shownEnd = endOf(figure) + found.length;

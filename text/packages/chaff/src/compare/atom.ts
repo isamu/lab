@@ -21,6 +21,10 @@ export type Atom = {
   readonly isPutTogether?: boolean;
   /** For a number: the shorter word for its unit, or the unit itself where it is one (キロ for kg and km, 年 for 年間). */
   readonly shortWord?: string;
+  /** For a number: the unit that the word behind it may be, although it may also say a limit (min). */
+  readonly mayCount?: string;
+  /** For a number: the longer unit that the one read is the start of (人泊 for 人). */
+  readonly longerUnit?: string;
   /** For a number: a line break tag parts it from its unit, as in a narrow cell (2万5千<br>円). */
   readonly isUnitOverBreak?: boolean;
   /** For a number whose unit was not read: the word that stands where a unit would, an abbreviation as the unit it is short for. */

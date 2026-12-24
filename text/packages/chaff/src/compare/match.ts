@@ -110,8 +110,10 @@ const AS_WRITTEN = asWritten((atom) => `${identity(atom)}\u0000${writtenAs(atom)
  * one of the two. Elsewhere a number whose unit is unsure needs the order of the document.
  */
 const pairSaid = (before: readonly Atom[], after: readonly Atom[]): Matched => {
-  const cutOff = new Set([...before, ...after].filter((atom) => atom.isUnitOverBreak === true).map((atom) => atom.value));
-  const isIn = (atom: Atom): boolean => cutOff.has(atom.value);
+  const valuesOf = (isOne: (atom: Atom) => boolean): ReadonlySet<string | undefined> => new Set([...before, ...after].filter(isOne).map((atom) => atom.value));
+  const cutOff = valuesOf((atom) => atom.isUnitOverBreak === true);
+  const unsure = valuesOf((atom) => atom.isUnsureUnit === true);
+  const isIn = (atom: Atom): boolean => cutOff.has(atom.value) && !unsure.has(atom.value);
   const isOut = (atom: Atom): boolean => !isIn(atom);
   const written = pairBy({ same: [], dropped: before.filter(isIn), added: after.filter(isIn), reformed: [] }, AS_WRITTEN);
   const said = SAID.reduce(pairBy, { ...written, same: written.reformed, reformed: [] });

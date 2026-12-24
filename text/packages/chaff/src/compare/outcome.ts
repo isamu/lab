@@ -1,4 +1,5 @@
 import { type Atom, type AtomKind, type Extraction, type Unread } from "./atom.ts";
+import { withUnitsInFull } from "./units-in-full.ts";
 import { compareAtoms, type Reformed } from "./match.ts";
 import { unwrittenNames } from "./written-names.ts";
 import { withoutOpenedWords } from "./opened-words.ts";
@@ -69,8 +70,11 @@ const changesOf = (changes: readonly Atom[], own: Extraction, other: Extraction,
 };
 
 /** What `chaff compare` reports: the comparison of two documents' facts, with the allowed kinds set aside. */
-export const outcomeOf = (before: Compared, after: Compared, allowed: Allowed = NOTHING_ALLOWED, counting: Counting = "as-stated"): Outcome => {
-  const comparison = compareAtoms(before.extraction.atoms, after.extraction.atoms);
+export const outcomeOf = (own: Compared, other: Compared, allowed: Allowed = NOTHING_ALLOWED, counting: Counting = "as-stated"): Outcome => {
+  const [atoms, otherAtoms] = withUnitsInFull(own.extraction.atoms, other.extraction.atoms);
+  const before = { ...own, extraction: { ...own.extraction, atoms } };
+  const after = { ...other, extraction: { ...other.extraction, atoms: otherAtoms } };
+  const comparison = compareAtoms(atoms, otherAtoms);
   const respelling = pairRespelled(
     changesOf(comparison.dropped, before.extraction, after.extraction, counting),
     changesOf(comparison.added, after.extraction, before.extraction, counting),

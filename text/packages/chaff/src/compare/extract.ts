@@ -11,7 +11,7 @@ import { codeAtoms, headingAtoms, urlAtoms } from "./markup-atoms.ts";
 import { properNouns, readsProperNouns } from "./proper-nouns.ts";
 import { factKey, seenTextOf, wholeSpanOf } from "./fact-key.ts";
 import { smallLetterWords } from "./opened-words.ts";
-import { matchAt } from "./number-pattern.ts";
+import { matchAt, wordsPattern } from "./number-pattern.ts";
 import { numberReader, type NumberInput, type NumberReader } from "./number-reading.ts";
 import { readingText, type ReadingText } from "./reading-text.ts";
 import { coversOffset, spanIndex, type SpanIndex } from "./spans.ts";
@@ -54,6 +54,7 @@ const unitWords = (doc: ProseDocument): UnitWords => {
   const limits = new Set(wordsOf(doc, ["unit-or-limit"]).map((entry) => entry.pattern));
   const unitsOf = (ids: readonly string[]): Lexicon => wordsOf(doc, ids).filter((entry) => !limits.has(entry.pattern));
   return {
+    limits: [...wordsOf(doc, ["unit-or-limit"]), ...wordsOf(doc, ["unit-abbreviation"]).filter((entry) => limits.has(entry.pattern))],
     units: unitsOf(["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]),
     names: wordsOf(doc, ["unit-name"]),
     abbreviations: unitsOf(["unit-abbreviation"]),
@@ -73,9 +74,13 @@ const amountBreaksIn = (input: ExtractInput, unitLength: (text: string) => numbe
     magnitudeWords: wordsOf(input.doc, ["magnitude-word"]),
     approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
     currencyWords: afterDigits(input.doc),
-    unitSuffixes: wordsOf(input.doc, ["count-hedge", "approximate-marker", "range-suffix"]).filter((entry) => entry.position !== "before"),
+    unitSuffixes: unitSuffixes(input.doc),
     unitLength,
   });
+
+/** The 以上 and 程度 behind a unit. */
+const unitSuffixes = (doc: ProseDocument): Lexicon =>
+  wordsOf(doc, ["count-hedge", "approximate-marker", "range-suffix"]).filter((entry) => entry.position !== "before");
 
 /** 円 and dollars; the $ stands before its number. */
 const afterDigits = (doc: ProseDocument): Lexicon => [
@@ -125,6 +130,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       unitsOrWords: wordsOf(input.doc, ["unit-or-word"]),
       rangeFrames: wordsOf(input.doc, ["quantity-range-frame"]),
       compoundCounters: wordsOf(input.doc, ["compound-counter"]),
+      unitSuffixes: unitSuffixes(input.doc),
       ordinalPrefixes: wordsOf(input.doc, ["ordinal-prefix"]),
       approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
       numberLabels: wordsOf(input.doc, ["numbered-label"]),
@@ -132,7 +138,8 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       excessMarks: wordsOf(input.doc, ["quantity-excess-mark"]),
     },
   };
-  const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0)?.end ?? 0);
+  const limits = new RegExp(`(?:${wordsPattern(wordsOf(input.doc, ["unit-or-limit"]).map((entry) => entry.pattern))})`, "uy");
+  const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0)?.end ?? matchAt(limits, text, 0)?.[0].length ?? 0);
   return numberReader({ ...numbers, reading: readingOver(breaks) });
 };
 

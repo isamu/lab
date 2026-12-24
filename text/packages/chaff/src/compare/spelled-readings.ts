@@ -1,7 +1,8 @@
 import { groupsOf } from "./number-currency.ts";
 import { isLabelled } from "./number-label.ts";
 import { wordsPattern } from "./number-pattern.ts";
-import type { NumberInput, NumberReading } from "./number-reading.ts";
+import type { NumberInput } from "./number-reading.ts";
+import type { NumberReading } from "./read-number.ts";
 import { MARKS } from "./range-ends.ts";
 import { spelledOpening } from "./spelled-opening.ts";
 
