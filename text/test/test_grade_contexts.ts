@@ -66,6 +66,12 @@ describe("support from contexts", () => {
     assert.deepEqual(unsupportedOf(result), ["number 5"]);
   });
 
+  it("tells a count of second graders from a time in seconds", async () => {
+    const result = await grade("Give **5** second graders **5** sec to answer.", { contexts: ["Give 5 students the test."] });
+    assert.equal(contextsOf(result).supported.length, 1);
+    assert.deepEqual(unsupportedOf(result), ["number 5"]);
+  });
+
   it("reports a figure no passage states, and a quotation not in any passage word for word", async () => {
     const result = await grade('The Team plan costs $15 per user per month. The page says "support answers within one hour". It moved on March 3, 2026.', {
       contexts: [PLANS, SUPPORT],

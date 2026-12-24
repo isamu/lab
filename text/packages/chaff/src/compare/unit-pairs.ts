@@ -58,7 +58,8 @@ const pairedBy = (keyFor: (atom: Atom) => string | undefined): Pairing => ({
 /** $5 and 5 dollars, 5% and 5 percent, 5 分 and 5 min: one unit of measure in two words. */
 export const measureKey = (atom: Atom): string | undefined => (atom.isMeasured === true ? keyOf([atom.value, atom.counted]) : undefined);
 
-const canOmitUnit = (atom: Atom): boolean => atom.kind === "number" && !isWhole(atom) && (!isUnitless(atom) || (atom.nextWord ?? "") === "");
+const canOmitUnit = (atom: Atom): boolean =>
+  atom.kind === "number" && !isWhole(atom) && atom.isUnsureUnit !== true && (!isUnitless(atom) || (atom.nextWord ?? "") === "");
 /** 2–5 minutes under "Duration", and 2–5 under "Duration (minutes)": the opening of a range with its unit, and with no word where one would stand. */
 const byOmittedUnit: Pairing = {
   own: (atom) => (canOmitUnit(atom) ? writtenKey(atom, isUnitless(atom)) : undefined),

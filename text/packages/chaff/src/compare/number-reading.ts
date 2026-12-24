@@ -287,7 +287,7 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
     const pair = single === undefined ? undefined : (rangeFrom(single) ?? letteredFrom(single) ?? approximateFrom(single));
     if (pair === undefined) return;
     if (pair.isOpen === true) {
-      figures.set(start, { ...pair.opening, isPutTogether: true });
+      figures.set(start, { ...pair.opening, isPutTogether: true, isUnsureUnit: true });
       return;
     }
     const closing = closingOf({ text, scales, continuations }, pair.opening, pair.end, pair.joined.isTight);
@@ -350,7 +350,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
       start: sourceOf(figure.start),
       end: endInSource(counted?.end ?? figure.shownEnd ?? endOf(figure)),
       ...(counted === undefined ? {} : { counted: counted.name }),
-      ...(isUnsureUnit(figure.unitAt ?? endOf(figure)) ? { isUnsureUnit: true } : {}),
+      ...(figure.isUnsureUnit === true || isUnsureUnit(figure.unitAt ?? endOf(figure)) ? { isUnsureUnit: true } : {}),
       ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
       ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
       currency: figure.currency,

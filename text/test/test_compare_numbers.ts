@@ -548,6 +548,8 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "Take 5 mg daily.", "Take 5 kg daily."],
     [ja, "|予算|\n|---|\n|2、3<br>万円|", "|予算|\n|---|\n|2円〜3万円|"],
     [ja, "予算は2、3<br>万円です。", "予算は2円から3万円です。"],
+    [ja, "予算は2、3<br>万円です。", "予算は2〜30,000円です。"],
+    [ja, "|予算|\n|---|\n|2、3<br>万円|", "|予算|\n|---|\n|2〜30,000円|"],
     [ja, "費用は2、3万<br>円です。", "費用は2円から3万円です。"],
     [ja, "対象は2、3<br>万人です。", "対象は2人から3万人です。"],
     [en, "It took 5 years 6 months.", "It took 5 days 6 months."],
@@ -652,6 +654,11 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "We hired 5 HR specialists.", "We hired 5 people as HR specialists."],
     [en, "The team has 5 HR managers.", "The team has 5 members who are HR managers."],
     [en, "We enrolled 5 day students.", "We enrolled 5 students who attend during the day."],
+    [en, "We hired 5 HR/IT specialists.", "We hired 5 people as HR/IT specialists."],
+    [en, "We hired 5 HR & payroll specialists.", "We hired 5 people as HR & payroll specialists."],
+    [en, "Staffing: 5 HR, 3 IT.", "Staffing: 5 people in HR, 3 in IT."],
+    [en, "We have 5 second- and third-grade students.", "We have 5 students in second and third grade."],
+    [en, "We have 5 second/third grade students.", "We have 5 students in second/third grade."],
     [en, "We enrolled 5 MS students.", "We enrolled 5 students in the MS program."],
     [en, "Take a 5-second pause.", "Pause for 5 seconds."],
     [en, "Weight (kg): 5 per bag. Volume: 5 mL per vial.", "Weight: 5 kg per bag. Volume (mL): 5 per vial."],
@@ -736,6 +743,8 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
   it("says in the JSON which unit a word list knows, also where markup parts it from the number", () => {
     const units = factsOf(en, "Use **5** mg and **5** kg.").atoms.map((atom) => atomJson(atom)["unit"]);
     assert.deepEqual(units, ["mg", "kg"]);
+    const unsure = factsOf(en, "Give **5** second graders **5** sec to answer.").atoms.map((atom) => atomJson(atom)["unit"]);
+    assert.deepEqual(unsure, [undefined, "sec"]);
     assert.equal(
       factsOf(ja, "費用は5円です。").atoms.some((atom) => "unit" in atomJson(atom)),
       false,

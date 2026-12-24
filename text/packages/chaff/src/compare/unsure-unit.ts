@@ -5,10 +5,13 @@ import type { NumberInput } from "./number-reading.ts";
 
 /** How far behind a number the next number, and behind a word the next word, is looked for. */
 const REACH_NUMBER = 24;
-const REACH_WORD = 4;
+const REACH_WORD = 8;
 const NEXT_LETTERS = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
-/** A word of a language with spaces, behind a space or a hyphen. */
-const WORD_NEXT = /^(?:\s|[-‐‑])\p{Script=Latin}/u;
+/** The end of the sentence or the cell. */
+const PHRASE_END = /^[ \t]*(?:$|[.。|)）])/u;
+/** The end of the line, where the next goes on with no word. */
+const LINE_END = /^[ \t]*\r?\n(?:[ \t]*\r?\n|(?!\s*\p{L}))/u;
+const endsPhrase = (rest: string): boolean => PHRASE_END.test(rest) || LINE_END.test(rest);
 /** min 2, min. 2 and 人数 = 5: a word right before a number may be its label (max 5 min 2). */
 const OF_NEXT = new RegExp(`^\\s?\\p{L}+${LABEL_GAP}+\\p{Sc}?[0-9０-９]`, "u");
 
@@ -18,9 +21,9 @@ export const isOfNext = (text: string, at: number): boolean => OF_NEXT.test(text
 /** Whether the word at a place, read as a unit, may be none. */
 export const unsureUnitReader = ({ reading: { text }, words, isRespelledUnit }: NumberInput): ((at: number) => boolean) => {
   const otherWords = new Set(words.unitsOrWords.map((entry) => entry.pattern));
-  /** Before another word it may say which graders. */
+  /** With more of the phrase behind it, it may say which graders (5 HR/IT specialists; 5 HR, 3 IT). */
   const saysWhich = (word: string, end: number): boolean =>
-    WORD_NEXT.test(text.slice(end, end + REACH_WORD)) && (otherWords.has(word.toLowerCase()) || isRespelledUnit(word));
+    (otherWords.has(word.toLowerCase()) || isRespelledUnit(word)) && !endsPhrase(text.slice(end, end + REACH_WORD));
   return (at) => {
     const next = matchAt(NEXT_LETTERS, text, at);
     return isOfNext(text, at) || (next !== null && saysWhich(next[1] ?? "", at + next[0].length));
