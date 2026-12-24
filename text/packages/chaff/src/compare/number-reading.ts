@@ -5,7 +5,8 @@ import { exactly, powerBetween } from "./exact-number.ts";
 import { digitOffset, GAP, LABEL_GAP, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
 import { numberRunAt, type NumberRun, type RunInput } from "./number-run.ts";
 import { closingOf, endOf, frameJoiner, joinedAfter, MARKS, openingOf, valueOf, type CurrencyOf, type Figure, type Joined } from "./range-ends.ts";
-import { endsInOrdinal, isLabelled } from "./number-label.ts";
+import { isApproximate } from "./approximate-pair.ts";
+import { endsInOrdinal } from "./number-label.ts";
 import { sharedJoiner } from "./shared-pair.ts";
 import { spelledOpenings } from "./spelled-readings.ts";
 import { scaleReader, type OpensWord, type ScaleReader, type ScaleWords } from "./number-scale.ts";
@@ -205,20 +206,6 @@ const figureOf = (input: NumberInput, scales: ScaleReader, start: number, writte
   const isUnitBefore = asked !== undefined && unitStandsBefore(text, start, asked.unit);
   const shown = asked === undefined || isUnitBefore ? {} : { shownEnd: asked.end };
   return { ...digits, scale, unit: asked?.unit, isUnitBefore, bareValue: exactly(written), isPutTogether: scale?.isLetter === true, ...shown };
-};
-
-/** 2、3分 is two or three minutes; 2、5分 is a list, and the 2 of 1万2、3千円 the end of a longer number. */
-const isApproximate = (input: NumberInput, opening: Figure, closing: Figure): boolean => {
-  const [first, second] = [exactly(opening.digits), exactly(closing.digits)];
-  return (
-    [first, second].every((digits) => digits.length === 1) &&
-    Number(second) === Number(first) + 1 &&
-    [opening.unit, opening.scale].every((part) => part === undefined) &&
-    // 震度5、6万世帯: a unit only a word list knows is too little to say that two numbers are one pair.
-    (closing.unit ?? closing.currency) !== undefined &&
-    input.structure?.number?.(input.reading.text.charAt(opening.start - 1)) === undefined &&
-    !isLabelled(input, opening.start)
-  );
 };
 
 type Readers = {

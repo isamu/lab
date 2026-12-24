@@ -47,16 +47,9 @@ const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.fla
 /** The word right after a number, which may be its unit. */
 const UNIT_WORD = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
 
-/** Beside max, min is the least amount, not a minute: 5 min, 10 max. */
-const limitWords = (doc: ProseDocument): ReadonlySet<string> =>
-  new Set(
-    wordsOf(doc, ["unit-or-limit"]).flatMap(({ pattern, group = "" }) =>
-      new RegExp(`(?<![A-Za-z])${group}(?![A-Za-z])`, "iu").test(doc.source) ? [pattern] : [],
-    ),
-  );
-
 const unitWords = (doc: ProseDocument): UnitWords => {
-  const limits = limitWords(doc);
+  // min may be the least amount (5 min, 10 max), so it says no unit.
+  const limits = new Set(wordsOf(doc, ["unit-or-limit"]).map((entry) => entry.pattern));
   const unitsOf = (ids: readonly string[]): Lexicon => wordsOf(doc, ids).filter((entry) => !limits.has(entry.pattern));
   return {
     units: unitsOf(["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]),

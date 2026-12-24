@@ -1,7 +1,5 @@
-# Unit words that also name a limit. chaff compare does not read min as minutes in a document that writes the other
-# limit (group) too: 5 min, 10 max.
+# Unit words that also name a limit (order size: 5 min). chaff compare does not take one for a unit.
 id: unit-or-limit
 language: en
 entries:
-  - { pattern: min, group: max }
-  - { pattern: min, group: maximum }
+  - pattern: min

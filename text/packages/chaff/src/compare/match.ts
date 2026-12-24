@@ -14,8 +14,11 @@ export type Comparison = {
 
 export const identity = (atom: Atom): string => `${atom.kind}\u0000${atom.key}`;
 
-/** Two numbers whose units were not read are one fact only where nothing says that they count different things. */
-const countedIdentity = (atom: Atom): string => (atom.unitless === true ? `${identity(atom)}\u0000${atom.counted ?? ""}` : identity(atom));
+/** Two numbers whose units were not read are one fact only where nothing says that they count different things. Those with one word behind them go together first. */
+const countedIdentity = (atom: Atom): string => {
+  const unit = atom.counted ?? `?${atom.nextWord ?? ""}`;
+  return atom.unitless === true ? `${identity(atom)}\u0000${unit}` : identity(atom);
+};
 
 const groupBy = <T>(items: readonly T[], keyOf: (item: T) => string): Map<string, T[]> => {
   const groups = new Map<string, T[]>();
