@@ -1,0 +1,7 @@
+# 金額の後に続いても、数えている物ではない英語の語（$2 M per year）。chaff compare が使う。
+# ほかの語は数えている物かもしれない（$2 to 3 million people）。小文字にして照らす。
+id: amount-continuation
+language: ja
+entries:
+  - pattern: in
+  - pattern: per

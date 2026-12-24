@@ -1,6 +1,6 @@
 import type { Lexicon, StructurePatterns } from "../plugin.ts";
 import { powerBetween } from "./exact-number.ts";
-import { GAP, HYPHEN, matchAt, wordsPattern } from "./number-pattern.ts";
+import { GAP, HYPHEN, isNounAfter, matchAt, wordsPattern } from "./number-pattern.ts";
 
 /** A magnitude written after digits: the power of ten it multiplies by, and how much of the text it takes. */
 export type Scale = { readonly power: number; readonly length: number };
@@ -13,9 +13,9 @@ export type ScaleReader = {
 /** 百万: the longest run of number characters a language's own reader is asked for after the digits. */
 const LONGEST_PLACE = 2;
 const NUMBER_CHARACTERS = /^\p{Lo}+$/u;
-/** The m of $2m, or of $2 m where no word follows: "$20 M size shirts" and "$20 T-shirts" name something else. */
+/** The m of $2m, or of $2 m where no noun follows: "$20 M size shirts" and "$20 T-shirts" name something else. */
 const LETTERS = /[ \t\u3000]?([A-Za-z]{1,3})(?![A-Za-z0-9&])/uy;
-const WORD_AFTER = new RegExp(`(?:${HYPHEN}|\\s+)[\\p{L}\\p{N}]`, "uy");
+const COMPOUND = new RegExp(`${HYPHEN}[\\p{L}\\p{N}]`, "uy");
 /** The rest of "2 million-dollar homes", which are two; "2 million-plus users" are millions. */
 const ADJECTIVE = new RegExp(`${HYPHEN}([A-Za-z]+)`, "uy");
 const SPACE = new RegExp(GAP, "uy");
@@ -48,6 +48,8 @@ export type ScaleWords = {
   readonly letters: Lexicon;
   /** The plus of 2 million-plus: a compound that still counts millions. */
   readonly scaleSuffixes: Lexicon;
+  /** Words an amount runs on into: $2 M in funding, $2 to 3 million per year. */
+  readonly continuations: Lexicon;
 };
 
 export const scaleReader = (words: ScaleWords, structure: StructurePatterns | undefined, opensWord: OpensWord): ScaleReader => {
@@ -60,7 +62,8 @@ export const scaleReader = (words: ScaleWords, structure: StructurePatterns | un
     if (found === null || letter === undefined) return undefined;
     const next = end + found[0].length;
     // One letter may be a size or a model. $2 bn is money whatever follows.
-    const isLabel = letter.pattern.length === 1 && /^\s/u.test(found[0]) && matchAt(WORD_AFTER, text, next) !== null;
+    const isLabel =
+      letter.pattern.length === 1 && /^\s/u.test(found[0]) && (matchAt(COMPOUND, text, next) !== null || isNounAfter(words.continuations, text, next));
     return isLabel ? undefined : { power: powerOf([letter], letter.pattern), length: found[0].length };
   };
   return {

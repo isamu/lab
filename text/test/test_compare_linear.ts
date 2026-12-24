@@ -154,7 +154,7 @@ describe("compare on long documents", () => {
       quantities: new Map(ends.map((span) => [span.start, { value: 3, unit: "分" }])),
       isTaken: () => false,
       wordEnds: new Map(),
-      words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [], scaleSuffixes: [] },
+      words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [], scaleSuffixes: [], continuations: [] },
     });
     const starts = bareNumbers({ text, source: text, lineOf: () => 1 }, ends, reader.bare);
     assert.equal(starts.filter((atom) => atom.key === "2 分").length, LONG);
@@ -173,7 +173,7 @@ describe("compare on long documents", () => {
       quantities: new Map(),
       isTaken: () => false,
       wordEnds: new Map(),
-      words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [], scaleSuffixes: [] },
+      words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [], scaleSuffixes: [], continuations: [] },
     });
     const digits = bareNumbers({ text, source: text, lineOf: () => 1 }, [], reader.bare);
     assert.equal(digits.filter((atom) => atom.key === "1 ").length, LONG);

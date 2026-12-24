@@ -60,8 +60,15 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
       letters: wordsOf(input.doc, ["amount-letter-scale"]),
       scaleSuffixes: wordsOf(input.doc, ["magnitude-suffix"]),
+      continuations: wordsOf(input.doc, ["amount-continuation"]),
     },
   });
+
+/** &#160; in Markdown is a character, not the number 160. */
+const CHARACTER_REFERENCE = /&#(?:\d+|x[0-9a-f]+);/giu;
+
+const characterReferences = (text: string): Span[] =>
+  [...text.matchAll(CHARACTER_REFERENCE)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
 
 /** Facts read from the prose itself, the structure reader's first. Each reader skips what an earlier one took, so one figure is one fact. */
 const proseFacts = (input: ExtractInput, readers: Readers, tree: TreeFacts, times: readonly ClockTime[]): Atom[] => {
@@ -71,6 +78,7 @@ const proseFacts = (input: ExtractInput, readers: Readers, tree: TreeFacts, time
   const seen = seenTextOf(facts.text, facts.unseen);
   const names = teamNames(seen.text, input.names).map((found) => wholeSpanOf(seen, found));
   const taken = [...tree.taken, ...times, ...marks, ...dates];
+  const references = input.root === undefined ? [] : characterReferences(facts.text);
   const numbers = numbersIn(input, facts, tree, spanIndex(taken));
   return [
     ...tree.atoms(numbers),
@@ -78,7 +86,7 @@ const proseFacts = (input: ExtractInput, readers: Readers, tree: TreeFacts, time
     ...atomsOf(dates, "date", text),
     ...atomsOf(marks, "footnote", text),
     ...atomsOf(names, "name", text),
-    ...bareNumbers(text, spanIndex([...taken, ...facts.listMarkers]), numbers.bare),
+    ...bareNumbers(text, spanIndex([...taken, ...facts.listMarkers, ...references]), numbers.bare),
     ...quotations(text, facts.unseen),
     // "April" in a date and "Section" in a reference are read with them, not again as names.
     ...properNouns({

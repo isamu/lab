@@ -1,3 +1,5 @@
+import type { Lexicon } from "../plugin.ts";
+
 export const GAP = "[ \\t\\u3000]?";
 export const LATIN_LETTER = /[A-Za-z]/u;
 const REGEXP_SPECIAL = /[.*+?^${}()|[\]\\]/gu;
@@ -30,3 +32,11 @@ export const matchAt = (pattern: RegExp, text: string, at: number): RegExpExecAr
 
 /** Where the first digit of a number stands: another reader takes .5 from its 5. */
 export const digitOffset = (written: string): number => (written.startsWith(".") ? 1 : 0);
+
+const NEXT_WORD = /[ \t]+([\p{L}\p{N}]+)/uy;
+
+/** Whether a word follows that an amount does not run on into: people after "$2 to 3 million", but not in or per. */
+export const isNounAfter = (continuations: Lexicon, text: string, at: number): boolean => {
+  const word = matchAt(NEXT_WORD, text, at)?.[1]?.toLowerCase();
+  return word !== undefined && !continuations.some((entry) => entry.pattern === word);
+};

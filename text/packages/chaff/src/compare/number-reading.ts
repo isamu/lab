@@ -1,6 +1,6 @@
 import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
 import { exactly, isAtMost, powerBetween } from "./exact-number.ts";
-import { digitOffset, GAP, LATIN_LETTER, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
+import { digitOffset, GAP, isNounAfter, LATIN_LETTER, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
 import { scaleReader, type Scale, type ScaleReader, type ScaleWords } from "./number-scale.ts";
 import type { ReadingText } from "./reading-text.ts";
 import { coversOffset, spanIndex } from "./spans.ts";
@@ -72,8 +72,8 @@ const ODD_FIGURE = /(?:^\.)|[．，]/u;
 const FULL_WIDTH = /[０-９]/u;
 /** A unit no paragraph number has after it: minutes, $. 「２ 次に」 is a full-width number and a word. */
 const PLAIN_UNIT = /^(?:[A-Za-z]|\p{Sc})/u;
-/** A word of Latin letters after the end of a range: "$2 to 3 million people" pays people. */
-const WORD_AFTER = /[ \t]+[A-Za-z0-9]/uy;
+/** The currency again before the end of a range, in whatever spelling: US$2–US$3 million, ￥2〜￥3万. */
+const CURRENCY_AGAIN = /[A-Z]{0,3}\p{Sc}[ \t\u3000]?/uy;
 /** $3 to $2 million falls from 3 million; $800–1 million starts at 800: ten times the end's digits is the limit. */
 const SAME_SCALE_POWER = 1;
 
@@ -91,6 +91,7 @@ const unitStandsBefore = (text: string, start: number, unit: string): boolean =>
   text
     .slice(Math.max(0, start - unit.length - 1), start)
     .trimEnd()
+    .normalize("NFKC")
     .endsWith(unit);
 
 type Digits = Pick<Figure, "start" | "end" | "digits" | "scale">;
@@ -167,17 +168,20 @@ const joinedAfter = (text: string, joiner: RegExp, opening: Figure): Joined | un
   if (joined === undefined) return undefined;
   const next = endOf(opening) + joined.length;
   const isTight = MARKS.includes(joined.trim());
-  if (!opening.isUnitBefore || opening.unit === undefined || !text.startsWith(opening.unit, next)) return { start: next, isTight };
-  // $2–$3 million writes the unit before both ends.
-  const afterUnit = next + opening.unit.length;
+  if (!opening.isUnitBefore || opening.unit === undefined) return { start: next, isTight };
+  const symbol = matchAt(CURRENCY_AGAIN, text, next)?.[0].length;
+  if (symbol !== undefined) return { start: next + symbol, isTight };
+  const afterUnit = next + (text.startsWith(opening.unit, next) ? opening.unit.length : 0);
   return { start: afterUnit + (/[ \t\u3000]/u.test(text.charAt(afterUnit)) ? 1 : 0), isTight };
 };
 
+type RangeText = { readonly text: string; readonly scales: ScaleReader; readonly continuations: Lexicon };
+
 /** The end of $2–3 million is in dollars too, and of $2 to 3 million where no word says what it counts. */
-const closingOf = (text: string, scales: ScaleReader, opening: Figure, closing: Figure, isTight: boolean): Figure => {
+const closingOf = ({ text, scales, continuations }: RangeText, opening: Figure, closing: Figure, isTight: boolean): Figure => {
   if (!opening.isUnitBefore || closing.unit !== undefined) return closing;
   const scale = closing.scale ?? scales.at(text, closing.end, closing.digits, opening.unit);
-  const isOther = !isTight && (scale === undefined || matchAt(WORD_AFTER, text, closing.end + scale.length) !== null);
+  const isOther = !isTight && (scale === undefined || isNounAfter(continuations, text, closing.end + scale.length));
   return isOther ? closing : { ...closing, scale, unit: opening.unit, isUnitBefore: true };
 };
 
@@ -210,7 +214,7 @@ const figuresOf = (input: NumberInput, scales: ScaleReader): ReadonlyMap<number,
     const joined = opening === undefined ? undefined : joinedAfter(text, joiner, opening);
     const end = joined === undefined ? undefined : figures.get(joined.start);
     if (opening === undefined || joined === undefined || end === undefined) return;
-    const closing = closingOf(text, scales, opening, end, joined.isTight);
+    const closing = closingOf({ text, scales, continuations: input.words.continuations }, opening, end, joined.isTight);
     figures.set(joined.start, closing).set(start, openingOf(opening, closing));
   });
   return figures;
