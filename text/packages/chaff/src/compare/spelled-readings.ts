@@ -18,7 +18,7 @@ const opensLine = (input: NumberInput, start: number): boolean => {
 const itemNumbers = (text: string, marks: string, number: (text: string) => number | undefined): ReadonlySet<number> =>
   marks === ""
     ? new Set()
-    : new Set([...text.matchAll(new RegExp(`(?:^|\\n)(\\p{Lo}{1,3})(?:${marks})`, "gu"))].flatMap((match) => number(match[1] ?? "") ?? []));
+    : new Set([...text.matchAll(new RegExp(`(?:^|[\\n|])[ \\t]*(\\p{Lo}{1,3})(?:${marks})`, "gu"))].flatMap((match) => number(match[1] ?? "") ?? []));
 
 /** An opening in words, and the closing where it says less than it means: the 三 of 十二、三人 is thirteen. */
 type SpelledPair = { readonly opening: NumberReading; readonly closing: readonly [number, NumberReading] | undefined };
@@ -34,7 +34,7 @@ export const spelledOpenings = (input: NumberInput): SpelledPair[] => {
   const items = itemNumbers(text, approximateMarks, number);
   const groups = groupsOf(currencies);
   const isItem = (start: number, itemValue: number): boolean =>
-    (start === 0 || text.charAt(start - 1) === "\n") && (itemValue === 1 || items.has(itemValue - 1));
+    /(?:^|[\n|])[ \t]*$/u.test(text.slice(Math.max(0, start - INDENT), start)) && (itemValue === 1 || items.has(itemValue - 1));
   const startsWord = (start: number): boolean => input.wordEnds.has(sourceOf(start)) && !input.isTaken(sourceOf(start));
   const isUntagged = (start: number): boolean => !input.isTagged(sourceOf(start)) && !input.isTaken(sourceOf(start));
   return [...input.quantities].flatMap(([start, { value, unit }]): SpelledPair[] => {

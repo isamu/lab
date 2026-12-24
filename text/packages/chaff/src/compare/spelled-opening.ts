@@ -84,7 +84,8 @@ const isApproximate = (input: SpelledInput, start: number, value: number): boole
 
 /** 十二、三人 is twelve or thirteen: both share the ten. */
 const sharedOpening = (input: SpelledInput, start: number, end: number): SpelledOpening | undefined => {
-  if (input.isLabelled(start) || input.opensLine(start) || input.hasPositionUnit) return undefined;
+  if (input.isLabelled(start) || input.opensLine(start) || input.isItem(start, input.number(input.text.slice(start, end)) ?? 0) || input.hasPositionUnit)
+    return undefined;
   const parts = { lead: input.text.slice(start, end - 1), last: input.text.slice(end - 1, end), closing: closingWords(input) };
   const values = sharedValues(parts, input.number);
   return values === undefined ? undefined : { start, end, value: values.opening, closing: values.closing };

@@ -103,3 +103,7 @@ entries:
   - { pattern: pixels, group: px }
   - { pattern: decibel, group: dB }
   - { pattern: decibels, group: dB }
+  - { pattern: minutes, group: min }
+  - { pattern: hours, group: hr }
+  - { pattern: seconds, group: sec }
+  - { pattern: percent, group: "%" }

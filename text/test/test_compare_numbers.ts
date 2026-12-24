@@ -319,6 +319,8 @@ describe("numbers that only look like one amount or a range", () => {
     [ja, "会場は12、5人です。", ["12 ", "5 人"]],
     [ja, "参加は12、3人です。", ["12 ", "3 人"]],
     [ja, "参加者は十二、三人です。", ["13 人", "12 人"]],
+    [ja, "受付番号：十二、三人で参加。", ["3 人"]],
+    [ja, "> 会場：新宿第2千葉ビル", ["2 "]],
     [ja, "休館日は毎月十二、三日です。", ["3 日"]],
     [ja, "会場は十二、三階です。", ["3 階"]],
     [ja, "費用は2万<br>5千円です。", ["20000 ", "5000 円"]],
@@ -529,6 +531,10 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "定員は百二、三十五人です。", "定員は百二十五人と百三十五人です。"],
     [ja, "時間は5ミリ秒です。", "時間は5mgです。"],
     [ja, "例：二、三人で作業する。", "例：三人で作業する。"],
+    [ja, "所要時間／二、三分", "所要時間／三分"],
+    [ja, "参加費／2、3万円", "参加費／2円と3万円"],
+    [en, "We paid 5<br>dollars.", "We paid €5."],
+    [ja, "定員は5室です。", "定員は5席です。"],
     [ja, "> 一、二人で運ぶこと。\n> 二、手袋を着用すること。", "> 1. 一人か二人で運ぶこと。\n> 2. 手袋を着用すること。"],
     [en, "|time|\n|---|\n|5 MIN|", "|time|\n|---|\n|5 HR|"],
     [en, "The budget is 2<br>million<br>euros.", "The budget is 2 million dollars."],
@@ -581,9 +587,26 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "hours: 5<br>USD 30", "5 hours<br>USD 30"],
     [en, "|time|\n|---|\n|5 MIN|", "|time|\n|---|\n|5 minutes|"],
     [en, "|time|\n|---|\n|5 Hrs|", "|time|\n|---|\n|5 hr|"],
+    [ja, "所要時間／二、三分", "所要時間：二、三分"],
+    [ja, "参加費／2、3万円", "参加費：2万円〜3万円"],
+    [ja, "世帯数 2<br>人数 5", "2世帯、5人"],
+    [ja, "世帯数 2 人数 5", "2世帯、5人"],
+    [ja, "料金は500<br>円です。", "料金は¥500です。"],
+    [en, "We paid 5<br>dollars.", "We paid $5."],
+    [en, "The rate is 5<br>percent.", "The rate is 5%."],
+    [ja, "第十一、手袋を着用すること。\n第十二、三人一組で作業すること。", "11. 手袋を着用すること。\n12. 三人一組で作業すること。"],
+    [ja, "|手順|\n|---|\n|十一、手袋を着用する。|\n|十二、三人一組で作業する。|", "|手順|\n|---|\n|十一. 手袋を着用する。|\n|十二. 三人一組で作業する。|"],
   ];
   kept.forEach(([adapter, before, after]) => {
     it(`${before} = ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [true, true]));
+  });
+
+  it("counts a time alike in both languages", () => {
+    const isOk = (one: string, other: string): boolean =>
+      outcomeOf({ path: "a.md", extraction: factsOf(ja, one) }, { path: "b.md", extraction: factsOf(en, other) }).ok;
+    assert.equal(isOk("所要時間は5分です。", "It takes 5 min."), true);
+    assert.equal(isOk("所要時間は5時間です。", "It takes 5 hours."), true);
+    assert.equal(isOk("所要時間は5分です。", "It takes 5 hr."), false);
   });
 
   it("takes every unit in words for its symbol, and for no other", () => {

@@ -54,6 +54,16 @@ const byCurrency: Pairing = {
   others: (atom) => (atom.currency === undefined ? [] : [currencyKey(atom, !isUnitless(atom))]),
 };
 
+/** $5 and 5 dollars, 5% and 5 percent, 5 分 and 5 min: one unit of measure in two words. */
+const measureKey = (atom: Atom): string | undefined => (atom.isMeasured === true ? keyOf([atom.value, atom.counted]) : undefined);
+const byMeasure: Pairing = {
+  own: measureKey,
+  others: (atom) => {
+    const key = measureKey(atom);
+    return key === undefined ? [] : [key];
+  },
+};
+
 const isWhole = (atom: Atom): boolean => atom.isPutTogether !== true;
 
 /**
@@ -91,6 +101,7 @@ export const PAIRINGS: readonly Pairing[] = [
   byCurrency,
   ...byWriting.known,
   ...byUnitWord.known,
+  byMeasure,
   ...byUnread.open,
   ...byWriting.open,
   ...byUnitWord.open,

@@ -52,3 +52,4 @@ entries:
   - { pattern: 分間, group: min }
   - { pattern: 秒, group: sec }
   - { pattern: 秒間, group: sec }
+  - { pattern: パーセント, group: "%" }

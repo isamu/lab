@@ -10,8 +10,8 @@ const LETTER = /^\p{Lo}$/u;
 const DIGIT = /[0-9０-９]/u;
 const REACH = 24;
 const MYRIAD = 10_000;
-/** What stands before the next number is no unit of the one before: the minutes of minutes: 30, the USD of USD 30. */
-const OF_NEXT = /^(?:\p{L}[^\n:：<|0-9０-９]*[:：]|(?:[A-Za-z]+|\p{Sc})[ \t*_[-]*\p{Sc}?[0-9０-９])/u;
+/** What stands before the next number is no unit of the one before: the minutes of minutes: 30, the USD of USD 30, 人数 5. */
+const OF_NEXT = /^(?:\p{L}[^\n:：<|0-9０-９]*[:：]|(?:\p{L}+|\p{Sc})[ \t\u3000*_[-]*\p{Sc}?[0-9０-９])/u;
 const PADDING = /[ \t\u3000]/u;
 
 /** A tag with the white space around it on its line. */
