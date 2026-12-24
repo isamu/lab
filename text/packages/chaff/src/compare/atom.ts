@@ -16,8 +16,12 @@ export type Atom = {
   readonly line: number;
   /** A number written with no unit the reader knows. It may stand for the same number written with a unit. */
   readonly unitless?: boolean;
-  /** For a number with the unit of the range it opens (the 2 of 2〜3分): its unit was read, so no bare number is another form of it. */
-  readonly opensRange?: boolean;
+  /** For a number whose value or unit comes from more than one place (2万5千人, 2bn dollars, the 2 of 2〜3分). */
+  readonly isPutTogether?: boolean;
+  /** For a number whose unit was not read: the word that stands where a unit would, an abbreviation as the unit it is short for. */
+  readonly nextWord?: string;
+  /** For a number: the currency it counts, or the one named after it where its unit was not read (USD for "US dollars"). */
+  readonly currency?: string;
   /** For a number: its value alone, without the unit. */
   readonly value?: string;
   /** For a number: the value of what the first reader took, without the magnitude it left out: the 2 of $2 million. */

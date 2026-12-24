@@ -12,7 +12,7 @@ import { smallLetterWords } from "./opened-words.ts";
 import { numberReader, type NumberReader } from "./number-reading.ts";
 import { readingText } from "./reading-text.ts";
 import { coversOffset, spanIndex, type SpanIndex } from "./spans.ts";
-import { atomsOf, bareNumbers, footnotes, numericDates, quotations, teamNames, type TextInput } from "./text-atoms.ts";
+import { atomsOf, bareNumbers, footnotes, numericDates, quotations, spelledNumbers, teamNames, type TextInput } from "./text-atoms.ts";
 import { treeFacts, type TreeFacts } from "./tree-atoms.ts";
 
 export type ExtractInput = {
@@ -61,6 +61,14 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       letters: wordsOf(input.doc, ["amount-letter-scale"]),
       scaleSuffixes: wordsOf(input.doc, ["magnitude-suffix"]),
       continuations: wordsOf(input.doc, ["amount-continuation"]),
+      currencies: wordsOf(input.doc, ["currency-notation"]),
+      currencyWords: wordsOf(input.doc, ["currency-word"]),
+      currencyLeads: wordsOf(input.doc, ["currency-lead"]),
+      unitAbbreviations: wordsOf(input.doc, ["unit-abbreviation"]),
+      rangeFrames: wordsOf(input.doc, ["quantity-range-frame"]),
+      approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
+      numberLabels: wordsOf(input.doc, ["numbered-label"]),
+      excessMarks: wordsOf(input.doc, ["quantity-excess-mark"]),
     },
   });
 
@@ -87,6 +95,7 @@ const proseFacts = (input: ExtractInput, readers: Readers, tree: TreeFacts, time
     ...atomsOf(marks, "footnote", text),
     ...atomsOf(names, "name", text),
     ...bareNumbers(text, spanIndex([...taken, ...facts.listMarkers, ...references]), numbers.bare),
+    ...spelledNumbers(text, spanIndex([...taken, ...facts.blanked]), numbers.spelled),
     ...quotations(text, facts.unseen),
     // "April" in a date and "Section" in a reference are read with them, not again as names.
     ...properNouns({

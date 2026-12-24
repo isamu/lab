@@ -53,18 +53,36 @@ export const footnotes = (text: string): Found[] =>
 export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberReader["bare"]): Atom[] =>
   [...input.text.matchAll(NUMBER)].flatMap((match): Atom[] => {
     if (coversOffset(taken, match.index + digitOffset(match[0]))) return [];
-    const { value, unit, bareValue, end, opensRange } = read(match.index, match[0]);
+    const reading = read(match.index, match[0]);
+    if (reading === undefined) return [];
+    const { value, unit, bareValue, end, isPutTogether, nextWord, currency } = reading;
     const atom = {
       kind: "number",
       text: input.source.slice(match.index, end),
       line: input.lineOf(match.index),
-      key: `${value} ${unit ?? ""}`,
+      key: `${value} ${unit ?? currency ?? ""}`,
       value,
       bareValue,
+      ...(currency === undefined ? {} : { currency }),
     } as const;
-    if (unit === undefined) return [{ ...atom, unitless: true }];
-    return [opensRange === true ? { ...atom, opensRange } : atom];
+    const together = isPutTogether === true ? { isPutTogether } : {};
+    return [{ ...atom, ...together, ...(unit === undefined ? { unitless: true, nextWord: nextWord ?? "" } : {}) }];
   });
+
+/** The openings of ranges written in words (二〜三分). */
+export const spelledNumbers = (input: TextInput, taken: SpanIndex, spelled: NumberReader["spelled"]): Atom[] =>
+  spelled
+    .filter((reading) => !overlapsAny(taken, reading))
+    .map(({ value, unit, bareValue, start, end, currency }) => ({
+      kind: "number",
+      key: `${value} ${unit ?? ""}`,
+      text: input.source.slice(start, end),
+      line: input.lineOf(start),
+      value,
+      bareValue,
+      isPutTogether: true,
+      ...(currency === undefined ? {} : { currency }),
+    }));
 
 /** A paragraph break: a quotation does not run over one, and reading paragraph by paragraph keeps each read short. */
 const PARAGRAPH_BREAK = /\n[ \t]*\n/gu;

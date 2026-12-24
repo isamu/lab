@@ -1,0 +1,6 @@
+# 続き番号の1桁の数のあいだに置いて、おおよその数を言う記号（2、3分）。前の数も後ろの単位を数える。chaff compare が読む。
+id: approximate-number-mark
+language: ja
+entries:
+  - pattern: 、
+  - pattern: ，

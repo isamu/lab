@@ -114,11 +114,11 @@ describe("chaff grade with expect, in Japanese", () => {
 
   it("stops with 2 for an entry that is several facts or none, naming the line and the entry", async () => {
     const run = await graded(
-      jsonl({ id: "ok", output: "12,000円" }, { id: "q2", output: "代金は12,000円です。", expect: { facts: ["1万2000円"], absent: ["こんにちは"] } }),
+      jsonl({ id: "ok", output: "12,000円" }, { id: "q2", output: "代金は12,000円です。", expect: { facts: ["1万円と2000円"], absent: ["こんにちは"] } }),
       JA,
     );
     assert.equal(run.code, 2);
-    assert.match(run.err, /2 行目: expect\.facts\[0\] 1万2000円 は事実を 2 つ以上含みます/u);
+    assert.match(run.err, /2 行目: expect\.facts\[0\] 1万円と2000円 は事実を 2 つ以上含みます/u);
     assert.match(run.err, /2 行目: expect\.absent\[0\] こんにちは から事実を読めません/u);
   });
 

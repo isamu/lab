@@ -229,3 +229,219 @@ describe("every spelling of one range is one pair of amounts", () => {
     });
   });
 });
+
+describe("amounts and ranges put together from several words", () => {
+  const changedForms: readonly Pair[] = [
+    [en, "It takes between 2 and 3 minutes.", "It takes 3 minutes. We sell 2 kinds."],
+    [en, "It costs between $2 and $3 million.", "It costs between $2 and $3,000,000."],
+    [en, "We paid 2bn dollars.", "We paid 2m dollars."],
+    [en, "We raised $2 to 3 million dollars.", "We raised $2 to 3,000,000 dollars."],
+    [en, "We raised $2 <em>million</em>.", "We raised $2 <em>billion</em>."],
+    [ja, "ゆでる時間は2、3分です。", "ゆでる時間は3分です。塩は2杯です。"],
+    [ja, "ゆでる時間は二、三分です。", "ゆでる時間は三分です。"],
+    [ja, "ゆでる時間は二〜三分です。", "ゆでる時間は三分です。"],
+    [ja, "費用は2万5千円です。", "費用は2万6千円です。"],
+    [ja, "費用は2万円と5千円です。", "費用は2万5千円です。"],
+    [ja, "利益は3億1143万余円です。", "利益は3億1144万余円です。"],
+    [ja, "利益は7億9千2百万円です。", "利益は7億9千2百円です。"],
+    [ja, "参加者は2百名です。", "参加者は2名です。"],
+    [ja, "費用は<b>2万</b>円です。", "費用は<b>2億</b>円です。"],
+  ];
+  const sameForms: readonly Pair[] = [
+    [en, "It takes between 2 and 3 minutes.", "It takes 2 to 3 minutes."],
+    [en, "It costs between $2 and $3 million.", "It costs $2–3 million."],
+    [en, "We paid 2bn dollars.", "We paid 2 billion dollars."],
+    [en, "We raised $2 to 3 million dollars.", "We raised $2 million to 3 million dollars."],
+    [en, "We raised $2 <em>million</em>.", "We raised $2 million."],
+    [ja, "ゆでる時間は2、3分です。", "ゆでる時間は2〜3分です。"],
+    [ja, "ゆでる時間は二、三分です。", "ゆでる時間は2、3分です。"],
+    [ja, "ゆでる時間は二〜三分です。", "ゆでる時間は2〜3分です。"],
+    [ja, "費用は二〜三万円です。", "費用は2万〜3万円です。"],
+    [ja, "費用は2万5千円です。", "費用は25,000円です。"],
+    [ja, "費用は２万５千円です。", "費用は二万五千円です。"],
+    [ja, "利益は3億1143万余円です。", "利益は311,430,000円余りです。"],
+    [ja, "利益は7億9千2百万円です。", "利益は792,000,000円です。"],
+    [ja, "予算は1兆2000億円です。", "予算は1,200,000,000,000円です。"],
+    [ja, "費用は2万5千〜3万円です。", "費用は25,000円〜30,000円です。"],
+    [ja, "参加者は2百名です。", "参加者は200名です。"],
+    [ja, "費用は<b>2万</b>円です。", "費用は2万円です。"],
+  ];
+
+  changedForms.forEach(([adapter, one, other]) => {
+    it(`${one} → ${other}`, () => assert.equal(isSame(adapter, one, other), false));
+  });
+  sameForms
+    .flatMap(([adapter, one, other]): Pair[] => [
+      [adapter, one, other],
+      [adapter, other, one],
+    ])
+    .forEach(([adapter, one, other]) => {
+      it(`${one} = ${other}`, () => assert.equal(isSame(adapter, one, other), true));
+    });
+});
+
+describe("numbers that only look like one amount or a range", () => {
+  const read: readonly (readonly [LanguageAdapter, string, readonly string[]])[] = [
+    [en, "Read pages 2 and 3 minutes later.", ["3 minutes", "2 "]],
+    [en, "The part is 2m long.", ["2 "]],
+    [en, "Take 2<br>minutes.", ["2 "]],
+    [ja, "図2、3分後の様子。", ["3 分", "2 "]],
+    [ja, "2、5分後に戻る。", ["5 分", "2 "]],
+    [ja, "唯一、二人が残った。", ["2 人"]],
+    [ja, "一、二人以上で行う。", ["2 人"]],
+    [ja, "一、準備をする。\n\n二、三名以上で行う。", ["3 名"]],
+    [ja, "図二、三分後の様子。", ["3 分"]],
+    [ja, "期間は二、三、四日です。", ["4 日"]],
+    [ja, "売上は2万 5月は休み。", ["20000 ", "5 月"]],
+    [ja, "費用は1万2、3千円です。", ["10000 ", "2 ", "3000 円"]],
+    [ja, "十二、三人が来た。", ["3 人"]],
+    [ja, "２　十年間の計画を立てる。", ["2 "]],
+    [ja, "数は2、3、4分です。", ["2 ", "3 ", "4 分"]],
+  ];
+  read.forEach(([adapter, source, keys]) => {
+    it(source, () => {
+      const found = factsOf(adapter, source).atoms.flatMap((atom) => (atom.kind === "number" ? [atom.key] : []));
+      assert.deepEqual(new Set(found), new Set(keys));
+    });
+  });
+
+  it("shows a joined amount with its unit", () => {
+    assert.deepEqual(numbersOf(ja, "費用は2万5千円です。"), ["25000 円|2万5千円"]);
+    assert.deepEqual(new Set(numbersOf(ja, "ゆでる時間は二〜三分です。")), new Set(["2 分|二", "3 分|三分"]));
+  });
+});
+
+describe("the same amount or range in the spellings a rewrite may choose", () => {
+  const spellings: readonly (readonly [LanguageAdapter, readonly string[], readonly string[]])[] = [
+    [ja, ["120000000 円"], ["費用は1億2000万円です。", "費用は1億2000 万円です。", "費用は1億2 千万円です。", "費用は1億\n2000万円です。"]],
+    [
+      ja,
+      ["25000 円"],
+      [
+        "費用は2万5千円です。",
+        "費用は２万５，０００円です。",
+        "費用は2万 5千円です。",
+        "費用は2万\n5千円です。",
+        "費用は2万5\n千円です。",
+        "> 😀費用は2万\n> 5千円です。",
+      ],
+    ],
+    [ja, ["200000 円", "300000 円"], ["費用は二十〜三十万円です。", "費用は二十万〜三十万円です。", "費用は20〜30万円です。"]],
+    [ja, ["250000 円", "300000 円"], ["費用は二十五〜三十万円です。", "費用は二十五万〜三十万円です。"]],
+    [
+      ja,
+      ["2 分", "3 分"],
+      ["期間は二〜三分です。", "期間は二から三分です。", "期間は二ないし三分です。", "二、三分待つ。", "期間は2，3分です。", "期間は2、 3分です。"],
+    ],
+    [ja, ["20000 円", "30000 円"], ["費用は二から三万円です。", "費用は二〜三万円です。", "費用は二、三万円です。"]],
+    [en, ["2000000000 dollars", "3000000000 dollars"], ["We paid 2bn to 3bn dollars.", "We paid 2 to 3bn dollars.", "We paid between 2bn and 3bn dollars."]],
+    [en, ["2 minutes", "3 minutes"], ["It takes between 2 and 3 minutes.", "It takes between 2 & 3 minutes."]],
+    [ja, ["311430000 円"], ["利益は3億1143万余円です。"]],
+  ];
+  const cases = spellings.flatMap(([adapter, keys, sources]) => sources.map((source) => ({ adapter, keys, source })));
+  cases.forEach(({ adapter, keys, source }) => {
+    it(`${source}: ${keys.join(", ")}`, () => {
+      const found = factsOf(adapter, source).atoms.map((atom) => atom.key);
+      assert.deepEqual(new Set(found), new Set(keys));
+      assert.equal(found.length, keys.length);
+    });
+  });
+
+  it("reads a currency the structure reader does not know as no other currency", () => {
+    ["pounds", "pesos", "rupees", "euros"].forEach((other) => assert.equal(isSame(en, "We paid 2bn dollars.", `We paid 2 billion ${other}.`), false, other));
+    assert.equal(isSame(ja, "費用は2万5千円です。", "費用は2万5千香港ドルです。"), false);
+    assert.equal(isSame(en, "We paid 2bn dollars.", "We paid 2bn US dollars."), true);
+    assert.equal(isSame(en, "We paid between 2 and 3 million dollars.", "We paid between 2 and 3 million US dollars."), true);
+    assert.equal(isSame(en, "We paid between 2 and 3 million dollars.", "We paid between 2 and 3 million Canadian dollars."), false);
+  });
+
+  it("reports a magnitude lost behind a space or at one end of a range", () => {
+    assert.equal(isSame(ja, "費用は1億2000 万円です。", "費用は1億2000円です。"), false);
+    assert.equal(isSame(ja, "費用は二十〜三十万円です。", "費用は二十円〜三十万円です。"), false);
+    assert.equal(isSame(en, "We paid 2bn to 3bn dollars.", "We paid 2m to 3bn dollars."), false);
+  });
+
+  it("shows the currency of an amount in the report", () => {
+    assert.deepEqual(numbersOf(en, "We paid 2bn dollars."), ["2000000000 dollars|2bn dollars"]);
+  });
+});
+
+describe("an amount put together, whose unit is changed", () => {
+  const changed: readonly (readonly [LanguageAdapter, string, string])[] = [
+    [en, "We paid 2bn pesos.", "We paid 2 billion rupees."],
+    [en, "We paid between 2 and 3 million pesos.", "We paid between 2 million and 3 million rupees."],
+    [en, "Revenue was 2bn dollars.", "Revenue was 2 billion rubles."],
+    [en, "Revenue was 2bn dollars.", "Revenue was 2 billion kronor."],
+    [en, "We issued 2bn dollars.", "We issued 2 billion shares."],
+    [en, "It was a 2bn-dollar deal.", "It was a 2m-dollar deal."],
+    [en, "It takes between 2 and 3 minutes.", "It takes between 2 and 3 hours."],
+    [en, "It takes 2 to 3 minutes.", "It takes 2 to 3 shares."],
+    [en, "We issued 2 million dollar-denominated bonds.", "We issued $2,000,000 in bonds."],
+    [en, "We issued 2 million euro-denominated bonds.", "We issued 2,000,000 euros in bonds."],
+    [en, "We issued 2m dollar-denominated bonds.", "We issued 2 million dollars in bonds."],
+    [en, "We paid 2bn (in euros).", "We paid 2bn (in dollars)."],
+    [en, "Latency is 2 to 3 minutes.", "Latency is 2 to 3 ms."],
+    [en, "We raised 2bn euros.", "We raised 2bn in yen."],
+    [en, "We shipped 2m pounds of grain.", "We paid £2 million."],
+    [ja, "費用は2〜3万5000円です。", "費用は2円〜3万5000円です。"],
+    [ja, "売上は2〜3億5000万円です。", "売上は2円〜3億5000万円です。"],
+    [ja, "費用は二〜三万五千円です。", "費用は二円〜三万五千円です。"],
+    [en, "The total was 2 to 3 dollars.", "The total was 2 to 3 people."],
+    [ja, "費用は2万5千円です。", "費用は2万\n5千世帯です。"],
+    [en, "We paid $2 to 3 million US dollars.", "We paid $2 and then 3 million US dollars."],
+    [ja, "対象は2万5千人です。", "対象は25000世帯です。"],
+    [ja, "利用者は2万5千人です。", "利用者は25000アカウントです。"],
+    [ja, "費用は2万5千円です。", "費用は2万5千万円です。"],
+  ];
+  changed.forEach(([adapter, before, after]) => {
+    it(`${before} / ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [false, false]));
+  });
+
+  const kept: readonly (readonly [LanguageAdapter, string, string])[] = [
+    [en, "We paid 2bn dollars.", "We paid 2 billion US dollars."],
+    [en, "The deal was worth 2bn dollars.", "It was a 2bn-dollar deal."],
+    [en, "We paid 2bn dollars.", "We paid 2bn in US dollars."],
+    [en, "It takes between 2 and 3 minutes.", "It takes between 2 and 3 min."],
+    [en, "We paid $2 to 3 million dollars.", "We paid $2 to 3 million US dollars."],
+    [en, "It takes between 2 and 3 hours.", "It takes 2-3 hrs."],
+    [en, "We raised 2bn euros.", "We raised 2bn in euros."],
+    [en, "We paid 2bn in euros.", "We paid 2bn (in euros)."],
+    [en, "Downtime was between 2 and 3 hours.", "Downtime was between 2 and 3 h."],
+    [ja, "来場者は2万5000人です。", "来場者は2万 5000人です。"],
+    [ja, "来場者は2万5000人です。", "来場者は2万　5000人です。"],
+    [ja, "費用は2万50円です。", "費用は2万\n50円です。"],
+    [en, "We paid 2bn yen.", "We paid 2bn in yen."],
+    [en, "We paid 2bn pounds.", "We paid 2bn in pounds."],
+    [en, "We paid 2bn dollars.", "We paid 2bn (US dollars)."],
+    [en, "We shipped 2m pounds of grain.", "We shipped 2m lbs of grain."],
+    [ja, "費用は2〜3万5000円です。", "費用は2万〜3万5000円です。"],
+    [ja, "売上は2〜3億5000万円です。", "売上は2億〜3億5000万円です。"],
+    [ja, "費用は二〜三万五千円です。", "費用は二万〜三万五千円です。"],
+    [ja, "費用は二十〜三十五万円です。", "費用は二十万〜三十五万円です。"],
+    [ja, "費用は2万5000円です。", "費用は2万 5000 円です。"],
+    [ja, "対象は2〜3香港ドルです。", "対象は2、3香港ドルです。"],
+    [ja, "件数は2万5千、3万です。", "件数は2万5千と3万です。"],
+    [ja, "対象は2万5千人です。", "対象は25,000人です。"],
+    [ja, "対象は2万5000人です。", "対象は2万\n5000人です。"],
+  ];
+  kept.forEach(([adapter, before, after]) => {
+    it(`${before} = ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [true, true]));
+  });
+
+  it("names the currency of an amount in its key and its text", () => {
+    assert.deepEqual(numbersOf(en, "We paid 2bn pesos."), ["2000000000 MXN|2bn pesos"]);
+    assert.deepEqual(numbersOf(en, "We paid 2bn (US dollars)."), ["2000000000 USD|2bn (US dollars)"]);
+    assert.deepEqual(numbersOf(en, "(We paid 2bn pesos)"), ["2000000000 MXN|2bn pesos"]);
+  });
+
+  it("keeps a year behind a space apart from the number before it", () => {
+    assert.equal(
+      numbersOf(ja, "売上は2万 2024年は好調です。").some((fact) => fact.startsWith("22024")),
+      false,
+    );
+  });
+
+  it("reads past one mark of excess only", () => {
+    assert.deepEqual(numbersOf(ja, `参加者は2${"余".repeat(12_000)}名です。`), ["2 |2"]);
+  });
+});

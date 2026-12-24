@@ -1,0 +1,50 @@
+import type { Atom } from "./atom.ts";
+
+// Which number with a unit may be a number whose unit was not read, in another form.
+
+const isUnitless = (atom: Atom): boolean => atom.unitless === true;
+/** A currency named after a number is said, although it was not read as the unit. */
+const saysUnit = (atom: Atom): boolean => !isUnitless(atom) || atom.currency !== undefined;
+
+const keyOf = (parts: readonly unknown[]): string => parts.map(String).join("\u0000");
+const currencyKey = (atom: Atom, unitless: boolean): string => keyOf([atom.value, atom.currency, unitless]);
+const writtenKey = (atom: Atom, unit: boolean): string => keyOf([atom.value, atom.bareValue, unit]);
+const wordKey = (atom: Atom, unitless: boolean, together: boolean): string => {
+  const word = isUnitless(atom) ? (atom.nextWord ?? "") : atom.key.slice((atom.value ?? "").length + 1);
+  return keyOf([atom.value, word.normalize("NFKC").toLowerCase(), unitless, together]);
+};
+
+/** The key an atom waits under, and the keys under which its other form may wait. */
+export type Pairing = { readonly own: (atom: Atom) => string | undefined; readonly others: (atom: Atom) => readonly string[] };
+
+/** 2 billion dollars and 2 billion US dollars: one currency, read as a unit on one side only. */
+const byCurrency: Pairing = {
+  own: (atom) => (atom.currency === undefined ? undefined : currencyKey(atom, isUnitless(atom))),
+  others: (atom) => (atom.currency === undefined ? [] : [currencyKey(atom, !isUnitless(atom))]),
+};
+
+const isWhole = (atom: Atom): boolean => atom.isPutTogether !== true;
+
+/**
+ * A number one side wrote with a unit the language package read (30 ＧＢ) and the other wrote so the unit was not read
+ * (30GB) is one number in another form. Both must be written with the same magnitude too: a unitless 2 million says nothing
+ * of the 2,000,000 users elsewhere. Two different units (5 件, 5 人) stay a dropped and an added fact.
+ */
+const byWriting: Pairing = {
+  own: (atom) => (atom.kind === "number" && isWhole(atom) ? writtenKey(atom, saysUnit(atom)) : undefined),
+  others: (atom) => (atom.kind === "number" && isWhole(atom) ? [writtenKey(atom, !saysUnit(atom))] : []),
+};
+
+/**
+ * The unit of a number put together, of several magnitudes (2万5千人) or at the opening of a range, was looked for and found.
+ * Only a number with that unit written after it is another form of it: 2 to 3 min, not 2 to 3 shares.
+ */
+const byUnitWord: Pairing = {
+  own: (atom) => (atom.kind === "number" ? wordKey(atom, isUnitless(atom), !isWhole(atom)) : undefined),
+  others: (atom) => {
+    if (atom.kind !== "number") return [];
+    return (isWhole(atom) ? [true] : [true, false]).map((together) => wordKey(atom, !isUnitless(atom), together));
+  },
+};
+
+export const PAIRINGS: readonly Pairing[] = [byCurrency, byWriting, byUnitWord];

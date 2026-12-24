@@ -1,4 +1,5 @@
 import type { Atom } from "./atom.ts";
+import { PAIRINGS, type Pairing } from "./unit-pairs.ts";
 
 /** The same fact written another way: 1,000円 and 1000円, 2026年4月1日 and 2026/4/1, a reworded heading. */
 export type Reformed = { readonly before: Atom; readonly after: Atom };
@@ -29,6 +30,8 @@ type Queues<T> = { readonly groups: Map<string, T[]>; readonly taken: Map<string
 
 const queuesOf = <T>(items: readonly T[], keyOf: (item: T) => string): Queues<T> => ({ groups: groupBy(items, keyOf), taken: new Map() });
 
+const peekAt = <T>(queues: Queues<T>, key: string): T | undefined => queues.groups.get(key)?.[queues.taken.get(key) ?? 0];
+
 /** The next item not yet taken under key. A cursor, not shift(): shift moves every item left, which is quadratic over a long queue. */
 const takeFrom = <T>(queues: Queues<T>, key: string): T | undefined => {
   const next = queues.taken.get(key) ?? 0;
@@ -55,21 +58,19 @@ const matchGroup = (before: readonly Atom[], after: readonly Atom[]): Comparison
   };
 };
 
-const unitQueue = (atom: Atom, unitless: boolean): string => [atom.value, atom.bareValue, unitless ? "bare" : "unit"].join("\u0000");
-
-const mayLackUnit = (atom: Atom): boolean => atom.kind === "number" && atom.opensRange !== true;
-
-/**
- * A number one side wrote with a unit the language package read (30 ＧＢ) and the other wrote so the unit was not read
- * (30GB) is one number in another form. Both must be written with the same magnitude too: a unitless 2 million says nothing
- * of the 2,000,000 users elsewhere. Two different units (5 件, 5 人) stay a dropped and an added fact.
- */
-const pairUnits = (comparison: Comparison): Comparison => {
-  const addedNumbers = queuesOf(comparison.added.filter(mayLackUnit), (atom) => unitQueue(atom, atom.unitless === true));
+const pairBy = (comparison: Comparison, { own, others }: Pairing): Comparison => {
+  const queues = queuesOf(
+    comparison.added.filter((atom) => own(atom) !== undefined),
+    (atom) => own(atom) ?? "",
+  );
+  const otherOf = (atom: Atom): Atom | undefined => {
+    const key = others(atom).find((name) => peekAt(queues, name) !== undefined);
+    return key === undefined ? undefined : takeFrom(queues, key);
+  };
   const paired = new Set<Atom>();
   const reformed = comparison.dropped.flatMap((atom): Reformed[] => {
     // Two unitless numbers of one value share a key and were already paired; only the other side's kind can match.
-    const found = mayLackUnit(atom) ? takeFrom(addedNumbers, unitQueue(atom, atom.unitless !== true)) : undefined;
+    const found = otherOf(atom);
     if (found === undefined) return [];
     paired.add(atom).add(found);
     return [{ before: atom, after: found }];
@@ -80,6 +81,8 @@ const pairUnits = (comparison: Comparison): Comparison => {
     reformed: [...comparison.reformed, ...reformed],
   };
 };
+
+const pairUnits = (comparison: Comparison): Comparison => PAIRINGS.reduce(pairBy, comparison);
 
 const byLine = (left: Atom, right: Atom): number => left.line - right.line;
 

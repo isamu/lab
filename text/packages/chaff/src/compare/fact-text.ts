@@ -1,6 +1,6 @@
 import { bareUrls, type BareUrl } from "../bare-url.ts";
 import { emphasisSpans, linkChrome } from "../document.ts";
-import { opaqueSpans } from "../markdown-read.ts";
+import { opaqueSpans, spansOfType } from "../markdown-read.ts";
 import { spanOf, type MarkdownNode } from "../markdown-node.ts";
 import { maskSpans } from "../mask.ts";
 import { unmaskedSoftBreaks } from "../soft-break.ts";
@@ -29,7 +29,7 @@ export type FactText = {
   readonly opaque: SpanIndex;
   /**
    * What a reader of the rendered Markdown never sees, sorted: a line break between two wide characters (「系の\nシステム」)
-   * and the marks of bold. A plain-text document shows its line breaks, so it has none.
+   * and the marks of bold, in Markdown or in HTML. A plain-text document shows its line breaks, so it has none.
    */
   readonly unseen: readonly Span[];
 };
@@ -37,6 +37,11 @@ export type FactText = {
 /** Nodes whose whole span is not read as prose: a link reference definition's URL is read as a URL, an image is not text. */
 const WHOLE = new Set(["definition", "image", "imageReference"]);
 const LINKS = new Set(["link", "linkReference"]);
+
+/** A tag that only changes how letters look: its text runs on for a reader, as bold does. `<br>` and `<sup>` do not. */
+const LOOK_TAG = /^<\/?(?:b|strong|i|em|u|span|mark|small|font)(?:\s[^>]*)?>$/iu;
+
+const lookTags = (root: MarkdownNode, source: string): Span[] => spansOfType(root, "html").filter((span) => LOOK_TAG.test(source.slice(span.start, span.end)));
 
 /** `1.` or `1)` at the start of an ordered list item. */
 const ORDERED_MARKER = /^\s*\d{1,9}[.)]/u;
@@ -72,7 +77,7 @@ const markdownParts = (root: MarkdownNode, source: string): MarkdownParts => {
  */
 const unseenOf = (source: string, text: string, root: MarkdownNode | undefined): readonly Span[] => {
   if (root === undefined) return [];
-  const emphasis = emphasisSpans(root, source);
+  const emphasis = [...emphasisSpans(root, source), ...lookTags(root, source)];
   const breaks = unmaskedSoftBreaks(maskSpans(source, emphasis), maskSpans(text, emphasis));
   return spanIndex([...breaks, ...emphasis]);
 };

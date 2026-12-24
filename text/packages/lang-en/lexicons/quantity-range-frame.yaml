@@ -1,0 +1,7 @@
+# A word before the first quantity and a word between the two that together make a range, written as "lead … joint":
+# "between 2 and 3 minutes". The first number takes the unit of the second, for chaff compare. "and" alone lists.
+id: quantity-range-frame
+language: en
+entries:
+  - pattern: between … and
+  - pattern: between … &

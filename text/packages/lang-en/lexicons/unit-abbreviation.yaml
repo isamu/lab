@@ -1,0 +1,25 @@
+# Short and singular forms of a unit. chaff compare reads "2 to 3 min" as another form of "2 to 3 minutes". group is the unit.
+id: unit-abbreviation
+language: en
+entries:
+  - { pattern: min, group: minutes }
+  - { pattern: mins, group: minutes }
+  - { pattern: minute, group: minutes }
+  - { pattern: hr, group: hours }
+  - { pattern: hrs, group: hours }
+  - { pattern: hour, group: hours }
+  - { pattern: sec, group: seconds }
+  - { pattern: secs, group: seconds }
+  - { pattern: second, group: seconds }
+  - { pattern: yr, group: years }
+  - { pattern: yrs, group: years }
+  - { pattern: year, group: years }
+  - { pattern: mo, group: months }
+  - { pattern: mos, group: months }
+  - { pattern: month, group: months }
+  - { pattern: wk, group: weeks }
+  - { pattern: wks, group: weeks }
+  - { pattern: week, group: weeks }
+  - { pattern: day, group: days }
+  - { pattern: h, group: hours }
+  - { pattern: d, group: days }

@@ -1,0 +1,24 @@
+# Names of currencies written after an amount, beside currency-notation's. chaff compare does not take an amount in one for the
+# same amount in another ("2 billion dollars", "2 billion pesos"). group is the currency.
+# A word that is also something else is left out: pounds (a weight), won, rand.
+id: currency-word
+language: en
+entries:
+  - { pattern: US dollars, group: USD }
+  - { pattern: U.S. dollars, group: USD }
+  - { pattern: dollar, group: USD }
+  - { pattern: pounds sterling, group: GBP }
+  - { pattern: euro, group: EUR }
+  - { pattern: Hong Kong dollars, group: HKD }
+  - { pattern: Canadian dollars, group: CAD }
+  - { pattern: Australian dollars, group: AUD }
+  - { pattern: Singapore dollars, group: SGD }
+  - { pattern: Swiss francs, group: CHF }
+  - { pattern: francs, group: CHF }
+  - { pattern: pesos, group: MXN }
+  - { pattern: rupees, group: INR }
+  - { pattern: yuan, group: CNY }
+  - { pattern: renminbi, group: CNY }
+  - { pattern: rubles, group: RUB }
+  - { pattern: baht, group: THB }
+  - { pattern: reais, group: BRL }
