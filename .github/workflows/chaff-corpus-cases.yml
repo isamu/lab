@@ -156,7 +156,18 @@ jobs:
             echo '[]' > issues.json
           fi
           node text/scripts/corpus-cases.ts --corpus corpus --issues issues.json --main main-run --shards "$SHARDS" --plan plan.json --judge-list judge.md | tee plan.txt
-          { echo "# chaff corpus cases"; echo; echo '```'; cat plan.txt; echo '```'; echo; cat judge.md; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "# chaff corpus cases"; echo; echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # 1 step の summary は 1 MiB まで。計画とは別の step にし、一覧があふれても計画は残す。
+      - name: judge cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$(wc -c < judge.md)" -lt 1000000 ]; then
+            cat judge.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "$(grep -c '^- ' judge.md) judge entries are too long to list here; they are in chaff-corpus's expected/." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: apply
         if: ${{ !inputs.dry_run }}

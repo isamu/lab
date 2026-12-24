@@ -222,25 +222,27 @@ const judgeItemsByRule = (cases: readonly CorpusCase[]): [string, JudgeItem[]][]
 
 const countOf = (count: number, one: string, many: string): string => `${String(count)} ${count === 1 ? one : many}`;
 
-const ruleHeading = (rule: string): string[] => [`### \`${rule}\``, ""];
+const ruleHeading = (rule: string): string[] => [`### ${codeSpan(inert(rule))}`, ""];
 
 /** Each judge entry under its rule. */
 const judgeEntrySections = (byRule: readonly [string, JudgeItem[]][]): string[] =>
   byRule.flatMap(([rule, items]) => [
     ...ruleHeading(rule),
-    ...items.map(({ corpusCase, entry }) => `- \`${corpusCase.id}\` **${entry.verdict}**, ${entryDetail(corpusCase, entry)}`),
+    ...items.map(({ corpusCase, entry }) => `- ${codeSpan(corpusCase.id)} **${entry.verdict}**, ${entryDetail(corpusCase, entry)}`),
     "",
   ]);
 
 /** The open judge entries in Markdown, for the workflow's summary. */
 export const judgeListOf = (cases: readonly (CorpusCase | CaseProblem)[]): string => {
   const byRule = judgeItemsByRule(cases.filter((item): item is CorpusCase => !isProblem(item)));
+  const unread = cases.filter(isProblem).length;
   return [
     "## Judge cases (chaff test)",
     "",
     `Open entries of \`chaff test\` judge rules (\`${JUDGE_RULE_PREFIX}*\`) in ${CORPUS_REPOSITORY}. Lint cannot resolve them, so they open no issue.`,
     "",
-    ...(byRule.length === 0 ? ["None.", ""] : judgeEntrySections(byRule)),
+    ...(unread === 0 ? [] : [`${countOf(unread, "expected file", "expected files")} could not be read, so the list may lack entries.`, ""]),
+    ...(byRule.length === 0 ? ["None found.", ""] : judgeEntrySections(byRule)),
   ].join("\n");
 };
 

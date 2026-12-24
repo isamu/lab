@@ -334,7 +334,7 @@ describe("entries lint cannot act on", () => {
   const judgeIssue = (overrides: Partial<ExistingIssue> = {}): ExistingIssue => ({
     number: 30,
     title: "chaff-corpus: judge cases (chaff test)",
-    body: `<!-- corpus-case: ${JUDGE_CASES_ID} -->`,
+    body: "<!-- corpus-case: judge-cases -->",
     state: "OPEN",
     ...overrides,
   });
@@ -433,7 +433,12 @@ describe("entries lint cannot act on", () => {
     );
     assert.ok(list.includes("https://github.com/isamu/chaff-corpus/blob/main/docs/en/a-doc.md?plain=1#L22"));
     assert.ok(list.includes("`the closing lesson`"));
-    assert.match(judgeListOf([judgeCase("a-doc", CORRECT)]), /None\./u);
+  });
+
+  it("says when no judge entry was found, and when a file that may hold one could not be read", () => {
+    assert.match(judgeListOf([judgeCase("a-doc", CORRECT)]), /None found\./u);
+    assert.ok(!/could not be read/u.test(judgeListOf([judgeCase("a-doc", CORRECT)])));
+    assert.match(judgeListOf([{ id: "z-doc", problem: "findings is not a list" }]), /1 expected file could not be read/u);
   });
 
   it("closes the issue that listed the judge entries, says where they are, and never opens it again", () => {
@@ -443,6 +448,10 @@ describe("entries lint cannot act on", () => {
     assert.match(close.comment, /summary/u);
     assert.deepEqual(others, []);
     assert.deepEqual(planIssues(cases, [judgeIssue({ state: "CLOSED" })]).actions, []);
+    assert.deepEqual(
+      planIssues(cases, [judgeIssue(), judgeIssue({ number: 40 }), judgeIssue({ number: 20, state: "CLOSED" })]).actions.map((action) => action.kind),
+      ["close", "close"],
+    );
   });
 });
 
