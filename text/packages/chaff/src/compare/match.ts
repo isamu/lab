@@ -1,6 +1,6 @@
 import type { Atom } from "./atom.ts";
 import { PAIRINGS, type Pairing } from "./unit-pairs.ts";
-import { unitClashes } from "./unit-clashes.ts";
+import { exchangeUnits, type Pair } from "./unit-exchange.ts";
 
 /** The same fact written another way: 1,000円 and 1000円, 2026年4月1日 and 2026/4/1, a reworded heading. */
 export type Reformed = { readonly before: Atom; readonly after: Atom };
@@ -12,6 +12,9 @@ export type Comparison = {
   readonly added: readonly Atom[];
   readonly reformed: readonly Reformed[];
 };
+
+/** same: the pairs that need no report. */
+type Matched = Comparison & { readonly same: readonly Pair[] };
 
 export const identity = (atom: Atom): string => `${atom.kind}\u0000${atom.key}`;
 
@@ -47,24 +50,29 @@ const writtenAs = (atom: Atom): string =>
   atom.unitless === true && atom.counted !== undefined && atom.value === atom.bareValue ? (FIGURE.exec(atom.text)?.[0] ?? atom.text) : atom.text;
 
 /** Atoms of one fact: written the same way they need no report; written differently they pair as reformed; the rest are surplus. */
-const matchGroup = (before: readonly Atom[], after: readonly Atom[]): Comparison => {
+const matchGroup = (before: readonly Atom[], after: readonly Atom[]): Matched => {
   const afterByText = queuesOf(after, writtenAs);
   const sameText = new Set<Atom>();
+  const same: Pair[] = [];
   const unmatchedBefore = before.filter((atom) => {
     const twin = takeFrom(afterByText, writtenAs(atom));
-    if (twin !== undefined) sameText.add(twin);
+    if (twin !== undefined) {
+      sameText.add(twin);
+      same.push({ before: atom, after: twin });
+    }
     return twin === undefined;
   });
   const unmatchedAfter = after.filter((atom) => !sameText.has(atom));
   const pairs = Math.min(unmatchedBefore.length, unmatchedAfter.length);
   return {
+    same,
     reformed: unmatchedBefore.slice(0, pairs).map((atom, index) => ({ before: atom, after: unmatchedAfter[index] ?? atom })),
     dropped: unmatchedBefore.slice(pairs),
     added: unmatchedAfter.slice(pairs),
   };
 };
 
-const pairBy = (comparison: Comparison, { own, others }: Pairing): Comparison => {
+const pairBy = (comparison: Matched, { own, others }: Pairing): Matched => {
   const queues = queuesOf(
     comparison.added.filter((atom) => own(atom) !== undefined),
     (atom) => own(atom) ?? "",
@@ -82,27 +90,24 @@ const pairBy = (comparison: Comparison, { own, others }: Pairing): Comparison =>
     return [{ before: atom, after: found }];
   });
   return {
+    same: comparison.same,
     dropped: comparison.dropped.filter((atom) => !paired.has(atom)),
     added: comparison.added.filter((atom) => !paired.has(atom)),
     reformed: [...comparison.reformed, ...reformed],
   };
 };
 
-const pairUnits = (comparison: Comparison): Comparison => PAIRINGS.reduce(pairBy, comparison);
+const pairUnits = (comparison: Matched): Matched => PAIRINGS.reduce(pairBy, comparison);
 
-/** The pairs whose units clash are no pairs, whatever paired them. */
-const withoutClashes = (paired: Comparison, before: readonly Atom[], after: readonly Atom[]): Comparison => {
-  const [dropped, added] = [new Set(paired.dropped), new Set(paired.added)];
-  const clashes = unitClashes(
-    before.filter((atom) => !dropped.has(atom)),
-    after.filter((atom) => !added.has(atom)),
-  );
-  const clashing = new Set([...clashes.dropped, ...clashes.added]);
-  return {
-    dropped: [...paired.dropped, ...clashes.dropped],
-    added: [...paired.added, ...clashes.added],
-    reformed: paired.reformed.filter((pair) => !clashing.has(pair.before) && !clashing.has(pair.after)),
-  };
+/** Whether a pair needs no report: one fact, written the same way. */
+const isSameWriting = ({ before, after }: Pair): boolean => identity(before) === identity(after) && writtenAs(before) === writtenAs(after);
+
+/** The comparison after partners were exchanged by what they count. A pair no exchange touched is reported as it was. */
+const withExchanges = (matched: Matched): Comparison => {
+  const reformed = new Set(matched.reformed);
+  const untouched = new Set<Pair>([...matched.same, ...matched.reformed]);
+  const { pairs, dropped, added } = exchangeUnits({ ...matched, pairs: [...untouched] });
+  return { dropped, added, reformed: pairs.filter((pair) => (untouched.has(pair) ? reformed.has(pair) : !isSameWriting(pair))) };
 };
 
 const byLine = (left: Atom, right: Atom): number => left.line - right.line;
@@ -117,11 +122,12 @@ export const compareAtoms = (before: readonly Atom[], after: readonly Atom[]): C
   const keys = [...new Set([...beforeGroups.keys(), ...afterGroups.keys()])];
   const groups = keys.map((key) => matchGroup(beforeGroups.get(key) ?? [], afterGroups.get(key) ?? []));
   const matched = pairUnits({
+    same: groups.flatMap((group) => group.same),
     dropped: groups.flatMap((group) => group.dropped),
     added: groups.flatMap((group) => group.added),
     reformed: groups.flatMap((group) => group.reformed),
   });
-  const paired = withoutClashes(matched, before, after);
+  const paired = withExchanges(matched);
   return {
     dropped: paired.dropped.toSorted(byLine),
     added: paired.added.toSorted(byLine),

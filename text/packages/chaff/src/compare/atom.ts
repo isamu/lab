@@ -25,6 +25,8 @@ export type Atom = {
   readonly currency?: string;
   /** For a number: one name for what it counts, where a word list or a currency says it. Two that differ are two facts. */
   readonly counted?: string;
+  /** For a number: the word read as its unit may be another word (5 second graders) or belong to the next number (5 year 6 students). */
+  readonly isUnsureUnit?: boolean;
   /** For a number: counted is a currency or a unit of measure, whose words all say the same ($ and dollars, 分 and min). 名 and 人 may not. */
   readonly isMeasured?: boolean;
   /** For a number: its value alone, without the unit. */

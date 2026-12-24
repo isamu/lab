@@ -38,13 +38,33 @@ const isWrong = (before: readonly Atom[], after: readonly Atom[]): boolean => {
   const { dropped, added } = compareAtoms(before, after);
   return (dropped.length === 0 && added.length === 0) !== hasPairing(before, after);
 };
-const wrongPairs = (length: number): readonly string[] => {
-  const all = documents(length);
-  return all.flatMap((before) => all.filter((after) => isWrong(before, after)).map((after) => `${wordsOf(before)} -> ${wordsOf(after)}`));
+/** Whether a unit is said to be gained and lost at once, or to have turned into another. */
+const isConfused = (before: readonly Atom[], after: readonly Atom[]): boolean => {
+  const { dropped, added, reformed } = compareAtoms(before, after);
+  const isBoth = dropped.some((atom) => atom.counted !== undefined && added.some((other) => other.counted === atom.counted));
+  return isBoth || reformed.some((pair) => pair.before.counted !== undefined && pair.after.counted !== undefined && pair.before.counted !== pair.after.counted);
+};
+/** As many are dropped and added as the counts differ by, and more only where units have no partner. */
+const hasWrongCount = (before: readonly Atom[], after: readonly Atom[]): boolean => {
+  const { dropped, added } = compareAtoms(before, after);
+  return dropped.length - added.length !== before.length - after.length;
+};
+type Check = (before: readonly Atom[], after: readonly Atom[]) => boolean;
+const failing = (isBad: Check, lengths: readonly [number, number]): readonly string[] => {
+  const all = documents(lengths[1]);
+  return documents(lengths[0]).flatMap((before) => all.filter((after) => isBad(before, after)).map((after) => `${wordsOf(before)} -> ${wordsOf(after)}`));
 };
 
+const LENGTHS = Array.from({ length: LONGEST }, (_, index) => index + 1);
+
 describe("one number several times, with units and without", () => {
-  Array.from({ length: LONGEST }, (_, index) => index + 1).forEach((length) => {
-    it(`reports a change exactly where ${length} of them have no pairing`, () => assert.deepEqual(wrongPairs(length), []));
+  LENGTHS.forEach((length) => {
+    it(`reports a change exactly where ${length} of them have no pairing`, () => assert.deepEqual(failing(isWrong, [length, length]), []));
+  });
+  LENGTHS.flatMap((before) => LENGTHS.map((after) => [before, after] as const)).forEach((lengths) => {
+    it(`says what changed from ${lengths[0]} to ${lengths[1]} of them, and no unit both dropped and added`, () => {
+      assert.deepEqual(failing(isConfused, lengths), []);
+      assert.deepEqual(failing(hasWrongCount, lengths), []);
+    });
   });
 });

@@ -542,6 +542,9 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "The dose is 5 mg + 2 mg.", "The dose is 5 kg + 2 mg."],
     [en, "We paid 2 million in euros.", "We paid 2 million in dollars."],
     [en, "Fee: $5. Ages: 5–10.", "Fee: €5. Ages: 5–10."],
+    [en, "Wait 5 seconds.", "Wait 5 hours."],
+    [en, "Wait 5 sec.", "Wait 5 hr."],
+    [en, "It took 5 years 6 months.", "It took 5 days 6 months."],
     [ja, "料金は5円。対象年齢は5〜10。", "料金は5ドル。対象年齢は5〜10。"],
     [en, "Revenue: $2 million. Units: 2,000,000.", "Revenue: €2 million. Units: 2,000,000."],
     [en, "The trial lasts 5 hours. We use 5 boxes.", "The trial lasts 5 days. We use 5 cartons."],
@@ -634,6 +637,11 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "Wait for a 5-minute interval. Dose: 5 mg.", "Wait for 5 minutes. Dose (mg): 5 daily."],
     [ja, "容量は5GB、定員は5。", "容量（GB）は5、定員は5人。"],
     [ja, "容量は5GBです。定員は5です。", "容量（GB）は5です。定員は5人です。"],
+    [en, "We enrolled 5 second-year students.", "We enrolled 5 students in their second year."],
+    [en, "We enrolled 5 second graders.", "We enrolled 5 students in second grade."],
+    [en, "We hired 5 second shift workers.", "We hired 5 people for the second shift."],
+    [en, "The cohort includes 5 year 6 students.", "The cohort includes 5 students in year 6."],
+    [en, "Take a 5-second pause.", "Pause for 5 seconds."],
     [en, "Weight (kg): 5 per bag. Volume: 5 mL per vial.", "Weight: 5 kg per bag. Volume (mL): 5 per vial."],
     [en, "|Duration|\n|---|\n|2–5<br>minutes|", "|Duration (minutes)|\n|---|\n|2–5|"],
     [ja, "|所要時間|\n|---|\n|2〜5<br>分|", "|所要時間（分）|\n|---|\n|2〜5|"],
@@ -730,5 +738,30 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     assert.equal(isStated("容量は25000MBです。上限も25000MBです。", "容量は25000です。"), true);
     assert.equal(isStated("料金は¥500です。返金も¥500です。", "料金は500円です。"), true);
     assert.equal(isStated("料金は¥500です。返金も¥500です。", "料金は500ドルです。"), false);
+  });
+
+  it("takes a repeated abbreviation for the duration the other document states", () => {
+    const isStated = (one: string, other: string): boolean =>
+      outcomeOf({ path: "a.md", extraction: factsOf(en, one) }, { path: "b.md", extraction: factsOf(en, other) }, undefined, "distinct").ok;
+    assert.equal(isStated("We followed 5 people for 5 years.", "We followed 5 people for 5 yrs. Follow-up lasted 5 yrs."), true);
+    assert.equal(isStated("Take 5 mg daily for 5 days.", "Take 5 mg daily for 5 d. Stop after 5 d."), true);
+    assert.equal(isStated("Take 5 mg daily for 5 days.", "Take 5 mg daily for 5 wk. Stop after 5 wk."), false);
+  });
+
+  it("reports the fact that changed, and pairs the others by what they count", () => {
+    const reportOf = (adapter: LanguageAdapter, one: string, other: string): readonly (readonly string[])[] => {
+      const { dropped, added, reformed } = outcomeOf(
+        { path: "a.md", extraction: factsOf(adapter, one) },
+        { path: "b.md", extraction: factsOf(adapter, other) },
+      );
+      return [dropped.map((atom) => atom.text), added.map((atom) => atom.text), reformed.map(({ before, after }) => `${before.text} ${after.text}`)];
+    };
+    assert.deepEqual(reportOf(en, "We need 5 mg and 5 kg.", "We need 5 kg."), [["5 mg"], [], []]);
+    assert.deepEqual(reportOf(en, "We need 5 boxes and 5 kg.", "We need 5 kg."), [["5"], [], []]);
+    assert.deepEqual(reportOf(en, "We need 5 kg.", "We need 5 mg and 5 kg."), [[], ["5 mg"], []]);
+    assert.deepEqual(reportOf(ja, "容量は5GBと5MBです。", "容量は5MBです。"), [["5GB"], [], []]);
+    assert.deepEqual(reportOf(en, "We need 5 mg and 5 kg.", "We need 5.0 kg and 5.0 mg."), [[], [], ["5 mg 5.0 mg", "5 kg 5.0 kg"]]);
+    // The text of 5 hours is its number.
+    assert.deepEqual(reportOf(en, "We need 5 mg and 5 hours.", "We need 5 hr and 5 mg."), [[], [], ["5 5 hr"]]);
   });
 });

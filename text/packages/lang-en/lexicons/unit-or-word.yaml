@@ -1,0 +1,5 @@
+# Unit words that are also another word (5 second graders). chaff compare does not report a change on such a unit alone.
+id: unit-or-word
+language: en
+entries:
+  - pattern: second

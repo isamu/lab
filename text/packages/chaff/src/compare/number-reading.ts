@@ -30,6 +30,8 @@ export type NumberReading = {
   readonly nextWord?: string;
   /** What that word counts, where a word list knows it. */
   readonly counted?: string;
+  /** The word behind it may be no unit of it. */
+  readonly isUnsureUnit?: boolean;
   /** The currency of its unit, or the one named after it where the unit was not read. */
   readonly currency?: string | undefined;
 };
@@ -64,6 +66,8 @@ export type NumberWords = ScaleWords & {
   readonly ordinalPrefixes: Lexicon;
   /** min, short for minutes: group is the unit. */
   readonly unitAbbreviations: Lexicon;
+  /** second, which may be an ordinal. */
+  readonly unitsOrWords: Lexicon;
 };
 
 export type NumberInput = {
@@ -327,6 +331,12 @@ export const numberReader = (input: NumberInput): NumberReader => {
     const word = matchAt(NEXT_LETTERS, text, offset)?.[1] ?? "";
     return abbreviated(word) ?? word;
   };
+  const otherWords = new Set(input.words.unitsOrWords.map((entry) => entry.pattern));
+  const isUnsureUnit = (figure: Figure): boolean => {
+    const unitAt = figure.unitAt ?? endOf(figure);
+    const word = matchAt(NEXT_LETTERS, text, unitAt)?.[1] ?? "";
+    return otherWords.has(word.toLowerCase()) || OF_NEXT.test(text.slice(unitAt, unitAt + REACH_AFTER));
+  };
   const readingOf = (figure: Figure): NumberReading => {
     const counted = unitBehind(input, figure);
     return {
@@ -336,6 +346,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
       start: sourceOf(figure.start),
       end: endInSource(counted?.end ?? figure.shownEnd ?? endOf(figure)),
       ...(counted === undefined ? {} : { counted: counted.name }),
+      ...(isUnsureUnit(figure) ? { isUnsureUnit: true } : {}),
       ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
       ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
       currency: figure.currency,

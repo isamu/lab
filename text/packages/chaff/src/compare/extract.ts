@@ -115,6 +115,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       currencyWords: wordsOf(input.doc, ["currency-word"]),
       currencyLeads: wordsOf(input.doc, ["currency-lead"]),
       unitAbbreviations: wordsOf(input.doc, ["unit-abbreviation"]),
+      unitsOrWords: wordsOf(input.doc, ["unit-or-word"]),
       rangeFrames: wordsOf(input.doc, ["quantity-range-frame"]),
       positionUnits: wordsOf(input.doc, ["calendar-unit", "position-unit"]),
       ordinalPrefixes: wordsOf(input.doc, ["ordinal-prefix"]),

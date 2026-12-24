@@ -64,7 +64,8 @@ export const countedUnitReader = ({ units, names, abbreviations, compounds }: Un
 export const withCountedUnit = (words: UnitWords): ((atom: Atom) => Atom) => {
   const unitAt = countedUnitReader(words);
   const currencies = groupsOf(words.currencies);
-  const measures = new Set([...words.names.map((entry) => spelled(entry.group ?? entry.pattern)), ...currencies.values()]);
+  const durations = words.abbreviations.flatMap(({ group }) => unitAt(group ?? "")?.name ?? []);
+  const measures = new Set([...words.names.map((entry) => spelled(entry.group ?? entry.pattern)), ...durations, ...currencies.values()]);
   const prefixes = new Set(words.prefixes.map((entry) => entry.pattern));
   const unitOf = (unit: string): string | undefined => {
     if (prefixes.has(unit)) return undefined;

@@ -1,0 +1,101 @@
+import type { Atom } from "./atom.ts";
+
+// 25000世帯 and 25000GB pair as two numbers whose units were not read. Here the word lists say that they are not one, and
+// partners are exchanged so that each number goes with one that counts the same.
+
+export type Pair = { readonly before: Atom; readonly after: Atom };
+export type Matching = { readonly pairs: readonly Pair[]; readonly dropped: readonly Atom[]; readonly added: readonly Atom[] };
+
+/** The atoms waiting under each key. pop, not shift: shift moves every atom left, which is quadratic over a long list. */
+type Waiting = Map<string, Atom[]>;
+
+const waitingBy = (atoms: readonly Atom[], keyOf: (atom: Atom) => string | undefined): Waiting => {
+  const waiting: Waiting = new Map();
+  atoms.toReversed().forEach((atom) => {
+    const key = keyOf(atom);
+    if (key === undefined) return;
+    const same = waiting.get(key);
+    if (same === undefined) waiting.set(key, [atom]);
+    else same.push(atom);
+  });
+  return waiting;
+};
+const take = (waiting: Waiting, key: string | undefined): Atom | undefined => (key === undefined ? undefined : waiting.get(key)?.pop());
+
+const valueOf = (atom: Atom): string => atom.value ?? atom.key;
+/** One value of one known unit, in any of its words where they all say the same. */
+const factOf = (atom: Atom): string | undefined => {
+  if (atom.kind !== "number" || atom.counted === undefined) return undefined;
+  return [valueOf(atom), atom.counted, atom.isMeasured === true ? "" : atom.key].join("\u0000");
+};
+const unitOf = (atom: Atom): string | undefined => (atom.counted === undefined ? undefined : [valueOf(atom), atom.counted].join("\u0000"));
+const isSure = (atom: Atom): boolean => atom.counted !== undefined && atom.isUnsureUnit !== true;
+const isOneUnit = ({ before, after }: Pair): boolean => before.counted !== undefined && before.counted === after.counted;
+const isClash = (pair: Pair): boolean => isSure(pair.before) && isSure(pair.after) && !isOneUnit(pair);
+
+type Found = { readonly pairs: readonly Pair[]; readonly before: readonly Atom[]; readonly after: readonly Atom[] };
+
+/** Pairs the atoms of one key, and says which are left. */
+const pairBy = (before: readonly Atom[], after: readonly Atom[], keyOf: (atom: Atom) => string | undefined): Found => {
+  const waiting = waitingBy(after, keyOf);
+  const taken = new Set<Atom>();
+  const pairs = before.flatMap((atom): Pair[] => {
+    const other = take(waiting, keyOf(atom));
+    if (other === undefined) return [];
+    taken.add(atom).add(other);
+    return [{ before: atom, after: other }];
+  });
+  return { pairs, before: before.filter((atom) => !taken.has(atom)), after: after.filter((atom) => !taken.has(atom)) };
+};
+
+/** 5 boxes and 5 kg, now 5 kg: where 5 boxes took the 5 kg, the 5 kg left over takes its place, and 5 boxes is what was dropped. */
+const withLeftOver = ({ pairs, dropped, added }: Matching): Matching => {
+  const [waitingBefore, waitingAfter] = [waitingBy(dropped, factOf), waitingBy(added, factOf)];
+  const gone = new Set<Atom>();
+  const freed: { readonly before: Atom[]; readonly after: Atom[] } = { before: [], after: [] };
+  const exchanged = pairs.map((pair): Pair => {
+    if (isOneUnit(pair)) return pair;
+    const before = take(waitingBefore, factOf(pair.after));
+    if (before !== undefined) {
+      gone.add(before);
+      freed.before.push(pair.before);
+      return { before, after: pair.after };
+    }
+    const after = take(waitingAfter, factOf(pair.before));
+    if (after === undefined) return pair;
+    gone.add(after);
+    freed.after.push(pair.after);
+    return { before: pair.before, after };
+  });
+  const isLeft = (atom: Atom): boolean => !gone.has(atom);
+  const rest = pairBy([...dropped.filter(isLeft), ...freed.before], [...added.filter(isLeft), ...freed.after], factOf);
+  return { pairs: [...exchanged, ...rest.pairs], dropped: rest.before, added: rest.after };
+};
+
+/**
+ * Pairs the numbers of a value anew so that no two known, different units are one pair. A number that says no known unit goes
+ * with any: in 「容量は5GB、定員は5」 the bare 5 may be the 5人 of the other document. Those left had no such partner.
+ */
+const pairAnew = (pairs: readonly Pair[]): Matching => {
+  const alike = pairBy(
+    pairs.map(({ before }) => before),
+    pairs.map(({ after }) => after),
+    unitOf,
+  );
+  const only = (atoms: readonly Atom[], sure: boolean): readonly Atom[] => atoms.filter((atom) => isSure(atom) === sure);
+  const known = pairBy(only(alike.before, true), only(alike.after, false), valueOf);
+  const unknown = pairBy(only(alike.before, false), [...only(alike.after, true), ...known.after], valueOf);
+  return { pairs: [...alike.pairs, ...known.pairs, ...unknown.pairs], dropped: [...known.before, ...unknown.before], added: unknown.after };
+};
+
+/** The matching with partners exchanged wherever a pair says two known, different units. The other pairs stay as they are. */
+export const exchangeUnits = ({ pairs, dropped, added }: Matching): Matching => {
+  const clashing = new Set(pairs.filter(isClash).map(({ before }) => valueOf(before)));
+  const isAnew = (pair: Pair): boolean => pair.before.kind === "number" && !isOneUnit(pair) && clashing.has(valueOf(pair.before));
+  const anew = pairAnew(pairs.filter(isAnew));
+  return withLeftOver({
+    pairs: [...pairs.filter((pair) => !isAnew(pair)), ...anew.pairs],
+    dropped: [...dropped, ...anew.dropped],
+    added: [...added, ...anew.added],
+  });
+};
