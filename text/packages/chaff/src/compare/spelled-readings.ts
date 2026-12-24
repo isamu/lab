@@ -13,6 +13,9 @@ const itemNumbers = (text: string, marks: string, number: (text: string) => numb
     ? new Set()
     : new Set([...text.matchAll(new RegExp(`(?:^|\\n)(\\p{Lo}{1,3})(?:${marks})`, "gu"))].flatMap((match) => number(match[1] ?? "") ?? []));
 
+/** How far behind the start of a number its unit is looked for. */
+const LONGEST_AMOUNT = 24;
+
 /** The openings in words of ranges whose end the structure reader took: the 二 of 二〜三分. */
 export const spelledOpenings = (input: NumberInput): NumberReading[] => {
   const { text, at, sourceOf } = input.reading;
@@ -41,7 +44,8 @@ export const spelledOpenings = (input: NumberInput): NumberReading[] => {
     if (found === undefined) return [];
     const own = String(found.value);
     const [from, end] = [sourceOf(found.start), sourceOf(found.end - 1) + 1];
-    const longerUnit = longerUnitAt([text.indexOf(unit, at(start))], unit)?.name;
+    const unitAt = text.slice(at(start), at(start) + LONGEST_AMOUNT).indexOf(unit);
+    const longerUnit = unitAt === -1 ? undefined : longerUnitAt([at(start) + unitAt], unit);
     return [{ value: own, bareValue: own, unit, longerUnit, isPutTogether: true, currency: groups.get(unit), start: from, end }];
   });
 };

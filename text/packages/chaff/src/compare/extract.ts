@@ -57,7 +57,6 @@ const unitWords = (doc: ProseDocument): UnitWords => {
     limits: [...wordsOf(doc, ["unit-or-limit"]), ...wordsOf(doc, ["unit-abbreviation"]).filter((entry) => limits.has(entry.pattern))],
     units: unitsOf(["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]),
     names: wordsOf(doc, ["unit-name"]),
-    durations: wordsOf(doc, ["duration-unit"]),
     abbreviations: unitsOf(["unit-abbreviation"]),
     currencies: wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
     prefixes: wordsOf(doc, ["unit-prefix"]),

@@ -10,23 +10,15 @@ export type LongerUnitWords = {
   readonly compoundCounters: Lexicon;
 };
 type LongerUnitInput = { readonly words: LongerUnitWords; readonly reading: Pick<ReadingText, "text"> };
-/** end: where the longer unit ends in the reading text. */
-export type LongerUnit = { readonly name: string; readonly end: number };
-
-/** 1人年に2回 says how often. */
-const NO_NUMBER = `(?!${GAP}\\p{Script=Hiragana}?${GAP}\\p{N})`;
 
 /** The longer unit that the unit of a number is only the start of. places: where the unit may start in the reading text. */
-export const longerUnitReader = ({ words, reading: { text } }: LongerUnitInput): ((places: readonly number[], unit?: string) => LongerUnit | undefined) => {
+export const longerUnitReader = ({ words, reading: { text } }: LongerUnitInput): ((places: readonly number[], unit?: string) => string | undefined) => {
   const names = new Map(words.compoundCounters.map((entry) => [entry.pattern, entry.group]));
   if (names.size === 0) return () => undefined;
-  const pattern = new RegExp(`${GAP}(${wordsPattern([...names.keys()])})${NO_NUMBER}`, "uy");
+  const pattern = new RegExp(`${GAP}(${wordsPattern([...names.keys()])})`, "uy");
   return (places, unit = "") => {
     if (unit === "") return undefined;
-    return places.flatMap((place): LongerUnit[] => {
-      const [found = "", word = ""] = (place < 0 ? null : matchAt(pattern, text, place)) ?? [];
-      const name = word.startsWith(unit) ? names.get(word) : undefined;
-      return name === undefined ? [] : [{ name, end: place + found.length }];
-    })[0];
+    const words = places.flatMap((place) => (place < 0 ? null : matchAt(pattern, text, place))?.[1] ?? []);
+    return words.flatMap((word) => (word.startsWith(unit) ? (names.get(word) ?? []) : []))[0];
   };
 };

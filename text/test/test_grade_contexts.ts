@@ -74,7 +74,7 @@ describe("support from contexts", () => {
 
   it("does not credit a figure whose unit is told only beside a line break tag", async () => {
     const nights = await grade("宿泊実績は2万人泊。", { contexts: ["宿泊実績は2万<br>人。"] });
-    assert.deepEqual(unsupportedOf(nights), ["number 2万人泊"]);
+    assert.deepEqual(unsupportedOf(nights), ["number 2万人"]);
     const timeout = await grade("|Setup|Timeout|\n|---|---|\n|5 hours|5 min|", { contexts: ["|Setup|Timeout|\n|---|---|\n|5<br>hr|5 days|"] });
     assert.equal(contextsOf(timeout).supported.length, 1);
     assert.deepEqual(unsupportedOf(timeout), ["number 5"]);

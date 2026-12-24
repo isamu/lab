@@ -71,7 +71,7 @@ const changesOf = (changes: readonly Atom[], own: Extraction, other: Extraction,
 
 /** What `chaff compare` reports: the comparison of two documents' facts, with the allowed kinds set aside. */
 export const outcomeOf = (own: Compared, other: Compared, allowed: Allowed = NOTHING_ALLOWED, counting: Counting = "as-stated"): Outcome => {
-  const [atoms, otherAtoms] = withUnitsInFull(own.extraction.atoms, other.extraction.atoms);
+  const [atoms, otherAtoms] = withUnitsInFull(own.extraction.atoms, other.extraction.atoms, counting === "distinct");
   const before = { ...own, extraction: { ...own.extraction, atoms } };
   const after = { ...other, extraction: { ...other.extraction, atoms: otherAtoms } };
   const comparison = compareAtoms(atoms, otherAtoms);

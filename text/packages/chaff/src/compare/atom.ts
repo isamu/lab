@@ -23,8 +23,6 @@ export type Atom = {
   readonly shortWord?: string;
   /** For a number: the unit that the word behind it may be, although it may also say a limit (min). */
   readonly mayCount?: string;
-  /** For a number: counted is a unit of time. */
-  readonly isDuration?: boolean;
   /** For a number: the longer unit that the one read is the start of (人泊 for 人). */
   readonly longerUnit?: string;
   /** For a number: a line break tag parts it from its unit, as in a narrow cell (2万5千<br>円). */
