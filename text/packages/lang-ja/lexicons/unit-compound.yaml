@@ -44,10 +44,6 @@ entries:
   - pattern: モルヒネ
   - pattern: モルディブ
   - pattern: センチュリー
-  - pattern: 人月
-  - pattern: 人日
-  - pattern: 人年
   - pattern: 回線
-  - pattern: 年度
   - pattern: 件数
-  - pattern: 円分
+  - pattern: 年度

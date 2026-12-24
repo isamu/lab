@@ -173,6 +173,7 @@ describe("compare on long documents", () => {
         numberLabels: [],
         numberNames: [],
         excessMarks: [],
+        compoundCounters: [],
         ordinalPrefixes: [],
       },
     });
@@ -211,6 +212,7 @@ describe("compare on long documents", () => {
         numberLabels: [],
         numberNames: [],
         excessMarks: [],
+        compoundCounters: [],
         ordinalPrefixes: [],
       },
     });

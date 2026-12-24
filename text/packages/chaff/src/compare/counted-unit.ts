@@ -70,9 +70,11 @@ export const withCountedUnit = (words: UnitWords): ((atom: Atom) => Atom) => {
   const measures = new Set([...words.names.map((entry) => spelled(entry.group ?? entry.pattern)), ...durations, ...currencies.values()]);
   const prefixes = new Set(words.prefixes.map((entry) => entry.pattern));
   const shortWords = new Map(words.shortWords.map((entry) => [spelled(entry.pattern), entry.group] as const));
+  const compounds = new Set(words.compounds.map((entry) => entry.pattern));
   const shortNames = new Set(shortWords.values());
   const unitOf = (unit: string): string | undefined => {
     if (prefixes.has(unit)) return undefined;
+    if (compounds.has(unit)) return unit;
     const found = unitAt(unit);
     return currencies.get(unit) ?? (found?.length === unit.length ? found.name : undefined);
   };

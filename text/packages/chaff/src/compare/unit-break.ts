@@ -21,7 +21,7 @@ const byOneUnit: Pairing = {
 const isBare = (atom: Atom): boolean => atom.unitless === true && atom.counted === undefined && atom.currency === undefined;
 
 /** 2万5千<br>円 in a cell, and 2万5千 or 25,000 under a heading that says 円. */
-const byHeading: Pairing = {
+export const byHeading: Pairing = {
   own: (atom) => (isCutOff(atom) || isBare(atom) ? keyOf([atom.value, isCutOff(atom)]) : undefined),
   others: (atom) => (isCutOff(atom) || isBare(atom) ? [keyOf([atom.value, !isCutOff(atom)])] : []),
 };
@@ -38,8 +38,10 @@ const byShortWord: Pairing = {
   },
 };
 
-export const BREAK_PAIRINGS: readonly Pairing[] = [byOneUnit, byHeading, byShortWord];
+/** Before any pairing with a bare number, which the other columns of a table may need. */
+export const SAID_PAIRINGS: readonly Pairing[] = [byOneUnit, byShortWord];
+export const BREAK_PAIRINGS: readonly Pairing[] = [...SAID_PAIRINGS, byHeading];
 
 /** Whether two numbers of one value count the same, one of them over a tag. */
 export const isOneOverBreak = (one: Atom, other: Atom): boolean =>
-  [byOneUnit, byShortWord].some(({ own, others }) => own(other) !== undefined && others(one).some((key) => key === own(other)));
+  SAID_PAIRINGS.some(({ own, others }) => own(other) !== undefined && others(one).some((key) => key === own(other)));

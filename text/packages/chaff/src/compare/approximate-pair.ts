@@ -16,8 +16,8 @@ export const isOverBreak = ({ source, reading }: NumberInput, figure: Figure): b
 };
 
 /** Whether a tag parts a figure from its own unit, not from that of the other end of a range. */
-export const isCutOff = (input: NumberInput, figure: Figure): boolean =>
-  figure.unit !== undefined && figure.isUnitBefore !== true && figure.unitAt === undefined && isOverBreak(input, figure);
+export const isCutOff = (input: NumberInput, figure: Figure, isKnownUnit: boolean): boolean =>
+  (figure.unit !== undefined || isKnownUnit) && figure.isUnitBefore !== true && figure.unitAt === undefined && isOverBreak(input, figure);
 
 /** The part of such a figure that stands before the tag: the 6万 of 6万<br>人, the 6 of 6<br>万人. */
 export const beforeBreak = ({ source, reading }: NumberInput, figure: Figure): Figure => {

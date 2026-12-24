@@ -89,6 +89,39 @@ const isStemWrong: Check = (before, after) => {
   return isBoth || sizeOf(found) !== sizeOf(compareAtoms(before.map(asStem), after.map(asStem)));
 };
 
+/** A cell with a tag before the unit (3<br>年), the same unit in a sentence, a longer word for it, another unit, and a bare 3 under a heading. */
+const CELLS: readonly Partial<Atom>[] = [
+  { key: "5 年", counted: "年", shortWord: "年", isUnitOverBreak: true },
+  { key: "5 日", counted: "日", shortWord: "日", isUnitOverBreak: true },
+];
+const REWRITES: readonly (readonly Partial<Atom>[])[] = CELLS.map((cell) => [
+  { ...cell, isUnitOverBreak: false },
+  { ...cell, isUnitOverBreak: false, key: `${cell.key}間`, counted: `${cell.counted}間` },
+  { key: "5 ", unitless: true, nextWord: "" },
+]);
+const cellOf = (part: Partial<Atom>, line: number): Atom => ({ kind: "number", key: "5 ", text: part.key ?? "5", line, value: "5", bareValue: "5", ...part });
+const changesOf = (before: readonly Partial<Atom>[], after: readonly Partial<Atom>[]): number => {
+  const { dropped, added } = compareAtoms(before.map(cellOf), after.map(cellOf));
+  return dropped.length + added.length;
+};
+
+describe("numbers of one value in cells with a tag before the unit", () => {
+  const [years = [], days = []] = REWRITES;
+  const pairs = years.flatMap((year) => days.map((day) => [year, day] as const));
+  it("finds each cell however the others are rewritten, in every order", () => {
+    const orders = pairs.flatMap(([year, day]) => [[year, day] as const, [day, year] as const]);
+    const wrong = orders.filter((after) => [CELLS, CELLS.toReversed()].some((cells) => changesOf(cells, after) + changesOf(after, cells) > 0));
+    assert.deepEqual(wrong, []);
+  });
+  it("reports a cell that now has another unit", () => {
+    const other = { key: "5 人", counted: "head" };
+    days.forEach((day) => {
+      assert.ok(changesOf(CELLS, [other, day]) > 0);
+      assert.ok(changesOf([day, other], CELLS) > 0);
+    });
+  });
+});
+
 describe("one number several times, with units and without", () => {
   LENGTHS.forEach((length) => {
     it(`reports a change exactly where ${length} of them have no pairing`, () => assert.deepEqual(failing(isWrong, [length, length]), []));

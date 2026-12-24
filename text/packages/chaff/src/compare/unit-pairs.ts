@@ -1,5 +1,5 @@
 import type { Atom } from "./atom.ts";
-import { BREAK_PAIRINGS, type Pairing } from "./unit-break.ts";
+import { byHeading, SAID_PAIRINGS, type Pairing } from "./unit-break.ts";
 
 // Which number with a unit may be a number whose unit was not read, in another form.
 
@@ -57,4 +57,10 @@ const pairedBy = (keyFor: (atom: Atom) => string | undefined): Pairing => ({
 export const measureKey = (atom: Atom): string | undefined =>
   atom.isMeasured === true && atom.isUnsureUnit !== true ? keyOf([atom.value, atom.counted]) : undefined;
 
-export const PAIRINGS: readonly Pairing[] = [byCurrency, pairedBy(measureKey), byWriting, byUnitWord, ...BREAK_PAIRINGS];
+/** Both sides say the unit, in two words: 3GB is the 3ギガバイト, not the bare 3 beside it. */
+export const SAID: readonly Pairing[] = [pairedBy(measureKey), ...SAID_PAIRINGS];
+
+/** Written the same, with the same unit, which is as sure on both sides. */
+export const asWritten = (written: (atom: Atom) => string): Pairing => pairedBy((atom) => keyOf([written(atom), atom.counted, atom.isUnsureUnit]));
+
+export const PAIRINGS: readonly Pairing[] = [...SAID, byCurrency, byWriting, byUnitWord, byHeading];

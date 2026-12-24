@@ -570,6 +570,11 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "|予算|\n|---|\n|2万5千<br>円|", "|予算|\n|---|\n|2万5千キロ|"],
     [ja, "|出力|\n|---|\n|2万5千<br>キロ|", "|出力|\n|---|\n|2万5千キロワット|"],
     [ja, "|工数|\n|---|\n|2万<br>人|", "|工数|\n|---|\n|2万人月|"],
+    [ja, "|宿泊実績|\n|---|\n|2万<br>人|", "|宿泊実績|\n|---|\n|2万人泊|"],
+    [ja, "|工数|\n|---|\n|2万<br>人|", "|工数|\n|---|\n|2万人時|"],
+    [ja, "観察は2万5千人です。", "観察は2万5千人・年です。"],
+    [ja, "|保証|納期|\n|---|---|\n|3<br>年|3<br>日|", "|保証|納期（日）|\n|---|---|\n|3か月|3|"],
+    [en, "|Break|Trial|\n|---|---|\n|5<br>minutes|5<br>days|", "|Break|Trial (days)|\n|---|---|\n|5 week break|5|"],
     [ja, "|数|\n|---|\n|2万<br>回|", "|数|\n|---|\n|2万回線|"],
     [ja, "|期間|\n|---|\n|2千<br>年|", "|期間|\n|---|\n|2千年度|"],
     [en, "|Duration|\n|---|\n|5<br>minutes|", "We offer a 5 day trial."],
@@ -856,6 +861,13 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "|会場|\n|---|\n|5<br>箇所|", "会場は5か所です。"],
     [ja, "|重さ|\n|---|\n|5<br>キロ|", "重さは5kgです。"],
     [ja, "|距離|\n|---|\n|5<br>km|", "距離は5キロです。"],
+    [ja, "|保証|納期|\n|---|---|\n|3<br>年|3<br>日|", "|保証|納期（日）|\n|---|---|\n|3年間|3|"],
+    [en, "|Break|Trial|\n|---|---|\n|5<br>minutes|5<br>days|", "|Break|Trial (days)|\n|---|---|\n|5 minute break|5|"],
+    [ja, "|走行距離|価格|\n|---|---|\n|5万<br>キロ|5万<br>円|", "|走行距離|価格（円）|\n|---|---|\n|5万km|5万|"],
+    [ja, "宿泊は延べ2万人泊です。", "宿泊は延べ2万人・泊です。"],
+    [ja, "利用は1人年2回までです。", "利用は1人、年2回までです。"],
+    [en, "Give 5 students of second grade 5<br> seconds.", "Give 5 second graders 5 seconds."],
+    [ja, "|容量|価格|\n|---|---|\n|3<br>GB|3<br>円|", "|容量|価格（円）|\n|---|---|\n|3ギガバイト|3|"],
     [en, "|Share|\n|---|\n|5<br>percent|", "It takes a 5 per cent share."],
     [en, "|SALES|\n|---|\n|2 TO 3<br>MILLION|", "|SALES|\n|---|\n|2 to 3<br>million|"],
     [en, "|SALES|\n|---|\n|BETWEEN 2 AND 3<br>MILLION|", "|SALES|\n|---|\n|Between 2 and 3<br>million|"],
@@ -971,6 +983,7 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     assert.equal(isStated(term, terms), true);
     assert.equal(isStated(terms, "期間は5か月です。"), false);
     assert.equal(isStated("|目安|\n|---|\n|2万5千<br>時間|", "|目安|\n|---|\n|2万5千キロ|"), false);
+    assert.equal(isStated("|宿泊実績|\n|---|\n|2万<br>人|", "|宿泊実績|\n|---|\n|2万人泊|"), false);
     assert.equal(isStated("|目安|\n|---|\n|2万5千<br>キロ|", "|目安|\n|---|\n|2万5千時間|"), false);
   });
 

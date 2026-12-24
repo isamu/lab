@@ -62,6 +62,8 @@ export type NumberWords = ScaleWords & {
   readonly numberNames: Lexicon;
   /** The 余 of 20余名, between a number and its unit. */
   readonly excessMarks: Lexicon;
+  /** 人泊 and 人月, which start like 人. */
+  readonly compoundCounters: Lexicon;
   /** 第: the number behind it is one in a row, not an amount. */
   readonly ordinalPrefixes: Lexicon;
   /** min, short for minutes: group is the unit. */
@@ -355,7 +357,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
       ...(counted === undefined ? {} : { counted: counted.name }),
       ...(isUnsureUnit(figure.unitAt ?? endOf(figure)) ? { isUnsureUnit: true } : {}),
       ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
-      ...(isCutOff(input, figure) ? { isUnitOverBreak: true } : {}),
+      ...(isCutOff(input, figure, counted !== undefined) ? { isUnitOverBreak: true } : {}),
       ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
       currency: figure.currency,
     };

@@ -60,7 +60,7 @@ const unitWords = (doc: ProseDocument): UnitWords => {
     currencies: wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
     prefixes: wordsOf(doc, ["unit-prefix"]),
     shortWords: wordsOf(doc, ["unit-short-word"]),
-    compounds: wordsOf(doc, ["unit-compound"]),
+    compounds: wordsOf(doc, ["unit-compound", "compound-counter"]),
   };
 };
 
@@ -124,6 +124,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       unitAbbreviations: wordsOf(input.doc, ["unit-abbreviation"]),
       unitsOrWords: wordsOf(input.doc, ["unit-or-word"]),
       rangeFrames: wordsOf(input.doc, ["quantity-range-frame"]),
+      compoundCounters: wordsOf(input.doc, ["compound-counter"]),
       ordinalPrefixes: wordsOf(input.doc, ["ordinal-prefix"]),
       approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
       numberLabels: wordsOf(input.doc, ["numbered-label"]),

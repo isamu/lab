@@ -1,6 +1,6 @@
 import type { Atom } from "./atom.ts";
 import type { Pairing } from "./unit-break.ts";
-import { PAIRINGS } from "./unit-pairs.ts";
+import { asWritten, PAIRINGS, SAID } from "./unit-pairs.ts";
 import { exchangeUnits, type Pair } from "./unit-exchange.ts";
 
 /** The same fact written another way: 1,000円 and 1000円, 2026年4月1日 and 2026/4/1, a reworded heading. */
@@ -103,6 +103,21 @@ const pairUnits = (comparison: Matched): Matched => PAIRINGS.reduce(pairBy, comp
 /** Whether a pair needs no report: one fact, written the same way. */
 const isSameWriting = ({ before, after }: Pair): boolean => identity(before) === identity(after) && writtenAs(before) === writtenAs(after);
 
+const AS_WRITTEN = asWritten((atom) => `${identity(atom)}\u0000${writtenAs(atom)}`);
+
+/**
+ * Where a tag parts a number from its unit, the pairs that both say their unit, before a bare number of the same value takes
+ * one of the two. Elsewhere a number whose unit is unsure needs the order of the document.
+ */
+const pairSaid = (before: readonly Atom[], after: readonly Atom[]): Matched => {
+  const cutOff = new Set([...before, ...after].filter((atom) => atom.isUnitOverBreak === true).map((atom) => atom.value));
+  const isIn = (atom: Atom): boolean => cutOff.has(atom.value);
+  const isOut = (atom: Atom): boolean => !isIn(atom);
+  const written = pairBy({ same: [], dropped: before.filter(isIn), added: after.filter(isIn), reformed: [] }, AS_WRITTEN);
+  const said = SAID.reduce(pairBy, { ...written, same: written.reformed, reformed: [] });
+  return { ...said, dropped: [...before.filter(isOut), ...said.dropped], added: [...after.filter(isOut), ...said.added] };
+};
+
 /** The comparison after partners were exchanged by what they count. A pair no exchange touched is reported as it was. */
 const withExchanges = (matched: Matched): Comparison => {
   const reformed = new Set(matched.reformed);
@@ -118,15 +133,16 @@ const byLine = (left: Atom, right: Atom): number => left.line - right.line;
  * stated does. Pure: the same atoms always give the same comparison.
  */
 export const compareAtoms = (before: readonly Atom[], after: readonly Atom[]): Comparison => {
-  const beforeGroups = groupBy(before, identity);
-  const afterGroups = groupBy(after, identity);
+  const said = pairSaid(before, after);
+  const beforeGroups = groupBy(said.dropped, identity);
+  const afterGroups = groupBy(said.added, identity);
   const keys = [...new Set([...beforeGroups.keys(), ...afterGroups.keys()])];
   const groups = keys.map((key) => matchGroup(beforeGroups.get(key) ?? [], afterGroups.get(key) ?? []));
   const matched = pairUnits({
-    same: groups.flatMap((group) => group.same),
+    same: [...said.same, ...groups.flatMap((group) => group.same)],
     dropped: groups.flatMap((group) => group.dropped),
     added: groups.flatMap((group) => group.added),
-    reformed: groups.flatMap((group) => group.reformed),
+    reformed: [...said.reformed, ...groups.flatMap((group) => group.reformed)],
   });
   const paired = withExchanges(matched);
   return {
