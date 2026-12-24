@@ -1,4 +1,5 @@
 import type { Atom } from "./atom.ts";
+import { BREAK_PAIRINGS, type Pairing } from "./unit-break.ts";
 
 // Which number with a unit may be a number whose unit was not read, in another form.
 
@@ -13,9 +14,6 @@ const wordKey = (atom: Atom, unitless: boolean, together: boolean): string => {
   const word = isUnitless(atom) ? (atom.nextWord ?? "") : atom.key.slice((atom.value ?? "").length + 1);
   return keyOf([atom.value, word.normalize("NFKC").toLowerCase(), unitless, together]);
 };
-
-/** The key an atom waits under, and the keys under which its other form may wait. */
-export type Pairing = { readonly own: (atom: Atom) => string | undefined; readonly others: (atom: Atom) => readonly string[] };
 
 /** 2 billion dollars and 2 billion US dollars: one currency, read as a unit on one side only. */
 const byCurrency: Pairing = {
@@ -47,13 +45,6 @@ const byUnitWord: Pairing = {
   },
 };
 
-const isBare = (atom: Atom): boolean => atom.kind === "number" && !saysUnit(atom) && atom.counted === undefined;
-/** 2万5千<br>円 in a cell, and 2万5千 or 25,000 under a heading that says 円. */
-export const byBreak: Pairing = {
-  own: (atom) => (atom.isUnitOverBreak === true || isBare(atom) ? keyOf([atom.value, atom.isUnitOverBreak === true]) : undefined),
-  others: (atom) => (atom.isUnitOverBreak === true || isBare(atom) ? [keyOf([atom.value, atom.isUnitOverBreak !== true])] : []),
-};
-
 const pairedBy = (keyFor: (atom: Atom) => string | undefined): Pairing => ({
   own: keyFor,
   others: (atom) => {
@@ -66,4 +57,4 @@ const pairedBy = (keyFor: (atom: Atom) => string | undefined): Pairing => ({
 export const measureKey = (atom: Atom): string | undefined =>
   atom.isMeasured === true && atom.isUnsureUnit !== true ? keyOf([atom.value, atom.counted]) : undefined;
 
-export const PAIRINGS: readonly Pairing[] = [byCurrency, pairedBy(measureKey), byWriting, byUnitWord, byBreak];
+export const PAIRINGS: readonly Pairing[] = [byCurrency, pairedBy(measureKey), byWriting, byUnitWord, ...BREAK_PAIRINGS];

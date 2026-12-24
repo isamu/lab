@@ -1,4 +1,5 @@
 import type { Atom } from "./atom.ts";
+import { isOneOverBreak } from "./unit-break.ts";
 
 // 25000世帯 and 25000GB pair as two numbers whose units were not read. Here the word lists say that they are not one, and
 // partners are exchanged so that each number goes with one that counts the same.
@@ -30,7 +31,7 @@ const factOf = (atom: Atom): string | undefined => {
   return [valueOf(atom), atom.counted, atom.isMeasured === true ? "" : atom.key].join("\u0000");
 };
 const unitOf = (atom: Atom): string | undefined => (!isSure(atom) ? undefined : [valueOf(atom), atom.counted].join("\u0000"));
-const isOneUnit = ({ before, after }: Pair): boolean => isSure(before) && isSure(after) && before.counted === after.counted;
+const isOneUnit = ({ before, after }: Pair): boolean => (isSure(before) && isSure(after) && before.counted === after.counted) || isOneOverBreak(before, after);
 /** kW, mm and Mb: the symbols that longer ones start with. */
 const STEM = /^[a-z\u03bc]{2}/u;
 /** 5 kW·h is 5 kWh, 5 mM is 5 mmol/L and 100 Mbps is 100 Mb/s: the first two letters may be all that was read of a unit. */

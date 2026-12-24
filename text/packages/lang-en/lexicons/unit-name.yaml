@@ -107,3 +107,4 @@ entries:
   - { pattern: hours, group: hr }
   - { pattern: seconds, group: sec }
   - { pattern: percent, group: "%" }
+  - { pattern: per cent, group: "%" }

@@ -1,5 +1,6 @@
 import type { Atom } from "./atom.ts";
-import { PAIRINGS, type Pairing } from "./unit-pairs.ts";
+import type { Pairing } from "./unit-break.ts";
+import { PAIRINGS } from "./unit-pairs.ts";
 import { exchangeUnits, type Pair } from "./unit-exchange.ts";
 
 /** The same fact written another way: 1,000円 and 1000円, 2026年4月1日 and 2026/4/1, a reworded heading. */
