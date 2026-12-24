@@ -4,12 +4,12 @@
 // <dir> holds the --json files of the corpus's `scripts/run.ts --chaff <lab text/>` (one per shard; --shards says how many).
 // A false positive on a rule the document's genre turns off is left out as well (corpus-cases-off.ts).
 //   node scripts/corpus-cases.ts --corpus <chaff-corpus checkout> [--issues <gh issue list JSON>] [--plan <out.json>]
-//                                [--main <dir> [--shards <n>]]
+//                                [--main <dir> [--shards <n>]] [--judge-list <out.md>]
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "yaml";
-import { openCaseOf, planIssues, planSummary, type CaseProblem, type CorpusCase, type ExistingIssue } from "./corpus-cases-plan.ts";
+import { judgeListOf, openCaseOf, planIssues, planSummary, type CaseProblem, type CorpusCase, type ExistingIssue } from "./corpus-cases-plan.ts";
 import { offRulesOf, withoutOffInGenre } from "./corpus-cases-off.ts";
 import { settledOfRun, type SettledEntry } from "./corpus-cases-settled.ts";
 import { parseGenres, presetLevelsOf, withRuleOffs, type GenreData } from "../packages/chaff/src/genre-parse.ts";
@@ -19,7 +19,14 @@ import { PACKAGE_DIR, readText } from "../packages/chaff/src/package-files.ts";
 const TEXT_EXTENSIONS = [".md", ".txt"];
 
 const { values: options } = parseArgs({
-  options: { corpus: { type: "string" }, issues: { type: "string" }, plan: { type: "string" }, main: { type: "string" }, shards: { type: "string" } },
+  options: {
+    corpus: { type: "string" },
+    issues: { type: "string" },
+    plan: { type: "string" },
+    main: { type: "string" },
+    shards: { type: "string" },
+    "judge-list": { type: "string" },
+  },
 });
 
 const walk = (dir: string): string[] =>
@@ -119,12 +126,10 @@ const main = (): void => {
   const files = readdirSync(expectedDir)
     .filter((name) => name.endsWith(".yaml"))
     .toSorted((left, right) => left.localeCompare(right, "en"));
-  const plan = planIssues(
-    files.map((file) => caseOf(corpus, file, documents, genres)),
-    readIssues(options.issues),
-    readSettled(options.main, options.shards),
-  );
+  const cases = files.map((file) => caseOf(corpus, file, documents, genres));
+  const plan = planIssues(cases, readIssues(options.issues), readSettled(options.main, options.shards));
   if (options.plan !== undefined) writeFileSync(options.plan, `${JSON.stringify(plan, null, 2)}\n`);
+  if (options["judge-list"] !== undefined) writeFileSync(options["judge-list"], judgeListOf(cases));
   console.log(planSummary(plan));
 };
 

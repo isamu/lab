@@ -2,11 +2,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { parse } from "yaml";
 import {
-  ISSUE_BODY_LIMIT,
   JUDGE_CASES_ID,
-  JUDGE_CASES_TITLE,
   bodyOf,
-  judgeBodyOf,
+  judgeListOf,
   markedId,
   markerOf,
   openCaseOf,
@@ -157,13 +155,13 @@ describe("a document that may not be redistributed (findings known by sha256)", 
     assert.ok(!body.includes("?plain=1"));
   });
 
-  it("lists a hashed judge entry in the judge cases issue without its text", () => {
+  it("lists a hashed judge entry without its text", () => {
     const corpusCase = hashedCase([HASHED_JUDGE, HASHED_FALSE_POSITIVE].join("\n"));
     assert.deepEqual(
       corpusCase.entries.map((entry) => entry.rule),
       ["undefined-acronym"],
     );
-    const body = judgeBodyOf([corpusCase]);
+    const body = judgeListOf([corpusCase]);
     assert.ok(body.includes("- `q3` **false-positive**, line 22: (text not shown: the document may not be redistributed)"));
     assert.ok(!body.includes(OTHER_HASH));
   });
@@ -333,10 +331,10 @@ describe("entries lint cannot act on", () => {
     if ("problem" in result) throw new Error(result.problem);
     return result;
   };
-  const judgeIssue = (cases: readonly CorpusCase[], overrides: Partial<ExistingIssue> = {}): ExistingIssue => ({
+  const judgeIssue = (overrides: Partial<ExistingIssue> = {}): ExistingIssue => ({
     number: 30,
-    title: JUDGE_CASES_TITLE,
-    body: judgeBodyOf(cases),
+    title: "chaff-corpus: judge cases (chaff test)",
+    body: `<!-- corpus-case: ${JUDGE_CASES_ID} -->`,
     state: "OPEN",
     ...overrides,
   });
@@ -380,7 +378,7 @@ describe("entries lint cannot act on", () => {
   });
 
   it("refuses a document whose id is the judge cases marker", () => {
-    assert.match(problemOf(openCaseOf(parse(`id: ${JUDGE_CASES_ID}\nfindings: []`), JUDGE_CASES_ID, undefined)), /judge cases issue's marker/u);
+    assert.match(problemOf(openCaseOf(parse(`id: ${JUDGE_CASES_ID}\nfindings: []`), JUDGE_CASES_ID, undefined)), /marker of the old judge cases issue/u);
   });
 
   it("lists only the lint entries in the issue of a document that has both", () => {
@@ -389,10 +387,7 @@ describe("entries lint cannot act on", () => {
     assert.equal(bodyOf(mixed), bodyOf(lintOnly));
     assert.ok(!bodyOf(mixed).includes("test:"));
     const plan = planIssues([mixed], [issueFor(lintOnly)]);
-    assert.deepEqual(
-      plan.actions.map((action) => [action.kind, action.id]),
-      [["create", JUDGE_CASES_ID]],
-    );
+    assert.deepEqual(plan.actions, []);
     assert.deepEqual(plan.unchanged, ["q3"]);
   });
 
@@ -402,7 +397,7 @@ describe("entries lint cannot act on", () => {
     const close = plan.actions.find((action) => action.id === "q3");
     assert.ok(close?.kind === "close" && close.number === 7);
     assert.match(close.comment, /lint can act on/u);
-    assert.ok(close.comment.includes(JUDGE_CASES_TITLE));
+    assert.match(close.comment, /listed in the summary/u);
     assert.ok(!/resolved/u.test(close.comment));
   });
 
@@ -411,93 +406,43 @@ describe("entries lint cannot act on", () => {
     assert.deepEqual(planIssues([readingOnly], []).actions, []);
     const [close] = planIssues([readingOnly], [issueFor(lintOnly)]).actions;
     assert.ok(close?.kind === "close" && /needs: reading/u.test(close.comment));
-    assert.ok(!close.comment.includes(JUDGE_CASES_TITLE));
+    assert.ok(!/summary/u.test(close.comment));
   });
 
-  it("lists no needs: reading entry in the judge cases issue", () => {
-    const body = judgeBodyOf([openCase([READING, JUDGE].join("\n"))]);
-    assert.ok(!body.includes("at the end of the day"));
-    assert.ok(body.includes("42 percent of readers"));
+  it("lists no needs: reading entry among the judge cases", () => {
+    const list = judgeListOf([openCase([READING, JUDGE].join("\n"))]);
+    assert.ok(!list.includes("at the end of the day"));
+    assert.ok(list.includes("42 percent of readers"));
   });
 
-  it("creates the judge cases issue, grouped by rule with the document, the line link and the text", () => {
+  it("lists the judge entries by rule with the document, the line link and the text, and opens no issue for them", () => {
     const cases = [judgeCase("b-doc", [JUDGE_MISSED, JUDGE].join("\n")), judgeCase("a-doc", JUDGE)];
-    const plan = planIssues(cases, []);
-    assert.deepEqual(plan.actions, [{ kind: "create", id: JUDGE_CASES_ID, title: JUDGE_CASES_TITLE, body: judgeBodyOf(cases) }]);
-    const body = judgeBodyOf(cases);
-    assert.equal(markedId(body), JUDGE_CASES_ID);
+    assert.deepEqual(planIssues(cases, []).actions, []);
+    const list = judgeListOf([...cases, { id: "z-doc", problem: "findings is not a list" }]);
     const order = [
       "### `test:invented-detail`",
       "`a-doc` **false-positive**",
       "`b-doc` **false-positive**",
       "### `test:moral-ending`",
       "`b-doc` **missed**",
-    ].map((part) => body.indexOf(part));
+    ].map((part) => list.indexOf(part));
     assert.ok(order.every((index) => index >= 0));
     assert.deepEqual(
       order,
       order.toSorted((left, right) => left - right),
     );
-    assert.ok(body.includes("https://github.com/isamu/chaff-corpus/blob/main/docs/en/a-doc.md?plain=1#L22"));
-    assert.ok(body.includes("`the closing lesson`"));
+    assert.ok(list.includes("https://github.com/isamu/chaff-corpus/blob/main/docs/en/a-doc.md?plain=1#L22"));
+    assert.ok(list.includes("`the closing lesson`"));
+    assert.match(judgeListOf([judgeCase("a-doc", CORRECT)]), /None\./u);
   });
 
-  it("leaves the judge cases issue that is current, and updates or reopens one that is not", () => {
+  it("closes the issue that listed the judge entries, says where they are, and never opens it again", () => {
     const cases = [judgeCase("a-doc", JUDGE)];
-    const current = planIssues(cases, [judgeIssue(cases)]);
-    assert.deepEqual(current.actions, []);
-    assert.deepEqual(current.unchanged, [JUDGE_CASES_ID]);
-    const grown = [judgeCase("a-doc", [JUDGE, JUDGE_MISSED].join("\n"))];
-    assert.deepEqual(planIssues(grown, [judgeIssue(cases)]).actions, [
-      { kind: "update", id: JUDGE_CASES_ID, number: 30, title: JUDGE_CASES_TITLE, body: judgeBodyOf(grown), reopen: false },
-    ]);
-    const [reopened] = planIssues(cases, [judgeIssue(cases, { state: "CLOSED" })]).actions;
-    assert.ok(reopened?.kind === "update" && reopened.reopen);
-  });
-
-  it("closes the judge cases issue when no judge entry is left, and leaves a closed one alone", () => {
-    const before = [judgeCase("a-doc", JUDGE)];
-    const plan = planIssues([judgeCase("a-doc", CORRECT)], [judgeIssue(before)]);
-    assert.deepEqual(
-      plan.actions.map((action) => [action.kind, action.id, action.kind === "close" ? action.number : 0]),
-      [["close", JUDGE_CASES_ID, 30]],
-    );
-    assert.deepEqual(planIssues([judgeCase("a-doc", CORRECT)], [judgeIssue(before, { state: "CLOSED" })]).actions, []);
-  });
-
-  it("keeps the judge cases issue open while an expected file cannot be read", () => {
-    const problem: CaseProblem = { id: "z-doc", problem: "findings is not a list" };
-    assert.deepEqual(planIssues([judgeCase("a-doc", CORRECT), problem], [judgeIssue([judgeCase("a-doc", JUDGE)])]).actions, []);
-  });
-
-  it("never closes the judge cases issue as a document gone from the corpus", () => {
-    const cases = [judgeCase("a-doc", JUDGE)];
-    const plan = planIssues(cases, [judgeIssue(cases)]);
-    assert.ok(plan.actions.every((action) => action.kind !== "close"));
-  });
-
-  it("closes a duplicate judge cases issue", () => {
-    const cases = [judgeCase("a-doc", JUDGE)];
-    const plan = planIssues(cases, [judgeIssue(cases, { number: 40 }), judgeIssue(cases)]);
-    assert.deepEqual(plan.actions, [{ kind: "close", id: JUDGE_CASES_ID, number: 40, comment: "A duplicate of #30, which keeps this case." }]);
-  });
-
-  it("shortens the judge cases body to documents per rule, then to counts per rule, to stay under the limit", () => {
-    const longText = "x".repeat(500);
-    const entry = (line: number): string => `  - rule: test:invented-detail\n    line: ${String(line)}\n    text: ${longText}\n    verdict: false-positive`;
-    const many = Array.from({ length: 200 }, (_, index) => judgeCase(`doc-${String(index)}`, entry(index + 1)));
-    const shortened = judgeBodyOf(many);
-    assert.ok(shortened.length <= ISSUE_BODY_LIMIT);
-    assert.ok(!shortened.includes(longText));
-    assert.ok(shortened.includes("- `doc-0`: 1 entry in [expected/doc-0.yaml]"));
-    assert.match(shortened, /shortened/u);
-    const longIds = Array.from({ length: 2000 }, (_, index) => judgeCase(`document-with-a-long-name-${String(index)}`, entry(index + 1)));
-    const counts = judgeBodyOf(longIds);
-    assert.ok(counts.length <= ISSUE_BODY_LIMIT);
-    assert.ok(counts.includes("- `test:invented-detail`: 2000 entries in 2000 documents"));
-    const few = judgeBodyOf([judgeCase("a-doc", entry(1))]);
-    assert.ok(few.includes(longText));
-    assert.ok(!/shortened/u.test(few));
+    const [close, ...others] = planIssues(cases, [judgeIssue()]).actions;
+    assert.ok(close?.kind === "close" && close.number === 30);
+    assert.match(close.comment, /summary/u);
+    assert.deepEqual(others, []);
+    assert.deepEqual(planIssues(cases, [judgeIssue({ state: "CLOSED" })]).actions, []);
   });
 });
 
@@ -643,8 +588,7 @@ describe("entries chaff on lab's main settles", () => {
       const plan = planIssues([withJudge], [issueFor(withJudge)], [fpGone, judgeGone]);
       const close = plan.actions.find((action) => action.id === "q3");
       assert.ok(close?.kind === "close");
-      const judge = plan.actions.find((action) => action.id === JUDGE_CASES_ID);
-      assert.ok(judge?.kind === "create" && judge.body.includes("42 percent of readers"));
+      assert.ok(judgeListOf([withJudge]).includes("42 percent of readers"));
     });
   });
 });

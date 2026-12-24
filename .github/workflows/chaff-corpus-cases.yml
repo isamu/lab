@@ -1,6 +1,6 @@
 # isamu/chaff-corpus の未解決の case を lab の issue に写す。expected/<id>.yaml に lint で直せる false-positive か missed が
 # 残っている文書一つにつき issue 一つ（label corpus-case、本文の <!-- corpus-case: <id> --> で見つけ直す）。
-# chaff test の判定規則（test:*）の項目は文書ごとではなく issue 一つ（<!-- corpus-case: judge-cases -->）にまとめ、
+# chaff test の判定規則（test:*）の項目は lint では直せないので issue にせず、この workflow の summary に並べる。
 # needs: reading の項目はどこにも載せない。
 # lab の main の chaff を corpus に当て（corpus の lab-main.yml と同じく shard に分けて）、main がもう直している項目
 # （出なくなった false-positive、出るようになった missed）は issue から外す。corpus はリリースに追従したときに確定する。
@@ -155,8 +155,8 @@ jobs:
           else
             echo '[]' > issues.json
           fi
-          node text/scripts/corpus-cases.ts --corpus corpus --issues issues.json --main main-run --shards "$SHARDS" --plan plan.json | tee plan.txt
-          { echo "# chaff corpus cases"; echo; echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          node text/scripts/corpus-cases.ts --corpus corpus --issues issues.json --main main-run --shards "$SHARDS" --plan plan.json --judge-list judge.md | tee plan.txt
+          { echo "# chaff corpus cases"; echo; echo '```'; cat plan.txt; echo '```'; echo; cat judge.md; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: apply
         if: ${{ !inputs.dry_run }}
