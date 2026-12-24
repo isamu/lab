@@ -14,8 +14,8 @@ const LINE_END = /^[ \t]*\r?\n(?:[ \t]*\r?\n|(?!\s*\p{L}))/u;
 const endsPhrase = (rest: string): boolean => PHRASE_END.test(rest) || LINE_END.test(rest);
 /** 1 second and 0.5 second are times; the 5 second of a vote is a rank. */
 const ONE_OR_LESS = /(?:^|[^\d.,])(?:1(?:\.0+)?|0?\.\d+)[\s-]*$/u;
-/** 5 kilovolt-amperes: the word is only a part of the unit. */
-const COMPOUND = /^[-‐‑]\p{L}/u;
+/** 5 kilovolt-amperes, 5 kW·h, 5 kW h and 120 mm Hg: the word is only a part of the unit. 5 mg a day has an article. */
+const COMPOUND = /^(?:[-‐‑]\p{L}|[·・･⋅•∙][ \t]?[A-Za-z]|[ \t](?:\p{Lu}\p{Ll}|[b-z])(?![A-Za-z]))/u;
 /** min 2, min. 2 and 人数 = 5: a word right before a number may be its label (max 5 min 2). */
 const OF_NEXT = new RegExp(`^\\s?\\p{L}+${LABEL_GAP}+\\p{Sc}?[0-9０-９]`, "u");
 

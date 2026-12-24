@@ -5,13 +5,11 @@ import type { NumberInput, NumberReading } from "./number-reading.ts";
 import { MARKS } from "./range-ends.ts";
 import { spelledOpening } from "./spelled-opening.ts";
 
-const INDENT = 16;
-
 /** The numbers in words that open a line with a mark behind them (一、 二、): the items of a list. */
 const itemNumbers = (text: string, marks: string, number: (text: string) => number | undefined): ReadonlySet<number> =>
   marks === ""
     ? new Set()
-    : new Set([...text.matchAll(new RegExp(`(?:^|[\\n|])[ \\t]*(\\p{Lo}{1,3})(?:${marks})`, "gu"))].flatMap((match) => number(match[1] ?? "") ?? []));
+    : new Set([...text.matchAll(new RegExp(`(?:^|\\n)(\\p{Lo}{1,3})(?:${marks})`, "gu"))].flatMap((match) => number(match[1] ?? "") ?? []));
 
 /** The openings in words of ranges whose end the structure reader took: the 二 of 二〜三分. */
 export const spelledOpenings = (input: NumberInput): NumberReading[] => {
@@ -24,7 +22,7 @@ export const spelledOpenings = (input: NumberInput): NumberReading[] => {
   const items = itemNumbers(text, approximateMarks, number);
   const groups = groupsOf(currencies);
   const isItem = (start: number, itemValue: number): boolean =>
-    /(?:^|[\n|])[ \t]*$/u.test(text.slice(Math.max(0, start - INDENT), start)) && (itemValue === 1 || items.has(itemValue - 1));
+    (start === 0 || text.charAt(start - 1) === "\n") && (itemValue === 1 || items.has(itemValue - 1));
   const startsWord = (start: number): boolean => input.wordEnds.has(sourceOf(start)) && !input.isTaken(sourceOf(start));
   return [...input.quantities].flatMap(([start, { value, unit }]): NumberReading[] => {
     const found = spelledOpening({
