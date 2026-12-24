@@ -7,7 +7,7 @@ const BREAK_TAG = /^<br\s*\/?>$/iu;
 const BREAKS = /<br[^<>]*>/giu;
 const GAPS = /\s+/gu;
 /** What may stand between a mark and a number and is not seen, or seen as white space. */
-const MARKUP = /<[^<>]*>|&#?\w+;|[*_~`[\]\\]/gu;
+const MARKUP = /<[^<>]*>|\]\([^()]*\)|&#?\w+;|[*_~`[\]\\]/gu;
 const LETTER = /^\p{Lo}$/u;
 const DIGIT = /[0-9０-９]/u;
 const REACH = 24;
@@ -65,12 +65,12 @@ export const amountBreaks = ({ root, source, structure, magnitudes, approximateM
   const startsCurrency = (text: string): boolean => currencyLength(text) > 0;
   const scaled = magnitudes.length === 0 ? undefined : new RegExp(`[0-9０-９]${GAP}(?:${wordsPattern(magnitudes.map((entry) => entry.pattern))})$`, "iu");
   // 2、3<br>万円 and 2、3万<br>円: it is not sure that the 2 is 2万 too, so no such pair is read as an amount.
-  const behindMark =
+  const inPair =
     approximateMarks.length === 0
       ? undefined
-      : new RegExp(`(?:${wordsPattern(approximateMarks.map((entry) => entry.pattern))})\\s*[0-9０-９]+(\\P{Nd}?)$`, "u");
+      : new RegExp(`[0-9０-９]\\s*(?:${wordsPattern(approximateMarks.map((entry) => entry.pattern))})\\s*[0-9０-９]+(\\P{Nd}?)$`, "u");
   const isOpenPair = (before: string, after: string): boolean => {
-    const found = behindMark?.exec(before.replace(MARKUP, "")) ?? null;
+    const found = inPair?.exec(before.replace(MARKUP, "")) ?? null;
     return found !== null && (found[1] !== "" || magnitudeLength(after) > 0);
   };
   const isMagnitude = (character: string): boolean => LETTER.test(character) && structure?.number?.(character) !== undefined;

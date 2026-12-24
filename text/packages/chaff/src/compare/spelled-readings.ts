@@ -1,5 +1,5 @@
 import { groupsOf } from "./number-currency.ts";
-import { isLabelled } from "./number-label.ts";
+import { isItemName, isLabelled } from "./number-label.ts";
 import { wordsPattern } from "./number-pattern.ts";
 import type { NumberInput, NumberReading } from "./number-reading.ts";
 import { MARKS } from "./range-ends.ts";
@@ -10,9 +10,15 @@ const INDENT = 16;
 
 /** What stands between the number and the text before it: a line that is wrapped, or the end of an entry in a table cell. */
 type Gap = "none" | "wrap" | "break";
-const gapBefore = ({ reading: { text, sourceOf }, source }: NumberInput, start: number): Gap => {
-  const between = source.slice(sourceOf(start - 1), sourceOf(start));
-  if (!/^\p{L}$/u.test(text.charAt(start - 1)) || /<br/iu.test(between)) return "break";
+const gapBefore = (input: NumberInput, start: number): Gap => {
+  const { text, sourceOf } = input.reading;
+  const marks = input.words.approximateMarks.map((entry) => entry.pattern);
+  const before = Array.from(text.slice(Math.max(0, start - INDENT), start)).toReversed();
+  // 参加者は、十二、三人: the mark behind は is one of the sentence.
+  const width = before.findIndex((character) => !/\s/u.test(character) && !marks.includes(character));
+  const last = before[width] ?? "";
+  const between = input.source.slice(sourceOf(start - 1 - width), sourceOf(start));
+  if (!/^\p{L}$/u.test(last) || (width > 0 && input.structure?.number?.(last) !== undefined) || /<br/iu.test(between)) return "break";
   return between.includes("\n") ? "wrap" : "none";
 };
 
@@ -54,6 +60,7 @@ export const spelledOpenings = (input: NumberInput): SpelledPair[] => {
       startsWord,
       isUntagged,
       isLabelled: (at) => isLabelled(input, at),
+      isItemName: (at) => isItemName(input, at),
       isItem,
       goesOn,
       hasPositionUnit: isCalendarUnit(input.words.positionUnits, unit),
