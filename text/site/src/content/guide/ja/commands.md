@@ -606,13 +606,13 @@ checks:
 
 ```yaml
 ai_backend: openai     # 既定は anthropic
-ai_model: gpt-5
+ai_model: gpt-6.2-sol
 ```
 
 | backend | 足すパッケージ | 認証 | 既定モデル |
 | --- | --- | --- | --- |
 | `anthropic` | `@anthropic-ai/sdk` | `ANTHROPIC_API_KEY`、または `ant auth login` | `claude-opus-5` |
-| `openai` | `openai` | `OPENAI_API_KEY` | `gpt-5` |
+| `openai` | `openai` | `OPENAI_API_KEY` | `gpt-6.2-sol` |
 
 鍵は `.env` に書いても読みます。シェルの環境変数があればそちらを使うので、一時的に別の鍵で試せます。
 `.env` は `.gitignore` に入れます。`chaff init` が作る `.gitignore` には入っています。

@@ -1266,11 +1266,11 @@ L4 の判定役は provider ごとに違うが、**違うのは要求の包み�
 | backend | 構造化出力 | 認証 | 既定モデル |
 | --- | --- | --- | --- |
 | `anthropic`（既定） | `output_config.format` | `ANTHROPIC_API_KEY` / `ant auth login` | `claude-opus-5` |
-| `openai` | `response_format.json_schema` | `OPENAI_API_KEY` | `gpt-5` |
+| `openai` | `response_format.json_schema` | `OPENAI_API_KEY` | `gpt-6.2-sol` |
 
 ```yaml
 ai_backend: openai
-ai_model: gpt-5
+ai_model: gpt-6.2-sol
 ```
 
 **Claude のサブスクリプション（Claude Code の Pro / Max）は使えない。** SDK が解決するのは
