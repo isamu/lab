@@ -155,8 +155,8 @@ describe("compare on long documents", () => {
       quantities: new Map(ends.map((span) => [span.start, { value: 3, unit: "分" }])),
       isTaken: () => false,
       wordEnds: new Map(),
-      isTagged: () => true,
       countedUnitAt: () => undefined,
+      isRespelledUnit: () => false,
       words: {
         joiners: [],
         magnitudes: [{ pattern: "万", weight: 10_000 }],
@@ -167,12 +167,13 @@ describe("compare on long documents", () => {
         currencyWords: [],
         currencyLeads: [],
         unitAbbreviations: [],
+        unitsOrWords: [],
         rangeFrames: [],
         approximateMarks: [],
         numberLabels: [],
         numberNames: [],
         excessMarks: [],
-        positionUnits: [],
+        compoundCounters: [],
         ordinalPrefixes: [],
       },
     });
@@ -193,8 +194,8 @@ describe("compare on long documents", () => {
       quantities: new Map(),
       isTaken: () => false,
       wordEnds: new Map(),
-      isTagged: () => true,
       countedUnitAt: () => undefined,
+      isRespelledUnit: () => false,
       words: {
         joiners: [],
         magnitudes: [{ pattern: "万", weight: 10_000 }],
@@ -205,12 +206,13 @@ describe("compare on long documents", () => {
         currencyWords: [],
         currencyLeads: [],
         unitAbbreviations: [],
+        unitsOrWords: [],
         rangeFrames: [],
         approximateMarks: [],
         numberLabels: [],
         numberNames: [],
         excessMarks: [],
-        positionUnits: [],
+        compoundCounters: [],
         ordinalPrefixes: [],
       },
     });
@@ -254,9 +256,12 @@ describe("compare on long documents", () => {
       root: { type: "root", children },
       source: unit.repeat(LONG),
       structure: undefined,
+      approximateMarks: [],
       magnitudes: [{ pattern: "million", weight: 1_000_000 }],
       currencyWords: [],
-      isUnit: () => false,
+      magnitudeWords: [],
+      unitSuffixes: [],
+      unitLength: () => 0,
     });
     assert.equal(found.length, LONG);
   });

@@ -11,9 +11,9 @@ import { codeAtoms, headingAtoms, urlAtoms } from "./markup-atoms.ts";
 import { properNouns, readsProperNouns } from "./proper-nouns.ts";
 import { factKey, seenTextOf, wholeSpanOf } from "./fact-key.ts";
 import { smallLetterWords } from "./opened-words.ts";
-import { matchAt } from "./number-pattern.ts";
-import { numberReader, type NumberReader } from "./number-reading.ts";
-import { readingText } from "./reading-text.ts";
+import { matchAt, wordsPattern } from "./number-pattern.ts";
+import { numberReader, type NumberInput, type NumberReader } from "./number-reading.ts";
+import { readingText, type ReadingText } from "./reading-text.ts";
 import { coversOffset, spanIndex, type SpanIndex } from "./spans.ts";
 import { atomsOf, bareNumbers, footnotes, numericDates, quotations, spelledNumbers, teamNames, type TextInput } from "./text-atoms.ts";
 import { treeFacts, type TreeFacts } from "./tree-atoms.ts";
@@ -47,28 +47,35 @@ const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.fla
 /** The word right after a number, which may be its unit. */
 const UNIT_WORD = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
 
+const CAPITALS = /\p{Lu}/u;
+
 const unitWords = (doc: ProseDocument): UnitWords => {
   // min may be the least amount (5 min, 10 max), so it says no unit.
   const limits = new Set(wordsOf(doc, ["unit-or-limit"]).map((entry) => entry.pattern));
   const unitsOf = (ids: readonly string[]): Lexicon => wordsOf(doc, ids).filter((entry) => !limits.has(entry.pattern));
   return {
+    limits: [...wordsOf(doc, ["unit-or-limit"]), ...wordsOf(doc, ["unit-abbreviation"]).filter((entry) => limits.has(entry.pattern))],
     units: unitsOf(["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]),
     names: wordsOf(doc, ["unit-name"]),
     abbreviations: unitsOf(["unit-abbreviation"]),
     currencies: wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
     prefixes: wordsOf(doc, ["unit-prefix"]),
-    compounds: wordsOf(doc, ["unit-compound"]),
+    shortWords: wordsOf(doc, ["unit-short-word"]),
+    compounds: wordsOf(doc, ["unit-compound", "compound-counter"]),
   };
 };
 
-const amountBreaksIn = (input: ExtractInput, isUnit: (text: string) => boolean): readonly AmountBreak[] =>
+const amountBreaksIn = (input: ExtractInput, unitLength: (text: string) => number): readonly AmountBreak[] =>
   amountBreaks({
     root: input.root,
     source: input.doc.source,
     structure: input.structure,
     magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
+    magnitudeWords: wordsOf(input.doc, ["magnitude-word"]),
+    approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
     currencyWords: afterDigits(input.doc),
-    isUnit,
+    unitSuffixes: wordsOf(input.doc, ["count-hedge", "approximate-marker", "range-suffix"]).filter((entry) => entry.position !== "before"),
+    unitLength,
   });
 
 /** 円 and dollars; the $ stands before its number. */
@@ -79,32 +86,33 @@ const afterDigits = (doc: ProseDocument): Lexicon => [
 
 /** Reads numbers in the prose as a reader sees it. taken: what the structure reader and the clock and date readers found. */
 const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken: SpanIndex): NumberReader => {
-  const unitOf = countedUnitReader(unitWords(input.doc));
+  const known = unitWords(input.doc);
+  const unitOf = countedUnitReader(known);
+  const spellings = new Set([...known.units, ...known.names, ...known.abbreviations].map((entry) => entry.pattern.normalize("NFKC")));
   const countedUnitAt = (text: string, at: number): { readonly name: string; readonly end: number } | undefined => {
     const word = matchAt(UNIT_WORD, text, at);
     const found = unitOf(word?.[1] ?? "");
     return word === null || found === undefined ? undefined : { name: found.name, end: at + word[0].length - (word[1] ?? "").length + found.length };
   };
-  const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0) !== undefined);
-  const breakEnds = new Map(breaks.map(({ tag }) => [tag.start, tag.end]));
-  const sentences = input.doc.sentences.filter((sentence) => sentence.tokens !== undefined);
-  const wordEnds = new Map(sentences.flatMap((sentence) => (sentence.tokens ?? []).map((token) => [token.span.start, token.span.end] as const)));
-  const tagged = spanIndex(sentences.map((sentence) => sentence.span));
-  return numberReader({
-    source: input.doc.source,
-    reading: readingText({
+  const paragraphs = input.root === undefined ? undefined : spanIndex(spansOfType(input.root, "paragraph"));
+  const readingOver = (breaks: readonly AmountBreak[]): ReadingText => {
+    const breakEnds = new Map(breaks.map(({ tag }) => [tag.start, tag.end]));
+    return readingText({
       ...facts,
       blanked: facts.opaque.filter((span) => breakEnds.get(span.start) !== span.end),
       // A break inside an amount is seen as one space.
-      unseen: [...facts.unseen, ...facts.linkMarks, ...breaks.map(({ unseen }) => unseen)],
-      paragraphs: input.root === undefined ? undefined : spanIndex(spansOfType(input.root, "paragraph")),
-    }),
+      unseen: [...facts.unseen, ...facts.linkMarks, ...breaks.flatMap(({ unseen }) => unseen)],
+      paragraphs,
+    });
+  };
+  const numbers: Omit<NumberInput, "reading"> = {
+    source: input.doc.source,
     structure: input.structure,
     quantities: tree.quantities,
     isTaken: (start) => coversOffset(taken, start),
-    wordEnds,
-    isTagged: (start) => coversOffset(tagged, start),
+    wordEnds: new Map(input.doc.sentences.flatMap((sentence) => (sentence.tokens ?? []).map((token) => [token.span.start, token.span.end] as const))),
     countedUnitAt,
+    isRespelledUnit: (word) => CAPITALS.test(word) && !spellings.has(word.normalize("NFKC")),
     words: {
       joiners: wordsOf(input.doc, ["range-connector", "quantity-range-word", "quantity-joining-word"]),
       magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
@@ -115,15 +123,19 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       currencyWords: wordsOf(input.doc, ["currency-word"]),
       currencyLeads: wordsOf(input.doc, ["currency-lead"]),
       unitAbbreviations: wordsOf(input.doc, ["unit-abbreviation"]),
+      unitsOrWords: wordsOf(input.doc, ["unit-or-word"]),
       rangeFrames: wordsOf(input.doc, ["quantity-range-frame"]),
-      positionUnits: wordsOf(input.doc, ["calendar-unit", "position-unit"]),
+      compoundCounters: wordsOf(input.doc, ["compound-counter"]),
       ordinalPrefixes: wordsOf(input.doc, ["ordinal-prefix"]),
       approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
       numberLabels: wordsOf(input.doc, ["numbered-label"]),
       numberNames: wordsOf(input.doc, ["number-name"]),
       excessMarks: wordsOf(input.doc, ["quantity-excess-mark"]),
     },
-  });
+  };
+  const limits = new RegExp(`(?:${wordsPattern(wordsOf(input.doc, ["unit-or-limit"]).map((entry) => entry.pattern))})`, "uy");
+  const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0)?.end ?? matchAt(limits, text, 0)?.[0].length ?? 0);
+  return numberReader({ ...numbers, reading: readingOver(breaks) });
 };
 
 /** &#160; in Markdown is a character, not the number 160. */

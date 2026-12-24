@@ -1,7 +1,8 @@
 import { preOrder } from "../tree-walk.ts";
 import type { Span, StructureNode } from "../plugin.ts";
 import type { Atom, AtomKind } from "./atom.ts";
-import type { NumberReader, Quantity } from "./number-reading.ts";
+import type { NumberReader } from "./number-reading.ts";
+import type { Quantity } from "./read-number.ts";
 import { coversOffset, overlapsAny, type SpanIndex } from "./spans.ts";
 
 /** Facts the structure reader found, and where they are written, so no other reader reads the same digits again. */
@@ -47,7 +48,7 @@ const quantityOf = (node: StructureNode): Quantity => ({ value: Number(node.attr
 const quantityAtoms = (node: StructureNode, span: Span, place: Place, numbers: NumberReader): readonly Atom[] => {
   const reading = numbers.quantity(node.span, quantityOf(node));
   if (reading === undefined) return [];
-  const { value, unit, bareValue, start, end, currency, isPutTogether, counted } = reading;
+  const { value, unit, bareValue, start, end, currency, isPutTogether, isUnitOverBreak, counted, isUnsureUnit, longerUnit } = reading;
   const text = place.source.slice(Math.min(span.start, start), Math.max(span.end, end));
   return [
     {
@@ -59,7 +60,10 @@ const quantityAtoms = (node: StructureNode, span: Span, place: Place, numbers: N
       bareValue,
       ...(currency === undefined ? {} : { currency }),
       ...(counted === undefined ? {} : { counted }),
+      ...(isUnsureUnit === true ? { isUnsureUnit } : {}),
       ...(isPutTogether === true ? { isPutTogether } : {}),
+      ...(isUnitOverBreak === true ? { isUnitOverBreak } : {}),
+      ...(longerUnit === undefined ? {} : { longerUnit }),
     },
   ];
 };

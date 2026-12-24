@@ -27,7 +27,7 @@ better, and it is the normal way to work here:
 3. Put a minimal real excerpt in a test (public-domain text only), watch it fail, fix, watch it pass.
 4. Re-run the corpus and confirm nothing else moved.
 
-The direction is tracked in isamu/lab#130.
+The direction is this file; open work is in the issues of isamu/lab.
 
 ## Principles that decide design questions
 

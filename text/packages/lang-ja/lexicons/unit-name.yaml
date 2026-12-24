@@ -1,5 +1,5 @@
 # 記号の一覧（unit-data、unit-symbol、measure-unit）にある単位の、語での書き方。group はその記号で、5km と 5キロメートルが同じものを
-# 数えると分かる。記号の無い単位は載せない。キロだけの語は km とも kg とも読めるので unit-prefix に置く。
+# 数えると分かる。記号の無い単位は、同じ語に書き方がいくつもあるもの（か月、ヶ月）だけを載せる。キロだけの語は km とも kg とも読めるので unit-prefix に置く。
 id: unit-name
 language: ja
 entries:
@@ -53,3 +53,23 @@ entries:
   - { pattern: 秒, group: sec }
   - { pattern: 秒間, group: sec }
   - { pattern: パーセント, group: "%" }
+  - { pattern: か月, group: か月 }
+  - { pattern: カ月, group: か月 }
+  - { pattern: ヵ月, group: か月 }
+  - { pattern: ヶ月, group: か月 }
+  - { pattern: ケ月, group: か月 }
+  - { pattern: 箇月, group: か月 }
+  - { pattern: か年, group: 年 }
+  - { pattern: カ年, group: 年 }
+  - { pattern: ヵ年, group: 年 }
+  - { pattern: ヶ年, group: 年 }
+  - { pattern: ケ年, group: 年 }
+  - { pattern: 箇年, group: 年 }
+  - { pattern: か所, group: か所 }
+  - { pattern: カ所, group: か所 }
+  - { pattern: ヵ所, group: か所 }
+  - { pattern: ヶ所, group: か所 }
+  - { pattern: ケ所, group: か所 }
+  - { pattern: 箇所, group: か所 }
+  - { pattern: 歳, group: 歳 }
+  - { pattern: 才, group: 歳 }

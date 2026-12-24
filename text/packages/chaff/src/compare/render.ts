@@ -1,4 +1,5 @@
 import { ATOM_KINDS, type Atom, type AtomKind } from "./atom.ts";
+import { isSure } from "./unit-exchange.ts";
 import type { Reformed } from "./match.ts";
 import type { Change, Outcome, Side } from "./outcome.ts";
 import type { CompareText } from "./text.ts";
@@ -101,7 +102,7 @@ export const atomJson = (atom: Atom): Readonly<Record<string, string | number>> 
   key: atom.key,
   text: atom.text,
   line: atom.line,
-  ...(atom.unitless === true && atom.counted !== undefined ? { unit: atom.counted } : {}),
+  ...(atom.unitless === true && isSure(atom) ? { unit: atom.counted } : {}),
 });
 
 const pairJson = (pair: Reformed): Readonly<Record<string, unknown>> => ({
