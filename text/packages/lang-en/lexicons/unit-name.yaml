@@ -1,5 +1,6 @@
 # The full names of the units the symbol lists have (unit-data, unit-symbol, measure-unit). group is the symbol, so that
-# 5 km and 5 kilometers count one thing. Units with no symbol there are left out. Matched ignoring case.
+# 5 km and 5 kilometers count one thing. Units with no symbol there are left out, and so is
+# kilowatt, which may be the start of kilowatt hours. Matched ignoring case.
 id: unit-name
 language: en
 entries:
@@ -68,8 +69,6 @@ entries:
   - { pattern: kilohertz, group: kHz }
   - { pattern: megahertz, group: MHz }
   - { pattern: gigahertz, group: GHz }
-  - { pattern: kilowatt, group: kW }
-  - { pattern: kilowatts, group: kW }
   - { pattern: kilovolt, group: kV }
   - { pattern: kilovolts, group: kV }
   - { pattern: millivolt, group: mV }

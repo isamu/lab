@@ -11,6 +11,8 @@ const MARKUP = /<[^<>]*>|\]\([^()]*\)|&#?\w+;|[*_~`[\]\\]/gu;
 const LETTER = /^\p{Lo}$/u;
 const DIGIT = /[0-9０-９]/u;
 const REACH = 24;
+/** Room for the address of a link inside a pair of numbers. */
+const REACH_PAIR = 256;
 const MYRIAD = 10_000;
 /** What stands before the next number is no unit of the one before: the minutes of minutes: 30, the USD of USD 30, 人数 5. */
 const LABEL = /^\p{L}[^\n:：<|0-9０-９]*[:：]/u;
@@ -70,7 +72,7 @@ export const amountBreaks = ({ root, source, structure, magnitudes, approximateM
       ? undefined
       : new RegExp(`[0-9０-９]\\s*(?:${wordsPattern(approximateMarks.map((entry) => entry.pattern))})\\s*[0-9０-９]+(\\P{Nd}?)$`, "u");
   const isOpenPair = (before: string, after: string): boolean => {
-    const found = inPair?.exec(before.replace(MARKUP, "")) ?? null;
+    const found = inPair?.exec(before.replace(MARKUP, "").trimEnd()) ?? null;
     return found !== null && (found[1] !== "" || magnitudeLength(after) > 0);
   };
   const isMagnitude = (character: string): boolean => LETTER.test(character) && structure?.number?.(character) !== undefined;
@@ -101,7 +103,7 @@ export const amountBreaks = ({ root, source, structure, magnitudes, approximateM
       .replace(GAPS, " ")
       .trimEnd();
     const after = source.slice(tag.end, tag.end + REACH).trimStart();
-    if (startsNumber(after) || isOpenPair(before, after)) return false;
+    if (startsNumber(after) || isOpenPair(source.slice(Math.max(0, tag.start - REACH_PAIR), tag.start), after)) return false;
     if (DIGIT.test(before.slice(-1))) return continues(after);
     const isAmount = isMagnitude(before.slice(-1)) && DIGIT.test(before);
     return (isAmount || scaled?.test(before) === true) && continues(after);

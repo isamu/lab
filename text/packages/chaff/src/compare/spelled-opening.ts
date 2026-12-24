@@ -26,8 +26,8 @@ export type SpelledInput = {
   readonly isLabelled: (at: number) => boolean;
   /** The same, or 第 stands before it. */
   readonly isItemName: (at: number) => boolean;
-  /** Whether a sentence goes on into the number at a place. */
-  readonly goesOn: (at: number, value: number) => boolean;
+  /** Whether the number at a place can open a pair, and is no item of a list. */
+  readonly isPair: (at: number, value: number) => boolean;
   /** Whether the closing quantity is a place on the calendar, the clock or in a building (三月, 三階). */
   readonly hasPositionUnit: boolean;
   /** Whether the number that starts here numbers an item. */
@@ -87,7 +87,7 @@ const isApproximate = (input: SpelledInput, start: number, value: number): boole
 /** 十二、三人 is twelve or thirteen: both share the ten. */
 const sharedOpening = (input: SpelledInput, start: number, end: number): SpelledOpening | undefined => {
   const number = input.number(input.text.slice(start, end)) ?? 0;
-  if (input.isItemName(start) || !input.goesOn(start, number) || input.isItem(start, number) || input.hasPositionUnit) return undefined;
+  if (input.isItemName(start) || !input.isPair(start, number) || input.isItem(start, number) || input.hasPositionUnit) return undefined;
   const parts = { lead: input.text.slice(start, end - 1), last: input.text.slice(end - 1, end), closing: closingWords(input) };
   const values = sharedValues(parts, input.number);
   return values === undefined ? undefined : { start, end, value: values.opening, closing: values.closing };
