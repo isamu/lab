@@ -237,14 +237,17 @@ describe("API が返した失敗の分類", () => {
   });
 });
 
+/** The row of a table that names a backend and its default model. */
+const backendRow = (path: string, backend: string): string => {
+  const lines = readFileSync(join(import.meta.dirname, "..", path), "utf8").split("\n");
+  return lines.find((line) => line.startsWith(`| \`${backend}\``)) ?? "";
+};
+
 describe("the default model", () => {
   ["site/src/content/guide/ja/commands.md", "site/src/content/guide/en/commands.md", "chaff-spec.md"].forEach((path) => {
     it(`is the one ${path} names`, () => {
-      const guide = readFileSync(join(import.meta.dirname, "..", path), "utf8");
-      (["anthropic", "openai"] as const).forEach((backend) => {
-        const row = guide.split("\n").find((line) => line.startsWith(`| \`${backend}\``));
-        assert.ok(row?.includes(`\`${defaultModel(backend)}\``), `${path}: ${backend}`);
-      });
+      assert.ok(backendRow(path, "anthropic").includes(`\`${defaultModel("anthropic")}\``));
+      assert.ok(backendRow(path, "openai").includes(`\`${defaultModel("openai")}\``));
     });
   });
 });
