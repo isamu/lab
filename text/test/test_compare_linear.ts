@@ -258,6 +258,7 @@ describe("compare on long documents", () => {
       root: { type: "root", children },
       source: unit.repeat(LONG),
       structure: undefined,
+      approximateMarks: [],
       magnitudes: [{ pattern: "million", weight: 1_000_000 }],
       currencyWords: [],
       isUnit: () => false,

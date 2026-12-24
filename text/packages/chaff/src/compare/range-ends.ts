@@ -26,8 +26,6 @@ export type Figure = {
   readonly currency?: string | undefined;
   /** Its value or its unit comes from more than one place. */
   readonly isPutTogether?: boolean;
-  /** What it counts is not said: the 5 of 5、6万<br>人. */
-  readonly isUnsureUnit?: boolean;
   /** Where a word that may be its unit would start, for the opening of a range: behind the end. */
   readonly unitAt?: number;
 };

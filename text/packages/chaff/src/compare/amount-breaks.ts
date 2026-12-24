@@ -40,6 +40,8 @@ export type BreakInput = {
   readonly structure: StructurePatterns | undefined;
   /** 万 and million. */
   readonly magnitudes: Lexicon;
+  /** 、 of 2、3万. */
+  readonly approximateMarks: Lexicon;
   /** The currencies an amount goes on with behind its digits: 円, dollars. */
   readonly currencyWords: Lexicon;
   /** Whether a word list knows the word at the start of a text as a unit (GB, 世帯). */
@@ -51,7 +53,7 @@ export type BreakInput = {
  * behind digits are two numbers. 2万<br>5千円 may be two entries of a
  * table, so a number behind the tag stays its own.
  */
-export const amountBreaks = ({ root, source, structure, magnitudes, currencyWords, isUnit }: BreakInput): readonly AmountBreak[] => {
+export const amountBreaks = ({ root, source, structure, magnitudes, approximateMarks, currencyWords, isUnit }: BreakInput): readonly AmountBreak[] => {
   if (root === undefined) return [];
   const lengthOf = (words: Lexicon, flags: string): ((text: string) => number) => {
     const pattern = words.length === 0 ? undefined : new RegExp(`(?:${wordsPattern(words.map((entry) => entry.pattern))})`, flags);
@@ -60,6 +62,15 @@ export const amountBreaks = ({ root, source, structure, magnitudes, currencyWord
   const [magnitudeLength, currencyLength] = [lengthOf(magnitudes, "iuy"), lengthOf(currencyWords, "uy")];
   const startsCurrency = (text: string): boolean => currencyLength(text) > 0;
   const scaled = magnitudes.length === 0 ? undefined : new RegExp(`[0-9０-９]${GAP}(?:${wordsPattern(magnitudes.map((entry) => entry.pattern))})$`, "iu");
+  // 2、3<br>万円 and 2、3万<br>円: it is not sure that the 2 is 2万 too, so the pair is not read as an amount.
+  const inRow =
+    approximateMarks.length === 0
+      ? undefined
+      : new RegExp(`[0-9０-９](?:${wordsPattern(approximateMarks.map((entry) => entry.pattern))})${GAP}[0-9０-９]+(\\P{Nd}?)$`, "u");
+  const isOpenPair = (before: string, after: string): boolean => {
+    const found = inRow?.exec(before);
+    return found !== undefined && found !== null && (found[1] !== "" || magnitudeLength(after) > 0);
+  };
   const isMagnitude = (character: string): boolean => LETTER.test(character) && structure?.number?.(character) !== undefined;
   // One is a number for any unit, and "1" before it would make another number of digits.
   const startsUnit = (text: string): boolean =>
@@ -88,7 +99,7 @@ export const amountBreaks = ({ root, source, structure, magnitudes, currencyWord
       .replace(GAPS, " ")
       .trimEnd();
     const after = source.slice(tag.end, tag.end + REACH).trimStart();
-    if (startsNumber(after)) return false;
+    if (startsNumber(after) || isOpenPair(before, after)) return false;
     if (DIGIT.test(before.slice(-1))) return continues(after);
     const isAmount = isMagnitude(before.slice(-1)) && DIGIT.test(before);
     return (isAmount || scaled?.test(before) === true) && continues(after);

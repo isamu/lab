@@ -12,6 +12,8 @@ const PHRASE_END = /^[ \t]*(?:$|[.。|)）])/u;
 /** The end of the line, where the next goes on with no word. */
 const LINE_END = /^[ \t]*\r?\n(?:[ \t]*\r?\n|(?!\s*\p{L}))/u;
 const endsPhrase = (rest: string): boolean => PHRASE_END.test(rest) || LINE_END.test(rest);
+/** 1 second and 0.5 second are times; the 5 second of a vote is a rank. */
+const ONE_OR_LESS = /(?:^|[^\d.,])(?:1|0?\.\d+)[\s-]*$/u;
 /** min 2, min. 2 and 人数 = 5: a word right before a number may be its label (max 5 min 2). */
 const OF_NEXT = new RegExp(`^\\s?\\p{L}+${LABEL_GAP}+\\p{Sc}?[0-9０-９]`, "u");
 
@@ -21,11 +23,17 @@ export const isOfNext = (text: string, at: number): boolean => OF_NEXT.test(text
 /** Whether the word at a place, read as a unit, may be none. */
 export const unsureUnitReader = ({ reading: { text }, words, isRespelledUnit }: NumberInput): ((at: number) => boolean) => {
   const otherWords = new Set(words.unitsOrWords.map((entry) => entry.pattern));
+  const isOrdinal = (word: string, at: number): boolean =>
+    otherWords.has(word.toLowerCase()) && !ONE_OR_LESS.test(text.slice(Math.max(0, at - REACH_WORD), at).normalize("NFKC"));
   /** With more of the phrase behind it, it may say which graders (5 HR/IT specialists; 5 HR, 3 IT). */
   const saysWhich = (word: string, end: number): boolean =>
     (otherWords.has(word.toLowerCase()) || isRespelledUnit(word)) && !endsPhrase(text.slice(end, end + REACH_WORD));
+  const isNoUnit = (written: string, at: number, end: number): boolean => {
+    const word = written.normalize("NFKC");
+    return isOrdinal(word, at) || saysWhich(word, end);
+  };
   return (at) => {
     const next = matchAt(NEXT_LETTERS, text, at);
-    return isOfNext(text, at) || (next !== null && saysWhich(next[1] ?? "", at + next[0].length));
+    return isOfNext(text, at) || (next !== null && isNoUnit(next[1] ?? "", at, at + next[0].length));
   };
 };

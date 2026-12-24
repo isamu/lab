@@ -1,3 +1,4 @@
+import { LOOK_TAG } from "./fact-text.ts";
 import { groupsOf } from "./number-currency.ts";
 import { isLabelled } from "./number-label.ts";
 import { wordsPattern } from "./number-pattern.ts";
@@ -7,11 +8,13 @@ import { isCalendarUnit } from "./shared-lead.ts";
 import { spelledOpening } from "./spelled-opening.ts";
 
 const INDENT = 16;
+const REACH_LINE = 64;
 
 /** 十二、 at the start of a line of the source, behind marks of Markdown or not, may be item 十二, also where that line goes on a paragraph. */
 const opensLine = (input: NumberInput, start: number): boolean => {
   const at = input.reading.sourceOf(start);
-  return /\n(?:[ \t\u3000>*_~+#-]|\d+[.)]|\[[ x]\])*$/u.test(`${at <= INDENT ? "\n" : ""}${input.source.slice(Math.max(0, at - INDENT), at)}`);
+  const before = `${at <= REACH_LINE ? "\n" : ""}${input.source.slice(Math.max(0, at - REACH_LINE), at)}`.replace(LOOK_TAG, "");
+  return /\n(?:[ \t\u3000>*_~+#-]|\d+[.)]|\[[ x]\])*$/u.test(before);
 };
 
 /** The numbers in words that open a line with a mark behind them (一、 二、): the items of a list. */

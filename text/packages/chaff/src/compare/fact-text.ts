@@ -39,9 +39,10 @@ const WHOLE = new Set(["definition", "image", "imageReference"]);
 const LINKS = new Set(["link", "linkReference"]);
 
 /** A tag that only changes how letters look: its text runs on for a reader, as bold does. `<br>` and `<sup>` do not. */
-const LOOK_TAG = /^<\/?(?:b|strong|i|em|u|span|mark|small|font)(?:\s[^>]*)?>$/iu;
+export const LOOK_TAG = /<\/?(?:b|strong|i|em|u|span|mark|small|font)(?:\s[^<>]*)?>/giu;
 
-const lookTags = (root: MarkdownNode, source: string): Span[] => spansOfType(root, "html").filter((span) => LOOK_TAG.test(source.slice(span.start, span.end)));
+const lookTags = (root: MarkdownNode, source: string): Span[] =>
+  spansOfType(root, "html").filter((span) => source.slice(span.start, span.end).replace(LOOK_TAG, "") === "");
 
 /** `1.` or `1)` at the start of an ordered list item. */
 const ORDERED_MARKER = /^\s*\d{1,9}[.)]/u;

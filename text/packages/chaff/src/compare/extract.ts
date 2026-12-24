@@ -69,6 +69,7 @@ const amountBreaksIn = (input: ExtractInput, isUnit: (text: string) => boolean):
     source: input.doc.source,
     structure: input.structure,
     magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
+    approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
     currencyWords: afterDigits(input.doc),
     isUnit,
   });

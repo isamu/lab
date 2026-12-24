@@ -244,8 +244,7 @@ const singleFigures = ({ input, scales, opensWord, withCurrency }: Readers): Map
   return figures;
 };
 
-/** isOpen: what the end says is not surely said of the opening. */
-type Pair = { readonly opening: Figure; readonly joined: Joined; readonly end: Figure; readonly isOpen?: boolean };
+type Pair = { readonly opening: Figure; readonly joined: Joined; readonly end: Figure };
 
 /** The ends of a range are read together: each may write what the other leaves out. */
 const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
@@ -275,8 +274,8 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
     // 2，3分: a structure reader may take the mark for part of the digits, and then reads no unit.
     const end = found.unit === undefined ? { ...found, unit: askedAgain(input, found, endOf(found))?.unit } : found;
     if (!isApproximate(input, opening, end)) return undefined;
-    // 震度5、6万<br>人: behind a tag the unit may be of the 6万 alone. Then the 5 says no more than its digit, and is not 5人 either.
-    if (isOverBreak(input, end)) return end.scale === undefined ? undefined : { opening, joined, end, isOpen: true };
+    // 5、6<br>人: behind a tag the unit may be of the 6 alone.
+    if (isOverBreak(input, end)) return undefined;
     return { opening, joined, end };
   };
   const joinShared = sharedJoiner(input, approximate);
@@ -286,10 +285,6 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
     if (single !== undefined && joinShared(figures, single, byEnd.get(start))) return;
     const pair = single === undefined ? undefined : (rangeFrom(single) ?? letteredFrom(single) ?? approximateFrom(single));
     if (pair === undefined) return;
-    if (pair.isOpen === true) {
-      figures.set(start, { ...pair.opening, isPutTogether: true, isUnsureUnit: true });
-      return;
-    }
     const closing = closingOf({ text, scales, continuations }, pair.opening, pair.end, pair.joined.isTight);
     figures.set(pair.joined.start, closing).set(start, openingOf(pair.opening, closing, currencyOf));
   });
@@ -350,7 +345,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
       start: sourceOf(figure.start),
       end: endInSource(counted?.end ?? figure.shownEnd ?? endOf(figure)),
       ...(counted === undefined ? {} : { counted: counted.name }),
-      ...(figure.isUnsureUnit === true || isUnsureUnit(figure.unitAt ?? endOf(figure)) ? { isUnsureUnit: true } : {}),
+      ...(isUnsureUnit(figure.unitAt ?? endOf(figure)) ? { isUnsureUnit: true } : {}),
       ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
       ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
       currency: figure.currency,
