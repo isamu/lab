@@ -26,6 +26,14 @@ const hasSameNumbers = (adapter: LanguageAdapter, one: string, other: string): b
     (atom) => atom.kind !== "number",
   );
 
+const isUnitOfItsSymbol = (adapter: LanguageAdapter, name: string, symbol: string): boolean => {
+  const say = (unit: string): string => (adapter === ja ? `値は5${unit}です。` : `The value is 5 ${unit}.`);
+  // Of ナノメートル the structure reader takes ナノ, which says nothing of what it counts.
+  const isClipped = (adapter.lexicons["unit-prefix"] ?? []).some((entry) => name.startsWith(entry.pattern));
+  const other = symbol === "mg" ? "km" : "mg";
+  return hasSameNumbers(adapter, say(name), say(symbol)) && (isClipped || !hasSameNumbers(adapter, say(name), say(other)));
+};
+
 const numbersOf = (adapter: LanguageAdapter, source: string): string[] =>
   factsOf(adapter, source).atoms.flatMap((atom) => (atom.kind === "number" ? [`${atom.key}|${atom.text}`] : []));
 
@@ -532,20 +540,14 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
   });
 
   it("takes every unit in words for its symbol, and for no other", () => {
-    const wrong = [ja, en].flatMap((adapter) => {
+    [ja, en].forEach((adapter) => {
       const units = adapter.lexicons["unit-name"] ?? [];
-      const clipped = (adapter.lexicons["unit-prefix"] ?? []).map((entry) => entry.pattern);
       assert.notEqual(units.length, 0);
-      const say = (unit: string): string => (adapter === ja ? `値は5${unit}です。` : `The value is 5 ${unit}.`);
-      const pairs = (one: string, other: string): boolean => hasSameNumbers(adapter, say(one), say(other));
-      return units.flatMap(({ pattern, group = "" }) => {
-        const other = group === "mg" ? "km" : "mg";
-        // Of ナノメートル the structure reader takes ナノ, which says nothing of what it counts.
-        const isClipped = clipped.some((prefix) => pattern.startsWith(prefix));
-        return pairs(pattern, group) && (isClipped || !pairs(pattern, other)) ? [] : [pattern];
-      });
+      assert.deepEqual(
+        units.filter((entry) => !isUnitOfItsSymbol(adapter, entry.pattern, entry.group ?? "")),
+        [],
+      );
     });
-    assert.deepEqual(wrong, []);
   });
 
   it("shows a unit it only knows from a word list, where nothing stands between", () => {
