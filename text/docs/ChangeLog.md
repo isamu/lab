@@ -2,32 +2,42 @@
 
 Newest first.
 
-## 1.7.3 — 2026-12-24
+## 1.7.3 — 2026-12-25
 
-`chaff compare` reads the number spellings that 1.7.2 left out: 「1万2、3千円」, 「十二、三人」 and an amount with a line
-break tag inside it. A changed unit is now reported also where the unit is known only from a word list. No rule changed.
-@chaffjs/lang-en moves to 0.61.0 and @chaffjs/lang-ja to 0.63.0.
+`chaff test` works again with OpenAI: the default model was one OpenAI has shut down. `chaff compare` reads the number
+spellings that 1.7.2 left out, such as 「1万2、3千円」 and an amount with a line break tag inside it, and reports a changed
+unit also where the unit is known only from a word list. No rule changed. @chaffjs/lang-en moves to 0.61.0 and
+@chaffjs/lang-ja to 0.63.0.
 
 📦 [`chaffjs@1.7.3`](https://www.npmjs.com/package/chaffjs/v/1.7.3) ·
 [`@chaffjs/lang-en@0.61.0`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.61.0) ·
 [`@chaffjs/lang-ja@0.63.0`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.63.0)
 
+### Judging with OpenAI
+
+- With `ai_backend: openai` and no `ai_model`, `chaff test` ended in a 404, because `gpt-5` is shut down. The default is
+  now `gpt-6.2-sol`, the replacement OpenAI names (#3432).
+
 ### Comparing
 
-- 「1万2、3千円」 is 12,000 and 13,000 yen, and 「十二、三人」 is 12 and 13 people (#3431).
+- 「1万2、3千円」 is 12,000 and 13,000 yen (#3431).
 - A `<br>` between a number and its unit, currency or magnitude is read as one space: 「25,000<br>人」 and
-  `2<br>million dollars`. A number behind a `<br>` is never joined to the one before.
-- 「2万 5000世帯」 is one number, and the 「第2千」 of 「第2千葉ビル」 is number 2, not 2,000.
+  `2<br>million dollars`. A number behind a `<br>` is never joined to the one before. In a range next to a `<br>`, only the
+  closing number takes the unit.
+- The 「第2千」 of 「第2千葉ビル」 is number 2, not 2,000.
 - A changed unit is reported where both units are known: 「25000世帯」 and 「25000GB」, `5 mg` and `5 kg`.
 - One unit written in two ways is one fact: 「¥12,000」 and 「12,000円」, `$5` and `5 dollars`, `5%` and `5 percent`,
-  「5分」 and `5 min`.
+  「5分」 and `5 min`, 「3か月」 and 「3ヶ月」, 「5か所」 and 「5箇所」, 「20歳」 and 「20才」, `5 percent` and `5 per cent`.
+  「世帯」 and 「戸」, or 「回」 and 「度」, stay two words.
 - A rewrite that passed before can now exit 1, where a unit really changed.
 - `chaff facts`, and `expect` in `chaff grade`, read numbers the same way. An `absent` entry of 「12,000円」 now also
   finds 「¥12,000」.
 - The JSON of `compare` and `facts` has one more field, `unit`, for a number whose unit only a word list knows. The
   number's `text` then shows the unit too. `key` is unchanged.
 - Not covered: units that differ only in case (`mM` and `mm`), a changed unit where a word is not in the lists
-  (`5 widgets` and `5 gadgets`), and the first unit of `5 min 30 sec`, which may be the label of the 30.
+  (`5 widgets` and `5 gadgets`), may be no unit (`5 day students`, and `5 min`, where `min` may mean minimum) or where
+  one is the start of the other (the number in `5 kW` and `5 kWh`, since `kW·h` is also `kWh`), and 「2、3<br>万円」 as
+  one amount. Of 「十二、三人」 only the 3 is read, as before: 「十二、」 may also be item 12 of a list.
 
 ## 1.7.2 — 2026-12-24
 
