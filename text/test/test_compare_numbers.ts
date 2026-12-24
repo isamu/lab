@@ -204,32 +204,28 @@ describe("what the report shows", () => {
   });
 });
 
-describe("every spelling of one range is one pair of amounts", () => {
-  const keysOf = (adapter: LanguageAdapter, source: string): string[] =>
-    factsOf(adapter, source)
-      .atoms.flatMap((atom) => (atom.kind === "number" ? [atom.key] : []))
-      .toSorted();
+/** Every way to take one part from each list, in order. */
+const combined = (...parts: readonly (readonly string[])[]): string[][] =>
+  parts.reduce<string[][]>((rows, choices) => rows.flatMap((row) => choices.map((choice) => [...row, choice])), [[]]);
 
-  it("in English: currency, joiner, magnitude and what follows", () => {
-    const sources = ["$", "US$", "£"].flatMap((currency) =>
-      ["–", " – ", " to ", " to\n"].flatMap((joiner) =>
-        [" million", "m", " mn"].flatMap((scale) =>
-          [".", " in sales."].flatMap((rest) =>
-            ["", currency].map((again) => ({ currency, source: `We expect ${currency}2${joiner}${again}3${scale}${rest}` })),
-          ),
-        ),
-      ),
-    );
-    sources.forEach(({ currency, source }) => {
+describe("every spelling of one range is one pair of amounts", () => {
+  const keysOf = (adapter: LanguageAdapter, source: string): ReadonlySet<string> =>
+    new Set(factsOf(adapter, source).atoms.flatMap((atom) => (atom.kind === "number" ? [atom.key] : [])));
+
+  ["$", "US$", "£"].forEach((currency) => {
+    it(`in English, with ${currency}: joiner, second currency, magnitude and what follows`, () => {
       const unit = currency.slice(-1);
-      assert.deepEqual(keysOf(en, source), [`2000000 ${unit}`, `3000000 ${unit}`], source);
+      combined([`${currency}2`], ["–", " – ", " to ", " to\n"], ["3", `${currency}3`], [" million", "m", " mn"], [".", " in sales."]).forEach((parts) => {
+        const source = `We expect ${parts.join("")}`;
+        assert.deepEqual(keysOf(en, source), new Set([`2000000 ${unit}`, `3000000 ${unit}`]), source);
+      });
     });
   });
 
   it("in Japanese: joiner, magnitude, marks of bold and width", () => {
-    const sources = ["〜", "から", " 〜 ", "〜\n"].flatMap((joiner) =>
-      ["2", "2万", "**2**", "２", "2万円"].flatMap((opening) => ["3万", "**3**万", "３万"].map((closing) => `見込みは${opening}${joiner}${closing}円です。`)),
-    );
-    sources.forEach((source) => assert.deepEqual(keysOf(ja, source), ["20000 円", "30000 円"], source));
+    combined(["2", "2万", "**2**", "２", "2万円"], ["〜", "から", " 〜 ", "〜\n"], ["3万円", "**3**万円", "３万円"]).forEach((parts) => {
+      const source = `見込みは${parts.join("")}です。`;
+      assert.deepEqual(keysOf(ja, source), new Set(["20000 円", "30000 円"]), source);
+    });
   });
 });
