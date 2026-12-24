@@ -1,5 +1,6 @@
 import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
-import { currencyReader, goesOnReader, groupsOf, nextFigureOf } from "./number-currency.ts";
+import { abbreviationReader } from "./counted-unit.ts";
+import { currencyReader, goesOnReader, nextFigureOf } from "./number-currency.ts";
 import { exactly, powerBetween } from "./exact-number.ts";
 import { digitOffset, GAP, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
 import { numberRunAt, type NumberRun, type RunInput } from "./number-run.ts";
@@ -74,8 +75,8 @@ export type NumberInput = {
   readonly isTaken: (start: number) => boolean;
   /** Where the word that starts at an offset of the source ends, as the tagger splits the text. */
   readonly wordEnds: ReadonlyMap<number, number>;
-  /** Whether a word starts at an offset of the source. Tables and quotes have no tagged words: there, where no ideograph stands before it. */
-  readonly startsWord: (start: number) => boolean;
+  /** Whether the tagger split the text at an offset of the source: it does not see tables and quotes. */
+  readonly isTagged: (start: number) => boolean;
   /** What the word at a place of the reading text counts, where a word list knows it (世帯, GB). */
   readonly countedUnitAt: (text: string, at: number) => { readonly name: string; readonly end: number } | undefined;
   readonly words: NumberWords;
@@ -302,7 +303,8 @@ const ordinalReader = (input: NumberInput): ((start: number, end: number) => boo
   return (start, end) => {
     const from = Math.max(0, start - REACH_AFTER);
     const prefix = ordinal?.exec(text.slice(from, start)) ?? undefined;
-    const isWord = prefix !== undefined && input.startsWord(sourceOf(from + prefix.index));
+    const prefixAt = prefix === undefined ? undefined : sourceOf(from + prefix.index);
+    const isWord = prefixAt !== undefined && (input.wordEnds.has(prefixAt) || !input.isTagged(prefixAt));
     return isWord && (input.structure?.number?.(text.slice(start, end)) ?? 0) < MYRIAD;
   };
 };
@@ -334,10 +336,10 @@ export const numberReader = (input: NumberInput): NumberReader => {
   );
   const scales = spanIndex(scaleWords);
   const endInSource = (offset: number): number => sourceOf(offset - 1) + 1;
-  const abbreviated = groupsOf(input.words.unitAbbreviations);
+  const abbreviated = abbreviationReader(input.words.unitAbbreviations);
   const unitWordAt = (offset: number): string => {
     const word = matchAt(NEXT_LETTERS, text, offset)?.[1] ?? "";
-    return abbreviated.get(word.normalize("NFKC")) ?? word;
+    return abbreviated(word) ?? word;
   };
   const readingOf = (figure: Figure): NumberReading => {
     const counted = unitBehind(input, figure);

@@ -44,7 +44,6 @@ type Readers = { readonly facts: FactText; readonly text: TextInput; readonly li
 
 const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.flatMap((id) => doc.lexicons[id] ?? []);
 
-const IDEOGRAPH = /\p{Script=Han}/u;
 /** The word right after a number, which may be its unit. */
 const UNIT_WORD = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
 
@@ -98,7 +97,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
     quantities: tree.quantities,
     isTaken: (start) => coversOffset(taken, start),
     wordEnds,
-    startsWord: (start) => wordEnds.has(start) || (!coversOffset(tagged, start) && !IDEOGRAPH.test(input.doc.source.charAt(start - 1))),
+    isTagged: (start) => coversOffset(tagged, start),
     countedUnitAt,
     words: {
       joiners: wordsOf(input.doc, ["range-connector", "quantity-range-word", "quantity-joining-word"]),

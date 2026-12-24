@@ -12,7 +12,7 @@ export type UnitWords = {
   readonly units: Lexicon;
   /** The full names of the symbols (kilometers); group is the symbol. */
   readonly names: Lexicon;
-  /** min for minutes, matched as written. */
+  /** min for minutes. */
   readonly abbreviations: Lexicon;
   readonly currencies: Lexicon;
   /** キロ alone, which may be km or kg. */
@@ -24,11 +24,18 @@ const LATIN = /^[A-Za-z]/u;
 const SHORTEST_NAME = 2;
 const spelled = (word: string): string => word.normalize("NFKC").toLowerCase();
 
+/** The unit an abbreviation stands for. MIN and Min are min; a single letter says another unit in capitals. */
+export const abbreviationReader = (abbreviations: Lexicon): ((word: string) => string | undefined) => {
+  const written = groupsOf(abbreviations);
+  const inAnyCase = new Map(abbreviations.filter((entry) => entry.pattern.length > 1).map((entry) => [spelled(entry.pattern), entry.group] as const));
+  return (word) => written.get(word.normalize("NFKC")) ?? inAnyCase.get(spelled(word));
+};
+
 /** The unit a word is, or that a word of a language without spaces starts with (世帯です). */
 export const countedUnitReader = ({ units, names, abbreviations }: UnitWords): ((word: string) => CountedUnit | undefined) => {
   const entries = [...units, ...names].map((entry) => [spelled(entry.pattern), spelled(entry.group ?? entry.pattern)] as const);
   const known = new Map([...entries, ...abbreviations.flatMap(({ group }) => (group === undefined ? [] : [[group, group] as const]))]);
-  const shortened = groupsOf(abbreviations);
+  const shortened = abbreviationReader(abbreviations);
   const starts = [...units, ...names.filter((entry) => entry.pattern.length >= SHORTEST_NAME)]
     .map((entry) => spelled(entry.pattern))
     .filter((name) => !LATIN.test(name))
@@ -38,7 +45,7 @@ export const countedUnitReader = ({ units, names, abbreviations }: UnitWords): (
     Array.from({ length: name.length + 1 }, (_, more) => name.length + more).find((length) => spelled(word.slice(0, length)) === name) ?? name.length;
   return (word) => {
     const own = spelled(word);
-    const whole = shortened.get(word.normalize("NFKC")) ?? known.get(own);
+    const whole = shortened(word) ?? known.get(own);
     if (whole !== undefined) return { name: whole, length: word.length };
     const start = LATIN.test(own) ? undefined : starts.find((name) => own.startsWith(name));
     const name = start === undefined ? undefined : known.get(start);

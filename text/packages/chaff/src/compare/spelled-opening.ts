@@ -20,6 +20,8 @@ export type SpelledInput = {
   readonly approximateMarks: string;
   /** Whether a word starts here, so that the 一 of 唯一 is none. */
   readonly startsWord: (at: number) => boolean;
+  /** Whether no word is known here (tables, quotes). 十二 is a number there too; the 一 of 唯一 may be none. */
+  readonly isUntagged: (at: number) => boolean;
   /** Whether the number that starts here has a label before it (図二) or is one of a list (二、三、四日). */
   readonly isLabelled: (at: number) => boolean;
   /** Whether the closing quantity is a place on the calendar, the clock or in a building (三月, 三階). */
@@ -95,8 +97,10 @@ export const spelledOpening = (input: SpelledInput): SpelledOpening | undefined 
   const starts = Array.from({ length: LONGEST }, (_, index) => mark.start - LONGEST + index).filter((start) => start >= 0);
   const start = starts.find((at) => input.number(input.text.slice(at, mark.start)) !== undefined);
   const value = start === undefined ? undefined : input.number(input.text.slice(start, mark.start));
-  if (start === undefined || value === undefined || !LETTER.test(input.text.charAt(start)) || !input.startsWord(start)) return undefined;
-  if (!mark.isRange && mark.start - start > 1) return sharedOpening(input, start, mark.start);
+  if (start === undefined || value === undefined || !LETTER.test(input.text.charAt(start))) return undefined;
+  const isShared = !mark.isRange && mark.start - start > 1;
+  if (!input.startsWord(start) && !(isShared && input.isUntagged(start))) return undefined;
+  if (isShared) return sharedOpening(input, start, mark.start);
   if (!mark.isRange && !isApproximate(input, start, value)) return undefined;
   return { start, end: mark.start, value: value * 10 ** sharedPower(input, value) };
 };

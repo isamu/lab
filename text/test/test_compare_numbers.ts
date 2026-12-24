@@ -529,6 +529,8 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "定員は百二、三十五人です。", "定員は百二十五人と百三十五人です。"],
     [ja, "時間は5ミリ秒です。", "時間は5mgです。"],
     [ja, "例：二、三人で作業する。", "例：三人で作業する。"],
+    [ja, "> 一、二人で運ぶこと。\n> 二、手袋を着用すること。", "> 1. 一人か二人で運ぶこと。\n> 2. 手袋を着用すること。"],
+    [en, "|time|\n|---|\n|5 MIN|", "|time|\n|---|\n|5 HR|"],
     [en, "The budget is 2<br>million<br>euros.", "The budget is 2 million dollars."],
   ];
   changed.forEach(([adapter, before, after]) => {
@@ -567,10 +569,18 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "euros: 20<br>dollars: 30", "20 euros and 30 dollars"],
     [ja, "費用は1万2、3千円です。", "費用は1万2、3\n千円です。"],
     [ja, "費用は1万2、3千円です。", "費用は1\r\n万2、3千円です。"],
-    [ja, "十二、三人で作業する。", "- **十二**、三人で作業する。"],
+    [ja, "十二、三人で作業する。", "- [ ] **十二**、三人で作業する。"],
     [ja, "対象は2万 5000世帯です。", "対象は2万 5,000世帯です。"],
     [ja, "参加は十二、三人です。", "|人数|\n|---|\n|参加は十二、三人です。|"],
     [ja, "第2千葉ビルに5人。", "> 第2千葉ビルに5人。"],
+    [ja, "参加者十二、三人。", "|人数|\n|---|\n|参加者十二、三人。|"],
+    [ja, "> 会場：新宿第2千葉ビル", "|会場|\n|---|\n|新宿第2千葉ビル|"],
+    [ja, "> 一、二人で運ぶこと。\n> 二、手袋を着用すること。", "> 1. 二人で運ぶこと。\n> 2. 手袋を着用すること。"],
+    [en, "euros: 20<br>dollars: $30", "20 euros and $30"],
+    [en, "hours: 2<br>minutes: **30**", "2 hours and **30** minutes"],
+    [en, "hours: 5<br>USD 30", "5 hours<br>USD 30"],
+    [en, "|time|\n|---|\n|5 MIN|", "|time|\n|---|\n|5 minutes|"],
+    [en, "|time|\n|---|\n|5 Hrs|", "|time|\n|---|\n|5 hr|"],
   ];
   kept.forEach(([adapter, before, after]) => {
     it(`${before} = ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [true, true]));

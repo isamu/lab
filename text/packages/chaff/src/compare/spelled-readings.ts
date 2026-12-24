@@ -11,7 +11,7 @@ const INDENT = 16;
 /** 十二、 at the start of a line of the source, behind marks of Markdown or not, may be item 十二, also where that line goes on a paragraph. */
 const opensLine = (input: NumberInput, start: number): boolean => {
   const at = input.reading.sourceOf(start);
-  return /\n(?:[ \t\u3000>*_~+#-]|\d+[.)])*$/u.test(`${at <= INDENT ? "\n" : ""}${input.source.slice(Math.max(0, at - INDENT), at)}`);
+  return /\n(?:[ \t\u3000>*_~+#-]|\d+[.)]|\[[ x]\])*$/u.test(`${at <= INDENT ? "\n" : ""}${input.source.slice(Math.max(0, at - INDENT), at)}`);
 };
 
 /** The numbers in words that open a line with a mark behind them (一、 二、): the items of a list. */
@@ -35,7 +35,8 @@ export const spelledOpenings = (input: NumberInput): SpelledPair[] => {
   const groups = groupsOf(currencies);
   const isItem = (start: number, itemValue: number): boolean =>
     (start === 0 || text.charAt(start - 1) === "\n") && (itemValue === 1 || items.has(itemValue - 1));
-  const startsWord = (start: number): boolean => input.startsWord(sourceOf(start)) && !input.isTaken(sourceOf(start));
+  const startsWord = (start: number): boolean => input.wordEnds.has(sourceOf(start)) && !input.isTaken(sourceOf(start));
+  const isUntagged = (start: number): boolean => !input.isTagged(sourceOf(start)) && !input.isTaken(sourceOf(start));
   return [...input.quantities].flatMap(([start, { value, unit }]): SpelledPair[] => {
     const found = spelledOpening({
       text,
@@ -44,6 +45,7 @@ export const spelledOpenings = (input: NumberInput): SpelledPair[] => {
       rangeMarks,
       approximateMarks,
       startsWord,
+      isUntagged,
       isLabelled: (at) => isLabelled(input, at),
       isItem,
       opensLine: (at) => opensLine(input, at),
