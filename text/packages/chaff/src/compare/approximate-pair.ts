@@ -6,10 +6,21 @@ import { endOf, type Figure } from "./range-ends.ts";
 /** How far behind a figure a line break tag is looked for, past the white space before it. */
 const REACH_TAG = 24;
 
+const TAG = /<br/iu;
+const TAG_BEHIND = /^\s*<br/iu;
+
 /** 6万<br>人: what the figure counts, or its magnitude, was read over a line break tag. */
 export const isOverBreak = ({ source, reading }: NumberInput, figure: Figure): boolean => {
   const end = reading.sourceOf(endOf(figure));
-  return /<br/iu.test(source.slice(reading.sourceOf(figure.start), end)) || /^\s*<br/iu.test(source.slice(end, end + REACH_TAG));
+  return TAG.test(source.slice(reading.sourceOf(figure.start), end)) || TAG_BEHIND.test(source.slice(end, end + REACH_TAG));
+};
+
+/** The part of such a figure that stands before the tag: the 6万 of 6万<br>人, the 6 of 6<br>万人. */
+export const beforeBreak = ({ source, reading }: NumberInput, figure: Figure): Figure => {
+  const said = figure.isUnitBefore ? { unit: figure.unit, currency: figure.currency } : { unit: undefined, currency: undefined };
+  if (!TAG.test(source.slice(reading.sourceOf(figure.start), reading.sourceOf(endOf(figure))))) return { ...figure, ...said };
+  const { start, end, digits, isUnitBefore } = figure;
+  return { start, end, digits, isUnitBefore, scale: undefined, bareValue: exactly(digits), ...said };
 };
 
 /** 2、3分 is two or three minutes; 2、5分 is a list, and the 2 of 1万2、3千円 the end of a longer number. */

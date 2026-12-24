@@ -131,10 +131,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
     },
   };
   const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0)?.end ?? 0);
-  const read = numberReader({ ...numbers, reading: readingOver(breaks) });
-  // In 2 to 3<br>days the days are of both ends, or of the 3 alone: a range is left as it is written.
-  const alone = breaks.filter(({ tag }) => !read.closesRange(tag.start));
-  return alone.length === breaks.length ? read : numberReader({ ...numbers, reading: readingOver(alone) });
+  return numberReader({ ...numbers, reading: readingOver(breaks) });
 };
 
 /** &#160; in Markdown is a character, not the number 160. */
