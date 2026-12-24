@@ -608,13 +608,13 @@ The judge can be Anthropic or OpenAI. The rules and the shape the AI must answer
 
 ```yaml
 ai_backend: openai     # anthropic by default
-ai_model: gpt-5
+ai_model: gpt-6.2-sol
 ```
 
 | Backend | Package to add | Credentials | Default model |
 | --- | --- | --- | --- |
 | `anthropic` | `@anthropic-ai/sdk` | `ANTHROPIC_API_KEY`, or `ant auth login` | `claude-opus-5` |
-| `openai` | `openai` | `OPENAI_API_KEY` | `gpt-5` |
+| `openai` | `openai` | `OPENAI_API_KEY` | `gpt-6.2-sol` |
 
 The key can also be written in `.env`. A variable set in the shell wins, so you can try another key for one run.
 Keep `.env` in `.gitignore`; the `.gitignore` that `chaff init` writes has it.
