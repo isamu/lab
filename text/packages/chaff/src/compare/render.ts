@@ -95,7 +95,14 @@ export const renderCompact = (outcome: Outcome, text: CompareText): string => {
   ].join("\n");
 };
 
-export const atomJson = (atom: Atom): Readonly<Record<string, string | number>> => ({ kind: atom.kind, key: atom.key, text: atom.text, line: atom.line });
+/** unit: what the number counts, where a word list knows the unit and the key does not hold it. */
+export const atomJson = (atom: Atom): Readonly<Record<string, string | number>> => ({
+  kind: atom.kind,
+  key: atom.key,
+  text: atom.text,
+  line: atom.line,
+  ...(atom.unitless === true && atom.counted !== undefined ? { unit: atom.counted } : {}),
+});
 
 const pairJson = (pair: Reformed): Readonly<Record<string, unknown>> => ({
   kind: pair.before.kind,

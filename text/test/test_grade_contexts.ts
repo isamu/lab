@@ -60,6 +60,12 @@ describe("support from contexts", () => {
     assert.ok(placed.includes("12@0") && placed.includes("4@1"), placed.join());
   });
 
+  it("tells two figures apart whose unit stands behind markup", async () => {
+    const result = await grade("Use **5** mg and **5** kg.", { contexts: ["Use 5 mg."] });
+    assert.equal(contextsOf(result).supported.length, 1);
+    assert.deepEqual(unsupportedOf(result), ["number 5"]);
+  });
+
   it("reports a figure no passage states, and a quotation not in any passage word for word", async () => {
     const result = await grade('The Team plan costs $15 per user per month. The page says "support answers within one hour". It moved on March 3, 2026.', {
       contexts: [PLANS, SUPPORT],

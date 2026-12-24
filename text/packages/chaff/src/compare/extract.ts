@@ -2,7 +2,7 @@ import { lineStarts, placeOf } from "../position.ts";
 import type { MarkdownNode } from "../markdown-node.ts";
 import { spansOfType } from "../markdown-read.ts";
 import type { Lexicon, ProseDocument, Span, StructurePatterns } from "../plugin.ts";
-import { amountBreaks } from "./amount-breaks.ts";
+import { amountBreaks, type AmountBreak } from "./amount-breaks.ts";
 import type { Atom, Extraction, Unread } from "./atom.ts";
 import { clockTimes, type ClockTime } from "./clock-time.ts";
 import { countedUnitReader, withCountedUnit, type UnitWords } from "./counted-unit.ts";
@@ -55,19 +55,19 @@ const unitWords = (doc: ProseDocument): UnitWords => ({
   prefixes: wordsOf(doc, ["unit-prefix"]),
 });
 
-const amountBreaksIn = (input: ExtractInput, isUnit: (text: string) => boolean): readonly Span[] =>
+const amountBreaksIn = (input: ExtractInput, isUnit: (text: string) => boolean): readonly AmountBreak[] =>
   amountBreaks({
     root: input.root,
     source: input.doc.source,
     structure: input.structure,
     magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
-    amountWords: afterDigits(input.doc),
+    currencyWords: afterDigits(input.doc),
     isUnit,
   });
 
-/** 万, million, 円 and dollars; the $ stands before its number. */
+/** 円 and dollars; the $ stands before its number. */
 const afterDigits = (doc: ProseDocument): Lexicon => [
-  ...wordsOf(doc, ["amount-multiplier", "currency-word"]),
+  ...wordsOf(doc, ["currency-word"]),
   ...wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
 ];
 
@@ -80,14 +80,14 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
     return word === null || found === undefined ? undefined : { name: found.name, end: at + word[0].length - (word[1] ?? "").length + found.length };
   };
   const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0) !== undefined);
-  const breakEnds = new Map(breaks.map((tag) => [tag.start, tag.end]));
+  const breakEnds = new Map(breaks.map(({ tag }) => [tag.start, tag.end]));
   return numberReader({
     source: input.doc.source,
     reading: readingText({
       ...facts,
       blanked: facts.opaque.filter((span) => breakEnds.get(span.start) !== span.end),
       // A break inside an amount is seen as one space.
-      unseen: [...facts.unseen, ...facts.linkMarks, ...breaks.map((tag) => ({ start: tag.start + 1, end: tag.end }))],
+      unseen: [...facts.unseen, ...facts.linkMarks, ...breaks.map(({ unseen }) => unseen)],
       paragraphs: input.root === undefined ? undefined : spanIndex(spansOfType(input.root, "paragraph")),
     }),
     structure: input.structure,
@@ -106,7 +106,6 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       currencyLeads: wordsOf(input.doc, ["currency-lead"]),
       unitAbbreviations: wordsOf(input.doc, ["unit-abbreviation"]),
       rangeFrames: wordsOf(input.doc, ["quantity-range-frame"]),
-      calendarUnits: wordsOf(input.doc, ["calendar-unit"]),
       positionUnits: wordsOf(input.doc, ["calendar-unit", "position-unit"]),
       ordinalPrefixes: wordsOf(input.doc, ["ordinal-prefix"]),
       approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),

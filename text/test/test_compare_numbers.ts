@@ -6,6 +6,7 @@ import { buildDocument } from "../packages/chaff/src/document.ts";
 import { readMarkdown } from "../packages/chaff/src/markdown-read.ts";
 import { extractFacts } from "../packages/chaff/src/compare/extract.ts";
 import { outcomeOf } from "../packages/chaff/src/compare/outcome.ts";
+import { atomJson } from "../packages/chaff/src/compare/render.ts";
 import { exactly, isAtMost, powerBetween } from "../packages/chaff/src/compare/exact-number.ts";
 import type { Extraction } from "../packages/chaff/src/compare/atom.ts";
 import type { LanguageAdapter } from "../packages/chaff/src/plugin.ts";
@@ -21,17 +22,20 @@ const isSame = (adapter: LanguageAdapter, one: string, other: string): boolean =
   outcomeOf({ path: "a.md", extraction: factsOf(adapter, one) }, { path: "b.md", extraction: factsOf(adapter, other) }).ok;
 
 /** Asks only the numbers: kB is read as a name as well. */
-const hasSameNumbers = (adapter: LanguageAdapter, one: string, other: string): boolean =>
-  outcomeOf({ path: "a.md", extraction: factsOf(adapter, one) }, { path: "b.md", extraction: factsOf(adapter, other) }).dropped.every(
-    (atom) => atom.kind !== "number",
-  );
+const hasSameNumbers = (adapter: LanguageAdapter, one: string, other: string): boolean => {
+  const { dropped, added } = outcomeOf({ path: "a.md", extraction: factsOf(adapter, one) }, { path: "b.md", extraction: factsOf(adapter, other) });
+  return [...dropped, ...added].every((atom) => atom.kind !== "number");
+};
 
 const isUnitOfItsSymbol = (adapter: LanguageAdapter, name: string, symbol: string): boolean => {
   const say = (unit: string): string => (adapter === ja ? `値は5${unit}です。` : `The value is 5 ${unit}.`);
-  // Of ナノメートル the structure reader takes ナノ, which says nothing of what it counts.
-  const isClipped = (adapter.lexicons["unit-prefix"] ?? []).some((entry) => name.startsWith(entry.pattern));
+  const countedOf = (unit: string): string | undefined => factsOf(adapter, say(unit)).atoms.find((atom) => atom.kind === "number")?.counted;
   const other = symbol === "mg" ? "km" : "mg";
-  return hasSameNumbers(adapter, say(name), say(symbol)) && (isClipped || !hasSameNumbers(adapter, say(name), say(other)));
+  return (
+    countedOf(name) === symbol.normalize("NFKC").toLowerCase() &&
+    hasSameNumbers(adapter, say(name), say(symbol)) &&
+    !hasSameNumbers(adapter, say(name), say(other))
+  );
 };
 
 const numbersOf = (adapter: LanguageAdapter, source: string): string[] =>
@@ -313,6 +317,10 @@ describe("numbers that only look like one amount or a range", () => {
     [ja, "図12、3人の写真。", ["12 ", "3 人"]],
     [ja, "2022、3人が参加した。", ["2022 ", "3 人"]],
     [ja, "会場は12、5人です。", ["12 ", "5 人"]],
+    [ja, "参加は12、3人です。", ["12 ", "3 人"]],
+    [ja, "費用は2万<br>5千円です。", ["20000 ", "5000 円"]],
+    [ja, "数量と単価は2<br>千円です。", ["2 ", "1000 円"]],
+    [ja, "期間は十〜十二、三人です。", ["3 人"]],
     [ja, "費用は1万2、5千円です。", ["10000 ", "2 ", "5000 円"]],
     [ja, "図十二、三分後の様子。", ["3 分"]],
     [ja, "会場は第2千葉ビルです。", ["2 "]],
@@ -339,9 +347,9 @@ describe("numbers that only look like one amount or a range", () => {
 describe("the same amount or range in the spellings a rewrite may choose", () => {
   const spellings: readonly (readonly [LanguageAdapter, readonly string[], readonly string[]])[] = [
     [ja, ["12000 円", "13000 円"], ["費用は1万2、3千円です。", "費用は１万２、３千円です。", "費用は1万2千円〜1万3千円です。", "費用は一万二、三千円です。"]],
-    [ja, ["12 人", "13 人"], ["参加は十二、三人です。", "参加は12、3人です。", "参加は12〜13人です。"]],
+    [ja, ["12 人", "13 人"], ["参加は十二、三人です。", "参加は12〜13人です。"]],
     [ja, ["1200000 円", "1300000 円"], ["費用は百二、三十万円です。", "費用は120万円〜130万円です。"]],
-    [ja, ["25000 円"], ["費用は2万<br>5千円です。", "費用は2万5千<br>円です。", "| 費用 |\n| --- |\n| 25,000<br />円 |"]],
+    [ja, ["25000 円"], ["費用は2万5千 <br> 円です。", "費用は2万5千<br>円です。", "| 費用 |\n| --- |\n| 25,000<br />円 |"]],
     [en, ["2000000 dollars"], ["We paid 2<br>million dollars.", "We paid 2 million<br>dollars."]],
     [ja, ["25000 人"], ["対象は2万5千<br>人です。", "対象は25,000<br>人です。"]],
     [ja, ["2 ", "3 "], ["容量は2、3GBです。", "容量は2〜3GBです。"]],
@@ -410,7 +418,7 @@ describe("an amount put together, whose unit is changed", () => {
     [ja, "参加は十二、三人です。", "参加は二、三人です。"],
     [ja, "参加は十二、三人です。", "参加は二十二、三人です。"],
     [ja, "会場は第2千葉ビルです。", "会場は第3千葉ビルです。"],
-    [ja, "費用は2万<br>5千円です。", "費用は3万<br>5千円です。"],
+    [ja, "費用は2万5千<br>円です。", "費用は3万5千<br>円です。"],
     [en, "We paid 2bn pesos.", "We paid 2 billion rupees."],
     [en, "We paid between 2 and 3 million pesos.", "We paid between 2 million and 3 million rupees."],
     [en, "Revenue was 2bn dollars.", "Revenue was 2 billion rubles."],
@@ -446,7 +454,7 @@ describe("an amount put together, whose unit is changed", () => {
     [ja, "容量は25 GBです。", "容量は２５ＧＢです。"],
     [en, "It covers 5 guests.", "It covers 5 attendees."],
     [en, "We sold 5 widgets in June.", "In June, sales of widgets reached 5."],
-    [ja, "費用は2万<br>5千円です。", "費用は25,000円です。"],
+    [ja, "費用は2万5千<br>円です。", "費用は25,000円です。"],
     [ja, "会場は第2千葉ビルです。", "会場は第2 千葉ビルです。"],
     [en, "We paid 2bn dollars.", "We paid 2 billion US dollars."],
     [en, "The deal was worth 2bn dollars.", "It was a 2bn-dollar deal."],
@@ -512,6 +520,11 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "The trip takes 5 min.", "The trip takes 5 hr."],
     [en, "It covers 5 guests.", "It covers 5 households."],
     [en, "The dose is 5 mg.", "The dose is 5 kg."],
+    [en, "We sold 2<br>Million tickets.", "We sold 2 tickets."],
+    [en, "We sold 2<br>million tickets at 10:00.", "We sold 2 tickets at 10:00."],
+    [ja, "定員は12、3人が応募した。", "定員は12人、13人が応募した。"],
+    [ja, "定員は百二、三十五人です。", "定員は百二十五人と百三十五人です。"],
+    [ja, "時間は5ミリ秒です。", "時間は5mgです。"],
   ];
   changed.forEach(([adapter, before, after]) => {
     it(`${before} / ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [false, false]));
@@ -534,6 +547,15 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "The distances are 5 km and 5 centimeters.", "The distances are 5 kilometers and 5 cm."],
     [en, "The doses are 5 mg and 5 micrograms.", "The doses are 5 milligrams and 5 µg."],
     [en, "It is 5 kb long.", "It is 5 kbp long."],
+    [ja, "受付番号十二、三人で参加。", "受付番号：十二、三人で参加。"],
+    [ja, "締切は4/12、3人が応募。", "締切は4/12。3人が応募。"],
+    [ja, "12、3人が参加。", "**12**、3人が参加。"],
+    [ja, "料金は1万2、3千円。", "1万2、3千円。"],
+    [en, "Wait 5 min before taking 5 mg.", "Wait 5 minutes before taking a 5-mg dose."],
+    [en, "Delay: 5 min. Dose: 5 mg.", "Delay: 5 minutes. Dose (mg): 5."],
+    [en, "We paid 2<br>million dollars.", "We paid 2 <br /> million dollars."],
+    [en, "We sold 2<br>million tickets: a record.", "We sold 2 million tickets, a record."],
+    [en, "The delay is 5 min.", "The delay is 5 ｍｉｎ."],
   ];
   kept.forEach(([adapter, before, after]) => {
     it(`${before} = ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [true, true]));
@@ -554,6 +576,15 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     assert.deepEqual(numbersOf(ja, "容量は25000MBです。"), ["25000 |25000MB"]);
     assert.deepEqual(numbersOf(ja, "対象は5世帯です。"), ["5 |5世帯"]);
     assert.deepEqual(numbersOf(en, "The dose is **5** mg."), ["5 |5"]);
+  });
+
+  it("says in the JSON which unit a word list knows, also where markup parts it from the number", () => {
+    const units = factsOf(en, "Use **5** mg and **5** kg.").atoms.map((atom) => atomJson(atom)["unit"]);
+    assert.deepEqual(units, ["mg", "kg"]);
+    assert.equal(
+      factsOf(ja, "費用は5円です。").atoms.some((atom) => "unit" in atomJson(atom)),
+      false,
+    );
   });
 
   it("counts a number stated with another unit as not stated", () => {

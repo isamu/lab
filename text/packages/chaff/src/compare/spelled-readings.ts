@@ -4,8 +4,15 @@ import { wordsPattern } from "./number-pattern.ts";
 import type { NumberInput, NumberReading } from "./number-reading.ts";
 import { MARKS } from "./range-ends.ts";
 import { isCalendarUnit } from "./shared-lead.ts";
-import { opensLine } from "./shared-pair.ts";
 import { spelledOpening } from "./spelled-opening.ts";
+
+const INDENT = 8;
+
+/** 十二、 at the start of a line of the source may be item 十二, also where that line goes on a paragraph. */
+const opensLine = (input: NumberInput, start: number): boolean => {
+  const at = input.reading.sourceOf(start);
+  return /\n[ \t\u3000>]*$/u.test(`${at <= INDENT ? "\n" : ""}${input.source.slice(Math.max(0, at - INDENT), at)}`);
+};
 
 /** The numbers in words that open a line with a mark behind them (一、 二、): the items of a list. */
 const itemNumbers = (text: string, marks: string, number: (text: string) => number | undefined): ReadonlySet<number> =>

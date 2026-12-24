@@ -35,7 +35,7 @@ export const countedUnitReader = ({ units, names, abbreviations }: UnitWords): (
     .toSorted((left, right) => right.length - left.length);
   return (word) => {
     const own = spelled(word);
-    const whole = shortened.get(word) ?? known.get(own);
+    const whole = shortened.get(word.normalize("NFKC")) ?? known.get(own);
     if (whole !== undefined) return { name: whole, length: word.length };
     const start = LATIN.test(own) ? undefined : starts.find((name) => own.startsWith(name));
     const name = start === undefined ? undefined : known.get(start);
@@ -58,7 +58,7 @@ export const withCountedUnit = (words: UnitWords): ((atom: Atom) => Atom) => {
   };
   return (atom) => {
     if (atom.kind !== "number") return atom;
-    const counted = atom.currency ?? (atom.unitless === true ? atom.counted : unitOf(atom.key.slice((atom.value ?? "").length + 1)));
+    const counted = atom.currency ?? (atom.unitless === true ? undefined : unitOf(atom.key.slice((atom.value ?? "").length + 1))) ?? atom.counted;
     return counted === undefined ? atom : { ...atom, counted };
   };
 };

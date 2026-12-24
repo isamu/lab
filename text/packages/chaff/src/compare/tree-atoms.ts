@@ -47,7 +47,7 @@ const quantityOf = (node: StructureNode): Quantity => ({ value: Number(node.attr
 const quantityAtoms = (node: StructureNode, span: Span, place: Place, numbers: NumberReader): readonly Atom[] => {
   const reading = numbers.quantity(node.span, quantityOf(node));
   if (reading === undefined) return [];
-  const { value, unit, bareValue, start, end, currency, isPutTogether } = reading;
+  const { value, unit, bareValue, start, end, currency, isPutTogether, counted } = reading;
   const text = place.source.slice(Math.min(span.start, start), Math.max(span.end, end));
   return [
     {
@@ -58,6 +58,7 @@ const quantityAtoms = (node: StructureNode, span: Span, place: Place, numbers: N
       value,
       bareValue,
       ...(currency === undefined ? {} : { currency }),
+      ...(counted === undefined ? {} : { counted }),
       ...(isPutTogether === true ? { isPutTogether } : {}),
     },
   ];

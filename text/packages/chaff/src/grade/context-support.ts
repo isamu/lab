@@ -25,7 +25,7 @@ export type Passage = { readonly extraction: Extraction; readonly text: string }
 /** Text as a quotation key spells it: width and runs of white space are how it is written, not what it says. */
 const spelled = (text: string): string => text.normalize("NFKC").replace(/\s+/gu, " ");
 
-const factId = (atom: Atom): string => [atom.kind, atom.key, String(atom.line), atom.text].join("\u0000");
+const factId = (atom: Atom): string => [atom.kind, atom.key, String(atom.line), atom.text, atom.counted ?? ""].join("\u0000");
 
 /** The facts of the answer this passage states: a quotation word for word, any other fact as compare --distinct keeps it. */
 const statedIn = (answer: Extraction, passage: Passage): ReadonlySet<string> => {

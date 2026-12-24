@@ -1,10 +1,10 @@
 import { LATIN_LETTER } from "./number-pattern.ts";
 import type { NumberInput } from "./number-reading.ts";
 
-const REACH_BEFORE = 4;
+const REACH_BEFORE = 6;
 const DIGIT = /[0-9０-９]/u;
-/** 2-8-12: an address, a telephone or a part number. */
-const NUMBER_PART = /[\p{L}\p{N}][-‐‑–−－]$/u;
+/** 2-8-12, 4/12 and 十〜十二: the last part of an address or a date, or the end of a range. */
+const NUMBER_PART = /[\p{L}\p{N}][-‐‑–−－/／〜～~]$/u;
 
 /** A label (図2) or a letter (A2) before a number, the hyphen of a longer number, or the number before it in a list (2、3、4分): it opens no range of about how many. */
 export const isLabelled = (input: NumberInput, start: number): boolean => {
@@ -16,6 +16,13 @@ export const isLabelled = (input: NumberInput, start: number): boolean => {
     isListed ||
     NUMBER_PART.test(before) ||
     LATIN_LETTER.test(before.slice(-1)) ||
-    numberLabels.some((entry) => entry.position === "before" && before.endsWith(entry.pattern))
+    numberLabels.some(
+      (entry) =>
+        entry.position === "before" &&
+        before
+          .replace(/[:：]$/u, "")
+          .trimEnd()
+          .endsWith(entry.pattern),
+    )
   );
 };

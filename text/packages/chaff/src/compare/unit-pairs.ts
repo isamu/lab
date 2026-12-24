@@ -19,19 +19,26 @@ export type Pairing = { readonly own: (atom: Atom) => string | undefined; readon
 
 type KeyOf = (atom: Atom) => string | undefined;
 
-/**
- * Pairs by a key, but never two numbers known to count different things: first those that count the same, or are both
- * unknown, then a known one with an unknown one, from either side.
- */
-const onlyAlike = (own: KeyOf, other: KeyOf): readonly Pairing[] => {
-  const alike = (key: string | undefined, counted: string): string | undefined => (key === undefined ? undefined : keyOf([key, counted]));
+/** known: the passes over numbers that say the same unit. open: those where one side or both say none. */
+type Passes = { readonly known: readonly Pairing[]; readonly open: readonly Pairing[] };
+
+/** Pairs by a key, but never two numbers known to count different things. */
+const onlyAlike = (own: KeyOf, other: KeyOf): Passes => {
+  const alike = (key: string | undefined, counted: string | undefined): string | undefined =>
+    key === undefined || counted === undefined ? undefined : keyOf([key, counted]);
   const listed = (key: string | undefined): readonly string[] => (key === undefined ? [] : [key]);
-  const isUnknown = (atom: Atom): boolean => atom.counted === undefined;
-  return [
-    { own: (atom) => alike(own(atom), atom.counted ?? ""), others: (atom) => listed(alike(other(atom), atom.counted ?? "")) },
-    { own: (atom) => (isUnknown(atom) ? own(atom) : undefined), others: (atom) => listed(other(atom)) },
-    { own, others: (atom) => (isUnknown(atom) ? listed(other(atom)) : []) },
-  ];
+  const unknown =
+    (key: KeyOf): KeyOf =>
+    (atom) =>
+      atom.counted === undefined ? key(atom) : undefined;
+  return {
+    known: [{ own: (atom) => alike(own(atom), atom.counted), others: (atom) => listed(alike(other(atom), atom.counted)) }],
+    open: [
+      { own: unknown(own), others: (atom) => listed(unknown(other)(atom)) },
+      { own: unknown(own), others: (atom) => listed(other(atom)) },
+      { own, others: (atom) => listed(unknown(other)(atom)) },
+    ],
+  };
 };
 
 /** 2 billion dollars and 2 billion US dollars: one currency, read as a unit on one side only. */
@@ -47,14 +54,14 @@ const isWhole = (atom: Atom): boolean => atom.isPutTogether !== true;
  * (30GB) is one number in another form. Both must be written with the same magnitude too: a unitless 2 million says nothing
  * of the 2,000,000 users elsewhere. Two different units (5 件, 5 人) stay a dropped and an added fact.
  */
-const byWriting: readonly Pairing[] = onlyAlike(
+const byWriting: Passes = onlyAlike(
   (atom) => (atom.kind === "number" && isWhole(atom) ? writtenKey(atom, saysUnit(atom)) : undefined),
   (atom) => (atom.kind === "number" && isWhole(atom) ? writtenKey(atom, !saysUnit(atom)) : undefined),
 );
 
 /** 25000 of one key whose units were not read: 25000GB and 25000 are one, 25000GB and 25000世帯 are not. */
 const unreadKey = (atom: Atom): string | undefined => (atom.kind === "number" && isUnitless(atom) ? atom.key : undefined);
-const byUnread: readonly Pairing[] = onlyAlike(unreadKey, unreadKey);
+const byUnread: Passes = onlyAlike(unreadKey, unreadKey);
 
 /**
  * The unit of a number put together, of several magnitudes (2万5千人) or at the opening of a range, was looked for and found.
@@ -68,4 +75,5 @@ const byUnitWord: Pairing = {
   },
 };
 
-export const PAIRINGS: readonly Pairing[] = [...byUnread, byCurrency, ...byWriting, byUnitWord];
+/** Every pass that has the unit from both sides goes before one that leaves it open, or 5 of "Dose (mg): 5" would take 5 min. */
+export const PAIRINGS: readonly Pairing[] = [...byUnread.known, byCurrency, ...byWriting.known, ...byUnread.open, ...byWriting.open, byUnitWord];

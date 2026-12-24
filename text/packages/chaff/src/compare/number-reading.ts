@@ -54,9 +54,7 @@ export type NumberWords = ScaleWords & {
   readonly numberLabels: Lexicon;
   /** The 余 of 20余名, between a number and its unit. */
   readonly excessMarks: Lexicon;
-  /** 月 and 時: a number before them is a place on the calendar or the clock. */
-  readonly calendarUnits: Lexicon;
-  /** 日 and 階 too: 12、3階 is floors 12 and 3 more often than 12 or 13. */
+  /** 月, 日 and 階: 十二、三階 is floors 12 and 3 more often than 12 or 13. */
   readonly positionUnits: Lexicon;
   /** 第: the number behind it is one in a row, not an amount. */
   readonly ordinalPrefixes: Lexicon;
@@ -305,14 +303,16 @@ const ordinalReader = (input: NumberInput): ((start: number, end: number) => boo
   };
 };
 
-/** The unit a word list knows behind a figure whose unit was not read. end: where it ends, if written right behind the figure. */
+/**
+ * The unit a word list knows behind a figure: also the ミリ秒 of which the structure reader took ミリ. end: where it ends, if
+ * the reader took none and it is written right behind the figure.
+ */
 const unitBehind = (input: NumberInput, figure: Figure): { readonly name: string; readonly end: number | undefined } | undefined => {
-  if (figure.unit !== undefined) return undefined;
   const end = endOf(figure);
   const found = input.countedUnitAt(input.reading.text, figure.unitAt ?? end);
   if (found === undefined) return undefined;
   const { sourceOf } = input.reading;
-  const isBehind = figure.unitAt === undefined && sourceOf(end) === sourceOf(end - 1) + 1;
+  const isBehind = figure.unit === undefined && figure.unitAt === undefined && sourceOf(end) === sourceOf(end - 1) + 1;
   return { name: found.name, end: isBehind && isIntact(input, end, found.end) ? found.end : undefined };
 };
 
@@ -333,7 +333,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
   const abbreviated = groupsOf(input.words.unitAbbreviations);
   const unitWordAt = (offset: number): string => {
     const word = matchAt(NEXT_LETTERS, text, offset)?.[1] ?? "";
-    return abbreviated.get(word) ?? word;
+    return abbreviated.get(word.normalize("NFKC")) ?? word;
   };
   const readingOf = (figure: Figure): NumberReading => {
     const counted = unitBehind(input, figure);
