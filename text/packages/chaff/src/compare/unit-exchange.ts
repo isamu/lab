@@ -36,21 +36,28 @@ const STEM = /^[a-z\u03bc]{2}/u;
 /** 5 kW·h is 5 kWh, 5 mM is 5 mmol/L and 100 Mbps is 100 Mb/s: the first two letters may be all that was read of a unit. */
 const stemOf = (atom: Atom): string | undefined => (isSure(atom) ? STEM.exec(atom.counted ?? "")?.[0] : undefined);
 const isStem = (atom: Atom): boolean => stemOf(atom) !== undefined && stemOf(atom) === atom.counted;
-const mayBeOne = ({ before, after }: Pair): boolean => stemOf(before) === stemOf(after) && (isStem(before) || isStem(after));
+const isReadUnit = (atom: Atom): boolean => atom.unitless !== true;
+const mayBeOne = ({ before, after }: Pair): boolean =>
+  stemOf(before) === stemOf(after) && (isStem(before) || isStem(after)) && !(isReadUnit(before) && isReadUnit(after));
 const isClash = (pair: Pair): boolean => isSure(pair.before) && isSure(pair.after) && !isOneUnit(pair) && !mayBeOne(pair);
 type KeyOf = (atom: Atom) => string | undefined;
-const sureValue: KeyOf = (atom) => (atom.kind === "number" && isSure(atom) ? valueOf(atom) : undefined);
+const sureValue: KeyOf = (atom) => (atom.unitless === true && isSure(atom) ? valueOf(atom) : undefined);
+/** whole: the atom is the short one. isRead: the structure reader took its unit. */
 const stemKey =
-  (whole: boolean): KeyOf =>
+  (whole: boolean, isRead: boolean): KeyOf =>
   (atom) => {
     const stem = stemOf(atom);
-    return stem === undefined || isStem(atom) !== whole ? undefined : [valueOf(atom), stem].join("\u0000");
+    return stem === undefined || isStem(atom) !== whole || isReadUnit(atom) !== isRead ? undefined : [valueOf(atom), stem].join("\u0000");
   };
-/** The keys of the 5 kW of one document and the 5 kWh of the other, in both directions. */
-export const STEM_KEYS: readonly (readonly [KeyOf, KeyOf])[] = [
-  [stemKey(false), stemKey(true)],
-  [stemKey(true), stemKey(false)],
+const READ_SIDES: readonly (readonly [boolean, boolean])[] = [
+  [false, false],
+  [true, false],
+  [false, true],
 ];
+/** The keys of the 5 kW of one document and the 5 kWh of the other, in both directions. Two units read in full are what they say. */
+export const STEM_KEYS: readonly (readonly [KeyOf, KeyOf])[] = [false, true].flatMap((isShort) =>
+  READ_SIDES.map(([before, after]) => [stemKey(isShort, before), stemKey(!isShort, after)] as const),
+);
 
 type Found = { readonly pairs: readonly Pair[]; readonly before: readonly Atom[]; readonly after: readonly Atom[] };
 
@@ -88,7 +95,7 @@ const withLeftOver = ({ pairs, dropped, added }: Matching, [keyOf, keyOfAfter]: 
   });
   const isLeft = (atom: Atom): boolean => !gone.has(atom);
   const rest = pairBy([...dropped.filter(isLeft), ...freed.before], [...added.filter(isLeft), ...freed.after], keyOf, keyOfAfter);
-  // A bare 5 that was freed goes with any 5 still left.
+  // A bare 5 that was freed goes with a 5 still left, unless its unit was read: 5 min is not the 5 days.
   const bareAfter = new Set(freed.after.filter((atom) => !isSure(atom)));
   const bareBefore = new Set(freed.before.filter((atom) => !isSure(atom)));
   const toAfter = pairBy(rest.before, rest.after, sureValue, (atom) => (bareAfter.has(atom) ? valueOf(atom) : undefined));

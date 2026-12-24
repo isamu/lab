@@ -556,6 +556,10 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "参加者は、十二、三人です。", "参加者は、十四、五人です。"],
     [en, "The dose is 5 mg/day.", "The dose is 5 kg/day."],
     [en, "Take 5 mg a day.", "Take 5 kg a day."],
+    [ja, "消費電力は5キロワットです。", "消費電力は5キロワット時です。"],
+    [en, "Delay: 5 hours. Timeout: 5 min.", "Delay: 5 days. Timeout: 5 hr."],
+    [ja, "充電は5時間。稼働は5min。", "充電は5hr。稼働は5日。"],
+    [en, "Charge for 5 hours. Run for 5 hr 30 min.", "Charge for 5 hrs. Run for 5 days and 30 min."],
     [en, "Dose: 5 mg x 2 tablets.", "Dose: 5 kg x 2 tablets."],
     [en, "The link runs at 100 Mbps.", "The link runs at 100 Gbps."],
     [ja, "濃度は5ppmです。", "濃度は5ppbです。"],
@@ -839,6 +843,8 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     assert.equal(isStated("料金は¥500です。返金も¥500です。", "料金は500円です。"), true);
     assert.equal(isStated("料金は¥500です。返金も¥500です。", "料金は500ドルです。"), false);
     assert.equal(isStated("容量は5kWh。上限も5kWh。", "容量は5kW·h。"), true);
+    assert.equal(isStated("容量は5kWh。上限も5kWh。", "容量は5キロワットアワー。"), true);
+    assert.equal(isStated("電力は5キロワットです。", "電力は5キロワット時です。"), false);
     assert.equal(isStated("容量は5kW·h。上限も5kW·h。", "容量は5kWh。"), true);
     assert.equal(isStated("|量|\n|---|\n|5mmol|\n|5mmol|", "|量|\n|---|\n|5mmHg|"), false);
   });
