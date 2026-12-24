@@ -2,13 +2,16 @@ import { lineStarts, placeOf } from "../position.ts";
 import type { MarkdownNode } from "../markdown-node.ts";
 import { spansOfType } from "../markdown-read.ts";
 import type { Lexicon, ProseDocument, Span, StructurePatterns } from "../plugin.ts";
+import { amountBreaks } from "./amount-breaks.ts";
 import type { Atom, Extraction, Unread } from "./atom.ts";
 import { clockTimes, type ClockTime } from "./clock-time.ts";
+import { countedUnitReader, withCountedUnit } from "./counted-unit.ts";
 import { factTextOf, type FactText } from "./fact-text.ts";
 import { codeAtoms, headingAtoms, urlAtoms } from "./markup-atoms.ts";
 import { properNouns, readsProperNouns } from "./proper-nouns.ts";
 import { factKey, seenTextOf, wholeSpanOf } from "./fact-key.ts";
 import { smallLetterWords } from "./opened-words.ts";
+import { matchAt } from "./number-pattern.ts";
 import { numberReader, type NumberReader } from "./number-reading.ts";
 import { readingText } from "./reading-text.ts";
 import { coversOffset, spanIndex, type SpanIndex } from "./spans.ts";
@@ -41,20 +44,48 @@ type Readers = { readonly facts: FactText; readonly text: TextInput; readonly li
 
 const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.flatMap((id) => doc.lexicons[id] ?? []);
 
+/** The word right after a number, which may be its unit. */
+const UNIT_WORD = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
+
+const countedUnits = (doc: ProseDocument): ((word: string) => string | undefined) =>
+  countedUnitReader(wordsOf(doc, ["unit-data", "unit-symbol", "measure-unit", "headcount-unit"]));
+
+const amountBreaksIn = (input: ExtractInput, isUnit: (text: string) => boolean): readonly Span[] =>
+  amountBreaks({
+    root: input.root,
+    source: input.doc.source,
+    structure: input.structure,
+    magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
+    amountWords: afterDigits(input.doc),
+    isUnit,
+  });
+
+/** 万, million, 円 and dollars; the $ stands before its number. */
+const afterDigits = (doc: ProseDocument): Lexicon => [
+  ...wordsOf(doc, ["amount-multiplier", "currency-word"]),
+  ...wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
+];
+
 /** Reads numbers in the prose as a reader sees it. taken: what the structure reader and the clock and date readers found. */
-const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken: SpanIndex): NumberReader =>
-  numberReader({
+const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken: SpanIndex): NumberReader => {
+  const nameOf = countedUnits(input.doc);
+  const countedUnitAt = (text: string, at: number): string | undefined => nameOf(matchAt(UNIT_WORD, text, at)?.[1] ?? "");
+  const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0) !== undefined);
+  const breakEnds = new Map(breaks.map((tag) => [tag.start, tag.end]));
+  return numberReader({
     source: input.doc.source,
     reading: readingText({
       ...facts,
-      blanked: facts.opaque,
-      unseen: [...facts.unseen, ...facts.linkMarks],
+      blanked: facts.opaque.filter((span) => breakEnds.get(span.start) !== span.end),
+      // A break inside an amount is seen as one space.
+      unseen: [...facts.unseen, ...facts.linkMarks, ...breaks.map((tag) => ({ start: tag.start + 1, end: tag.end }))],
       paragraphs: input.root === undefined ? undefined : spanIndex(spansOfType(input.root, "paragraph")),
     }),
     structure: input.structure,
     quantities: tree.quantities,
     isTaken: (start) => coversOffset(taken, start),
     wordEnds: new Map(input.doc.sentences.flatMap((sentence) => (sentence.tokens ?? []).map((token) => [token.span.start, token.span.end] as const))),
+    countedUnitAt,
     words: {
       joiners: wordsOf(input.doc, ["range-connector", "quantity-range-word", "quantity-joining-word"]),
       magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
@@ -66,11 +97,14 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       currencyLeads: wordsOf(input.doc, ["currency-lead"]),
       unitAbbreviations: wordsOf(input.doc, ["unit-abbreviation"]),
       rangeFrames: wordsOf(input.doc, ["quantity-range-frame"]),
+      calendarUnits: wordsOf(input.doc, ["calendar-unit"]),
+      ordinalPrefixes: wordsOf(input.doc, ["ordinal-prefix"]),
       approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
       numberLabels: wordsOf(input.doc, ["numbered-label"]),
       excessMarks: wordsOf(input.doc, ["quantity-excess-mark"]),
     },
   });
+};
 
 /** &#160; in Markdown is a character, not the number 160. */
 const CHARACTER_REFERENCE = /&#(?:\d+|x[0-9a-f]+);/giu;
@@ -129,7 +163,7 @@ export const extractFacts = (input: ExtractInput): Extraction => {
     ...headingAtoms(input.doc.markup, lineOf),
   ];
   return {
-    atoms,
+    atoms: atoms.map(withCountedUnit(countedUnits(input.doc))),
     unread: unreadOf(input),
     nameText: factKey(facts.text, { start: 0, end: source.length }, facts.unseen),
     lowerCase: smallLetterWords(facts.text),

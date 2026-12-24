@@ -284,7 +284,8 @@ describe("numbers that only look like one amount or a range", () => {
   const read: readonly (readonly [LanguageAdapter, string, readonly string[]])[] = [
     [en, "Read pages 2 and 3 minutes later.", ["3 minutes", "2 "]],
     [en, "The part is 2m long.", ["2 "]],
-    [en, "Take 2<br>minutes.", ["2 "]],
+    [en, "Take 2<br>minutes.", ["2 minutes"]],
+    [en, "Rooms: 2<br>Meetings: 3", ["2 ", "3 "]],
     [ja, "図2、3分後の様子。", ["3 分", "2 "]],
     [ja, "2、5分後に戻る。", ["5 分", "2 "]],
     [ja, "唯一、二人が残った。", ["2 人"]],
@@ -293,8 +294,18 @@ describe("numbers that only look like one amount or a range", () => {
     [ja, "図二、三分後の様子。", ["3 分"]],
     [ja, "期間は二、三、四日です。", ["4 日"]],
     [ja, "売上は2万 5月は休み。", ["20000 ", "5 月"]],
-    [ja, "費用は1万2、3千円です。", ["10000 ", "2 ", "3000 円"]],
-    [ja, "十二、三人が来た。", ["3 人"]],
+    [ja, "会議は12、3月に開く。", ["12 ", "3 月"]],
+    [ja, "会議は12、3時に開く。", ["12 "]],
+    [ja, "図12、3人の写真。", ["12 ", "3 人"]],
+    [ja, "2022、3人が参加した。", ["2022 ", "3 人"]],
+    [ja, "会場は12、5人です。", ["12 ", "5 人"]],
+    [ja, "費用は1万2、5千円です。", ["10000 ", "2 ", "5000 円"]],
+    [ja, "図十二、三分後の様子。", ["3 分"]],
+    [ja, "会場は第2千葉ビルです。", ["2 "]],
+    [ja, "第3千年紀に入る。", ["3 "]],
+    [ja, "定員は3<br>5人が参加。", ["3 ", "5 人"]],
+    [ja, "定員は3人<br>4台です。", ["3 人", "4 台"]],
+    [en, "Rooms 2<br>3 dollars each.", ["2 ", "3 dollars"]],
     [ja, "２　十年間の計画を立てる。", ["2 "]],
     [ja, "数は2、3、4分です。", ["2 ", "3 ", "4 分"]],
   ];
@@ -313,6 +324,14 @@ describe("numbers that only look like one amount or a range", () => {
 
 describe("the same amount or range in the spellings a rewrite may choose", () => {
   const spellings: readonly (readonly [LanguageAdapter, readonly string[], readonly string[]])[] = [
+    [ja, ["12000 円", "13000 円"], ["費用は1万2、3千円です。", "費用は１万２、３千円です。", "費用は1万2千円〜1万3千円です。", "費用は一万二、三千円です。"]],
+    [ja, ["12 人", "13 人"], ["参加は十二、三人です。", "参加は12、3人です。", "参加は12〜13人です。"]],
+    [ja, ["1200000 円", "1300000 円"], ["費用は百二、三十万円です。", "費用は120万円〜130万円です。"]],
+    [ja, ["25000 円"], ["費用は2万<br>5千円です。", "費用は2万5千<br>円です。", "| 費用 |\n| --- |\n| 25,000<br />円 |"]],
+    [en, ["2000000 dollars"], ["We paid 2<br>million dollars.", "We paid 2 million<br>dollars."]],
+    [ja, ["25000 人"], ["対象は2万5千<br>人です。", "対象は25,000<br>人です。"]],
+    [ja, ["2 ", "3 "], ["容量は2、3GBです。", "容量は2〜3GBです。"]],
+    [ja, ["25000 "], ["対象は2万5千世帯です。", "対象は2万 5000世帯です。", "対象は25,000世帯です。"]],
     [ja, ["120000000 円"], ["費用は1億2000万円です。", "費用は1億2000 万円です。", "費用は1億2 千万円です。", "費用は1億\n2000万円です。"]],
     [
       ja,
@@ -368,6 +387,16 @@ describe("the same amount or range in the spellings a rewrite may choose", () =>
 
 describe("an amount put together, whose unit is changed", () => {
   const changed: readonly (readonly [LanguageAdapter, string, string])[] = [
+    [ja, "対象は2万5千世帯です。", "対象は25000GBです。"],
+    [ja, "容量は25000MBです。", "容量は25000GBです。"],
+    [ja, "対象は25000人です。", "対象は25000GBです。"],
+    [en, "It covers 5 households.", "It covers 5 GB."],
+    [ja, "費用は1万2、3千円です。", "費用は2、3千円です。"],
+    [ja, "費用は1万2、3千円です。", "費用は2万2、3千円です。"],
+    [ja, "参加は十二、三人です。", "参加は二、三人です。"],
+    [ja, "参加は十二、三人です。", "参加は二十二、三人です。"],
+    [ja, "会場は第2千葉ビルです。", "会場は第3千葉ビルです。"],
+    [ja, "費用は2万<br>5千円です。", "費用は3万<br>5千円です。"],
     [en, "We paid 2bn pesos.", "We paid 2 billion rupees."],
     [en, "We paid between 2 and 3 million pesos.", "We paid between 2 million and 3 million rupees."],
     [en, "Revenue was 2bn dollars.", "Revenue was 2 billion rubles."],
@@ -398,6 +427,13 @@ describe("an amount put together, whose unit is changed", () => {
   });
 
   const kept: readonly (readonly [LanguageAdapter, string, string])[] = [
+    [ja, "対象は25000世帯です。", "世帯の対象は25000です。"],
+    [ja, "容量は25GBです。", "容量は25ギガバイトです。"],
+    [ja, "容量は25 GBです。", "容量は２５ＧＢです。"],
+    [en, "It covers 5 guests.", "It covers 5 attendees."],
+    [en, "We sold 5 widgets in June.", "In June, sales of widgets reached 5."],
+    [ja, "費用は2万<br>5千円です。", "費用は25,000円です。"],
+    [ja, "会場は第2千葉ビルです。", "会場は第2 千葉ビルです。"],
     [en, "We paid 2bn dollars.", "We paid 2 billion US dollars."],
     [en, "The deal was worth 2bn dollars.", "It was a 2bn-dollar deal."],
     [en, "We paid 2bn dollars.", "We paid 2bn in US dollars."],

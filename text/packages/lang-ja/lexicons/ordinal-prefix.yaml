@@ -1,0 +1,5 @@
+# 番号の前に立って順番を言う字（第2）。その番号の後ろの「千」「百」は桁ではなく次の語の頭（第2千葉ビル、第3千年紀）。chaff compare が読む。
+id: ordinal-prefix
+language: ja
+entries:
+  - pattern: 第

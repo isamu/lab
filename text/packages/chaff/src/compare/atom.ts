@@ -22,6 +22,8 @@ export type Atom = {
   readonly nextWord?: string;
   /** For a number: the currency it counts, or the one named after it where its unit was not read (USD for "US dollars"). */
   readonly currency?: string;
+  /** For a number: one name for what it counts, where a word list or a currency says it. Two that differ are two facts. */
+  readonly counted?: string;
   /** For a number: its value alone, without the unit. */
   readonly value?: string;
   /** For a number: the value of what the first reader took, without the magnitude it left out: the 2 of $2 million. */

@@ -1,0 +1,50 @@
+import { groupsOf } from "./number-currency.ts";
+import { isLabelled } from "./number-label.ts";
+import { wordsPattern } from "./number-pattern.ts";
+import type { NumberInput, NumberReading } from "./number-reading.ts";
+import { MARKS } from "./range-ends.ts";
+import { isCalendarUnit } from "./shared-lead.ts";
+import { spelledOpening } from "./spelled-opening.ts";
+
+/** The numbers in words that open a line with a mark behind them (一、 二、): the items of a list. */
+const itemNumbers = (text: string, marks: string, number: (text: string) => number | undefined): ReadonlySet<number> =>
+  marks === ""
+    ? new Set()
+    : new Set([...text.matchAll(new RegExp(`(?:^|\\n)(\\p{Lo}{1,3})(?:${marks})`, "gu"))].flatMap((match) => number(match[1] ?? "") ?? []));
+
+/** An opening in words, and the closing where it says less than it means: the 三 of 十二、三人 is thirteen. */
+type SpelledPair = { readonly opening: NumberReading; readonly closing: readonly [number, NumberReading] | undefined };
+
+/** The openings in words of ranges whose end the structure reader took: the 二 of 二〜三分. */
+export const spelledOpenings = (input: NumberInput): SpelledPair[] => {
+  const { text, at, sourceOf } = input.reading;
+  const number = input.structure?.number;
+  if (number === undefined) return [];
+  const { joiners, approximateMarks: marks, currencies } = input.words;
+  const rangeMarks = wordsPattern([...MARKS, ...joiners.map((entry) => entry.pattern)]);
+  const approximateMarks = wordsPattern(marks.map((entry) => entry.pattern));
+  const items = itemNumbers(text, approximateMarks, number);
+  const groups = groupsOf(currencies);
+  const isItem = (start: number, itemValue: number): boolean =>
+    (start === 0 || text.charAt(start - 1) === "\n") && (itemValue === 1 || items.has(itemValue - 1));
+  const startsWord = (start: number): boolean => input.wordEnds.has(sourceOf(start)) && !input.isTaken(sourceOf(start));
+  return [...input.quantities].flatMap(([start, { value, unit }]): SpelledPair[] => {
+    const found = spelledOpening({
+      text,
+      closing: { start: at(start), value },
+      number,
+      rangeMarks,
+      approximateMarks,
+      startsWord,
+      isLabelled: (at) => isLabelled(input, at),
+      isItem,
+      hasCalendarUnit: isCalendarUnit(input.words.calendarUnits, unit),
+    });
+    if (found === undefined) return [];
+    const own = String(found.value);
+    const shared = { unit, isPutTogether: true, currency: groups.get(unit) };
+    const opening = { ...shared, value: own, bareValue: own, start: sourceOf(found.start), end: sourceOf(found.end - 1) + 1 };
+    const whole = found.closing === undefined ? undefined : String(found.closing);
+    return [{ opening, closing: whole === undefined ? undefined : [start, { ...shared, value: whole, bareValue: whole, start, end: start }] }];
+  });
+};

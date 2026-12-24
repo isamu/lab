@@ -1,0 +1,70 @@
+import type { Lexicon } from "../plugin.ts";
+import { endOf, valueOf, type Figure } from "./range-ends.ts";
+
+// 1万2、3千円 and 十二、三人: two numbers in a row that share what stands before their last digits.
+
+export type SharedLead = {
+  /** The 1万 of 1万2、3千円, the 十 of 十二、三人. */
+  readonly lead: string;
+  /** The 2 of 2、3千円. */
+  readonly last: string;
+  /** The end of the pair with its magnitude: 3千. */
+  readonly closing: string;
+};
+
+type NumberOf = (text: string) => number | undefined;
+
+const LAST_DIGIT = 9;
+const plain = (text: string): string => text.normalize("NFKC");
+
+/** What both numbers are in full, or undefined where the parts make no two numbers in a row. */
+export const sharedValues = ({ lead, last, closing }: SharedLead, number: NumberOf): { readonly opening: number; readonly closing: number } | undefined => {
+  const [first, second] = [number(plain(last)), number(plain(closing.slice(0, 1)))];
+  if (first === undefined || first < 1 || second !== first + 1 || second > LAST_DIGIT) return undefined;
+  const [from, to] = [number(plain(`${lead}${last}${closing.slice(1)}`)), number(plain(`${lead}${closing}`))];
+  const alone = number(plain(closing));
+  return from === undefined || to === undefined || alone === undefined || from >= to || to <= alone ? undefined : { opening: from, closing: to };
+};
+
+/** 12、3人. A longer number before the mark is more often one of its own (2022、3人). */
+const TWO_DIGITS = /^[1-9１-９][1-8１-８]$/u;
+const ONE_DIGIT = /^[1-8１-８]$/u;
+
+/** head: the figure the whole number starts with. */
+type Lead = { readonly head: Figure; readonly lead: string; readonly last: string };
+
+/** What the opening figure shares with the end of the pair. before: the figure that ends where the opening starts. */
+export const leadOf = (text: string, opening: Figure, before: Figure | undefined): Lead | undefined => {
+  if (opening.unit !== undefined || opening.scale !== undefined || opening.runEnd !== undefined) return undefined;
+  if (TWO_DIGITS.test(opening.digits)) return { head: opening, lead: opening.digits.slice(0, 1), last: opening.digits.slice(1) };
+  const isLead = before !== undefined && before.unit === undefined && endOf(before) > before.end;
+  return isLead && ONE_DIGIT.test(opening.digits) ? { head: before, lead: text.slice(before.start, opening.start), last: opening.digits } : undefined;
+};
+
+/** Whether a unit names a place on the calendar or the clock: 12、3月 is December to March, not months 12 and 13. */
+export const isCalendarUnit = (units: Lexicon, unit: string | undefined): boolean => units.some((entry) => entry.pattern === unit);
+
+export type FigurePair = { readonly opening: Figure; readonly closing: Figure };
+
+/** The two figures of 1万2、3千円, each with its whole value and the unit at the end. */
+export const sharedFigures = (text: string, lead: Lead, pair: FigurePair, number: NumberOf): FigurePair | undefined => {
+  const { opening, closing } = pair;
+  const written = text.slice(closing.start, endOf(closing));
+  const values = closing.runEnd === undefined ? sharedValues({ ...lead, closing: written }, number) : undefined;
+  if (values === undefined || String(number(plain(written))) !== valueOf(closing)) return undefined;
+  const [from, to] = [String(values.opening), String(values.closing)];
+  return {
+    opening: {
+      ...lead.head,
+      scale: undefined,
+      ownValue: from,
+      bareValue: from,
+      runEnd: opening.end,
+      unit: closing.unit,
+      currency: closing.currency,
+      isPutTogether: true,
+      unitAt: endOf(closing),
+    },
+    closing: { ...closing, ownValue: to, bareValue: to, isPutTogether: true },
+  };
+};

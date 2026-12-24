@@ -14,6 +14,9 @@ export type Comparison = {
 
 export const identity = (atom: Atom): string => `${atom.kind}\u0000${atom.key}`;
 
+/** Two numbers whose units were not read are one fact only where nothing says that they count different things. */
+const countedIdentity = (atom: Atom): string => (atom.unitless === true ? `${identity(atom)}\u0000${atom.counted ?? ""}` : identity(atom));
+
 const groupBy = <T>(items: readonly T[], keyOf: (item: T) => string): Map<string, T[]> => {
   const groups = new Map<string, T[]>();
   items.forEach((item) => {
@@ -69,11 +72,11 @@ const pairBy = (comparison: Comparison, { own, others }: Pairing): Comparison =>
   };
   const paired = new Set<Atom>();
   const reformed = comparison.dropped.flatMap((atom): Reformed[] => {
-    // Two unitless numbers of one value share a key and were already paired; only the other side's kind can match.
     const found = otherOf(atom);
     if (found === undefined) return [];
     paired.add(atom).add(found);
-    return [{ before: atom, after: found }];
+    const isUnchanged = atom.unitless === true && found.unitless === true && atom.text === found.text;
+    return isUnchanged ? [] : [{ before: atom, after: found }];
   });
   return {
     dropped: comparison.dropped.filter((atom) => !paired.has(atom)),
@@ -91,8 +94,8 @@ const byLine = (left: Atom, right: Atom): number => left.line - right.line;
  * stated does. Pure: the same atoms always give the same comparison.
  */
 export const compareAtoms = (before: readonly Atom[], after: readonly Atom[]): Comparison => {
-  const beforeGroups = groupBy(before, identity);
-  const afterGroups = groupBy(after, identity);
+  const beforeGroups = groupBy(before, countedIdentity);
+  const afterGroups = groupBy(after, countedIdentity);
   const keys = [...new Set([...beforeGroups.keys(), ...afterGroups.keys()])];
   const groups = keys.map((key) => matchGroup(beforeGroups.get(key) ?? [], afterGroups.get(key) ?? []));
   const paired = pairUnits({

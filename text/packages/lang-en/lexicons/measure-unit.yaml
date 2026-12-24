@@ -45,6 +45,7 @@ entries:
   - pattern: "sec"
   - pattern: "hr"
   - pattern: "hrs"
+    group: hr
   - pattern: "kHz"
   - pattern: "mA"
   - pattern: "mV"
@@ -60,6 +61,7 @@ entries:
   - pattern: "bp"
   - pattern: "kb"
   - pattern: "kbp"
+    group: kb
   - pattern: "ppm"
   - pattern: "ppb"
   - pattern: "rpm"
