@@ -55,7 +55,7 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberRead
     if (coversOffset(taken, match.index + digitOffset(match[0]))) return [];
     const reading = read(match.index, match[0]);
     if (reading === undefined) return [];
-    const { value, unit, bareValue, end, isPutTogether, nextWord, currency } = reading;
+    const { value, unit, bareValue, end, isPutTogether, isUnitOverBreak, nextWord, currency, counted, isUnsureUnit, longerUnit } = reading;
     const atom = {
       kind: "number",
       text: input.source.slice(match.index, end),
@@ -64,6 +64,10 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberRead
       value,
       bareValue,
       ...(currency === undefined ? {} : { currency }),
+      ...(counted === undefined ? {} : { counted }),
+      ...(isUnsureUnit === true ? { isUnsureUnit } : {}),
+      ...(isUnitOverBreak === true ? { isUnitOverBreak } : {}),
+      ...(longerUnit === undefined ? {} : { longerUnit }),
     } as const;
     const together = isPutTogether === true ? { isPutTogether } : {};
     return [{ ...atom, ...together, ...(unit === undefined ? { unitless: true, nextWord: nextWord ?? "" } : {}) }];
@@ -73,7 +77,7 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberRead
 export const spelledNumbers = (input: TextInput, taken: SpanIndex, spelled: NumberReader["spelled"]): Atom[] =>
   spelled
     .filter((reading) => !overlapsAny(taken, reading))
-    .map(({ value, unit, bareValue, start, end, currency }) => ({
+    .map(({ value, unit, bareValue, start, end, currency, longerUnit }) => ({
       kind: "number",
       key: `${value} ${unit ?? ""}`,
       text: input.source.slice(start, end),
@@ -82,6 +86,7 @@ export const spelledNumbers = (input: TextInput, taken: SpanIndex, spelled: Numb
       bareValue,
       isPutTogether: true,
       ...(currency === undefined ? {} : { currency }),
+      ...(longerUnit === undefined ? {} : { longerUnit }),
     }));
 
 /** A paragraph break: a quotation does not run over one, and reading paragraph by paragraph keeps each read short. */

@@ -1,32 +1,20 @@
 import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
-import { currencyReader, goesOnReader, groupsOf, nextFigureOf } from "./number-currency.ts";
+import { nextWordReader } from "./counted-unit.ts";
+import { currencyReader, goesOnReader, nextFigureOf } from "./number-currency.ts";
 import { exactly, powerBetween } from "./exact-number.ts";
-import { digitOffset, GAP, LATIN_LETTER, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
+import { digitOffset, GAP, NUMBER, wordsPattern } from "./number-pattern.ts";
 import { numberRunAt, type NumberRun, type RunInput } from "./number-run.ts";
 import { closingOf, endOf, frameJoiner, joinedAfter, MARKS, openingOf, valueOf, type CurrencyOf, type Figure, type Joined } from "./range-ends.ts";
-import { spelledOpening } from "./spelled-opening.ts";
+import { beforeBreak, isApproximate, isCutOff, isOverBreak } from "./approximate-pair.ts";
+import { longerUnitReader, type LongerUnitWords } from "./longer-unit.ts";
+import { endsInOrdinal } from "./number-label.ts";
+import { figureBefore, sharedJoiner } from "./shared-pair.ts";
+import { isOfNext, unsureUnitReader } from "./unsure-unit.ts";
+import { spelledOpenings } from "./spelled-readings.ts";
 import { scaleReader, type OpensWord, type ScaleReader, type ScaleWords } from "./number-scale.ts";
 import type { ReadingText } from "./reading-text.ts";
+import { asFound, type NumberReading, type Quantity } from "./read-number.ts";
 import { coversOffset, spanIndex } from "./spans.ts";
-
-/** A quantity as the language package read it: its value and unit. */
-export type Quantity = { readonly value: number; readonly unit: string };
-
-/** The number as compare keys it. */
-export type NumberReading = {
-  readonly value: string;
-  readonly unit?: string | undefined;
-  /** The value without what stands around it: the 2 of $2 million. */
-  readonly bareValue: string;
-  /** Where the digits start in the source, and where they and their magnitude end. */
-  readonly start: number;
-  readonly end: number;
-  readonly isPutTogether?: boolean;
-  /** The word that stands where a unit would, when none was read. */
-  readonly nextWord?: string;
-  /** The currency of its unit, or the one named after it where the unit was not read. */
-  readonly currency?: string | undefined;
-};
 
 export type NumberReader = {
   /** A quantity the structure reader found, or undefined for one that is part of another number (the 万円 of **2**万円). start is an offset of the source. */
@@ -39,20 +27,27 @@ export type NumberReader = {
   readonly scaleWords: readonly Span[];
 };
 
-export type NumberWords = ScaleWords & {
-  /** Words that join two quantities (2 to 3 minutes), beside the marks. */
-  readonly joiners: Lexicon;
-  /** "between … and": and joins two quantities only behind between. */
-  readonly rangeFrames: Lexicon;
-  /** The 、 of 2、3分: two numbers in a row that say about how many. */
-  readonly approximateMarks: Lexicon;
-  /** 図 or 表: the number after it is a label. */
-  readonly numberLabels: Lexicon;
-  /** The 余 of 20余名, between a number and its unit. */
-  readonly excessMarks: Lexicon;
-  /** min, short for minutes: group is the unit. */
-  readonly unitAbbreviations: Lexicon;
-};
+export type NumberWords = ScaleWords &
+  LongerUnitWords & {
+    /** Words that join two quantities (2 to 3 minutes), beside the marks. */
+    readonly joiners: Lexicon;
+    /** "between … and": and joins two quantities only behind between. */
+    readonly rangeFrames: Lexicon;
+    /** The 、 of 2、3分: two numbers in a row that say about how many. */
+    readonly approximateMarks: Lexicon;
+    /** 図 or 表: the number after it is a label. */
+    readonly numberLabels: Lexicon;
+    /** 受付番号, with a colon behind it or not. */
+    readonly numberNames: Lexicon;
+    /** The 余 of 20余名, between a number and its unit. */
+    readonly excessMarks: Lexicon;
+    /** 第: the number behind it is one in a row, not an amount. */
+    readonly ordinalPrefixes: Lexicon;
+    /** min, short for minutes: group is the unit. */
+    readonly unitAbbreviations: Lexicon;
+    /** second, which may be an ordinal. */
+    readonly unitsOrWords: Lexicon;
+  };
 
 export type NumberInput = {
   readonly source: string;
@@ -64,6 +59,10 @@ export type NumberInput = {
   readonly isTaken: (start: number) => boolean;
   /** Where the word that starts at an offset of the source ends, as the tagger splits the text. */
   readonly wordEnds: ReadonlyMap<number, number>;
+  /** What the word at a place of the reading text counts, where a word list knows it (世帯, GB). */
+  readonly countedUnitAt: (text: string, at: number) => { readonly name: string; readonly end: number } | undefined;
+  /** HR for hr, MS for ms: capitals no word list has for the unit. */
+  readonly isRespelledUnit: (word: string) => boolean;
   readonly words: NumberWords;
 };
 
@@ -74,9 +73,11 @@ const REACH_AFTER = 24;
 /** Digits a structure reader may not read as they are written: ２．５, １，０００, .5. */
 const ODD_FIGURE = /(?:^\.)|[．，]/u;
 const FULL_WIDTH = /[０-９]/u;
-/** min in "3 min", GB in 「3GBの」. */
-const NEXT_LETTERS = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
+
 const DIGIT = /[0-9０-９]/u;
+const MYRIAD = 10_000;
+/** The digits of an ordinal, and nothing else, before its 千. */
+const LAST_DIGITS = new RegExp(`${GAP}[0-9０-９]+${GAP}$`, "u");
 /** A unit no paragraph number has after it: minutes, $. 「２ 次に」 is a full-width number and a word. */
 const PLAIN_UNIT = /^(?:[A-Za-z]|\p{Sc})/u;
 /** Whether the source has the same characters in the same places from one place of the reading text to another. */
@@ -187,28 +188,6 @@ const figureOf = (input: NumberInput, scales: ScaleReader, start: number, writte
   return { ...digits, scale, unit: asked?.unit, isUnitBefore, bareValue: exactly(written), isPutTogether: scale?.isLetter === true, ...shown };
 };
 
-/** A label (図2) or a letter (A2) before a number, or the number before it in a list (2、3、4分): it opens no range of about how many. */
-const isLabelled = (input: NumberInput, start: number): boolean => {
-  const { approximateMarks, numberLabels } = input.words;
-  const before = input.reading.text.slice(Math.max(0, start - REACH_BEFORE), start).trimEnd();
-  const isNumber = (character: string): boolean => DIGIT.test(character) || input.structure?.number?.(character) !== undefined;
-  const isListed = approximateMarks.some((entry) => entry.pattern === before.slice(-1)) && isNumber(before.slice(-2, -1));
-  return isListed || LATIN_LETTER.test(before.slice(-1)) || numberLabels.some((entry) => entry.position === "before" && before.endsWith(entry.pattern));
-};
-
-/** 2、3分 is two or three minutes; 2、5分 is a list, and the 2 of 1万2、3千円 the end of a longer number. */
-const isApproximate = (input: NumberInput, opening: Figure, closing: Figure): boolean => {
-  const [first, second] = [exactly(opening.digits), exactly(closing.digits)];
-  return (
-    [first, second].every((digits) => digits.length === 1) &&
-    Number(second) === Number(first) + 1 &&
-    [opening.unit, opening.scale].every((part) => part === undefined) &&
-    (closing.unit ?? closing.currency) !== undefined &&
-    input.structure?.number?.(input.reading.text.charAt(opening.start - 1)) === undefined &&
-    !isLabelled(input, opening.start)
-  );
-};
-
 type Readers = {
   readonly input: NumberInput;
   readonly scales: ScaleReader;
@@ -269,54 +248,53 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
     if (joined === undefined || found === undefined) return undefined;
     // 2，3分: a structure reader may take the mark for part of the digits, and then reads no unit.
     const end = found.unit === undefined ? { ...found, unit: askedAgain(input, found, endOf(found))?.unit } : found;
-    return isApproximate(input, opening, end) ? { opening, joined, end } : undefined;
+    if (!isApproximate(input, opening, end)) return undefined;
+    // 5、6<br>人: behind a tag the unit may be of the 6 alone.
+    if (isOverBreak(input, end)) return undefined;
+    return { opening, joined, end };
   };
+  // In 2 to 3<br>million the opening is left as it is written: what stands behind a tag is said of the number before it only.
+  const openedBy = (opening: Figure, closing: Figure): Figure => {
+    if (!isOverBreak(input, closing)) return openingOf(opening, closing, currencyOf);
+    const opened = openingOf(opening, beforeBreak(input, closing), currencyOf);
+    return opened.unitAt === undefined ? opened : { ...opened, unitAt: text.length };
+  };
+  const joinShared = sharedJoiner(input, approximate);
+  const byEnd = new Map([...figures.values()].map((figure) => [endOf(figure), figure]));
   [...figures.keys()].forEach((start) => {
     const single = figures.get(start);
+    if (single !== undefined && joinShared(figures, single, figureBefore(text, byEnd, start))) return;
     const pair = single === undefined ? undefined : (rangeFrom(single) ?? letteredFrom(single) ?? approximateFrom(single));
     if (pair === undefined) return;
     const closing = closingOf({ text, scales, continuations }, pair.opening, pair.end, pair.joined.isTight);
-    figures.set(pair.joined.start, closing).set(start, openingOf(pair.opening, closing, currencyOf));
+    figures.set(pair.joined.start, closing).set(start, openedBy(pair.opening, closing));
   });
   return figures;
 };
 
-/** The numbers in words that open a line with a mark behind them (一、 二、): the items of a list. */
-const itemNumbers = (text: string, marks: string, number: (text: string) => number | undefined): ReadonlySet<number> =>
-  marks === ""
-    ? new Set()
-    : new Set([...text.matchAll(new RegExp(`(?:^|\\n)(\\p{Lo}{1,3})(?:${marks})`, "gu"))].flatMap((match) => number(match[1] ?? "") ?? []));
+/** 第2千葉ビル: a number in a row takes no hundreds or thousands, whatever the tagger makes of the letters. */
+const ordinalReader = (input: NumberInput): ((start: number, end: number) => boolean) => {
+  const { text } = input.reading;
+  return (start, end) => {
+    const before = text.slice(Math.max(0, start - REACH_AFTER), start);
+    const digits = LAST_DIGITS.exec(before);
+    const isOrdinal = digits !== null && endsInOrdinal(before.slice(0, digits.index), input.words.ordinalPrefixes);
+    return isOrdinal && (input.structure?.number?.(text.slice(start, end)) ?? 0) < MYRIAD;
+  };
+};
 
-/** The openings in words of ranges whose end the structure reader took: the 二 of 二〜三分. */
-const spelledOpenings = (input: NumberInput): NumberReading[] => {
-  const { text, at, sourceOf } = input.reading;
-  const number = input.structure?.number;
-  if (number === undefined) return [];
-  const { joiners, approximateMarks: marks, currencies } = input.words;
-  const rangeMarks = wordsPattern([...MARKS, ...joiners.map((entry) => entry.pattern)]);
-  const approximateMarks = wordsPattern(marks.map((entry) => entry.pattern));
-  const items = itemNumbers(text, approximateMarks, number);
-  const groups = groupsOf(currencies);
-  const isItem = (start: number, itemValue: number): boolean =>
-    (start === 0 || text.charAt(start - 1) === "\n") && (itemValue === 1 || items.has(itemValue - 1));
-  const startsWord = (start: number): boolean => input.wordEnds.has(sourceOf(start)) && !input.isTaken(sourceOf(start));
-  return [...input.quantities].flatMap(([start, { value, unit }]): NumberReading[] => {
-    const found = spelledOpening({
-      text,
-      closing: { start: at(start), value },
-      number,
-      rangeMarks,
-      approximateMarks,
-      startsWord,
-      isLabelled: (at) => isLabelled(input, at),
-      isItem,
-    });
-    if (found === undefined) return [];
-    const own = String(found.value);
-    return [
-      { value: own, unit, bareValue: own, start: sourceOf(found.start), end: sourceOf(found.end - 1) + 1, isPutTogether: true, currency: groups.get(unit) },
-    ];
-  });
+/**
+ * The unit a word list knows behind a figure: also the ミリ秒 of which the structure reader took ミリ. end: where it ends, if
+ * the reader took none and it is written right behind the figure.
+ */
+const unitBehind = (input: NumberInput, figure: Figure): { readonly name: string; readonly end: number | undefined } | undefined => {
+  const end = endOf(figure);
+  const at = figure.unitAt ?? end;
+  const found = input.countedUnitAt(input.reading.text, at);
+  if (found === undefined || isOfNext(input.reading.text, at)) return undefined;
+  const { sourceOf } = input.reading;
+  const isBehind = figure.unit === undefined && figure.unitAt === undefined && sourceOf(end) === sourceOf(end - 1) + 1;
+  return { name: found.name, end: isBehind && isIntact(input, end, found.end) ? found.end : undefined };
 };
 
 /** Reads what each number counts, and how many: its unit, its magnitude, and what the other end of a range says of both. */
@@ -324,28 +302,41 @@ export const numberReader = (input: NumberInput): NumberReader => {
   const { text, at, sourceOf } = input.reading;
   // 2百名: the structure reader took 百名 for a quantity, so 百 is a number although 百名 is one word.
   const isCounted = (start: number): boolean => DIGIT.test(text.charAt(start - 1)) && input.quantities.has(sourceOf(start));
-  const opensWord = (start: number, end: number): boolean => !isCounted(start) && (input.wordEnds.get(sourceOf(start)) ?? 0) > sourceOf(end - 1) + 1;
-  const figures = figuresOf({ input, scales: scaleReader(input.words, input.structure, opensWord), opensWord, withCurrency: currencyReader(input) });
+  const isOrdinal = ordinalReader(input);
+  const opensWord = (start: number, end: number): boolean =>
+    isOrdinal(start, end) || (!isCounted(start) && (input.wordEnds.get(sourceOf(start)) ?? 0) > sourceOf(end - 1) + 1);
+  const figures = figuresOf({
+    input,
+    scales: scaleReader(input.words, input.structure, opensWord),
+    opensWord,
+    withCurrency: currencyReader(input),
+  });
   const scaleWords = [...figures.values()].flatMap((figure) =>
     endOf(figure) === figure.end ? [] : [{ start: sourceOf(figure.end), end: sourceOf(endOf(figure) - 1) + 1 }],
   );
   const scales = spanIndex(scaleWords);
   const endInSource = (offset: number): number => sourceOf(offset - 1) + 1;
-  const abbreviated = groupsOf(input.words.unitAbbreviations);
-  const unitWordAt = (offset: number): string => {
-    const word = matchAt(NEXT_LETTERS, text, offset)?.[1] ?? "";
-    return abbreviated.get(word) ?? word;
+  const nextWordAt = nextWordReader(text, input.words.unitAbbreviations);
+  const isUnsureUnit = unsureUnitReader(input);
+  const longerUnitAt = longerUnitReader(input);
+  const readingOf = (figure: Figure): NumberReading => {
+    const counted = unitBehind(input, figure);
+    const unitStart = figure.unitAt ?? endOf(figure);
+    return {
+      value: valueOf(figure),
+      unit: figure.unit,
+      longerUnit: longerUnitAt([unitStart], figure.unit),
+      bareValue: figure.bareValue,
+      start: sourceOf(figure.start),
+      end: endInSource(counted?.end ?? figure.shownEnd ?? endOf(figure)),
+      ...(counted === undefined ? {} : { counted: counted.name }),
+      ...(isUnsureUnit(unitStart) ? { isUnsureUnit: true } : {}),
+      ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
+      ...(isCutOff(input, figure, counted !== undefined) ? { isUnitOverBreak: true } : {}),
+      ...(figure.unit === undefined ? { nextWord: nextWordAt(unitStart) } : {}),
+      currency: figure.currency,
+    };
   };
-  const readingOf = (figure: Figure): NumberReading => ({
-    value: valueOf(figure),
-    unit: figure.unit,
-    bareValue: figure.bareValue,
-    start: sourceOf(figure.start),
-    end: endInSource(figure.shownEnd ?? endOf(figure)),
-    ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
-    ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
-    currency: figure.currency,
-  });
   return {
     scaleWords,
     spelled: spelledOpenings(input),
@@ -354,7 +345,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
       const figure = figures.get(start) ?? (text.charAt(start - 1) === "." ? figures.get(start - 1) : undefined);
       if (figure !== undefined) return readingOf(figure);
       if (coversOffset(scales, span.start)) return undefined;
-      return { value: String(found.value), unit: found.unit, bareValue: String(found.value), start: span.start, end: span.end };
+      return { ...asFound(span, found), longerUnit: longerUnitAt([at(span.end) - found.unit.length, at(span.end)], found.unit) };
     },
     bare: (start, written) => {
       const figure = figures.get(at(start));

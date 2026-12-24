@@ -1,4 +1,5 @@
 import { ATOM_KINDS, type Atom, type AtomKind } from "./atom.ts";
+import { isSure } from "./unit-exchange.ts";
 import type { Reformed } from "./match.ts";
 import type { Change, Outcome, Side } from "./outcome.ts";
 import type { CompareText } from "./text.ts";
@@ -95,7 +96,14 @@ export const renderCompact = (outcome: Outcome, text: CompareText): string => {
   ].join("\n");
 };
 
-export const atomJson = (atom: Atom): Readonly<Record<string, string | number>> => ({ kind: atom.kind, key: atom.key, text: atom.text, line: atom.line });
+/** unit: what the number counts, where a word list knows the unit and the key does not hold it. */
+export const atomJson = (atom: Atom): Readonly<Record<string, string | number>> => ({
+  kind: atom.kind,
+  key: atom.key,
+  text: atom.text,
+  line: atom.line,
+  ...(atom.unitless === true && isSure(atom) ? { unit: atom.counted } : {}),
+});
 
 const pairJson = (pair: Reformed): Readonly<Record<string, unknown>> => ({
   kind: pair.before.kind,

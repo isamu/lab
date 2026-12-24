@@ -1,0 +1,5 @@
+# Unit words that also name a limit (order size: 5 min). chaff compare does not take one for a unit.
+id: unit-or-limit
+language: en
+entries:
+  - pattern: min

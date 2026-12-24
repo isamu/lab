@@ -1,4 +1,5 @@
 import type { Atom } from "./atom.ts";
+import { byHeading, SAID_PAIRINGS, type Pairing } from "./unit-break.ts";
 
 // Which number with a unit may be a number whose unit was not read, in another form.
 
@@ -13,9 +14,6 @@ const wordKey = (atom: Atom, unitless: boolean, together: boolean): string => {
   const word = isUnitless(atom) ? (atom.nextWord ?? "") : atom.key.slice((atom.value ?? "").length + 1);
   return keyOf([atom.value, word.normalize("NFKC").toLowerCase(), unitless, together]);
 };
-
-/** The key an atom waits under, and the keys under which its other form may wait. */
-export type Pairing = { readonly own: (atom: Atom) => string | undefined; readonly others: (atom: Atom) => readonly string[] };
 
 /** 2 billion dollars and 2 billion US dollars: one currency, read as a unit on one side only. */
 const byCurrency: Pairing = {
@@ -47,4 +45,22 @@ const byUnitWord: Pairing = {
   },
 };
 
-export const PAIRINGS: readonly Pairing[] = [byCurrency, byWriting, byUnitWord];
+const pairedBy = (keyFor: (atom: Atom) => string | undefined): Pairing => ({
+  own: keyFor,
+  others: (atom) => {
+    const key = keyFor(atom);
+    return key === undefined ? [] : [key];
+  },
+});
+
+/** $5 and 5 dollars, 5% and 5 percent, 5 分 and 5 min: one unit of measure in two words. 5 day students are no 5 days. */
+export const measureKey = (atom: Atom): string | undefined =>
+  atom.isMeasured === true && atom.isUnsureUnit !== true ? keyOf([atom.value, atom.counted]) : undefined;
+
+/** Both sides say the unit, in two words: 3GB is the 3ギガバイト, not the bare 3 beside it. */
+export const SAID: readonly Pairing[] = [pairedBy(measureKey), ...SAID_PAIRINGS];
+
+/** Written the same, with the same unit, which is as sure on both sides. */
+export const asWritten = (written: (atom: Atom) => string): Pairing => pairedBy((atom) => keyOf([written(atom), atom.counted, atom.isUnsureUnit]));
+
+export const PAIRINGS: readonly Pairing[] = [...SAID, byCurrency, byWriting, byUnitWord, byHeading];

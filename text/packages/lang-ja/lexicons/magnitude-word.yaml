@@ -1,0 +1,8 @@
+# 桁の字で始まり、それだけで一つの語にもなる語（万人受け、万年床）。改行の前の数とはつながない（2<br>万人）。chaff compare が読む。
+id: magnitude-word
+language: ja
+entries:
+  - pattern: 万人
+  - pattern: 万年
+  - pattern: 万分
+  - pattern: 万代

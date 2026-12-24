@@ -99,9 +99,9 @@ describe("chaff grade with expect, in Japanese", () => {
     assert.match(run.out, /✗ q1: .*expect\.missing 12,000円, expect\.present 15,000円/u);
   });
 
-  it("counts a figure with another unit as another fact, as compare does", async () => {
-    const run = await graded(jsonl({ id: "q1", output: "代金は¥12,000です。", expect: { facts: ["12,000円"] } }), JA);
-    assert.deepEqual(run.results[0]?.expect?.missing, ["12,000円"]);
+  it("counts a figure in another currency as another fact, and ¥ and 円 as one, as compare does", async () => {
+    const run = await graded(jsonl({ id: "q1", output: "代金は¥12,000です。", expect: { facts: ["12,000円", "12,000ドル"] } }), JA);
+    assert.deepEqual(run.results[0]?.expect?.missing, ["12,000ドル"]);
   });
 
   it("counts a fact stated only inside a quotation: compare reads the figure in a quotation too", async () => {

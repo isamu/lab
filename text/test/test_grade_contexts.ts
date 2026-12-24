@@ -60,6 +60,38 @@ describe("support from contexts", () => {
     assert.ok(placed.includes("12@0") && placed.includes("4@1"), placed.join());
   });
 
+  it("tells two figures apart whose unit stands behind markup", async () => {
+    const result = await grade("Use **5** mg and **5** kg.", { contexts: ["Use 5 mg."] });
+    assert.equal(contextsOf(result).supported.length, 1);
+    assert.deepEqual(unsupportedOf(result), ["number 5"]);
+  });
+
+  it("tells a count of second graders from a time in seconds", async () => {
+    const result = await grade("Give **5** second graders **5** sec to answer.", { contexts: ["Give 5 students the test."] });
+    assert.equal(contextsOf(result).supported.length, 1);
+    assert.deepEqual(unsupportedOf(result), ["number 5"]);
+  });
+
+  it("does not credit a figure whose unit is told only beside a line break tag", async () => {
+    const nights = await grade("宿泊実績は2万人泊。", { contexts: ["宿泊実績は2万<br>人。"] });
+    assert.deepEqual(unsupportedOf(nights), ["number 2万人"]);
+    const timeout = await grade("|Setup|Timeout|\n|---|---|\n|5 hours|5 min|", { contexts: ["|Setup|Timeout|\n|---|---|\n|5<br>hr|5 days|"] });
+    assert.equal(contextsOf(timeout).supported.length, 1);
+    assert.deepEqual(unsupportedOf(timeout), ["number 5"]);
+  });
+
+  it("credits the figure compare keeps of two that look alike, one of them parted from its unit by a tag", async () => {
+    const trial = await grade("|Setup|Trial|\n|---|---|\n|5<br>days|5 days|", { contexts: ["We offer a 5 day trial."] });
+    const warranty = await grade("|設置|保証|\n|---|---|\n|5<br>年|**5**年|", { contexts: ["保証は5年間。"] });
+    assert.deepEqual(
+      [trial, warranty].map((result) => [contextsOf(result).supported.length, contextsOf(result).unsupported.length]),
+      [
+        [1, 1],
+        [1, 1],
+      ],
+    );
+  });
+
   it("reports a figure no passage states, and a quotation not in any passage word for word", async () => {
     const result = await grade('The Team plan costs $15 per user per month. The page says "support answers within one hour". It moved on March 3, 2026.', {
       contexts: [PLANS, SUPPORT],

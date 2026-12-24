@@ -4,6 +4,7 @@ import { maskSpans } from "../packages/chaff/src/mask.ts";
 import { QUOTATION_MARKS, quotedSpans } from "../packages/chaff/src/quoted-span.ts";
 import { bareUrls } from "../packages/chaff/src/bare-url.ts";
 import { readMarkdown } from "../packages/chaff/src/markdown-read.ts";
+import { amountBreaks } from "../packages/chaff/src/compare/amount-breaks.ts";
 import { compareAtoms } from "../packages/chaff/src/compare/match.ts";
 import { clockTimes } from "../packages/chaff/src/compare/clock-time.ts";
 import { seenTextOf } from "../packages/chaff/src/compare/fact-key.ts";
@@ -154,6 +155,8 @@ describe("compare on long documents", () => {
       quantities: new Map(ends.map((span) => [span.start, { value: 3, unit: "分" }])),
       isTaken: () => false,
       wordEnds: new Map(),
+      countedUnitAt: () => undefined,
+      isRespelledUnit: () => false,
       words: {
         joiners: [],
         magnitudes: [{ pattern: "万", weight: 10_000 }],
@@ -164,10 +167,14 @@ describe("compare on long documents", () => {
         currencyWords: [],
         currencyLeads: [],
         unitAbbreviations: [],
+        unitsOrWords: [],
         rangeFrames: [],
         approximateMarks: [],
         numberLabels: [],
+        numberNames: [],
         excessMarks: [],
+        compoundCounters: [],
+        ordinalPrefixes: [],
       },
     });
     const starts = bareNumbers({ text, source: text, lineOf: () => 1 }, ends, reader.bare);
@@ -187,6 +194,8 @@ describe("compare on long documents", () => {
       quantities: new Map(),
       isTaken: () => false,
       wordEnds: new Map(),
+      countedUnitAt: () => undefined,
+      isRespelledUnit: () => false,
       words: {
         joiners: [],
         magnitudes: [{ pattern: "万", weight: 10_000 }],
@@ -197,10 +206,14 @@ describe("compare on long documents", () => {
         currencyWords: [],
         currencyLeads: [],
         unitAbbreviations: [],
+        unitsOrWords: [],
         rangeFrames: [],
         approximateMarks: [],
         numberLabels: [],
+        numberNames: [],
         excessMarks: [],
+        compoundCounters: [],
+        ordinalPrefixes: [],
       },
     });
     const digits = bareNumbers({ text, source: text, lineOf: () => 1 }, [], reader.bare);
@@ -231,5 +244,25 @@ describe("compare on long documents", () => {
   it(`checks ${String(LONG)} names against the other document once per name`, { timeout: LONG_TIMEOUT_MS }, () => {
     const names = Array.from({ length: LONG }, (_, index) => atom("name", "Acme", "Acme", index));
     assert.equal(unwrittenNames(names, names, "Acme ".repeat(LONG)).length, 0);
+  });
+
+  it(`finds ${String(LONG)} breaks inside amounts on one line`, { timeout: LONG_TIMEOUT_MS }, () => {
+    const [unit, tag] = ["2<br>million ", "<br>"];
+    const children = Array.from({ length: LONG }, (_, index) => {
+      const start = index * unit.length + 1;
+      return { type: "html", position: { start: { offset: start }, end: { offset: start + tag.length } } };
+    });
+    const found = amountBreaks({
+      root: { type: "root", children },
+      source: unit.repeat(LONG),
+      structure: undefined,
+      approximateMarks: [],
+      magnitudes: [{ pattern: "million", weight: 1_000_000 }],
+      currencyWords: [],
+      magnitudeWords: [],
+      unitSuffixes: [],
+      unitLength: () => 0,
+    });
+    assert.equal(found.length, LONG);
   });
 });
