@@ -5,7 +5,7 @@ import { exactly, powerBetween } from "./exact-number.ts";
 import { digitOffset, GAP, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
 import { numberRunAt, type NumberRun, type RunInput } from "./number-run.ts";
 import { closingOf, endOf, frameJoiner, joinedAfter, MARKS, openingOf, valueOf, type CurrencyOf, type Figure, type Joined } from "./range-ends.ts";
-import { isLabelled } from "./number-label.ts";
+import { endsInOrdinal, isLabelled } from "./number-label.ts";
 import { isCounted, sharedJoiner } from "./shared-pair.ts";
 import { spelledOpenings } from "./spelled-readings.ts";
 import { scaleReader, type OpensWord, type ScaleReader, type ScaleWords } from "./number-scale.ts";
@@ -93,8 +93,10 @@ const FULL_WIDTH = /[０-９]/u;
 const NEXT_LETTERS = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
 const DIGIT = /[0-9０-９]/u;
 const MYRIAD = 10_000;
-const ordinalBefore = (prefixes: Lexicon): RegExp | undefined =>
-  prefixes.length === 0 ? undefined : new RegExp(`(?:${wordsPattern(prefixes.map((entry) => entry.pattern))})(?=${GAP}[0-9０-９]+${GAP}$)`, "u");
+/** The digits of an ordinal, and nothing else, before its 千. */
+const LAST_DIGITS = new RegExp(`${GAP}[0-9０-９]+${GAP}$`, "u");
+/** min 2 and 人数 = 5: a word right before a number may be its label (max 5 min 2). */
+const OF_NEXT = /^\s?\p{L}+[\s=＝:：]+\p{Sc}?[0-9０-９]/u;
 /** A unit no paragraph number has after it: minutes, $. 「２ 次に」 is a full-width number and a word. */
 const PLAIN_UNIT = /^(?:[A-Za-z]|\p{Sc})/u;
 /** Whether the source has the same characters in the same places from one place of the reading text to another. */
@@ -293,19 +295,14 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
   return figures;
 };
 
-/**
- * 第2千葉ビル: a number in a row takes no hundreds or thousands, whatever the tagger makes of the letters. The 第 of 次第 is
- * no word of its own.
- */
+/** 第2千葉ビル: a number in a row takes no hundreds or thousands, whatever the tagger makes of the letters. */
 const ordinalReader = (input: NumberInput): ((start: number, end: number) => boolean) => {
-  const { text, sourceOf } = input.reading;
-  const ordinal = ordinalBefore(input.words.ordinalPrefixes);
+  const { text } = input.reading;
   return (start, end) => {
-    const from = Math.max(0, start - REACH_AFTER);
-    const prefix = ordinal?.exec(text.slice(from, start)) ?? undefined;
-    const prefixAt = prefix === undefined ? undefined : sourceOf(from + prefix.index);
-    const isWord = prefixAt !== undefined && (input.wordEnds.has(prefixAt) || !input.isTagged(prefixAt));
-    return isWord && (input.structure?.number?.(text.slice(start, end)) ?? 0) < MYRIAD;
+    const before = text.slice(Math.max(0, start - REACH_AFTER), start);
+    const digits = LAST_DIGITS.exec(before);
+    const isOrdinal = digits !== null && endsInOrdinal(before.slice(0, digits.index), input.words.ordinalPrefixes);
+    return isOrdinal && (input.structure?.number?.(text.slice(start, end)) ?? 0) < MYRIAD;
   };
 };
 
@@ -315,8 +312,9 @@ const ordinalReader = (input: NumberInput): ((start: number, end: number) => boo
  */
 const unitBehind = (input: NumberInput, figure: Figure): { readonly name: string; readonly end: number | undefined } | undefined => {
   const end = endOf(figure);
-  const found = input.countedUnitAt(input.reading.text, figure.unitAt ?? end);
-  if (found === undefined) return undefined;
+  const at = figure.unitAt ?? end;
+  const found = input.countedUnitAt(input.reading.text, at);
+  if (found === undefined || OF_NEXT.test(input.reading.text.slice(at, at + REACH_AFTER))) return undefined;
   const { sourceOf } = input.reading;
   const isBehind = figure.unit === undefined && figure.unitAt === undefined && sourceOf(end) === sourceOf(end - 1) + 1;
   return { name: found.name, end: isBehind && isIntact(input, end, found.end) ? found.end : undefined };

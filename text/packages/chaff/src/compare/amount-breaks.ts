@@ -11,7 +11,12 @@ const DIGIT = /[0-9０-９]/u;
 const REACH = 24;
 const MYRIAD = 10_000;
 /** What stands before the next number is no unit of the one before: the minutes of minutes: 30, the USD of USD 30, 人数 5. */
-const OF_NEXT = /^(?:\p{L}[^\n:：<|0-9０-９]*[:：]|(?:\p{L}+|\p{Sc})[ \t\u3000*_[-]*\p{Sc}?[0-9０-９])/u;
+const LABEL = /^\p{L}[^\n:：<|0-9０-９]*[:：]/u;
+const BEFORE_NUMBER = /^(?:\p{L}+|\p{Sc})[ \t\u3000*_[=＝–—-]*\p{Sc}?[0-9０-９]/u;
+const isOfNext = (text: string): boolean => LABEL.test(text) || BEFORE_NUMBER.test(text.replace(BREAKS, " "));
+/** 万博 and Million Dollar Baby: a name behind the tag. 万世帯 and million tickets go on the number. */
+const CAPITALS = /^\p{Lu}\p{L}*\s+\p{Lu}/u;
+const WORD_WITHOUT_GAP = /^[\p{Script=Han}\p{Script=Katakana}]/u;
 const PADDING = /[ \t\u3000]/u;
 
 /** A tag with the white space around it on its line. */
@@ -47,17 +52,24 @@ export type BreakInput = {
  */
 export const amountBreaks = ({ root, source, structure, magnitudes, currencyWords, isUnit }: BreakInput): readonly AmountBreak[] => {
   if (root === undefined) return [];
-  const startsWith = (words: Lexicon, flags: string): ((text: string) => boolean) => {
+  const lengthOf = (words: Lexicon, flags: string): ((text: string) => number) => {
     const pattern = words.length === 0 ? undefined : new RegExp(`(?:${wordsPattern(words.map((entry) => entry.pattern))})`, flags);
-    return (text) => pattern !== undefined && matchAt(pattern, text, 0) !== null;
+    return (text) => (pattern === undefined ? 0 : (matchAt(pattern, text, 0)?.[0].length ?? 0));
   };
-  const [startsMagnitude, startsCurrency] = [startsWith(magnitudes, "iuy"), startsWith(currencyWords, "uy")];
+  const [magnitudeLength, currencyLength] = [lengthOf(magnitudes, "iuy"), lengthOf(currencyWords, "uy")];
+  const startsCurrency = (text: string): boolean => currencyLength(text) > 0;
   const scaled = magnitudes.length === 0 ? undefined : new RegExp(`[0-9０-９]${GAP}(?:${wordsPattern(magnitudes.map((entry) => entry.pattern))})$`, "iu");
   const isMagnitude = (character: string): boolean => LETTER.test(character) && structure?.number?.(character) !== undefined;
   // One is a number for any unit, and "1" before it would make another number of digits.
   const startsUnit = (text: string): boolean =>
     !DIGIT.test(text.slice(0, 1)) && (isUnit(text) || structure?.quantities(`1 ${text}`)[0]?.start === 0 || structure?.quantities(`1${text}`)[0]?.start === 0);
-  const continues = (text: string): boolean => startsMagnitude(text) || (!OF_NEXT.test(text) && (startsCurrency(text) || startsUnit(text)));
+  const startsMagnitude = (text: string): boolean => {
+    const length = magnitudeLength(text);
+    if (length === 0 || CAPITALS.test(text)) return false;
+    const rest = text.slice(length);
+    return !WORD_WITHOUT_GAP.test(rest) || isMagnitude(rest.slice(0, 1)) || startsCurrency(rest) || startsUnit(rest);
+  };
+  const continues = (text: string): boolean => startsMagnitude(text) || (!isOfNext(text) && (startsCurrency(text) || startsUnit(text)));
   // 千円 is an amount by itself; 万円 is not.
   const startsNumber = (text: string): boolean => {
     const first = text.slice(0, 1);

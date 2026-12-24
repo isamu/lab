@@ -1,5 +1,9 @@
 # 番号の前に立って順番を言う字（第2）。その番号の後ろの「千」「百」は桁ではなく次の語の頭（第2千葉ビル、第3千年紀）。chaff compare が読む。
+# group: word は、その字で終わる別の語（準備が整い次第2、3人で）。後ろの数は順番ではない。
 id: ordinal-prefix
 language: ja
 entries:
-  - pattern: 第
+  - { pattern: 第 }
+  - { pattern: 次第, group: word }
+  - { pattern: 落第, group: word }
+  - { pattern: 及第, group: word }

@@ -1,5 +1,6 @@
 import type { Atom } from "./atom.ts";
 import { identity } from "./match.ts";
+import { measureKey } from "./unit-pairs.ts";
 
 /**
  * What makes two facts the same when only whether a fact is stated counts. A Markdown heading's key is only its level,
@@ -21,7 +22,9 @@ export const unstatedChanges = (changes: readonly Atom[], other: readonly Atom[]
     const key = statedIdentity(atom);
     stated.set(key, (stated.get(key) ?? new Set()).add(atom.counted));
   });
+  const measures = new Set(other.map(measureKey));
   const isStated = (atom: Atom): boolean => {
+    if (atom.isMeasured === true && measures.has(measureKey(atom))) return true;
     const units = stated.get(statedIdentity(atom));
     return units !== undefined && (atom.unitless !== true || atom.counted === undefined || units.has(atom.counted) || units.has(undefined));
   };

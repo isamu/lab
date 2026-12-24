@@ -321,6 +321,9 @@ describe("numbers that only look like one amount or a range", () => {
     [ja, "参加者は十二、三人です。", ["13 人", "12 人"]],
     [ja, "受付番号：十二、三人で参加。", ["3 人"]],
     [ja, "> 会場：新宿第2千葉ビル", ["2 "]],
+    [ja, "準備が整い次第二、三人で出発します。", ["3 人", "2 人"]],
+    [ja, "2、3万世帯停電。", ["20000 ", "30000 "]],
+    [ja, "2万 5000世帯停電。", ["25000 "]],
     [ja, "休館日は毎月十二、三日です。", ["3 日"]],
     [ja, "会場は十二、三階です。", ["3 階"]],
     [ja, "費用は2万<br>5千円です。", ["20000 ", "5000 円"]],
@@ -532,6 +535,8 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "時間は5ミリ秒です。", "時間は5mgです。"],
     [ja, "例：二、三人で作業する。", "例：三人で作業する。"],
     [ja, "所要時間／二、三分", "所要時間／三分"],
+    [ja, "準備が整い次第 二、三人で出発します。", "準備が整い次第 三人で出発します。"],
+    [ja, "対象は5世帯以上です。", "対象は5人以上です。"],
     [ja, "参加費／2、3万円", "参加費／2円と3万円"],
     [en, "We paid 5<br>dollars.", "We paid €5."],
     [ja, "定員は5室です。", "定員は5席です。"],
@@ -588,6 +593,21 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "|time|\n|---|\n|5 MIN|", "|time|\n|---|\n|5 minutes|"],
     [en, "|time|\n|---|\n|5 Hrs|", "|time|\n|---|\n|5 hr|"],
     [ja, "所要時間／二、三分", "所要時間：二、三分"],
+    [ja, "準備が整い次第2、3万円を振り込む。", "準備が整い次第、2、3万円を振り込む。"],
+    [ja, "> 準備が整い次第2千世帯に配布する。", "> 準備が整い次第2000世帯に配布する。"],
+    [ja, "2万 5000世帯が停電。", "2万 5000世帯停電。"],
+    [ja, "対象は5世帯以上です。", "対象は5世\n帯以上です。"],
+    [ja, "2、3万世帯が停電。", "2、3万世帯停電。"],
+    [ja, "|番号・会場|\n|---|\n|2<br>万博記念公園|", "|番号・会場|\n|---|\n|2：万博記念公園|"],
+    [ja, "対象は2<br>万世帯です。", "対象は2万世帯です。"],
+    [ja, "費用は2<br>万ドルです。", "費用は20,000ドルです。"],
+    [en, "|Rank and film|\n|---|\n|2<br>Million Dollar Baby|", "|Rank and film|\n|---|\n|2. Million Dollar Baby|"],
+    [en, "We sold 2<br>Million tickets.", "We sold 2,000,000 tickets."],
+    [en, "Weight (kg): max 5 min 2", "Weight: max 5 kg, min 2 kg"],
+    [en, "hours = 2<br>minutes = 30", "2 hours and 30 minutes"],
+    [en, "hours – 2<br>minutes – 30", "2 hours and 30 minutes"],
+    [en, "|Duration|\n|---|\n|Hours<br>2<br>Minutes<br>30|", "|Duration|\n|---|\n|2 hours and 30 minutes|"],
+    [en, "It takes 5 min 30 sec.", "It takes 5 minutes 30 seconds."],
     [ja, "参加費／2、3万円", "参加費：2万円〜3万円"],
     [ja, "世帯数 2<br>人数 5", "2世帯、5人"],
     [ja, "世帯数 2 人数 5", "2世帯、5人"],
@@ -648,5 +668,7 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     assert.equal(isStated("容量は25000MBです。", "容量は25000GBです。"), false);
     assert.equal(isStated("容量は25000MBです。上限も25000MBです。", "容量は25000MBです。"), true);
     assert.equal(isStated("容量は25000MBです。上限も25000MBです。", "容量は25000です。"), true);
+    assert.equal(isStated("料金は¥500です。返金も¥500です。", "料金は500円です。"), true);
+    assert.equal(isStated("料金は¥500です。返金も¥500です。", "料金は500ドルです。"), false);
   });
 });

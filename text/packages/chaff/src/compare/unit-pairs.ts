@@ -55,7 +55,7 @@ const byCurrency: Pairing = {
 };
 
 /** $5 and 5 dollars, 5% and 5 percent, 5 分 and 5 min: one unit of measure in two words. */
-const measureKey = (atom: Atom): string | undefined => (atom.isMeasured === true ? keyOf([atom.value, atom.counted]) : undefined);
+export const measureKey = (atom: Atom): string | undefined => (atom.isMeasured === true ? keyOf([atom.value, atom.counted]) : undefined);
 const byMeasure: Pairing = {
   own: measureKey,
   others: (atom) => {

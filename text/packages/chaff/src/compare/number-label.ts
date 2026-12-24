@@ -8,6 +8,12 @@ const NUMBER_PART = /[\p{L}\p{N}][-‐‑–−－]$/u;
 /** 4/12 and 十〜十二: the end of a date or a range. The slash of 所要時間／二、三分 is a colon. */
 const END_MARK = /[/／〜～~]$/u;
 
+/** Whether 第 stands before a place. 次第 and 落第 end in it and count nothing. */
+export const endsInOrdinal = (before: string, prefixes: NumberInput["words"]["ordinalPrefixes"]): boolean => {
+  const longest = prefixes.filter((entry) => before.endsWith(entry.pattern)).toSorted((left, right) => right.pattern.length - left.pattern.length)[0];
+  return longest !== undefined && longest.group === undefined;
+};
+
 /** A label (図2) or a letter (A2) before a number, the hyphen of a longer number, or the number before it in a list (2、3、4分): it opens no range of about how many. */
 export const isLabelled = (input: NumberInput, start: number): boolean => {
   const { approximateMarks, numberLabels, numberNames, ordinalPrefixes } = input.words;
@@ -22,7 +28,7 @@ export const isLabelled = (input: NumberInput, start: number): boolean => {
     (END_MARK.test(before) && isNumber(before.slice(-2, -1))) ||
     LATIN_LETTER.test(before.slice(-1)) ||
     numberLabels.some((entry) => entry.position === "before" && before.endsWith(entry.pattern)) ||
-    ordinalPrefixes.some((entry) => before.endsWith(entry.pattern)) ||
+    endsInOrdinal(before, ordinalPrefixes) ||
     numberNames.some((entry) => unmarked.endsWith(entry.pattern))
   );
 };

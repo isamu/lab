@@ -53,6 +53,7 @@ const unitWords = (doc: ProseDocument): UnitWords => ({
   abbreviations: wordsOf(doc, ["unit-abbreviation"]),
   currencies: wordsOf(doc, ["currency-notation"]).filter((entry) => entry.position === "after"),
   prefixes: wordsOf(doc, ["unit-prefix"]),
+  compounds: wordsOf(doc, ["unit-compound"]),
 });
 
 const amountBreaksIn = (input: ExtractInput, isUnit: (text: string) => boolean): readonly AmountBreak[] =>

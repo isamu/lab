@@ -17,13 +17,13 @@ export type UnitWords = {
   readonly currencies: Lexicon;
   /** キロ alone, which may be km or kg. */
   readonly prefixes: Lexicon;
+  /** 人数 and 世帯数 start like a unit and are none. */
+  readonly compounds: Lexicon;
 };
 
 const LATIN = /^[A-Za-z]/u;
 /** 分 and 秒 start too many other words (分野) to be read off the start of one. */
 const SHORTEST_NAME = 2;
-/** 人数 and 世帯数 name a number; they do not start with a unit. */
-const IDEOGRAPH = /^\p{Script=Han}/u;
 const spelled = (word: string): string => word.normalize("NFKC").toLowerCase();
 
 /** The unit an abbreviation stands for. MIN and Min are min; a single letter says another unit in capitals. */
@@ -34,7 +34,7 @@ export const abbreviationReader = (abbreviations: Lexicon): ((word: string) => s
 };
 
 /** The unit a word is, or that a word of a language without spaces starts with (世帯です). */
-export const countedUnitReader = ({ units, names, abbreviations }: UnitWords): ((word: string) => CountedUnit | undefined) => {
+export const countedUnitReader = ({ units, names, abbreviations, compounds }: UnitWords): ((word: string) => CountedUnit | undefined) => {
   const entries = [...units, ...names].map((entry) => [spelled(entry.pattern), spelled(entry.group ?? entry.pattern)] as const);
   const known = new Map([...abbreviations.flatMap(({ group }) => (group === undefined ? [] : [[group, group] as const])), ...entries]);
   const shortened = abbreviationReader(abbreviations);
@@ -42,6 +42,7 @@ export const countedUnitReader = ({ units, names, abbreviations }: UnitWords): (
     .map((entry) => spelled(entry.pattern))
     .filter((name) => !LATIN.test(name))
     .toSorted((left, right) => right.length - left.length);
+  const isCompound = (own: string): boolean => compounds.some((entry) => own.startsWith(spelled(entry.pattern)));
   /** ｷﾞｶﾞ takes more characters than the ギガ it is compared as. */
   const lengthIn = (word: string, name: string): number =>
     Array.from({ length: name.length + 1 }, (_, more) => name.length + more).find((length) => spelled(word.slice(0, length)) === name) ?? name.length;
@@ -50,7 +51,7 @@ export const countedUnitReader = ({ units, names, abbreviations }: UnitWords): (
     const full = shortened(word);
     const whole = full === undefined ? known.get(own) : (known.get(full) ?? full);
     if (whole !== undefined) return { name: whole, length: word.length };
-    const start = LATIN.test(own) ? undefined : starts.find((name) => own.startsWith(name) && !IDEOGRAPH.test(own.slice(name.length)));
+    const start = LATIN.test(own) || isCompound(own) ? undefined : starts.find((name) => own.startsWith(name));
     const name = start === undefined ? undefined : known.get(start);
     return start === undefined || name === undefined ? undefined : { name, length: lengthIn(word, start) };
   };
@@ -66,13 +67,15 @@ export const withCountedUnit = (words: UnitWords): ((atom: Atom) => Atom) => {
   const measures = new Set([...words.names.map((entry) => spelled(entry.group ?? entry.pattern)), ...currencies.values()]);
   const prefixes = new Set(words.prefixes.map((entry) => entry.pattern));
   const unitOf = (unit: string): string | undefined => {
-    if (unit === "" || prefixes.has(unit)) return undefined;
+    if (prefixes.has(unit)) return undefined;
     const found = unitAt(unit);
-    return currencies.get(unit) ?? (found?.length === unit.length ? found.name : spelled(unit));
+    return currencies.get(unit) ?? (found?.length === unit.length ? found.name : undefined);
   };
   return (atom) => {
     if (atom.kind !== "number") return atom;
-    const counted = atom.currency ?? (atom.unitless === true ? undefined : unitOf(atom.key.slice((atom.value ?? "").length + 1))) ?? atom.counted;
+    const unit = atom.unitless === true ? "" : atom.key.slice((atom.value ?? "").length + 1);
+    // 5世 of a 世帯 that wraps: the word list knows the whole word.
+    const counted = atom.currency ?? unitOf(unit) ?? atom.counted ?? (unit === "" || prefixes.has(unit) ? undefined : spelled(unit));
     if (counted === undefined) return atom;
     return { ...atom, counted, ...(measures.has(counted) ? { isMeasured: true } : {}) };
   };
