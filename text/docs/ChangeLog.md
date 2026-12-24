@@ -2,6 +2,33 @@
 
 Newest first.
 
+## 1.7.3 — 2026-12-24
+
+`chaff compare` reads the number spellings that 1.7.2 left out: 「1万2、3千円」, 「十二、三人」 and an amount with a line
+break tag inside it. A changed unit is now reported also where the unit is known only from a word list. No rule changed.
+@chaffjs/lang-en moves to 0.61.0 and @chaffjs/lang-ja to 0.63.0.
+
+📦 [`chaffjs@1.7.3`](https://www.npmjs.com/package/chaffjs/v/1.7.3) ·
+[`@chaffjs/lang-en@0.61.0`](https://www.npmjs.com/package/@chaffjs/lang-en/v/0.61.0) ·
+[`@chaffjs/lang-ja@0.63.0`](https://www.npmjs.com/package/@chaffjs/lang-ja/v/0.63.0)
+
+### Comparing
+
+- 「1万2、3千円」 is 12,000 and 13,000 yen, and 「十二、三人」 is 12 and 13 people (#3431).
+- A `<br>` between a number and its unit, currency or magnitude is read as one space: 「25,000<br>人」 and
+  `2<br>million dollars`. A number behind a `<br>` is never joined to the one before.
+- 「2万 5000世帯」 is one number, and the 「第2千」 of 「第2千葉ビル」 is number 2, not 2,000.
+- A changed unit is reported where both units are known: 「25000世帯」 and 「25000GB」, `5 mg` and `5 kg`.
+- One unit written in two ways is one fact: 「¥12,000」 and 「12,000円」, `$5` and `5 dollars`, `5%` and `5 percent`,
+  「5分」 and `5 min`.
+- A rewrite that passed before can now exit 1, where a unit really changed.
+- `chaff facts`, and `expect` in `chaff grade`, read numbers the same way. An `absent` entry of 「12,000円」 now also
+  finds 「¥12,000」.
+- The JSON of `compare` and `facts` has one more field, `unit`, for a number whose unit only a word list knows. The
+  number's `text` then shows the unit too. `key` is unchanged.
+- Not covered: units that differ only in case (`mM` and `mm`), a changed unit where a word is not in the lists
+  (`5 widgets` and `5 gadgets`), and the first unit of `5 min 30 sec`, which may be the label of the 30.
+
 ## 1.7.2 — 2026-12-24
 
 `chaff compare` reads the number spellings that 1.7.1 left out: 「2万5千円」 is one amount, and "between 2 and 3 minutes",
