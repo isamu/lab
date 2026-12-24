@@ -3,7 +3,3 @@ id: unit-or-limit
 language: en
 entries:
   - pattern: min
-  # Mbps is also written Mb/s, and MBps is another unit.
-  - pattern: Kbps
-  - pattern: Mbps
-  - pattern: Gbps

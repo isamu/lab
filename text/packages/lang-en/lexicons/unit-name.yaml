@@ -1,8 +1,5 @@
 # The full names of the units the symbol lists have (unit-data, unit-symbol, measure-unit). group is the symbol, so that
-# 5 km and 5 kilometers count one thing. Units with no symbol there are left out, and so are
-# kilowatt, kilovolt, milliamp and millimeter, which may be the start of kilowatt hours, kilovolt amperes, milliamp hours
-# and millimeters of mercury. Matched
-# ignoring case.
+# 5 km and 5 kilometers count one thing. Units with no symbol there are left out. Matched ignoring case.
 id: unit-name
 language: en
 entries:
@@ -24,6 +21,10 @@ entries:
   - { pattern: centimeters, group: cm }
   - { pattern: centimetre, group: cm }
   - { pattern: centimetres, group: cm }
+  - { pattern: millimeter, group: mm }
+  - { pattern: millimeters, group: mm }
+  - { pattern: millimetre, group: mm }
+  - { pattern: millimetres, group: mm }
   - { pattern: micrometer, group: μm }
   - { pattern: micrometers, group: μm }
   - { pattern: micrometre, group: μm }
@@ -67,8 +68,16 @@ entries:
   - { pattern: kilohertz, group: kHz }
   - { pattern: megahertz, group: MHz }
   - { pattern: gigahertz, group: GHz }
+  - { pattern: kilowatt, group: kW }
+  - { pattern: kilowatts, group: kW }
+  - { pattern: kilovolt, group: kV }
+  - { pattern: kilovolts, group: kV }
   - { pattern: millivolt, group: mV }
   - { pattern: millivolts, group: mV }
+  - { pattern: milliampere, group: mA }
+  - { pattern: milliamperes, group: mA }
+  - { pattern: milliamp, group: mA }
+  - { pattern: milliamps, group: mA }
   - { pattern: millimole, group: mmol }
   - { pattern: millimoles, group: mmol }
   - { pattern: micromole, group: μmol }

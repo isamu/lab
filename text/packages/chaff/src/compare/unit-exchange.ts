@@ -31,13 +31,24 @@ const factOf = (atom: Atom): string | undefined => {
 };
 const unitOf = (atom: Atom): string | undefined => (!isSure(atom) ? undefined : [valueOf(atom), atom.counted].join("\u0000"));
 const isOneUnit = ({ before, after }: Pair): boolean => isSure(before) && isSure(after) && before.counted === after.counted;
-const isClash = (pair: Pair): boolean => isSure(pair.before) && isSure(pair.after) && !isOneUnit(pair);
+/** kW, mm and Mb: the symbols that longer ones start with. */
+const STEM = /^[a-z\u03bc]{2}/u;
+/** 5 kW·h is 5 kWh, 5 mM is 5 mmol/L and 100 Mbps is 100 Mb/s: the first two letters may be all that was read of a unit. */
+const stemOf = (atom: Atom): string | undefined => (isSure(atom) ? STEM.exec(atom.counted ?? "")?.[0] : undefined);
+const isStem = (atom: Atom): boolean => stemOf(atom) !== undefined && stemOf(atom) === atom.counted;
+const mayBeOne = ({ before, after }: Pair): boolean => stemOf(before) === stemOf(after) && (isStem(before) || isStem(after));
+const isClash = (pair: Pair): boolean => isSure(pair.before) && isSure(pair.after) && !isOneUnit(pair) && !mayBeOne(pair);
+const stemKey = (atom: Atom, whole: boolean): string | undefined => {
+  const stem = stemOf(atom);
+  return stem === undefined || isStem(atom) !== whole ? undefined : [valueOf(atom), stem].join("\u0000");
+};
 
+type KeyOf = (atom: Atom) => string | undefined;
 type Found = { readonly pairs: readonly Pair[]; readonly before: readonly Atom[]; readonly after: readonly Atom[] };
 
 /** Pairs the atoms of one key, and says which are left. */
-const pairBy = (before: readonly Atom[], after: readonly Atom[], keyOf: (atom: Atom) => string | undefined): Found => {
-  const waiting = waitingBy(after, keyOf);
+const pairBy = (before: readonly Atom[], after: readonly Atom[], keyOf: KeyOf, keyOfAfter: KeyOf = keyOf): Found => {
+  const waiting = waitingBy(after, keyOfAfter);
   const taken = new Set<Atom>();
   const pairs = before.flatMap((atom): Pair[] => {
     const other = take(waiting, keyOf(atom));
@@ -85,7 +96,11 @@ const pairAnew = (pairs: readonly Pair[]): Matching => {
   const only = (atoms: readonly Atom[], sure: boolean): readonly Atom[] => atoms.filter((atom) => isSure(atom) === sure);
   const known = pairBy(only(alike.before, true), only(alike.after, false), valueOf);
   const unknown = pairBy(only(alike.before, false), [...only(alike.after, true), ...known.after], valueOf);
-  return { pairs: [...alike.pairs, ...known.pairs, ...unknown.pairs], dropped: [...known.before, ...unknown.before], added: unknown.after };
+  const [stem, longer] = [(atom: Atom) => stemKey(atom, true), (atom: Atom) => stemKey(atom, false)];
+  const shortened = pairBy([...known.before, ...unknown.before], unknown.after, longer, stem);
+  const lengthened = pairBy(shortened.before, shortened.after, stem, longer);
+  const pairsFound = [alike, known, unknown, shortened, lengthened].flatMap((found) => found.pairs);
+  return { pairs: pairsFound, dropped: lengthened.before, added: lengthened.after };
 };
 
 /** The matching with partners exchanged wherever a pair says two known, different units. The other pairs stay as they are. */

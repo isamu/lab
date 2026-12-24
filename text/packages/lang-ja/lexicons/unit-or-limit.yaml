@@ -3,7 +3,3 @@ id: unit-or-limit
 language: ja
 entries:
   - pattern: min
-  # Mbps は Mb/s とも書き、MBps は別の単位なので、略記だけでは単位を決めない。
-  - pattern: Kbps
-  - pattern: Mbps
-  - pattern: Gbps
