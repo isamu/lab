@@ -53,7 +53,9 @@ export const footnotes = (text: string): Found[] =>
 export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberReader["bare"]): Atom[] =>
   [...input.text.matchAll(NUMBER)].flatMap((match): Atom[] => {
     if (coversOffset(taken, match.index + digitOffset(match[0]))) return [];
-    const { value, unit, bareValue, end, opensRange } = read(match.index, match[0]);
+    const reading = read(match.index, match[0]);
+    if (reading === undefined) return [];
+    const { value, unit, bareValue, end, opensRange } = reading;
     const atom = {
       kind: "number",
       text: input.source.slice(match.index, end),
@@ -65,6 +67,20 @@ export const bareNumbers = (input: TextInput, taken: SpanIndex, read: NumberRead
     if (unit === undefined) return [{ ...atom, unitless: true }];
     return [opensRange === true ? { ...atom, opensRange } : atom];
   });
+
+/** The openings of ranges written in words (二〜三分). */
+export const spelledNumbers = (input: TextInput, taken: SpanIndex, spelled: NumberReader["spelled"]): Atom[] =>
+  spelled
+    .filter((reading) => !overlapsAny(taken, reading))
+    .map(({ value, unit, bareValue, start, end }) => ({
+      kind: "number",
+      key: `${value} ${unit ?? ""}`,
+      text: input.source.slice(start, end),
+      line: input.lineOf(start),
+      value,
+      bareValue,
+      opensRange: true,
+    }));
 
 /** A paragraph break: a quotation does not run over one, and reading paragraph by paragraph keeps each read short. */
 const PARAGRAPH_BREAK = /\n[ \t]*\n/gu;

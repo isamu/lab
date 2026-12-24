@@ -46,13 +46,18 @@ describe("grade() with expect", () => {
     assert.deepEqual([ja.pass, ja.failedBecause], [false, ["expect.missing 12,000円"]]);
   });
 
+  it("takes an amount written with several words of magnitude as one fact", async () => {
+    const result = await grade("代金は12,000円です。", { expect: { facts: ["1万2000円"] } });
+    assert.deepEqual(result.expect, { checked: 1, missing: [], present: [] });
+  });
+
   it("throws GradeInputError for an entry that is not one fact, or an expect of the wrong shape", async () => {
     assert.deepEqual(await rejection("The fee is $12,000.", { expect: { facts: ["hello"] } }), [
       "expect.facts[0] hello states no fact chaff can read (write one number, date, time, URL, code, name or quotation)",
     ]);
     assert.match(
-      (await rejection("代金は12,000円です。", { expect: { facts: ["1万2000円"] } })).join(""),
-      /^expect\.facts\[0\] 1万2000円 states more than one fact/u,
+      (await rejection("代金は12,000円です。", { expect: { facts: ["1万円と2000円"] } })).join(""),
+      /^expect\.facts\[0\] 1万円と2000円 states more than one fact/u,
     );
     assert.deepEqual(await rejection("x", { expect: { facts: [""] } }), ['expect.facts must be { "facts": ["…"], "absent": ["…"] } with non-empty strings']);
   });

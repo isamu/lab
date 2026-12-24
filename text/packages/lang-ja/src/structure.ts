@@ -1,5 +1,6 @@
 import type { Mention, NumberedLine, NumberingContext, StructurePatterns } from "chaffjs/plugin";
 import { parseJapaneseNumber, toHalfWidth } from "./numbers.ts";
+import { writtenNumber } from "./mixed-number.ts";
 import { citationVocabulary, citedName, namedDocument, type CitedName } from "./citation.ts";
 import { loadLexicons } from "./lexicons.ts";
 import { countedAfter, dates, quantities } from "./quantities.ts";
@@ -415,9 +416,6 @@ const obligations = (text: string): Mention[] => {
   return kept.toSorted((left, right) => left.start - right.start);
 };
 
-/** 「二十二」「２」を数にする。相対の参照（前二項・前条第二項）を core が読むときに使う。 */
-const number = (text: string): number | undefined => parseJapaneseNumber(toHalfWidth(text));
-
 export const structure: StructurePatterns = {
   numbered,
   definitions,
@@ -427,6 +425,6 @@ export const structure: StructurePatterns = {
   dates,
   countedAfter: countedAfterNumber,
   continuesSentence: startsWithParticle,
-  number,
+  number: writtenNumber,
   namedDocument: (text, at) => namedDocument(text, at, CITATION),
 };
