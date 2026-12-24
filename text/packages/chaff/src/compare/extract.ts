@@ -63,6 +63,8 @@ const unitWords = (doc: ProseDocument): UnitWords => {
   };
 };
 
+const RANGE_CONNECTORS = ["range-connector", "quantity-range-word", "quantity-joining-word"];
+
 const amountBreaksIn = (input: ExtractInput, unitLength: (text: string) => number): readonly AmountBreak[] =>
   amountBreaks({
     root: input.root,
@@ -71,6 +73,8 @@ const amountBreaksIn = (input: ExtractInput, unitLength: (text: string) => numbe
     magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
     magnitudeWords: wordsOf(input.doc, ["magnitude-word"]),
     approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
+    connectors: wordsOf(input.doc, RANGE_CONNECTORS),
+    frames: wordsOf(input.doc, ["quantity-range-frame"]),
     currencyWords: afterDigits(input.doc),
     unitSuffixes: wordsOf(input.doc, ["count-hedge", "approximate-marker", "range-suffix"]).filter((entry) => entry.position !== "before"),
     unitLength,
@@ -110,7 +114,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
     countedUnitAt,
     isRespelledUnit: (word) => CAPITALS.test(word) && !spellings.has(word.normalize("NFKC")),
     words: {
-      joiners: wordsOf(input.doc, ["range-connector", "quantity-range-word", "quantity-joining-word"]),
+      joiners: wordsOf(input.doc, RANGE_CONNECTORS),
       magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
       letters: wordsOf(input.doc, ["amount-letter-scale"]),
       scaleSuffixes: wordsOf(input.doc, ["magnitude-suffix"]),

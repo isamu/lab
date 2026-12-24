@@ -245,7 +245,7 @@ describe("compare on long documents", () => {
   });
 
   it(`finds ${String(LONG)} breaks inside amounts on one line`, { timeout: LONG_TIMEOUT_MS }, () => {
-    const [unit, tag] = ["2<br>million tickets were sold and ", "<br>"];
+    const [unit, tag] = ["2<br>million ", "<br>"];
     const children = Array.from({ length: LONG }, (_, index) => {
       const start = index * unit.length + 1;
       return { type: "html", position: { start: { offset: start }, end: { offset: start + tag.length } } };
@@ -258,6 +258,8 @@ describe("compare on long documents", () => {
       magnitudes: [{ pattern: "million", weight: 1_000_000 }],
       currencyWords: [],
       magnitudeWords: [],
+      connectors: [{ pattern: "to" }],
+      frames: [{ pattern: "between … and" }],
       unitSuffixes: [],
       unitLength: () => 0,
     });

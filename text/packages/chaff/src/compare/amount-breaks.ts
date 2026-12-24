@@ -1,13 +1,12 @@
 import { spansOfType } from "../markdown-read.ts";
 import type { MarkdownNode } from "../markdown-node.ts";
 import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
+import { MARKUP, rangeCloser } from "./range-break.ts";
 import { GAP, LABEL_GAP, matchAt, wordsPattern } from "./number-pattern.ts";
 
 const BREAK_TAG = /^<br\s*\/?>$/iu;
 const BREAKS = /<br[^<>]*>/giu;
 const GAPS = /\s+/gu;
-/** What may stand between a mark and a number and is not seen, or seen as white space. */
-const MARKUP = /<[^<>]*>|\]\([^()]*\)|&#?\w+;|[*_~`[\]\\]/gu;
 const LETTER = /^\p{Lo}$/u;
 const DIGIT = /[0-9０-９]/u;
 const REACH = 24;
@@ -24,9 +23,6 @@ const LETTER_NEXT = /^\p{L}/u;
 const IDEOGRAPH = /^\p{Script=Han}/u;
 /** 円安 and 人件費 are other words than 円 and 人. */
 const WORD_ON = /^[\p{Script=Han}\p{Script=Katakana}]/u;
-/** How near a number before this one may be the other end of a range: 2 to 3<br>days, between 2 and 3<br>days. */
-const REACH_RANGE = 16;
-const DIGIT_OR_MARK = /[0-9０-９.,．，]/u;
 /** The end of the cell or the sentence. In 2<br>人が足りない and 2<br>円・ドル相場 the 2 may be a rank, and the rest the reason. */
 const PHRASE_END = /^\s*(?:$|[。.!?！？)）」』】|<]|[,;]\s)/u;
 const PADDING = /[ \t\u3000]/u;
@@ -55,6 +51,10 @@ export type BreakInput = {
   readonly magnitudeWords: Lexicon;
   /** 、 of 2、3万. */
   readonly approximateMarks: Lexicon;
+  /** 〜 and to. */
+  readonly connectors: Lexicon;
+  /** between … and. */
+  readonly frames: Lexicon;
   /** The currencies an amount goes on with behind its digits: 円, dollars. */
   readonly currencyWords: Lexicon;
   /** 以上 and 程度, which go on after a unit. */
@@ -94,20 +94,6 @@ const magnitudeStart = ({ structure, magnitudeWords, unitLength, currencyLength,
   };
 };
 
-/** Whether another number stands right before the last one. The units of a range over a break are left as they are written. */
-const hasNumberNear = (isMagnitude: (character: string) => boolean, scaled: RegExp | undefined, written: string): boolean => {
-  // 2<br>万5千<br>円 is one number.
-  const text = written
-    .split(BREAKS)
-    .map((part) => part.trim())
-    .join("");
-  const line = (text.split(/[\n|。]/u).at(-1) ?? "").replace(MARKUP, " ").trimEnd();
-  const word = scaled?.exec(line) ?? null;
-  const characters = (word === null ? line : line.slice(0, word.index + 1)).split("");
-  const last = characters.findLastIndex((character) => !DIGIT_OR_MARK.test(character) && !isMagnitude(character));
-  return characters.slice(Math.max(0, last + 1 - REACH_RANGE), last + 1).some((character) => DIGIT.test(character) || isMagnitude(character));
-};
-
 /**
  * The `<br>` tags inside one amount, which narrow table cells are full of: 2万5千<br>円, 2<br>million, 25,000<br>人. Digits
  * behind digits are two numbers. 2万<br>5千円 may be two entries of a
@@ -120,6 +106,8 @@ export const amountBreaks = ({
   magnitudes,
   magnitudeWords,
   approximateMarks,
+  connectors,
+  frames,
   currencyWords,
   unitSuffixes,
   unitLength,
@@ -150,6 +138,7 @@ export const amountBreaks = ({
     const first = text.slice(0, 1);
     return DIGIT.test(first) || (LETTER.test(first) && (structure?.number?.(first) ?? MYRIAD) < MYRIAD);
   };
+  const closesRange = rangeCloser({ connectors, frames, magnitudes, isNumeral: isMagnitude });
   const isAmount = (before: string): boolean => (isMagnitude(before.slice(-1)) && DIGIT.test(before)) || scaled?.test(before) === true;
   const isInside = (tag: Span): boolean => {
     if (!BREAK_TAG.test(source.slice(tag.start, tag.end))) return false;
@@ -160,7 +149,7 @@ export const amountBreaks = ({
       .replace(GAPS, " ")
       .trimEnd();
     const after = source.slice(tag.end, tag.end + REACH).trimStart();
-    if (hasNumberNear(isMagnitude, scaled, source.slice(Math.max(0, tag.start - REACH_PAIR), tag.start))) return false;
+    if (closesRange(source.slice(Math.max(0, tag.start - REACH_PAIR), tag.start))) return false;
     if (startsNumber(after) || isOpenPair(source.slice(Math.max(0, tag.start - REACH_PAIR), tag.start), after)) return false;
     if (magnitudeLength(after) > 0) return startsMagnitude(after) && (DIGIT.test(before.slice(-1)) || isAmount(before));
     return (DIGIT.test(before.slice(-1)) || isAmount(before)) && startsUnit(after, isAmount(before));

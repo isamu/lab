@@ -58,7 +58,7 @@ const isConfused = (before: readonly Atom[], after: readonly Atom[]): boolean =>
   const isBoth = dropped.some((atom) => unitOf(atom) !== undefined && added.some((other) => unitOf(other) === unitOf(atom)));
   return isBoth || reformed.some((pair) => unitOf(pair.before) !== undefined && unitOf(pair.after) !== undefined && unitOf(pair.before) !== unitOf(pair.after));
 };
-/** As many are dropped and added as the counts differ by, and more only where units have no partner. */
+/** Dropped and added differ by as much as the counts. mg -> kg, 5 is told as mg turned into kg, although the bare 5 could stand for the mg. */
 const hasWrongCount = (before: readonly Atom[], after: readonly Atom[]): boolean => {
   const { dropped, added } = compareAtoms(before, after);
   return dropped.length - added.length !== before.length - after.length;
