@@ -38,6 +38,8 @@ export type NumberReading = {
 };
 
 export type NumberReader = {
+  /** Whether the last number before a place of the source is the second end of a range. */
+  readonly closesRange: (place: number) => boolean;
   /** A quantity the structure reader found, or undefined for one that is part of another number (the 万円 of **2**万円). start is an offset of the source. */
   readonly quantity: (span: Span, read: Quantity) => NumberReading | undefined;
   /** A number it did not take, or undefined for one that is part of another number (the 5 of 2万5千). */
@@ -242,8 +244,10 @@ const singleFigures = ({ input, scales, opensWord, withCurrency }: Readers): Map
 
 type Pair = { readonly opening: Figure; readonly joined: Joined; readonly end: Figure };
 
+type Figures = { readonly figures: ReadonlyMap<number, Figure>; /** Where the closing numbers of ranges start. */ readonly closings: ReadonlySet<number> };
+
 /** The ends of a range are read together: each may write what the other leaves out. */
-const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
+const figuresOf = (readers: Readers): Figures => {
   const { input, scales } = readers;
   const { text } = input.reading;
   const { joiners, rangeFrames, approximateMarks, continuations } = input.words;
@@ -251,6 +255,7 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
   const approximate = approximateMarks.length === 0 ? undefined : new RegExp(`(?:${wordsPattern(approximateMarks.map((entry) => entry.pattern))})${GAP}`, "uy");
   const currencyOf: CurrencyOf = (figure) => figure.currency ?? figure.unit;
   const figures = singleFigures(readers);
+  const closings = new Set<number>();
   const rangeFrom = (opening: Figure): Pair | undefined => {
     const framed = frameJoiner(text, rangeFrames, opening);
     const joined = joinedAfter(text, joiner, opening) ?? (framed === undefined ? undefined : joinedAfter(text, framed, opening));
@@ -279,12 +284,14 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
   [...figures.keys()].forEach((start) => {
     const single = figures.get(start);
     if (single !== undefined && joinShared(figures, single, byEnd.get(start))) return;
-    const pair = single === undefined ? undefined : (rangeFrom(single) ?? letteredFrom(single) ?? approximateFrom(single));
+    const range = single === undefined ? undefined : (rangeFrom(single) ?? letteredFrom(single));
+    if (range !== undefined) closings.add(range.joined.start);
+    const pair = range ?? (single === undefined ? undefined : approximateFrom(single));
     if (pair === undefined) return;
     const closing = closingOf({ text, scales, continuations }, pair.opening, pair.end, pair.joined.isTight);
     figures.set(pair.joined.start, closing).set(start, openingOf(pair.opening, closing, currencyOf));
   });
-  return figures;
+  return { figures, closings };
 };
 
 /** 第2千葉ビル: a number in a row takes no hundreds or thousands, whatever the tagger makes of the letters. */
@@ -320,7 +327,12 @@ export const numberReader = (input: NumberInput): NumberReader => {
   const isOrdinal = ordinalReader(input);
   const opensWord = (start: number, end: number): boolean =>
     isOrdinal(start, end) || (!isCounted(start) && (input.wordEnds.get(sourceOf(start)) ?? 0) > sourceOf(end - 1) + 1);
-  const figures = figuresOf({ input, scales: scaleReader(input.words, input.structure, opensWord), opensWord, withCurrency: currencyReader(input) });
+  const { figures, closings } = figuresOf({
+    input,
+    scales: scaleReader(input.words, input.structure, opensWord),
+    opensWord,
+    withCurrency: currencyReader(input),
+  });
   const scaleWords = [...figures.values()].flatMap((figure) =>
     endOf(figure) === figure.end ? [] : [{ start: sourceOf(figure.end), end: sourceOf(endOf(figure) - 1) + 1 }],
   );
@@ -347,8 +359,11 @@ export const numberReader = (input: NumberInput): NumberReader => {
       currency: figure.currency,
     };
   };
+  const starts = [...figures.keys()];
+  const closed = spanIndex(starts.flatMap((start, index) => (closings.has(start) ? [{ start, end: starts[index + 1] ?? text.length }] : [])));
   return {
     scaleWords,
+    closesRange: (place) => coversOffset(closed, at(place)),
     spelled: spelledOpenings(input),
     quantity: (span, found) => {
       const start = at(span.start);

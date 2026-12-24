@@ -12,8 +12,8 @@ import { properNouns, readsProperNouns } from "./proper-nouns.ts";
 import { factKey, seenTextOf, wholeSpanOf } from "./fact-key.ts";
 import { smallLetterWords } from "./opened-words.ts";
 import { matchAt } from "./number-pattern.ts";
-import { numberReader, type NumberReader } from "./number-reading.ts";
-import { readingText } from "./reading-text.ts";
+import { numberReader, type NumberInput, type NumberReader } from "./number-reading.ts";
+import { readingText, type ReadingText } from "./reading-text.ts";
 import { coversOffset, spanIndex, type SpanIndex } from "./spans.ts";
 import { atomsOf, bareNumbers, footnotes, numericDates, quotations, spelledNumbers, teamNames, type TextInput } from "./text-atoms.ts";
 import { treeFacts, type TreeFacts } from "./tree-atoms.ts";
@@ -63,8 +63,6 @@ const unitWords = (doc: ProseDocument): UnitWords => {
   };
 };
 
-const RANGE_CONNECTORS = ["range-connector", "quantity-range-word", "quantity-joining-word"];
-
 const amountBreaksIn = (input: ExtractInput, unitLength: (text: string) => number): readonly AmountBreak[] =>
   amountBreaks({
     root: input.root,
@@ -73,8 +71,6 @@ const amountBreaksIn = (input: ExtractInput, unitLength: (text: string) => numbe
     magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
     magnitudeWords: wordsOf(input.doc, ["magnitude-word"]),
     approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
-    connectors: wordsOf(input.doc, RANGE_CONNECTORS),
-    frames: wordsOf(input.doc, ["quantity-range-frame"]),
     currencyWords: afterDigits(input.doc),
     unitSuffixes: wordsOf(input.doc, ["count-hedge", "approximate-marker", "range-suffix"]).filter((entry) => entry.position !== "before"),
     unitLength,
@@ -96,17 +92,19 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
     const found = unitOf(word?.[1] ?? "");
     return word === null || found === undefined ? undefined : { name: found.name, end: at + word[0].length - (word[1] ?? "").length + found.length };
   };
-  const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0)?.end ?? 0);
-  const breakEnds = new Map(breaks.map(({ tag }) => [tag.start, tag.end]));
-  return numberReader({
-    source: input.doc.source,
-    reading: readingText({
+  const paragraphs = input.root === undefined ? undefined : spanIndex(spansOfType(input.root, "paragraph"));
+  const readingOver = (breaks: readonly AmountBreak[]): ReadingText => {
+    const breakEnds = new Map(breaks.map(({ tag }) => [tag.start, tag.end]));
+    return readingText({
       ...facts,
       blanked: facts.opaque.filter((span) => breakEnds.get(span.start) !== span.end),
       // A break inside an amount is seen as one space.
       unseen: [...facts.unseen, ...facts.linkMarks, ...breaks.map(({ unseen }) => unseen)],
-      paragraphs: input.root === undefined ? undefined : spanIndex(spansOfType(input.root, "paragraph")),
-    }),
+      paragraphs,
+    });
+  };
+  const numbers: Omit<NumberInput, "reading"> = {
+    source: input.doc.source,
     structure: input.structure,
     quantities: tree.quantities,
     isTaken: (start) => coversOffset(taken, start),
@@ -114,7 +112,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
     countedUnitAt,
     isRespelledUnit: (word) => CAPITALS.test(word) && !spellings.has(word.normalize("NFKC")),
     words: {
-      joiners: wordsOf(input.doc, RANGE_CONNECTORS),
+      joiners: wordsOf(input.doc, ["range-connector", "quantity-range-word", "quantity-joining-word"]),
       magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
       letters: wordsOf(input.doc, ["amount-letter-scale"]),
       scaleSuffixes: wordsOf(input.doc, ["magnitude-suffix"]),
@@ -131,7 +129,12 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       numberNames: wordsOf(input.doc, ["number-name"]),
       excessMarks: wordsOf(input.doc, ["quantity-excess-mark"]),
     },
-  });
+  };
+  const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0)?.end ?? 0);
+  const read = numberReader({ ...numbers, reading: readingOver(breaks) });
+  // In 2 to 3<br>days the days are of both ends, or of the 3 alone: a range is left as it is written.
+  const alone = breaks.filter(({ tag }) => !read.closesRange(tag.start));
+  return alone.length === breaks.length ? read : numberReader({ ...numbers, reading: readingOver(alone) });
 };
 
 /** &#160; in Markdown is a character, not the number 160. */

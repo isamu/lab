@@ -37,7 +37,7 @@ const CURRENCY_AGAIN = /[A-Z]{0,3}\p{Sc}[ \t\u3000]?/uy;
 const SAME_SCALE_POWER = 1;
 
 const REACH_FRAME = 20;
-export const FRAME_GAP = " … ";
+const FRAME_GAP = " … ";
 
 export const endOf = (figure: Figure): number => figure.runEnd ?? figure.end + (figure.scale?.length ?? 0);
 export const valueOf = (figure: Figure): string => figure.ownValue ?? exactly(figure.digits, figure.scale?.power);

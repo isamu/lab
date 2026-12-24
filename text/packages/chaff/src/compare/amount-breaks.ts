@@ -1,12 +1,13 @@
 import { spansOfType } from "../markdown-read.ts";
 import type { MarkdownNode } from "../markdown-node.ts";
 import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
-import { MARKUP, rangeCloser } from "./range-break.ts";
 import { GAP, LABEL_GAP, matchAt, wordsPattern } from "./number-pattern.ts";
 
 const BREAK_TAG = /^<br\s*\/?>$/iu;
 const BREAKS = /<br[^<>]*>/giu;
 const GAPS = /\s+/gu;
+/** What may stand between a mark and a number and is not seen, or seen as white space. */
+const MARKUP = /<[^<>]*>|\]\([^()]*\)|&#?\w+;|[*_~`[\]\\]/gu;
 const LETTER = /^\p{Lo}$/u;
 const DIGIT = /[0-9０-９]/u;
 const REACH = 24;
@@ -51,10 +52,6 @@ export type BreakInput = {
   readonly magnitudeWords: Lexicon;
   /** 、 of 2、3万. */
   readonly approximateMarks: Lexicon;
-  /** 〜 and to. */
-  readonly connectors: Lexicon;
-  /** between … and. */
-  readonly frames: Lexicon;
   /** The currencies an amount goes on with behind its digits: 円, dollars. */
   readonly currencyWords: Lexicon;
   /** 以上 and 程度, which go on after a unit. */
@@ -106,8 +103,6 @@ export const amountBreaks = ({
   magnitudes,
   magnitudeWords,
   approximateMarks,
-  connectors,
-  frames,
   currencyWords,
   unitSuffixes,
   unitLength,
@@ -138,7 +133,6 @@ export const amountBreaks = ({
     const first = text.slice(0, 1);
     return DIGIT.test(first) || (LETTER.test(first) && (structure?.number?.(first) ?? MYRIAD) < MYRIAD);
   };
-  const closesRange = rangeCloser({ connectors, frames, magnitudes, isNumeral: isMagnitude });
   const isAmount = (before: string): boolean => (isMagnitude(before.slice(-1)) && DIGIT.test(before)) || scaled?.test(before) === true;
   const isInside = (tag: Span): boolean => {
     if (!BREAK_TAG.test(source.slice(tag.start, tag.end))) return false;
@@ -149,7 +143,6 @@ export const amountBreaks = ({
       .replace(GAPS, " ")
       .trimEnd();
     const after = source.slice(tag.end, tag.end + REACH).trimStart();
-    if (closesRange(source.slice(Math.max(0, tag.start - REACH_PAIR), tag.start))) return false;
     if (startsNumber(after) || isOpenPair(source.slice(Math.max(0, tag.start - REACH_PAIR), tag.start), after)) return false;
     if (magnitudeLength(after) > 0) return startsMagnitude(after) && (DIGIT.test(before.slice(-1)) || isAmount(before));
     return (DIGIT.test(before.slice(-1)) || isAmount(before)) && startsUnit(after, isAmount(before));

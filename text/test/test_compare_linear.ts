@@ -258,8 +258,6 @@ describe("compare on long documents", () => {
       magnitudes: [{ pattern: "million", weight: 1_000_000 }],
       currencyWords: [],
       magnitudeWords: [],
-      connectors: [{ pattern: "to" }],
-      frames: [{ pattern: "between … and" }],
       unitSuffixes: [],
       unitLength: () => 0,
     });
