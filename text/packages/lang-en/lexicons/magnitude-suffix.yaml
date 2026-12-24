@@ -1,0 +1,8 @@
+# Words joined to a word of magnitude that leave it counting (2 million-plus users), unlike the dollar of
+# "2 million-dollar homes", for chaff compare. Matched in lower case.
+id: magnitude-suffix
+language: en
+entries:
+  - pattern: plus
+  - pattern: odd
+  - pattern: strong

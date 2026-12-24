@@ -1,7 +1,7 @@
 import type { Span } from "../plugin.ts";
 import { firstEndingAfter } from "../soft-break.ts";
 import { seenTextOf } from "./fact-key.ts";
-import { spanIndex, type SpanIndex } from "./spans.ts";
+import { coversOffset, spanIndex, type SpanIndex } from "./spans.ts";
 
 /** Stands for one character of code or of an image, so nothing is read across it. */
 const OPAQUE = "\uFFFC";
@@ -9,12 +9,10 @@ const OPAQUE = "\uFFFC";
 const LINE_BREAK = /\n[ \t]*(?:>[ \t]?)*/gu;
 /** Spaces that keep a number and its unit on one line. */
 const FIXED_SPACE = /[\u00A0\u2007\u2009\u202F]/gu;
-const isQuoted = (line: string): boolean => /^[ \t]*>/u.test(line);
+/** The same space as Markdown may spell it. */
+const SPACE_REFERENCE = /&(?:nbsp|#160|#xA0);/giu;
 /** Two spaces before a line break make it a break the reader sees. */
 const HARD_BREAK = "  ";
-/** What a line that goes on with the last one opens with: a word, a number, an amount or a dash of a range, never the mark of a list item, a table or a heading. */
-const GOES_ON = [/^[\p{L}~〜～–—]/u, /^\p{Sc} ?[0-9０-９]/u, /^[*_]{1,3}[\p{L}\p{N}]/u, /^[0-9０-９]+(?![0-9０-９]|[.)][ \t])/u];
-const LINE_OPENING = 40;
 /** The indent of a wrapped line, once it is joined to the last one. */
 const INDENT = "\uFFFB";
 /** One space too many. A wider gap sets columns apart, so it stays. */
@@ -35,8 +33,8 @@ export type ReadingInput = {
   readonly blanked: SpanIndex;
   /** What a reader of the rendered document never sees: the marks of bold and links, a line break that vanishes. */
   readonly unseen: readonly Span[];
-  /** Markdown shows a single line break as a space; a plain-text document shows it. */
-  readonly wraps: boolean;
+  /** The paragraphs of a Markdown document, where a single line break is shown as a space. undefined: plain text, which shows it. */
+  readonly paragraphs: SpanIndex | undefined;
 };
 
 const filled = (text: string, spans: readonly Span[]): string => {
@@ -49,15 +47,24 @@ const filled = (text: string, spans: readonly Span[]): string => {
   return parts.join("");
 };
 
-/** The text with each line break that only wraps a line written as a space. Same length. */
-const unwrapped = (text: string): string =>
-  text.replace(LINE_BREAK, (found, at: number) => {
-    const next = at + found.length;
-    const isBroken = at === 0 || text[at - 1] === "\n" || text.slice(at - HARD_BREAK.length, at) === HARD_BREAK;
-    const isNewQuote = found.includes(">") && !isQuoted(text.slice(text.lastIndexOf("\n", at - 1) + 1, at));
-    const goesOn = !isBroken && !isNewQuote && GOES_ON.some((opening) => opening.test(text.slice(next, next + LINE_OPENING)));
-    return goesOn ? ` ${INDENT.repeat(found.length - 1)}` : found;
-  });
+const isIn = (paragraphs: SpanIndex, at: number): boolean => coversOffset(paragraphs, at - 1) && coversOffset(paragraphs, at + 1);
+
+const spaced = (found: string): string => ` ${INDENT.repeat(found.length - 1)}`;
+
+/** The text with each line break inside a paragraph written as a space: only there does it just wrap a line. Same length. */
+const unwrapped = (text: string, paragraphs: SpanIndex): string =>
+  text.replace(LINE_BREAK, (found, at: number) => (text.slice(at - HARD_BREAK.length, at) === HARD_BREAK || !isIn(paragraphs, at) ? found : spaced(found)));
+
+/** The unseen spans, without the line breaks that part two rows of a table or two blocks. */
+const unseenIn = ({ text, unseen, paragraphs }: ReadingInput): readonly Span[] =>
+  unseen.flatMap((span) =>
+    paragraphs === undefined || isIn(paragraphs, span.start) || !text.slice(span.start, span.end).includes("\n")
+      ? [span]
+      : [...text.slice(span.start, span.end).matchAll(/[^\n]+/gu)].map((part) => ({
+          start: span.start + part.index,
+          end: span.start + part.index + part[0].length,
+        })),
+  );
 
 /** How many characters of the source are gone before the end of each unseen span. */
 const removedBefore = (cuts: SpanIndex): readonly number[] => {
@@ -71,9 +78,9 @@ const removedBefore = (cuts: SpanIndex): readonly number[] => {
 
 export const readingText = (input: ReadingInput): ReadingText => {
   const solid = filled(input.text, input.blanked).replace(FIXED_SPACE, " ");
-  const lined = input.wraps ? unwrapped(solid) : solid;
+  const lined = input.paragraphs === undefined ? solid : unwrapped(solid.replace(SPACE_REFERENCE, spaced), input.paragraphs);
   const spaces = [...lined.matchAll(EXTRA_SPACE)].map((match) => ({ start: match.index, end: match.index + match[0].length }));
-  const cuts = spanIndex([...input.unseen, ...spaces]);
+  const cuts = spanIndex([...unseenIn(input), ...spaces]);
   const removed = removedBefore(cuts);
   const seen = seenTextOf(lined, cuts);
   return {

@@ -1,7 +1,7 @@
 import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
 import { exactly, isAtMost, powerBetween } from "./exact-number.ts";
 import { digitOffset, GAP, LATIN_LETTER, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
-import { scaleReader, type Scale, type ScaleReader } from "./number-scale.ts";
+import { scaleReader, type Scale, type ScaleReader, type ScaleWords } from "./number-scale.ts";
 import type { ReadingText } from "./reading-text.ts";
 import { coversOffset, spanIndex } from "./spans.ts";
 
@@ -14,7 +14,8 @@ export type NumberReading = {
   readonly unit?: string | undefined;
   /** The value without what stands around it: the 2 of $2 million. */
   readonly bareValue: string;
-  /** Where the digits and their magnitude end in the source. */
+  /** Where the digits start in the source, and where they and their magnitude end. */
+  readonly start: number;
   readonly end: number;
   readonly opensRange?: boolean;
 };
@@ -28,13 +29,9 @@ export type NumberReader = {
   readonly scaleWords: readonly Span[];
 };
 
-export type NumberWords = {
+export type NumberWords = ScaleWords & {
   /** Words that join two quantities (2 to 3 minutes), beside the marks. */
   readonly joiners: Lexicon;
-  /** million, 兆: weight is what the word multiplies by. */
-  readonly magnitudes: Lexicon;
-  /** The M of $2M. */
-  readonly letters: Lexicon;
 };
 
 export type NumberInput = {
@@ -65,7 +62,7 @@ type Figure = {
   readonly opensRange?: boolean;
 };
 
-const MARKS = ["〜", "～", "~", "-", "‐", "－", "–", "—"];
+const MARKS = ["〜", "～", "~", "-", "‐", "\u2011", "－", "–", "—"];
 const LINE_OR_DIGIT = /[\n0-9０-９]/u;
 /** How far before a number a currency, and after it a unit, is looked for. */
 const REACH_BEFORE = 4;
@@ -169,7 +166,7 @@ const joinedAfter = (text: string, joiner: RegExp, opening: Figure): Joined | un
   const joined = matchAt(joiner, text, endOf(opening))?.[0];
   if (joined === undefined) return undefined;
   const next = endOf(opening) + joined.length;
-  const isTight = MARKS.includes(joined);
+  const isTight = MARKS.includes(joined.trim());
   if (!opening.isUnitBefore || opening.unit === undefined || !text.startsWith(opening.unit, next)) return { start: next, isTight };
   // $2–$3 million writes the unit before both ends.
   const afterUnit = next + opening.unit.length;
@@ -223,7 +220,7 @@ const figuresOf = (input: NumberInput, scales: ScaleReader): ReadonlyMap<number,
 export const numberReader = (input: NumberInput): NumberReader => {
   const { text, at, sourceOf } = input.reading;
   const opensWord = (start: number, end: number): boolean => (input.wordEnds.get(sourceOf(start)) ?? 0) > sourceOf(end - 1) + 1;
-  const figures = figuresOf(input, scaleReader(input.words.magnitudes, input.words.letters, input.structure, opensWord));
+  const figures = figuresOf(input, scaleReader(input.words, input.structure, opensWord));
   const scaleWords = [...figures.values()].flatMap((figure) =>
     figure.scale === undefined || figure.scale.length === 0 ? [] : [{ start: sourceOf(figure.end), end: sourceOf(endOf(figure) - 1) + 1 }],
   );
@@ -233,6 +230,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
     value: valueOf(figure),
     unit: figure.unit,
     bareValue: figure.bareValue,
+    start: sourceOf(figure.start),
     end: endInSource(endOf(figure)),
     ...(figure.opensRange === true ? { opensRange: true } : {}),
   });
@@ -243,11 +241,11 @@ export const numberReader = (input: NumberInput): NumberReader => {
       const figure = figures.get(start) ?? (text.charAt(start - 1) === "." ? figures.get(start - 1) : undefined);
       if (figure !== undefined) return readingOf(figure);
       if (coversOffset(scales, span.start)) return undefined;
-      return { value: String(found.value), unit: found.unit, bareValue: String(found.value), end: span.end };
+      return { value: String(found.value), unit: found.unit, bareValue: String(found.value), start: span.start, end: span.end };
     },
     bare: (start, written) => {
       const figure = figures.get(at(start));
-      return figure?.digits === written ? readingOf(figure) : { value: exactly(written), bareValue: exactly(written), end: start + written.length };
+      return figure?.digits === written ? readingOf(figure) : { value: exactly(written), bareValue: exactly(written), start, end: start + written.length };
     },
   };
 };

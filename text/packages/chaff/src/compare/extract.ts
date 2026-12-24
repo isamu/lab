@@ -1,5 +1,6 @@
 import { lineStarts, placeOf } from "../position.ts";
 import type { MarkdownNode } from "../markdown-node.ts";
+import { spansOfType } from "../markdown-read.ts";
 import type { Lexicon, ProseDocument, Span, StructurePatterns } from "../plugin.ts";
 import type { Atom, Extraction, Unread } from "./atom.ts";
 import { clockTimes, type ClockTime } from "./clock-time.ts";
@@ -44,7 +45,12 @@ const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.fla
 const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken: SpanIndex): NumberReader =>
   numberReader({
     source: input.doc.source,
-    reading: readingText({ ...facts, blanked: facts.opaque, unseen: [...facts.unseen, ...facts.linkMarks], wraps: input.root !== undefined }),
+    reading: readingText({
+      ...facts,
+      blanked: facts.opaque,
+      unseen: [...facts.unseen, ...facts.linkMarks],
+      paragraphs: input.root === undefined ? undefined : spanIndex(spansOfType(input.root, "paragraph")),
+    }),
     structure: input.structure,
     quantities: tree.quantities,
     isTaken: (start) => coversOffset(taken, start),
@@ -53,6 +59,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       joiners: wordsOf(input.doc, ["range-connector", "quantity-range-word", "quantity-joining-word"]),
       magnitudes: wordsOf(input.doc, ["amount-multiplier"]),
       letters: wordsOf(input.doc, ["amount-letter-scale"]),
+      scaleSuffixes: wordsOf(input.doc, ["magnitude-suffix"]),
     },
   });
 

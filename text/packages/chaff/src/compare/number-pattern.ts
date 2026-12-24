@@ -2,6 +2,9 @@ export const GAP = "[ \\t\\u3000]?";
 export const LATIN_LETTER = /[A-Za-z]/u;
 const REGEXP_SPECIAL = /[.*+?^${}()|[\]\\]/gu;
 
+/** The hyphens that join a compound: the keyboard's, and those that print. */
+export const HYPHEN = "[-\\u2010\\u2011]";
+
 /** 1,200, 12.5 or ３: a thousands separator only between groups of three, and a decimal part. */
 const WHOLE_FIRST = /[0-9０-９]+(?:[,，][0-9０-９]{3})*(?:[.．][0-9０-９]+)?/u;
 /** .5, but not the 5 of v.5, 2.3.5 or (a).5. */

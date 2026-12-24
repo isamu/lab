@@ -137,7 +137,7 @@ describe("compare on long documents", () => {
     assert.equal(clockTimes(text).length, LONG);
     assert.equal(quotations(input, []).length, LONG);
     assert.equal(teamNames(text, ["Acme", "Acme Cloud"]).length, LONG);
-    assert.equal(bareNumbers(input, [], (_start, written) => ({ value: written, bareValue: written, end: 0 })).length, LONG * 3);
+    assert.equal(bareNumbers(input, [], (_start, written) => ({ value: written, bareValue: written, start: 0, end: 0 })).length, LONG * 3);
   });
 
   it(`reads the start of ${String(LONG)} ranges`, { timeout: LONG_TIMEOUT_MS }, () => {
@@ -149,12 +149,12 @@ describe("compare on long documents", () => {
     ]);
     const reader = numberReader({
       source: text,
-      reading: readingText({ text, blanked: [], unseen, wraps: true }),
+      reading: readingText({ text, blanked: [], unseen, paragraphs: [{ start: 0, end: text.length }] }),
       structure: undefined,
       quantities: new Map(ends.map((span) => [span.start, { value: 3, unit: "分" }])),
       isTaken: () => false,
       wordEnds: new Map(),
-      words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [] },
+      words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [], scaleSuffixes: [] },
     });
     const starts = bareNumbers({ text, source: text, lineOf: () => 1 }, ends, reader.bare);
     assert.equal(starts.filter((atom) => atom.key === "2 分").length, LONG);
@@ -168,12 +168,12 @@ describe("compare on long documents", () => {
     ]).flat();
     const reader = numberReader({
       source: text,
-      reading: readingText({ text, blanked: [], unseen, wraps: true }),
+      reading: readingText({ text, blanked: [], unseen, paragraphs: [{ start: 0, end: text.length }] }),
       structure: undefined,
       quantities: new Map(),
       isTaken: () => false,
       wordEnds: new Map(),
-      words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [] },
+      words: { joiners: [], magnitudes: [{ pattern: "万", weight: 10_000 }], letters: [], scaleSuffixes: [] },
     });
     const digits = bareNumbers({ text, source: text, lineOf: () => 1 }, [], reader.bare);
     assert.equal(digits.filter((atom) => atom.key === "1 ").length, LONG);

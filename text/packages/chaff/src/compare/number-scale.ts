@@ -1,6 +1,6 @@
 import type { Lexicon, StructurePatterns } from "../plugin.ts";
 import { powerBetween } from "./exact-number.ts";
-import { GAP, matchAt, wordsPattern } from "./number-pattern.ts";
+import { GAP, HYPHEN, matchAt, wordsPattern } from "./number-pattern.ts";
 
 /** A magnitude written after digits: the power of ten it multiplies by, and how much of the text it takes. */
 export type Scale = { readonly power: number; readonly length: number };
@@ -15,9 +15,9 @@ const LONGEST_PLACE = 2;
 const NUMBER_CHARACTERS = /^\p{Lo}+$/u;
 /** The m of $2m, or of $2 m where no word follows: "$20 M size shirts" and "$20 T-shirts" name something else. */
 const LETTERS = /[ \t\u3000]?([A-Za-z]{1,3})(?![A-Za-z0-9&])/uy;
-const WORD_AFTER = /(?:-|\s+)[\p{L}\p{N}]/uy;
-/** The rest of "2 million-dollar homes", which are two. */
-const ADJECTIVE = /-[A-Za-z]/uy;
+const WORD_AFTER = new RegExp(`(?:${HYPHEN}|\\s+)[\\p{L}\\p{N}]`, "uy");
+/** The rest of "2 million-dollar homes", which are two; "2 million-plus users" are millions. */
+const ADJECTIVE = new RegExp(`${HYPHEN}([A-Za-z]+)`, "uy");
 const SPACE = new RegExp(GAP, "uy");
 
 /** Whether a word starts where a magnitude would and goes on past its end: the 千葉 of 「会場2 千葉駅」. */
@@ -41,14 +41,26 @@ const placedScale = (structure: StructurePatterns | undefined, opensWord: OpensW
   })[0];
 };
 
-export const scaleReader = (magnitudes: Lexicon, letters: Lexicon, structure: StructurePatterns | undefined, opensWord: OpensWord): ScaleReader => {
-  const word = magnitudes.length === 0 ? undefined : new RegExp(`[ \\t\\u3000-]?(${wordsPattern(magnitudes.map((entry) => entry.pattern))})`, "iuy");
+export type ScaleWords = {
+  /** million, 兆: weight is what the word multiplies by. */
+  readonly magnitudes: Lexicon;
+  /** The M of $2M. */
+  readonly letters: Lexicon;
+  /** The plus of 2 million-plus: a compound that still counts millions. */
+  readonly scaleSuffixes: Lexicon;
+};
+
+export const scaleReader = (words: ScaleWords, structure: StructurePatterns | undefined, opensWord: OpensWord): ScaleReader => {
+  const { magnitudes, letters } = words;
+  const word =
+    magnitudes.length === 0 ? undefined : new RegExp(`(?:[ \\t\\u3000]|${HYPHEN})?(${wordsPattern(magnitudes.map((entry) => entry.pattern))})`, "iuy");
   const letterAt = (text: string, end: number): Scale | undefined => {
     const found = matchAt(LETTERS, text, end);
     const letter = letters.find((entry) => entry.pattern === found?.[1]);
     if (found === null || letter === undefined) return undefined;
     const next = end + found[0].length;
-    const isLabel = /^\s/u.test(found[0]) && matchAt(WORD_AFTER, text, next) !== null;
+    // One letter may be a size or a model. $2 bn is money whatever follows.
+    const isLabel = letter.pattern.length === 1 && /^\s/u.test(found[0]) && matchAt(WORD_AFTER, text, next) !== null;
     return isLabel ? undefined : { power: powerOf([letter], letter.pattern), length: found[0].length };
   };
   return {
@@ -57,7 +69,8 @@ export const scaleReader = (magnitudes: Lexicon, letters: Lexicon, structure: St
       const found = own === undefined && word !== undefined ? matchAt(word, text, end) : null;
       if (found === null) return own;
       const [next, magnitude] = [end + found[0].length, found[1] ?? ""];
-      const isAdjective = beforeUnit === undefined && found[0].startsWith(" ") && matchAt(ADJECTIVE, text, next) !== null;
+      const suffix = /^\s/u.test(found[0]) ? matchAt(ADJECTIVE, text, next)?.[1]?.toLowerCase() : undefined;
+      const isAdjective = beforeUnit === undefined && suffix !== undefined && !words.scaleSuffixes.some((entry) => entry.pattern === suffix);
       return isAdjective || opensWord(next - magnitude.length, next) ? undefined : { power: powerOf(magnitudes, magnitude), length: found[0].length };
     },
   };

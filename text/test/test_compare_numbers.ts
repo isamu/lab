@@ -32,6 +32,15 @@ before(async () => {
 
 describe("a number whose size or unit changed is reported", () => {
   const changed: readonly Pair[] = [
+    [en, "M | V\n--- | ---\nPrice | $2\nMillion shares | 4", "| M | V |\n| --- | --- |\n| Price | $2,000,000 |\n| Million shares | 4 |"],
+    [en, "We sold 2 million\u2011dollar homes.", "We sold 2,000,000 homes."],
+    [en, "We expect $2 – 3m in sales.", "We expect $2 – 3b in sales."],
+    [en, "We spent $2 mln on equipment.", "We spent $2 bln on equipment."],
+    [en, "We shipped 2 million-plus units.", "We shipped 2 units."],
+    [en, "We raised $2MM.", "We raised $2tn."],
+    [en, "We raised $2K.", "We raised $2."],
+    [ja, "2乃至3名。", "2斤。3名。"],
+    [ja, "売上は$2 thousand。", "売上は$2。"],
     [en, "We paid $2 to 3 million people.", "We paid $2,000,000 to 3 million people."],
     [en, "We raised $2 to\n$3 million.", "We raised $2 to $3,000,000."],
     [en, "We raised $2–\n$3 million.", "We raised $2 to $3,000,000."],
@@ -85,6 +94,16 @@ describe("a number whose size or unit changed is reported", () => {
 
 describe("a number written in another way is the same number", () => {
   const same: readonly Pair[] = [
+    [ja, "項目 | 数値\n--- | ---\n単価 | 2\n万円換算 | 4", "| 項目 | 数値 |\n| --- | --- |\n| 単価 | 2 |\n| 万円換算 | 4 |"],
+    [en, "We sold 2 million\u2011dollar homes.", "We sold 2 homes worth a million dollars each."],
+    [en, "We sold $20 T\u2011shirts.", "We sold T\u2011shirts for $20."],
+    [en, "We raised $2–3 million last year.", "We raised $2 – 3 million last year."],
+    [en, "We expect $2–3 million in sales.", "We expect $2–\n3 million in sales."],
+    [en, "We expect $2 to $3 million.", "We expect $2 to\n$**3** million."],
+    [en, "We raised $2bn last year.", "We raised $2 bn last year."],
+    [en, "We raised $2 mln last year.", "We raised $2 million last year."],
+    [en, "The firm has 2 million-plus subscribers.", "The firm has 2 million+ subscribers."],
+    [en, "We raised $2 million.", "We raised $2&nbsp;million."],
     [en, "We paid $2 to 3 million people.", "We paid 3 million people $2."],
     [en, "We raised $2 to\n$3 million.", "We raised $2 to $3 million."],
     [en, "We have 2 Million Active Users.", "We have 2 million Active Users."],
@@ -156,6 +175,11 @@ describe("what the report shows", () => {
 
   it("a wrapped amount as the source writes it, so grade finds it in its sentence", () => {
     assert.deepEqual(numbersOf(en, "We spent $3\nmillion."), ["3000000 $|3\nmillion"]);
+  });
+
+  it("a decimal that opens with its point", () => {
+    assert.deepEqual(numbersOf(en, "Use .5 percent."), ["0.5 percent|.5"]);
+    assert.deepEqual(numbersOf(en, "Use .5%."), ["0.5 %|.5%"]);
   });
 
   it("the name beside a letter of magnitude", () => {
