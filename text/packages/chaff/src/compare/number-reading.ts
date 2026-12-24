@@ -2,12 +2,13 @@ import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
 import { abbreviationReader } from "./counted-unit.ts";
 import { currencyReader, goesOnReader, nextFigureOf } from "./number-currency.ts";
 import { exactly, powerBetween } from "./exact-number.ts";
-import { digitOffset, GAP, LABEL_GAP, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
+import { digitOffset, GAP, matchAt, NUMBER, wordsPattern } from "./number-pattern.ts";
 import { numberRunAt, type NumberRun, type RunInput } from "./number-run.ts";
 import { closingOf, endOf, frameJoiner, joinedAfter, MARKS, openingOf, valueOf, type CurrencyOf, type Figure, type Joined } from "./range-ends.ts";
-import { isApproximate } from "./approximate-pair.ts";
+import { isApproximate, isOverBreak } from "./approximate-pair.ts";
 import { endsInOrdinal } from "./number-label.ts";
 import { sharedJoiner } from "./shared-pair.ts";
+import { isOfNext, unsureUnitReader } from "./unsure-unit.ts";
 import { spelledOpenings } from "./spelled-readings.ts";
 import { scaleReader, type OpensWord, type ScaleReader, type ScaleWords } from "./number-scale.ts";
 import type { ReadingText } from "./reading-text.ts";
@@ -84,6 +85,8 @@ export type NumberInput = {
   readonly isTagged: (start: number) => boolean;
   /** What the word at a place of the reading text counts, where a word list knows it (世帯, GB). */
   readonly countedUnitAt: (text: string, at: number) => { readonly name: string; readonly end: number } | undefined;
+  /** HR for hr, MS for ms: capitals no word list has for the unit. */
+  readonly isRespelledUnit: (word: string) => boolean;
   readonly words: NumberWords;
 };
 
@@ -100,8 +103,6 @@ const DIGIT = /[0-9０-９]/u;
 const MYRIAD = 10_000;
 /** The digits of an ordinal, and nothing else, before its 千. */
 const LAST_DIGITS = new RegExp(`${GAP}[0-9０-９]+${GAP}$`, "u");
-/** min 2, min. 2 and 人数 = 5: a word right before a number may be its label (max 5 min 2). */
-const OF_NEXT = new RegExp(`^\\s?\\p{L}+${LABEL_GAP}+\\p{Sc}?[0-9０-９]`, "u");
 /** A unit no paragraph number has after it: minutes, $. 「２ 次に」 is a full-width number and a word. */
 const PLAIN_UNIT = /^(?:[A-Za-z]|\p{Sc})/u;
 /** Whether the source has the same characters in the same places from one place of the reading text to another. */
@@ -243,7 +244,8 @@ const singleFigures = ({ input, scales, opensWord, withCurrency }: Readers): Map
   return figures;
 };
 
-type Pair = { readonly opening: Figure; readonly joined: Joined; readonly end: Figure };
+/** isOpen: what the end says is not surely said of the opening. */
+type Pair = { readonly opening: Figure; readonly joined: Joined; readonly end: Figure; readonly isOpen?: boolean };
 
 /** The ends of a range are read together: each may write what the other leaves out. */
 const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
@@ -272,7 +274,10 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
     if (joined === undefined || found === undefined) return undefined;
     // 2，3分: a structure reader may take the mark for part of the digits, and then reads no unit.
     const end = found.unit === undefined ? { ...found, unit: askedAgain(input, found, endOf(found))?.unit } : found;
-    return isApproximate(input, opening, end) ? { opening, joined, end } : undefined;
+    if (!isApproximate(input, opening, end)) return undefined;
+    // 震度5、6万<br>人: behind a tag the unit may be of the 6万 alone. Then the 5 says no more than its digit, and is not 5人 either.
+    if (isOverBreak(input, end)) return end.scale === undefined ? undefined : { opening, joined, end, isOpen: true };
+    return { opening, joined, end };
   };
   const joinShared = sharedJoiner(input, approximate);
   const byEnd = new Map([...figures.values()].map((figure) => [endOf(figure), figure]));
@@ -281,6 +286,10 @@ const figuresOf = (readers: Readers): ReadonlyMap<number, Figure> => {
     if (single !== undefined && joinShared(figures, single, byEnd.get(start))) return;
     const pair = single === undefined ? undefined : (rangeFrom(single) ?? letteredFrom(single) ?? approximateFrom(single));
     if (pair === undefined) return;
+    if (pair.isOpen === true) {
+      figures.set(start, { ...pair.opening, isPutTogether: true });
+      return;
+    }
     const closing = closingOf({ text, scales, continuations }, pair.opening, pair.end, pair.joined.isTight);
     figures.set(pair.joined.start, closing).set(start, openingOf(pair.opening, closing, currencyOf));
   });
@@ -306,7 +315,7 @@ const unitBehind = (input: NumberInput, figure: Figure): { readonly name: string
   const end = endOf(figure);
   const at = figure.unitAt ?? end;
   const found = input.countedUnitAt(input.reading.text, at);
-  if (found === undefined || OF_NEXT.test(input.reading.text.slice(at, at + REACH_AFTER))) return undefined;
+  if (found === undefined || isOfNext(input.reading.text, at)) return undefined;
   const { sourceOf } = input.reading;
   const isBehind = figure.unit === undefined && figure.unitAt === undefined && sourceOf(end) === sourceOf(end - 1) + 1;
   return { name: found.name, end: isBehind && isIntact(input, end, found.end) ? found.end : undefined };
@@ -331,12 +340,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
     const word = matchAt(NEXT_LETTERS, text, offset)?.[1] ?? "";
     return abbreviated(word) ?? word;
   };
-  const otherWords = new Set(input.words.unitsOrWords.map((entry) => entry.pattern));
-  const isUnsureUnit = (figure: Figure): boolean => {
-    const unitAt = figure.unitAt ?? endOf(figure);
-    const word = matchAt(NEXT_LETTERS, text, unitAt)?.[1] ?? "";
-    return otherWords.has(word.toLowerCase()) || OF_NEXT.test(text.slice(unitAt, unitAt + REACH_AFTER));
-  };
+  const isUnsureUnit = unsureUnitReader(input);
   const readingOf = (figure: Figure): NumberReading => {
     const counted = unitBehind(input, figure);
     return {
@@ -346,7 +350,7 @@ export const numberReader = (input: NumberInput): NumberReader => {
       start: sourceOf(figure.start),
       end: endInSource(counted?.end ?? figure.shownEnd ?? endOf(figure)),
       ...(counted === undefined ? {} : { counted: counted.name }),
-      ...(isUnsureUnit(figure) ? { isUnsureUnit: true } : {}),
+      ...(isUnsureUnit(figure.unitAt ?? endOf(figure)) ? { isUnsureUnit: true } : {}),
       ...(figure.isPutTogether === true ? { isPutTogether: true } : {}),
       ...(figure.unit === undefined ? { nextWord: unitWordAt(figure.unitAt ?? endOf(figure)) } : {}),
       currency: figure.currency,

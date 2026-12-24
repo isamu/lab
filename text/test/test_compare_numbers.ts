@@ -544,6 +544,12 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "Fee: $5. Ages: 5–10.", "Fee: €5. Ages: 5–10."],
     [en, "Wait 5 seconds.", "Wait 5 hours."],
     [en, "Wait 5 sec.", "Wait 5 hr."],
+    [en, "Give 5 students in second grade 5 seconds to answer.", "Give 5 students in second grade 5 hours to answer."],
+    [en, "Take 5 mg daily.", "Take 5 kg daily."],
+    [ja, "|予算|\n|---|\n|2、3<br>万円|", "|予算|\n|---|\n|2円〜3万円|"],
+    [ja, "予算は2、3<br>万円です。", "予算は2円から3万円です。"],
+    [ja, "費用は2、3万<br>円です。", "費用は2円から3万円です。"],
+    [ja, "対象は2、3<br>万人です。", "対象は2人から3万人です。"],
     [en, "It took 5 years 6 months.", "It took 5 days 6 months."],
     [ja, "料金は5円。対象年齢は5〜10。", "料金は5ドル。対象年齢は5〜10。"],
     [en, "Revenue: $2 million. Units: 2,000,000.", "Revenue: €2 million. Units: 2,000,000."],
@@ -641,6 +647,12 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "We enrolled 5 second graders.", "We enrolled 5 students in second grade."],
     [en, "We hired 5 second shift workers.", "We hired 5 people for the second shift."],
     [en, "The cohort includes 5 year 6 students.", "The cohort includes 5 students in year 6."],
+    [en, "Give 5 second graders 5 seconds to answer.", "Give 5 seconds to 5 students in second grade."],
+    [en, "Give 5 second graders 5 seconds to answer.", "Give 5 students in second grade 5 seconds to answer."],
+    [en, "We hired 5 HR specialists.", "We hired 5 people as HR specialists."],
+    [en, "The team has 5 HR managers.", "The team has 5 members who are HR managers."],
+    [en, "We enrolled 5 day students.", "We enrolled 5 students who attend during the day."],
+    [en, "We enrolled 5 MS students.", "We enrolled 5 students in the MS program."],
     [en, "Take a 5-second pause.", "Pause for 5 seconds."],
     [en, "Weight (kg): 5 per bag. Volume: 5 mL per vial.", "Weight: 5 kg per bag. Volume (mL): 5 per vial."],
     [en, "|Duration|\n|---|\n|2–5<br>minutes|", "|Duration (minutes)|\n|---|\n|2–5|"],
@@ -745,6 +757,9 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
       outcomeOf({ path: "a.md", extraction: factsOf(en, one) }, { path: "b.md", extraction: factsOf(en, other) }, undefined, "distinct").ok;
     assert.equal(isStated("We followed 5 people for 5 years.", "We followed 5 people for 5 yrs. Follow-up lasted 5 yrs."), true);
     assert.equal(isStated("Take 5 mg daily for 5 days.", "Take 5 mg daily for 5 d. Stop after 5 d."), true);
+    const repeated = "We surveyed 5 students in second grade. The sample comprised 5 students.";
+    assert.equal(isStated("We surveyed 5 second graders.", repeated), true);
+    assert.equal(isStated(repeated, "We surveyed 5 second graders."), true);
     assert.equal(isStated("Take 5 mg daily for 5 days.", "Take 5 mg daily for 5 wk. Stop after 5 wk."), false);
   });
 

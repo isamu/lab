@@ -22,15 +22,15 @@ const waitingBy = (atoms: readonly Atom[], keyOf: (atom: Atom) => string | undef
 };
 const take = (waiting: Waiting, key: string | undefined): Atom | undefined => (key === undefined ? undefined : waiting.get(key)?.pop());
 
+export const isSure = (atom: Atom): boolean => atom.counted !== undefined && atom.isUnsureUnit !== true;
 const valueOf = (atom: Atom): string => atom.value ?? atom.key;
 /** One value of one known unit, in any of its words where they all say the same. */
 const factOf = (atom: Atom): string | undefined => {
-  if (atom.kind !== "number" || atom.counted === undefined) return undefined;
+  if (atom.kind !== "number" || !isSure(atom)) return undefined;
   return [valueOf(atom), atom.counted, atom.isMeasured === true ? "" : atom.key].join("\u0000");
 };
-const unitOf = (atom: Atom): string | undefined => (atom.counted === undefined ? undefined : [valueOf(atom), atom.counted].join("\u0000"));
-const isSure = (atom: Atom): boolean => atom.counted !== undefined && atom.isUnsureUnit !== true;
-const isOneUnit = ({ before, after }: Pair): boolean => before.counted !== undefined && before.counted === after.counted;
+const unitOf = (atom: Atom): string | undefined => (!isSure(atom) ? undefined : [valueOf(atom), atom.counted].join("\u0000"));
+const isOneUnit = ({ before, after }: Pair): boolean => isSure(before) && isSure(after) && before.counted === after.counted;
 const isClash = (pair: Pair): boolean => isSure(pair.before) && isSure(pair.after) && !isOneUnit(pair);
 
 type Found = { readonly pairs: readonly Pair[]; readonly before: readonly Atom[]; readonly after: readonly Atom[] };

@@ -7,7 +7,7 @@ import { endOf, type Figure } from "./range-ends.ts";
 const REACH_TAG = 24;
 
 /** 6万<br>人: what the figure counts, or its magnitude, was read over a line break tag. */
-const isOverBreak = ({ source, reading }: NumberInput, figure: Figure): boolean => {
+export const isOverBreak = ({ source, reading }: NumberInput, figure: Figure): boolean => {
   const end = reading.sourceOf(endOf(figure));
   return /<br/iu.test(source.slice(reading.sourceOf(figure.start), end)) || /^\s*<br/iu.test(source.slice(end, end + REACH_TAG));
 };
@@ -19,9 +19,8 @@ export const isApproximate = (input: NumberInput, opening: Figure, closing: Figu
     [first, second].every((digits) => digits.length === 1) &&
     Number(second) === Number(first) + 1 &&
     [opening.unit, opening.scale].every((part) => part === undefined) &&
-    // 震度5、6万世帯: a unit only a word list knows, or one behind a tag, is too little to say that two numbers are one pair.
+    // 震度5、6万世帯: a unit only a word list knows is too little to say that two numbers are one pair.
     (closing.unit ?? closing.currency) !== undefined &&
-    !isOverBreak(input, closing) &&
     input.structure?.number?.(input.reading.text.charAt(opening.start - 1)) === undefined &&
     !isLabelled(input, opening.start)
   );

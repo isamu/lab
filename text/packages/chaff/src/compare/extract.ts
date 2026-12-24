@@ -47,6 +47,8 @@ const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.fla
 /** The word right after a number, which may be its unit. */
 const UNIT_WORD = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
 
+const CAPITALS = /^\p{Lu}{2,}$/u;
+
 const unitWords = (doc: ProseDocument): UnitWords => {
   // min may be the least amount (5 min, 10 max), so it says no unit.
   const limits = new Set(wordsOf(doc, ["unit-or-limit"]).map((entry) => entry.pattern));
@@ -79,7 +81,9 @@ const afterDigits = (doc: ProseDocument): Lexicon => [
 
 /** Reads numbers in the prose as a reader sees it. taken: what the structure reader and the clock and date readers found. */
 const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken: SpanIndex): NumberReader => {
-  const unitOf = countedUnitReader(unitWords(input.doc));
+  const known = unitWords(input.doc);
+  const unitOf = countedUnitReader(known);
+  const spellings = new Set([...known.units, ...known.names, ...known.abbreviations].map((entry) => entry.pattern.normalize("NFKC")));
   const countedUnitAt = (text: string, at: number): { readonly name: string; readonly end: number } | undefined => {
     const word = matchAt(UNIT_WORD, text, at);
     const found = unitOf(word?.[1] ?? "");
@@ -105,6 +109,7 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
     wordEnds,
     isTagged: (start) => coversOffset(tagged, start),
     countedUnitAt,
+    isRespelledUnit: (word) => CAPITALS.test(word) && !spellings.has(word.normalize("NFKC")),
     words: {
       joiners: wordsOf(input.doc, ["range-connector", "quantity-range-word", "quantity-joining-word"]),
       magnitudes: wordsOf(input.doc, ["amount-multiplier"]),

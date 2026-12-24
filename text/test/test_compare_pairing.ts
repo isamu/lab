@@ -10,28 +10,42 @@ const KINDS: readonly (readonly [string, string | undefined])[] = [
   ["mg", "mg"],
   ["kg", "kg"],
   ["GB", "gb"],
+  ["mg?", "mg"],
 ];
 const UNITS = ["mg", "kg", "gb"];
 const LONGEST = 3;
 
 const atomOf = (kind: number, line: number): Atom => {
   const [nextWord, counted] = KINDS[kind] ?? ["", undefined];
-  return { kind: "number", key: "5 ", text: "5", line, unitless: true, value: "5", bareValue: "5", nextWord, ...(counted === undefined ? {} : { counted }) };
+  return {
+    kind: "number",
+    key: "5 ",
+    text: "5",
+    line,
+    unitless: true,
+    value: "5",
+    bareValue: "5",
+    nextWord,
+    ...(counted === undefined ? {} : { counted }),
+    ...(nextWord.endsWith("?") ? { isUnsureUnit: true } : {}),
+  };
 };
 
 /** Every document of so many fives, in every order. */
 const documents = (length: number): readonly (readonly Atom[])[] =>
   length === 0 ? [[]] : documents(length - 1).flatMap((atoms) => KINDS.map((_, kind) => [...atoms, atomOf(kind, length)]));
 
+/** What an atom surely counts. */
+const unitOf = (atom: Atom): string | undefined => (atom.isUnsureUnit === true ? undefined : atom.counted);
 const countOf = (atoms: readonly Atom[], isIt: (atom: Atom) => boolean): number => atoms.filter(isIt).length;
 /** The fives with a unit that the other document has fewer of. */
 const surplus = (own: readonly Atom[], other: readonly Atom[]): number =>
-  UNITS.reduce((sum, unit) => sum + Math.max(0, countOf(own, (atom) => atom.counted === unit) - countOf(other, (atom) => atom.counted === unit)), 0);
+  UNITS.reduce((sum, unit) => sum + Math.max(0, countOf(own, (atom) => unitOf(atom) === unit) - countOf(other, (atom) => unitOf(atom) === unit)), 0);
 
 /** Whether every five can go with one that does not count another thing. */
 const hasPairing = (before: readonly Atom[], after: readonly Atom[]): boolean =>
-  surplus(before, after) <= countOf(after, (atom) => atom.counted === undefined) &&
-  surplus(after, before) <= countOf(before, (atom) => atom.counted === undefined);
+  surplus(before, after) <= countOf(after, (atom) => unitOf(atom) === undefined) &&
+  surplus(after, before) <= countOf(before, (atom) => unitOf(atom) === undefined);
 
 const wordsOf = (atoms: readonly Atom[]): string => atoms.map((atom) => atom.nextWord).join(" ");
 const isWrong = (before: readonly Atom[], after: readonly Atom[]): boolean => {
@@ -41,8 +55,8 @@ const isWrong = (before: readonly Atom[], after: readonly Atom[]): boolean => {
 /** Whether a unit is said to be gained and lost at once, or to have turned into another. */
 const isConfused = (before: readonly Atom[], after: readonly Atom[]): boolean => {
   const { dropped, added, reformed } = compareAtoms(before, after);
-  const isBoth = dropped.some((atom) => atom.counted !== undefined && added.some((other) => other.counted === atom.counted));
-  return isBoth || reformed.some((pair) => pair.before.counted !== undefined && pair.after.counted !== undefined && pair.before.counted !== pair.after.counted);
+  const isBoth = dropped.some((atom) => unitOf(atom) !== undefined && added.some((other) => unitOf(other) === unitOf(atom)));
+  return isBoth || reformed.some((pair) => unitOf(pair.before) !== undefined && unitOf(pair.after) !== undefined && unitOf(pair.before) !== unitOf(pair.after));
 };
 /** As many are dropped and added as the counts differ by, and more only where units have no partner. */
 const hasWrongCount = (before: readonly Atom[], after: readonly Atom[]): boolean => {

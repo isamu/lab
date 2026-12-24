@@ -1,5 +1,12 @@
-# Unit words that are also another word (5 second graders). chaff compare does not report a change on such a unit alone.
+# Unit words that, before another word, may say which one (5 second graders, 5 day students). chaff compare does not report
+# a change on such a unit alone.
 id: unit-or-word
 language: en
 entries:
   - pattern: second
+  - pattern: minute
+  - pattern: hour
+  - pattern: day
+  - pattern: week
+  - pattern: month
+  - pattern: year

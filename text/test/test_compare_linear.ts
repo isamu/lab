@@ -157,6 +157,7 @@ describe("compare on long documents", () => {
       wordEnds: new Map(),
       isTagged: () => true,
       countedUnitAt: () => undefined,
+      isRespelledUnit: () => false,
       words: {
         joiners: [],
         magnitudes: [{ pattern: "万", weight: 10_000 }],
@@ -196,6 +197,7 @@ describe("compare on long documents", () => {
       wordEnds: new Map(),
       isTagged: () => true,
       countedUnitAt: () => undefined,
+      isRespelledUnit: () => false,
       words: {
         joiners: [],
         magnitudes: [{ pattern: "万", weight: 10_000 }],
