@@ -33,13 +33,16 @@ export const countedUnitReader = ({ units, names, abbreviations }: UnitWords): (
     .map((entry) => spelled(entry.pattern))
     .filter((name) => !LATIN.test(name))
     .toSorted((left, right) => right.length - left.length);
+  /** ｷﾞｶﾞ takes more characters than the ギガ it is compared as. */
+  const lengthIn = (word: string, name: string): number =>
+    Array.from({ length: name.length + 1 }, (_, more) => name.length + more).find((length) => spelled(word.slice(0, length)) === name) ?? name.length;
   return (word) => {
     const own = spelled(word);
     const whole = shortened.get(word.normalize("NFKC")) ?? known.get(own);
     if (whole !== undefined) return { name: whole, length: word.length };
     const start = LATIN.test(own) ? undefined : starts.find((name) => own.startsWith(name));
     const name = start === undefined ? undefined : known.get(start);
-    return start === undefined || name === undefined ? undefined : { name, length: start.length };
+    return start === undefined || name === undefined ? undefined : { name, length: lengthIn(word, start) };
   };
 };
 

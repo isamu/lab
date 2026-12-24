@@ -318,6 +318,9 @@ describe("numbers that only look like one amount or a range", () => {
     [ja, "2022、3人が参加した。", ["2022 ", "3 人"]],
     [ja, "会場は12、5人です。", ["12 ", "5 人"]],
     [ja, "参加は12、3人です。", ["12 ", "3 人"]],
+    [ja, "参加者は十二、三人です。", ["13 人", "12 人"]],
+    [ja, "休館日は毎月十二、三日です。", ["3 日"]],
+    [ja, "会場は十二、三階です。", ["3 階"]],
     [ja, "費用は2万<br>5千円です。", ["20000 ", "5000 円"]],
     [ja, "数量と単価は2<br>千円です。", ["2 ", "1000 円"]],
     [ja, "期間は十〜十二、三人です。", ["3 人"]],
@@ -525,6 +528,8 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [ja, "定員は12、3人が応募した。", "定員は12人、13人が応募した。"],
     [ja, "定員は百二、三十五人です。", "定員は百二十五人と百三十五人です。"],
     [ja, "時間は5ミリ秒です。", "時間は5mgです。"],
+    [ja, "例：二、三人で作業する。", "例：三人で作業する。"],
+    [en, "The budget is 2<br>million<br>euros.", "The budget is 2 million dollars."],
   ];
   changed.forEach(([adapter, before, after]) => {
     it(`${before} / ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [false, false]));
@@ -556,6 +561,16 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     [en, "We paid 2<br>million dollars.", "We paid 2 <br /> million dollars."],
     [en, "We sold 2<br>million tickets: a record.", "We sold 2 million tickets, a record."],
     [en, "The delay is 5 min.", "The delay is 5 ｍｉｎ."],
+    [ja, "例：2、3万円の予算。", "例：2万円から3万円の予算。"],
+    [en, "The budget is 2<br>million<br>euros.", "The budget is 2 million euros."],
+    [en, "Wait 5–10 min. Dose: 5.0 mg.", "Wait 5–10 minutes. Dose (mg): 5.0."],
+    [en, "euros: 20<br>dollars: 30", "20 euros and 30 dollars"],
+    [ja, "費用は1万2、3千円です。", "費用は1万2、3\n千円です。"],
+    [ja, "費用は1万2、3千円です。", "費用は1\r\n万2、3千円です。"],
+    [ja, "十二、三人で作業する。", "- **十二**、三人で作業する。"],
+    [ja, "対象は2万 5000世帯です。", "対象は2万 5,000世帯です。"],
+    [ja, "参加は十二、三人です。", "|人数|\n|---|\n|参加は十二、三人です。|"],
+    [ja, "第2千葉ビルに5人。", "> 第2千葉ビルに5人。"],
   ];
   kept.forEach(([adapter, before, after]) => {
     it(`${before} = ${after}`, () => assert.deepEqual([isSame(adapter, before, after), isSame(adapter, after, before)], [true, true]));
@@ -576,6 +591,13 @@ describe("two numbers in a row that share no digits, units in words, and breaks 
     assert.deepEqual(numbersOf(ja, "容量は25000MBです。"), ["25000 |25000MB"]);
     assert.deepEqual(numbersOf(ja, "対象は5世帯です。"), ["5 |5世帯"]);
     assert.deepEqual(numbersOf(en, "The dose is **5** mg."), ["5 |5"]);
+  });
+
+  it("shows a unit in half-width kana whole", () => {
+    assert.deepEqual(
+      factsOf(ja, "容量は5ｷﾞｶﾞﾊﾞｲﾄです。").atoms.map((atom) => atom.text),
+      ["5ｷﾞｶﾞﾊﾞｲﾄ"],
+    );
   });
 
   it("says in the JSON which unit a word list knows, also where markup parts it from the number", () => {

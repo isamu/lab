@@ -52,6 +52,8 @@ export type NumberWords = ScaleWords & {
   readonly approximateMarks: Lexicon;
   /** 図 or 表: the number after it is a label. */
   readonly numberLabels: Lexicon;
+  /** 受付番号, with a colon behind it or not. */
+  readonly numberNames: Lexicon;
   /** The 余 of 20余名, between a number and its unit. */
   readonly excessMarks: Lexicon;
   /** 月, 日 and 階: 十二、三階 is floors 12 and 3 more often than 12 or 13. */
@@ -72,6 +74,8 @@ export type NumberInput = {
   readonly isTaken: (start: number) => boolean;
   /** Where the word that starts at an offset of the source ends, as the tagger splits the text. */
   readonly wordEnds: ReadonlyMap<number, number>;
+  /** Whether a word starts at an offset of the source. Tables and quotes have no tagged words: there, where no ideograph stands before it. */
+  readonly startsWord: (start: number) => boolean;
   /** What the word at a place of the reading text counts, where a word list knows it (世帯, GB). */
   readonly countedUnitAt: (text: string, at: number) => { readonly name: string; readonly end: number } | undefined;
   readonly words: NumberWords;
@@ -298,7 +302,7 @@ const ordinalReader = (input: NumberInput): ((start: number, end: number) => boo
   return (start, end) => {
     const from = Math.max(0, start - REACH_AFTER);
     const prefix = ordinal?.exec(text.slice(from, start)) ?? undefined;
-    const isWord = prefix !== undefined && input.wordEnds.has(sourceOf(from + prefix.index));
+    const isWord = prefix !== undefined && input.startsWord(sourceOf(from + prefix.index));
     return isWord && (input.structure?.number?.(text.slice(start, end)) ?? 0) < MYRIAD;
   };
 };

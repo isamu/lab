@@ -4,6 +4,8 @@ import type { Lexicon, Span, StructurePatterns } from "../plugin.ts";
 import { GAP, matchAt, wordsPattern } from "./number-pattern.ts";
 
 const BREAK_TAG = /^<br\s*\/?>$/iu;
+const BREAKS = /<br[^<>]*>/giu;
+const GAPS = /\s+/gu;
 const LETTER = /^\p{Lo}$/u;
 const DIGIT = /[0-9０-９]/u;
 const REACH = 24;
@@ -55,7 +57,7 @@ export const amountBreaks = ({ root, source, structure, magnitudes, currencyWord
   // One is a number for any unit, and "1" before it would make another number of digits.
   const startsUnit = (text: string): boolean =>
     !DIGIT.test(text.slice(0, 1)) && (isUnit(text) || structure?.quantities(`1 ${text}`)[0]?.start === 0 || structure?.quantities(`1${text}`)[0]?.start === 0);
-  const continues = (text: string): boolean => startsMagnitude(text) || startsCurrency(text) || (!LABEL.test(text) && startsUnit(text));
+  const continues = (text: string): boolean => startsMagnitude(text) || (!LABEL.test(text) && (startsCurrency(text) || startsUnit(text)));
   // 千円 is an amount by itself; 万円 is not.
   const startsNumber = (text: string): boolean => {
     const first = text.slice(0, 1);
@@ -63,7 +65,12 @@ export const amountBreaks = ({ root, source, structure, magnitudes, currencyWord
   };
   const isInside = (tag: Span): boolean => {
     if (!BREAK_TAG.test(source.slice(tag.start, tag.end))) return false;
-    const before = source.slice(Math.max(0, tag.start - REACH), tag.start).trimEnd();
+    // The tag before this one may stand in the same amount: 2<br>million<br>euros.
+    const before = source
+      .slice(Math.max(0, tag.start - REACH), tag.start)
+      .replace(BREAKS, " ")
+      .replace(GAPS, " ")
+      .trimEnd();
     const after = source.slice(tag.end, tag.end + REACH).trimStart();
     if (startsNumber(after)) return false;
     if (DIGIT.test(before.slice(-1))) return continues(after);

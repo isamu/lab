@@ -17,6 +17,8 @@ type NumberOf = (text: string) => number | undefined;
 const LAST_DIGIT = 9;
 const MYRIAD = 10_000;
 const plain = (text: string): string => text.normalize("NFKC");
+/** A line may wrap inside a number. */
+const unspaced = (text: string): string => text.replace(/\s/gu, "");
 
 const TEN = 10;
 /** 三, 三千 and 3万, not 30, 3.5 or 三十五: one digit, and only magnitudes behind it. */
@@ -51,7 +53,7 @@ type Lead = { readonly head: Figure; readonly lead: string; readonly last: strin
 export const leadOf = (text: string, opening: Figure, before: Figure | undefined): Lead | undefined => {
   if (opening.unit !== undefined || opening.scale !== undefined || opening.runEnd !== undefined) return undefined;
   const isLead = before !== undefined && before.unit === undefined && endOf(before) > before.end;
-  return isLead && ONE_DIGIT.test(opening.digits) ? { head: before, lead: text.slice(before.start, opening.start), last: opening.digits } : undefined;
+  return isLead && ONE_DIGIT.test(opening.digits) ? { head: before, lead: unspaced(text.slice(before.start, opening.start)), last: opening.digits } : undefined;
 };
 
 /** Whether a unit names a place on the calendar or the clock: 12、3月 is December to March, not months 12 and 13. */
@@ -62,7 +64,7 @@ export type FigurePair = { readonly opening: Figure; readonly closing: Figure };
 /** The two figures of 1万2、3千円, each with its whole value and the unit at the end. */
 export const sharedFigures = (text: string, lead: Lead, pair: FigurePair, number: NumberOf): FigurePair | undefined => {
   const { opening, closing } = pair;
-  const written = text.slice(closing.start, endOf(closing));
+  const written = unspaced(text.slice(closing.start, endOf(closing)));
   const values = closing.runEnd === undefined ? sharedValues({ ...lead, closing: written }, number) : undefined;
   if (values === undefined || String(number(plain(written))) !== valueOf(closing)) return undefined;
   const [from, to] = [String(values.opening), String(values.closing)];

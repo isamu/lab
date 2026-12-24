@@ -24,7 +24,7 @@ export const goesOnReader = ({ words, reading, source, quantities, isTaken, coun
     const digitsAt = reading.sourceOf(gapAt + 1);
     if (isTaken(digitsAt) && !quantities.has(digitsAt)) return false;
     const isWrapped = /[\r\n<]/u.test(source.charAt(reading.sourceOf(gapAt)));
-    const length = end - gapAt - 1;
+    const length = reading.text.slice(gapAt + 1, end).replace(/[,，]/gu, "").length;
     if (isMoney(end)) return isWrapped || length >= LEAST_DIGITS_APART;
     return isWrapped
       ? length >= LEAST_DIGITS_APART

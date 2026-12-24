@@ -44,6 +44,7 @@ type Readers = { readonly facts: FactText; readonly text: TextInput; readonly li
 
 const wordsOf = (doc: ProseDocument, ids: readonly string[]): Lexicon => ids.flatMap((id) => doc.lexicons[id] ?? []);
 
+const IDEOGRAPH = /\p{Script=Han}/u;
 /** The word right after a number, which may be its unit. */
 const UNIT_WORD = /[ \t\u3000]?([A-Za-zＡ-Ｚａ-ｚ]+|\p{L}+)/uy;
 
@@ -81,6 +82,9 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
   };
   const breaks = amountBreaksIn(input, (text) => countedUnitAt(text, 0) !== undefined);
   const breakEnds = new Map(breaks.map(({ tag }) => [tag.start, tag.end]));
+  const sentences = input.doc.sentences.filter((sentence) => sentence.tokens !== undefined);
+  const wordEnds = new Map(sentences.flatMap((sentence) => (sentence.tokens ?? []).map((token) => [token.span.start, token.span.end] as const)));
+  const tagged = spanIndex(sentences.map((sentence) => sentence.span));
   return numberReader({
     source: input.doc.source,
     reading: readingText({
@@ -93,7 +97,8 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
     structure: input.structure,
     quantities: tree.quantities,
     isTaken: (start) => coversOffset(taken, start),
-    wordEnds: new Map(input.doc.sentences.flatMap((sentence) => (sentence.tokens ?? []).map((token) => [token.span.start, token.span.end] as const))),
+    wordEnds,
+    startsWord: (start) => wordEnds.has(start) || (!coversOffset(tagged, start) && !IDEOGRAPH.test(input.doc.source.charAt(start - 1))),
     countedUnitAt,
     words: {
       joiners: wordsOf(input.doc, ["range-connector", "quantity-range-word", "quantity-joining-word"]),
@@ -109,7 +114,8 @@ const numbersIn = (input: ExtractInput, facts: FactText, tree: TreeFacts, taken:
       positionUnits: wordsOf(input.doc, ["calendar-unit", "position-unit"]),
       ordinalPrefixes: wordsOf(input.doc, ["ordinal-prefix"]),
       approximateMarks: wordsOf(input.doc, ["approximate-number-mark"]),
-      numberLabels: wordsOf(input.doc, ["numbered-label", "number-name"]),
+      numberLabels: wordsOf(input.doc, ["numbered-label"]),
+      numberNames: wordsOf(input.doc, ["number-name"]),
       excessMarks: wordsOf(input.doc, ["quantity-excess-mark"]),
     },
   });

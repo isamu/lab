@@ -155,6 +155,7 @@ describe("compare on long documents", () => {
       quantities: new Map(ends.map((span) => [span.start, { value: 3, unit: "分" }])),
       isTaken: () => false,
       wordEnds: new Map(),
+      startsWord: () => true,
       countedUnitAt: () => undefined,
       words: {
         joiners: [],
@@ -169,6 +170,7 @@ describe("compare on long documents", () => {
         rangeFrames: [],
         approximateMarks: [],
         numberLabels: [],
+        numberNames: [],
         excessMarks: [],
         positionUnits: [],
         ordinalPrefixes: [],
@@ -191,6 +193,7 @@ describe("compare on long documents", () => {
       quantities: new Map(),
       isTaken: () => false,
       wordEnds: new Map(),
+      startsWord: () => true,
       countedUnitAt: () => undefined,
       words: {
         joiners: [],
@@ -205,6 +208,7 @@ describe("compare on long documents", () => {
         rangeFrames: [],
         approximateMarks: [],
         numberLabels: [],
+        numberNames: [],
         excessMarks: [],
         positionUnits: [],
         ordinalPrefixes: [],

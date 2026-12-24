@@ -17,26 +17,33 @@ const wordKey = (atom: Atom, unitless: boolean, together: boolean): string => {
 /** The key an atom waits under, and the keys under which its other form may wait. */
 export type Pairing = { readonly own: (atom: Atom) => string | undefined; readonly others: (atom: Atom) => readonly string[] };
 
-type KeyOf = (atom: Atom) => string | undefined;
-
 /** known: the passes over numbers that say the same unit. open: those where one side or both say none. */
 type Passes = { readonly known: readonly Pairing[]; readonly open: readonly Pairing[] };
 
 /** Pairs by a key, but never two numbers known to count different things. */
-const onlyAlike = (own: KeyOf, other: KeyOf): Passes => {
-  const alike = (key: string | undefined, counted: string | undefined): string | undefined =>
-    key === undefined || counted === undefined ? undefined : keyOf([key, counted]);
-  const listed = (key: string | undefined): readonly string[] => (key === undefined ? [] : [key]);
-  const unknown =
-    (key: KeyOf): KeyOf =>
-    (atom) =>
-      atom.counted === undefined ? key(atom) : undefined;
+const onlyAlike = ({ own, others }: Pairing): Passes => {
+  const alike = (key: string, counted: string): string => keyOf([key, counted]);
+  const known = (atom: Atom): string | undefined => {
+    const key = own(atom);
+    return key === undefined || atom.counted === undefined ? undefined : alike(key, atom.counted);
+  };
+  const isOpen = (atom: Atom): boolean => atom.counted === undefined;
+  const ownOpen = (atom: Atom): string | undefined => (isOpen(atom) ? own(atom) : undefined);
+  const othersOpen = (atom: Atom): readonly string[] => (isOpen(atom) ? others(atom) : []);
   return {
-    known: [{ own: (atom) => alike(own(atom), atom.counted), others: (atom) => listed(alike(other(atom), atom.counted)) }],
+    known: [
+      {
+        own: known,
+        others: (atom) => {
+          const { counted } = atom;
+          return counted === undefined ? [] : others(atom).map((key) => alike(key, counted));
+        },
+      },
+    ],
     open: [
-      { own: unknown(own), others: (atom) => listed(unknown(other)(atom)) },
-      { own: unknown(own), others: (atom) => listed(other(atom)) },
-      { own, others: (atom) => listed(unknown(other)(atom)) },
+      { own: ownOpen, others: othersOpen },
+      { own: ownOpen, others },
+      { own, others: othersOpen },
     ],
   };
 };
@@ -54,26 +61,37 @@ const isWhole = (atom: Atom): boolean => atom.isPutTogether !== true;
  * (30GB) is one number in another form. Both must be written with the same magnitude too: a unitless 2 million says nothing
  * of the 2,000,000 users elsewhere. Two different units (5 件, 5 人) stay a dropped and an added fact.
  */
-const byWriting: Passes = onlyAlike(
-  (atom) => (atom.kind === "number" && isWhole(atom) ? writtenKey(atom, saysUnit(atom)) : undefined),
-  (atom) => (atom.kind === "number" && isWhole(atom) ? writtenKey(atom, !saysUnit(atom)) : undefined),
-);
+const byWriting: Passes = onlyAlike({
+  own: (atom) => (atom.kind === "number" && isWhole(atom) ? writtenKey(atom, saysUnit(atom)) : undefined),
+  others: (atom) => (atom.kind === "number" && isWhole(atom) ? [writtenKey(atom, !saysUnit(atom))] : []),
+});
 
 /** 25000 of one key whose units were not read: 25000GB and 25000 are one, 25000GB and 25000世帯 are not. */
-const unreadKey = (atom: Atom): string | undefined => (atom.kind === "number" && isUnitless(atom) ? atom.key : undefined);
-const byUnread: Passes = onlyAlike(unreadKey, unreadKey);
+const isUnread = (atom: Atom): boolean => atom.kind === "number" && isUnitless(atom);
+const byUnread: Passes = onlyAlike({
+  own: (atom) => (isUnread(atom) ? atom.key : undefined),
+  others: (atom) => (isUnread(atom) ? [atom.key] : []),
+});
 
 /**
  * The unit of a number put together, of several magnitudes (2万5千人) or at the opening of a range, was looked for and found.
  * Only a number with that unit written after it is another form of it: 2 to 3 min, not 2 to 3 shares.
  */
-const byUnitWord: Pairing = {
+const byUnitWord: Passes = onlyAlike({
   own: (atom) => (atom.kind === "number" ? wordKey(atom, isUnitless(atom), !isWhole(atom)) : undefined),
   others: (atom) => {
     if (atom.kind !== "number") return [];
     return (isWhole(atom) ? [true] : [true, false]).map((together) => wordKey(atom, !isUnitless(atom), together));
   },
-};
+});
 
 /** Every pass that has the unit from both sides goes before one that leaves it open, or 5 of "Dose (mg): 5" would take 5 min. */
-export const PAIRINGS: readonly Pairing[] = [...byUnread.known, byCurrency, ...byWriting.known, ...byUnread.open, ...byWriting.open, byUnitWord];
+export const PAIRINGS: readonly Pairing[] = [
+  ...byUnread.known,
+  byCurrency,
+  ...byWriting.known,
+  ...byUnitWord.known,
+  ...byUnread.open,
+  ...byWriting.open,
+  ...byUnitWord.open,
+];
